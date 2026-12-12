@@ -3,6 +3,7 @@ from pathlib import Path
 import sys, json, hashlib, time, urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = {
+ 'k21': ('kakaocorp/kanana-1.5-2.1b-instruct-2505','7df4bc35ccd610e451809d7106e1c3cf82bfd44c'),
  'q3': ('Qwen/Qwen2.5-3B-Instruct','aa8e72537993ba99e69dfaafa59ed015b17504d1'),
  'g2': ('ibm-granite/granite-3.3-2b-instruct','707f574c62054322f6b5b04b6d075f0a8f05e0f0'),
  'q7': ('Qwen/Qwen2.5-7B-Instruct','a09a35458c702b33eeacc393d103063234e8bc28'),

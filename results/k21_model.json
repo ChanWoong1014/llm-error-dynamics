@@ -1,0 +1,12 @@
+{
+  "repo": "kakaocorp/kanana-1.5-2.1b-instruct-2505",
+  "rev": "7df4bc35ccd610e451809d7106e1c3cf82bfd44c",
+  "files": {
+    "config.json": "8064bf2423445240e73247a03631b53dd839a880a26908e4747c0fc679d46031",
+    "generation_config.json": "fe1560fb79f03c0355a2c5a56ff6f5fd845c233a89e06e1f32155e5b3a05b127",
+    "special_tokens_map.json": "7a6d7fa83a01e8192333cd7b848541159709c4b206739071980432612f807807",
+    "tokenizer.json": "31d17e500c82ff116fc14d4dd0106a08e49bd3512d8a81473047121ef8ea09f9",
+    "tokenizer_config.json": "b91085d61a2d8df5b774c8e607afce6bc7e01b1139fa95769f118be5bf2c7db6",
+    "model.safetensors": "9a9d12e01656388e49114191ab235b8bec3b2214264341732798c698f0dd039f"
+  }
+}

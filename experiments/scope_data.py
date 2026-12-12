@@ -38,7 +38,9 @@ def new_color_histories():
     seen={fingerprint(n,v) for s in (0,1) for _,n,v in stories(s)}
     for source in (cases('color'),cases3(),fresh()):
         seen.update(fingerprint(n,v) for _,n,v in source)
-    for split,n_hist,seed in [('dev',24,183521),('test',96,576931),('confirm',96,617452)]:
+    for split,n_hist,seed in [('dev',24,183521),('test',96,576931),('confirm',96,617452),
+                              ('semantic',64,948721),('fit',48,715493),
+                              ('blind',160,131174),('transfer',96,271828)]:
         rng=random.Random(seed)
         layouts=list(product(range(2),repeat=3))
         for idx in range(n_hist):

@@ -6,7 +6,7 @@ from scope_data import OUT, data, TASKS, FIELDS, PALETTE, save, donor, isolate
 from scope_stats import analyze
 from engine import Decoder
 
-CONFIG={'q15':48,'s17':32,'q3':12,'g2':20,'q05':64}
+CONFIG={'q15':48,'s17':32,'q3':12,'g2':20,'q05':64,'k21':16,'q7':6,'q15nf4':24,'q3nf4':12}
 def format_input(m,prompt,suffix):
     return m.t.apply_chat_template([{'role':'user','content':prompt}],tokenize=False,
                                     add_generation_prompt=True)+suffix

@@ -198,7 +198,10 @@ class FrozenPrefix:
         first=min(sched,default=0)
         x=self.inputs[first].expand(-1,len(plans),-1)
         for j in range(first,self.K):
-            z=self.attend(j,*self.qkv(j,x))
+            if any(edit.startswith('span:') for edit in sched.get(j,{})):
+                z,att=self.attend(j,*self.qkv(j,x),weights=True)
+            else:
+                z=self.attend(j,*self.qkv(j,x))
             for edit,dests in sched.get(j,{}).items():
                 rows,heads=zip(*dests)
                 ii=torch.tensor(rows,device=self.dev)
@@ -216,6 +219,10 @@ class FrozenPrefix:
                     k=edit.split(':')[1]
                     anchor=self.clean[j]
                     z[:,ii,hh,:]=((anchor.float()+anchor[self.rel[k]].float())/2)[:,hh,:].to(z.dtype)
+                elif edit.startswith('span:'):
+                    from routing import intervention,weighted_parts
+                    parts=weighted_parts(self,j,att,ii,hh)
+                    z[:,ii,hh,:]=intervention(edit.split(':')[1],z[:,ii,hh,:].float(),parts).to(z.dtype)
                 else:raise ValueError(edit)
             x=self.output(j,x,z)
         final=self.m.m.model.norm(x)

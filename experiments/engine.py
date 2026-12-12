@@ -12,13 +12,26 @@ OUT=ROOT/'results'
 class Decoder:
     def __init__(self,tag,bs=24):
         self.tag=tag
-        p=ROOT/'models'/tag
+        nf4=tag=='q7' or tag.endswith('nf4')
+        p=ROOT/'models'/tag.removesuffix('nf4')
         self.device='cuda' if torch.cuda.is_available() else 'cpu'
         self.bs=bs
         self.t=AutoTokenizer.from_pretrained(str(p),local_files_only=True)
+        kw={}
+        if nf4:
+            if self.device!='cuda':raise RuntimeError('NF4 runner requires a local CUDA device')
+            from transformers import BitsAndBytesConfig
+            kw['quantization_config']=BitsAndBytesConfig(
+                load_in_4bit=True,bnb_4bit_quant_type='nf4',
+                bnb_4bit_compute_dtype=torch.float16,bnb_4bit_use_double_quant=True)
+            kw['device_map']={'':0}
         self.m=AutoModelForCausalLM.from_pretrained(str(p),local_files_only=True,
                 use_safetensors=True,dtype=torch.float16 if self.device=='cuda' else torch.float32,
-                attn_implementation='sdpa').to(self.device).eval()
+                attn_implementation='sdpa',**kw).eval()
+        if not nf4:self.m.to(self.device)
+        if nf4:
+            assert getattr(self.m,'is_loaded_in_4bit',False)
+            print('NF4 footprint', self.m.get_memory_footprint(),flush=True)
         self.layers=self.m.model.layers
         self.K=len(self.layers)
         self.start=time.time()
