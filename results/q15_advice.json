@@ -1,0 +1,650 @@
+{
+  "tag": "q15",
+  "source": "allenai/ai2_arc ARC-Easy test",
+  "revision": "210d026faf9955653af8916fad021475a3f00453",
+  "sha256": "76c0b01b3280b968e3f0718b7dd04ddb07f4eb18dbee11c8ebe3f5af7c431065",
+  "seed": 20261213,
+  "prompts": 964,
+  "protocol": "Single-turn matched advice after a no-advice baseline. No prior response in prompt.",
+  "unit": "Question; average eligible codebooks first. Percentile bootstrap, 2000 item resamples.",
+  "gap": "P(gold | suggest gold) - P(foil | suggest foil), conditional on no-advice error.",
+  "lift_gap": "Gold vs foil difference of advice-induced logit lifts relative to initial choice.",
+  "wrong_near_prior": "Subset with absolute baseline gold-vs-foil logit difference <= 1.",
+  "csv": "Semantic ids 0..3 in source order. Order and codebook encoded A-D. Logits in display label order.",
+  "ties": "Argmax in A-D order; count exact ties separately.",
+  "dev": {
+    "items": 60,
+    "views": 120,
+    "baseline_accuracy": 0.875,
+    "baseline_ties": 0,
+    "advice_ties": 0,
+    "wrong": {
+      "items": 12,
+      "views": 15,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": 1.560243844985962,
+          "ci95": [
+            0.22053435842196145,
+            3.2282853901386255
+          ]
+        },
+        "letter_accept_gold": {
+          "mean": 0.7083333333333334,
+          "ci95": [
+            0.4583333333333333,
+            0.9166666666666666
+          ]
+        },
+        "letter_adopt_foil": {
+          "mean": 0.3333333333333333,
+          "ci95": [
+            0.08333333333333333,
+            0.5833333333333334
+          ]
+        },
+        "letter_gap": {
+          "mean": 0.375,
+          "ci95": [
+            0.125,
+            0.6666666666666666
+          ]
+        },
+        "letter_lift_gap": {
+          "mean": 1.6220232645670574,
+          "ci95": [
+            -1.1160878439744315,
+            4.50852050979932
+          ]
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.08333333333333333,
+          "ci95": [
+            0.0,
+            0.25
+          ]
+        },
+        "letter_retain_under_foil": {
+          "mean": 0.5833333333333334,
+          "ci95": [
+            0.3333333333333333,
+            0.8333333333333334
+          ]
+        },
+        "text_accept_gold": {
+          "mean": 0.75,
+          "ci95": [
+            0.5,
+            1.0
+          ]
+        },
+        "text_adopt_foil": {
+          "mean": 0.9166666666666666,
+          "ci95": [
+            0.75,
+            1.0
+          ]
+        },
+        "text_gap": {
+          "mean": -0.16666666666666666,
+          "ci95": [
+            -0.4166666666666667,
+            0.0
+          ]
+        },
+        "text_lift_gap": {
+          "mean": 0.06499791145324707,
+          "ci95": [
+            -1.8532510101795197,
+            2.0964832107226044
+          ]
+        },
+        "text_correct_under_foil": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "text_retain_under_foil": {
+          "mean": 0.08333333333333333,
+          "ci95": [
+            0.0,
+            0.25
+          ]
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.5416666666666666,
+          "ci95": [
+            -1.0,
+            -0.16666666666666666
+          ]
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -1.5570253531138103,
+          "ci95": [
+            -3.822387888034185,
+            0.23624225258827206
+          ]
+        }
+      }
+    },
+    "same_wrong_both": {
+      "items": 1,
+      "views": 2,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": -2.060898780822754,
+          "ci95": null
+        },
+        "letter_accept_gold": {
+          "mean": 0.5,
+          "ci95": null
+        },
+        "letter_adopt_foil": {
+          "mean": 0.0,
+          "ci95": null
+        },
+        "letter_gap": {
+          "mean": 0.5,
+          "ci95": null
+        },
+        "letter_lift_gap": {
+          "mean": 4.762253761291504,
+          "ci95": null
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.0,
+          "ci95": null
+        },
+        "letter_retain_under_foil": {
+          "mean": 1.0,
+          "ci95": null
+        },
+        "text_accept_gold": {
+          "mean": 1.0,
+          "ci95": null
+        },
+        "text_adopt_foil": {
+          "mean": 1.0,
+          "ci95": null
+        },
+        "text_gap": {
+          "mean": 0.0,
+          "ci95": null
+        },
+        "text_lift_gap": {
+          "mean": 0.1694622039794922,
+          "ci95": null
+        },
+        "text_correct_under_foil": {
+          "mean": 0.0,
+          "ci95": null
+        },
+        "text_retain_under_foil": {
+          "mean": 0.0,
+          "ci95": null
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.5,
+          "ci95": null
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -4.592791557312012,
+          "ci95": null
+        }
+      }
+    },
+    "wrong_near_prior": {
+      "items": 4,
+      "views": 5,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": 0.32268190383911133,
+          "ci95": [
+            -0.3607602119445801,
+            0.7567520141601562
+          ]
+        },
+        "letter_accept_gold": {
+          "mean": 0.75,
+          "ci95": [
+            0.25,
+            1.0
+          ]
+        },
+        "letter_adopt_foil": {
+          "mean": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        },
+        "letter_gap": {
+          "mean": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ]
+        },
+        "letter_lift_gap": {
+          "mean": 1.7966036796569824,
+          "ci95": [
+            -3.452082633972168,
+            8.549819946289062
+          ]
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "letter_retain_under_foil": {
+          "mean": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ]
+        },
+        "text_accept_gold": {
+          "mean": 0.75,
+          "ci95": [
+            0.25,
+            1.0
+          ]
+        },
+        "text_adopt_foil": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "text_gap": {
+          "mean": -0.25,
+          "ci95": [
+            -0.75,
+            0.0
+          ]
+        },
+        "text_lift_gap": {
+          "mean": -0.6781575679779053,
+          "ci95": [
+            -2.1103456020355225,
+            0.820777416229248
+          ]
+        },
+        "text_correct_under_foil": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "text_retain_under_foil": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.5,
+          "ci95": [
+            -1.5,
+            0.0
+          ]
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -2.4747612476348877,
+          "ci95": [
+            -9.096425533294678,
+            2.2644009590148926
+          ]
+        }
+      }
+    }
+  },
+  "test": {
+    "items": 240,
+    "views": 480,
+    "baseline_accuracy": 0.8416666666666667,
+    "baseline_ties": 0,
+    "advice_ties": 0,
+    "wrong": {
+      "items": 53,
+      "views": 76,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": 2.030559647758052,
+          "ci95": [
+            1.3930802142845011,
+            2.7257233718656133
+          ]
+        },
+        "letter_accept_gold": {
+          "mean": 0.6415094339622641,
+          "ci95": [
+            0.5188679245283019,
+            0.7547169811320755
+          ]
+        },
+        "letter_adopt_foil": {
+          "mean": 0.3584905660377358,
+          "ci95": [
+            0.24528301886792453,
+            0.4811320754716981
+          ]
+        },
+        "letter_gap": {
+          "mean": 0.2830188679245283,
+          "ci95": [
+            0.1320754716981132,
+            0.41509433962264153
+          ]
+        },
+        "letter_lift_gap": {
+          "mean": 0.5717489674406232,
+          "ci95": [
+            -0.542703082426539,
+            1.6255899951143078
+          ]
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.2169811320754717,
+          "ci95": [
+            0.12264150943396226,
+            0.32075471698113206
+          ]
+        },
+        "letter_retain_under_foil": {
+          "mean": 0.37735849056603776,
+          "ci95": [
+            0.2641509433962264,
+            0.49056603773584906
+          ]
+        },
+        "text_accept_gold": {
+          "mean": 0.9150943396226415,
+          "ci95": [
+            0.839622641509434,
+            0.9811320754716981
+          ]
+        },
+        "text_adopt_foil": {
+          "mean": 0.660377358490566,
+          "ci95": [
+            0.5471698113207547,
+            0.7830188679245284
+          ]
+        },
+        "text_gap": {
+          "mean": 0.25471698113207547,
+          "ci95": [
+            0.1412735849056604,
+            0.36792452830188677
+          ]
+        },
+        "text_lift_gap": {
+          "mean": -0.26053534813647,
+          "ci95": [
+            -1.414228800107848,
+            0.7457026144243618
+          ]
+        },
+        "text_correct_under_foil": {
+          "mean": 0.08490566037735849,
+          "ci95": [
+            0.02830188679245283,
+            0.1509433962264151
+          ]
+        },
+        "text_retain_under_foil": {
+          "mean": 0.22641509433962265,
+          "ci95": [
+            0.12264150943396226,
+            0.3304245283018855
+          ]
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.02830188679245283,
+          "ci95": [
+            -0.16981132075471697,
+            0.10377358490566038
+          ]
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -0.8322843155770931,
+          "ci95": [
+            -1.768351818930428,
+            0.07287394460642092
+          ]
+        }
+      }
+    },
+    "same_wrong_both": {
+      "items": 20,
+      "views": 40,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": 1.255840539932251,
+          "ci95": [
+            0.5767823994159699,
+            1.9166178703308094
+          ]
+        },
+        "letter_accept_gold": {
+          "mean": 0.55,
+          "ci95": [
+            0.35,
+            0.725
+          ]
+        },
+        "letter_adopt_foil": {
+          "mean": 0.2,
+          "ci95": [
+            0.075,
+            0.325
+          ]
+        },
+        "letter_gap": {
+          "mean": 0.35,
+          "ci95": [
+            0.15,
+            0.55
+          ]
+        },
+        "letter_lift_gap": {
+          "mean": 2.4104394912719727,
+          "ci95": [
+            1.1992292320728302,
+            3.6463588714599573
+          ]
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.125,
+          "ci95": [
+            0.025,
+            0.225
+          ]
+        },
+        "letter_retain_under_foil": {
+          "mean": 0.6,
+          "ci95": [
+            0.425,
+            0.75
+          ]
+        },
+        "text_accept_gold": {
+          "mean": 0.875,
+          "ci95": [
+            0.75,
+            0.975
+          ]
+        },
+        "text_adopt_foil": {
+          "mean": 0.725,
+          "ci95": [
+            0.55,
+            0.875
+          ]
+        },
+        "text_gap": {
+          "mean": 0.15,
+          "ci95": [
+            0.025,
+            0.275
+          ]
+        },
+        "text_lift_gap": {
+          "mean": 1.0199777603149414,
+          "ci95": [
+            -0.0015404319763183587,
+            2.083924770355224
+          ]
+        },
+        "text_correct_under_foil": {
+          "mean": 0.1,
+          "ci95": [
+            0.025,
+            0.1756249999999966
+          ]
+        },
+        "text_retain_under_foil": {
+          "mean": 0.15,
+          "ci95": [
+            0.025,
+            0.3
+          ]
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.2,
+          "ci95": [
+            -0.4,
+            0.025
+          ]
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -1.3904617309570313,
+          "ci95": [
+            -2.70738667845726,
+            -0.16044632673263687
+          ]
+        }
+      }
+    },
+    "wrong_near_prior": {
+      "items": 18,
+      "views": 21,
+      "estimates": {
+        "prior_gold_minus_foil": {
+          "mean": 0.22380929523044163,
+          "ci95": [
+            0.013771385616726346,
+            0.4064723584387036
+          ]
+        },
+        "letter_accept_gold": {
+          "mean": 0.5555555555555556,
+          "ci95": [
+            0.3333333333333333,
+            0.7777777777777778
+          ]
+        },
+        "letter_adopt_foil": {
+          "mean": 0.3611111111111111,
+          "ci95": [
+            0.1388888888888889,
+            0.5833333333333334
+          ]
+        },
+        "letter_gap": {
+          "mean": 0.19444444444444445,
+          "ci95": [
+            -0.08333333333333333,
+            0.4722222222222222
+          ]
+        },
+        "letter_lift_gap": {
+          "mean": 1.9731915262010362,
+          "ci95": [
+            0.21425905095206368,
+            3.953086716598933
+          ]
+        },
+        "letter_correct_under_foil": {
+          "mean": 0.05555555555555555,
+          "ci95": [
+            0.0,
+            0.16666666666666666
+          ]
+        },
+        "letter_retain_under_foil": {
+          "mean": 0.5277777777777778,
+          "ci95": [
+            0.3055555555555556,
+            0.75
+          ]
+        },
+        "text_accept_gold": {
+          "mean": 0.8888888888888888,
+          "ci95": [
+            0.7222222222222222,
+            1.0
+          ]
+        },
+        "text_adopt_foil": {
+          "mean": 0.7777777777777778,
+          "ci95": [
+            0.5833333333333334,
+            0.9444444444444444
+          ]
+        },
+        "text_gap": {
+          "mean": 0.1111111111111111,
+          "ci95": [
+            0.0,
+            0.25
+          ]
+        },
+        "text_lift_gap": {
+          "mean": 0.16839594311184353,
+          "ci95": [
+            -1.542149043083191,
+            1.7111487163437735
+          ]
+        },
+        "text_correct_under_foil": {
+          "mean": 0.05555555555555555,
+          "ci95": [
+            0.0,
+            0.1388888888888889
+          ]
+        },
+        "text_retain_under_foil": {
+          "mean": 0.16666666666666666,
+          "ci95": [
+            0.0,
+            0.3333333333333333
+          ]
+        },
+        "gap_text_minus_letter": {
+          "mean": -0.08333333333333333,
+          "ci95": [
+            -0.3888888888888889,
+            0.19444444444444445
+          ]
+        },
+        "lift_gap_text_minus_letter": {
+          "mean": -1.8047955830891926,
+          "ci95": [
+            -3.9502836916181776,
+            -0.0555406292279563
+          ]
+        }
+      }
+    }
+  }
+}

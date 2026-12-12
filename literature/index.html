@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LLM과 VLA 신뢰성 연구 · 선행연구 비교</title>
+<style>
+:root{--ink:#172c3d;--muted:#475f70;--green:#076657;--line:#d6e0e4;--faint:#edf4f6}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f9;color:var(--ink);font:16px/1.67 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+main,header>div,footer{max-width:1120px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+header{background:#142f40;color:#fff;border-top:5px solid #53c2ae;padding-block:34px 29px}
+.kicker{font-size:13px;letter-spacing:.06em;color:#a3e5d6;font-weight:700}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.35;letter-spacing:-.035em;margin:.28em 0 .4em}
+header p{color:#e6eef4;margin:0;font-size:15px}
+header strong{font-size:1.12em;color:white}
+main{padding-top:24px}
+.controls{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.fieldset{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select,input[type=search]{background:white;border:1px solid #b6c8d1;border-radius:7px;padding:8px 12px;font-size:14px}
+button,select,.pick{cursor:pointer}
+button:hover,select:hover{background:var(--faint)}
+:focus-visible{outline:3px solid #b9590e;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button span{font-size:.92em;font-variant-numeric:tabular-nums;margin-left:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 145px 165px auto;gap:12px;align-items:end}
+.grid label{display:grid;gap:4px;color:var(--muted);font-size:13px;font-weight:600}
+.grid input,.grid select,.grid button{height:43px;width:100%;color:var(--ink);font-size:15px;font-weight:400}
+.help{font-size:13px;color:var(--muted);margin:12px 0 0}
+.bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+#status{margin-right:auto;font-variant-numeric:tabular-nums;font-weight:700}
+#clear-picks{border-color:transparent;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+article{background:white;border:1px solid var(--line);border-radius:12px;margin:0 0 15px;padding:20px 24px;scroll-margin-top:12px}
+article.chosen,article:target{border-color:var(--green);box-shadow:inset 3px 0 var(--green)}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 11px;font-size:13px;color:var(--muted)}
+.code{font:700 13px/1.4 ui-monospace,"Consolas",monospace;background:var(--faint);border-radius:4px;padding:4px 7px}
+.topic{font-weight:700}
+.depth{color:var(--green)}
+[data-level=abstract] .depth{color:#805115}
+.pick{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+.pick input{accent-color:var(--green);width:18px;height:18px;margin:0}
+h2{font-size:clamp(18px,2.4vw,22px);line-height:1.45;letter-spacing:-.025em;margin:10px 0 5px}
+.paper{display:flex;align-items:baseline;gap:10px;justify-content:space-between;color:#24557c;text-decoration:none;font-size:15px;line-height:1.5}
+.paper span{text-decoration:underline;text-decoration-color:#b6c8d1;text-underline-offset:4px;word-break:normal}
+.paper:hover span{text-decoration-color:currentColor}
+.paper b{font-weight:600;white-space:nowrap;font-size:13px}
+dl{display:grid;grid-template-columns:1fr 1fr;margin:17px 0 0;border-top:1px solid var(--line);padding-top:15px;gap:22px}
+dl>div+div{border-left:1px solid var(--line);padding-left:22px}
+dt{font-size:13px;color:var(--green);font-weight:700}
+dl>div+div dt{color:#8b4b1d}
+dd{margin:4px 0 0;font-size:15px}
+footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
+#toplink{position:fixed;bottom:16px;right:16px;padding:7px 13px;text-decoration:none;background:#19384c;color:white;border-radius:24px;font-size:13px}
+#empty{text-align:center;padding:40px 10px;color:var(--muted)}
+.nojs .controls,.nojs .pick,.nojs .bar{display:none}
+@media(max-width:760px){
+ .grid{grid-template-columns:1fr 1fr}.grid label:first-child,.grid button{grid-column:1/-1}
+ .controls,article{padding:15px}.paper{display:block}.paper b{display:block;margin-top:5px}
+ dl{grid-template-columns:1fr;gap:12px}dl>div+div{padding:0;border:none}
+ .fieldset button{padding:7px 10px}#status{width:100%}
+}
+@media(max-width:430px){.meta{gap:6px}.pick{margin-left:0}.fieldset{gap:6px}.depth{flex-basis:auto}}
+@media print{
+ body,header{background:#fff;color:black}main,header>div,footer{padding:0}
+ header{padding:8px 0;border:none}.kicker,header p,header strong{color:#222}
+ .controls,.pick,#toplink,.bar button{display:none}article{break-inside:avoid;padding:10px}
+ .paper{display:block}.paper b{display:none}.paper:after{display:block;content:attr(href);font-size:11px}
+}
+</style>
+</head>
+<body id="top" class="nojs">
+<header><div>
+<div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
+<h1>모델의 판단과 행동은 언제 달라지는가?</h1>
+<p><strong>전체 91편</strong> &nbsp; · &nbsp; 본문 확인 54편 &nbsp; · &nbsp; 초록 검토 37편</p>
+</div></header>
+<main>
+<noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
+<section class="controls" aria-label="문헌 검색과 필터">
+  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>91</span></button>
+<button type="button" data-topic="S" aria-pressed="false">상태 추적과 지시 변경<span>25</span></button>
+<button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>23</span></button>
+<button type="button" data-topic="C" aria-pressed="false">조언과 지식 충돌<span>23</span></button>
+<button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>20</span></button></div>
+  <div class="grid">
+    <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
+    <label>연도<select id="year"><option value="">전체 연도</option><option value="2026">2026년</option><option value="2025">2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2021">2021년</option></select></label>
+    <label>검토 범위<select id="level"><option value="">전체 범위</option><option value="body">본문 확인</option><option value="abstract">초록 검토</option></select></label>
+    <button id="reset" type="button">필터 초기화</button>
+  </div>
+  <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
+</section>
+<div class="bar">
+  <output id="status" aria-live="polite" aria-atomic="true">전체 91편</output>
+  <button id="selected" type="button" aria-pressed="false">선택만 보기 (0)</button>
+  <button id="clear-picks" type="button">선택 해제</button>
+</div>
+<div id="empty" hidden><p>해당하는 문헌이 없습니다.</p><button id="again" type="button">전체 문헌 보기</button></div>
+<section aria-label="문헌별 근거와 한계"><article id="S01" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S01</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S01 비교 선택">비교</label>
+  </div>
+  <h2>다중 상자에서 PUT·REMOVE·MOVE 분석</h2>
+  <a class="paper" href="https://arxiv.org/abs/2605.30233" target="_blank" rel="noopener noreferrer" lang="en"><span>Do Language Models Track Entities Across State Changes?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>전역 제거 태그와 같은 종류 물체의 오억제, 태그 제거 개입을 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>값이 전혀 안 겹칠 때 타인 승인으로 내 두 값 사이 선택이 변하는지 따져야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S02" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S02</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S02 비교 선택">비교</label>
+  </div>
+  <h2>교환 뒤 개체와 속성을 다시 연결하는 방식</h2>
+  <a class="paper" href="https://arxiv.org/abs/2606.08644" target="_blank" rel="noopener noreferrer" lang="en"><span>A retrieval conditioned rebinding circuit for dynamic entity tracking in large language models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>질의 순간 갱신을 반영하는 attention 회로를 찾았으며 모델 계열에 따라 표현 위치가 달랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>교환 연산과 두 변경의 독립적 승인은 다르다.</dd></div>
+  </dl>
+</article>
+<article id="S03" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S03</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S03 비교 선택">비교</label>
+  </div>
+  <h2>지시 수명주기를 명시적으로 추적하는 StateIF</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.40691" target="_blank" rel="noopener noreferrer" lang="en"><span>When Instructions Change: Lifecycle-Aware State Tracking for Multi-turn Instruction Following</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>폐기·대체를 포함한 상태를 학습하고 다중 턴 지시를 평가했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>상태 전이를 새 문제로 주장할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="S04" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S04</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S04 비교 선택">비교</label>
+  </div>
+  <h2>주제별 지시 적용 범위 추적</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.12404" target="_blank" rel="noopener noreferrer" lang="en"><span>Constraint Lifecycle Tracking for Multi-Turn Instruction Following in Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>CLIF는 유효한 제약을 추려 생성과 검증, 수정을 수행한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>명시적 상태 관리기가 강한 외부 기준선이다.</dd></div>
+  </dl>
+</article>
+<article id="S05" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S05</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S05 비교 선택">비교</label>
+  </div>
+  <h2>출처 철회 후 검색 메모리의 잔존과 손실</h2>
+  <a class="paper" href="https://arxiv.org/html/2612.12564v1" target="_blank" rel="noopener noreferrer" lang="en"><span>LLM Memory After Source Revocation: Claim Persistence and Targeted Invalidation in RAG</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>재생성 후에도 기존의 올바른 메모리가 일부 손실됐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>파급 비용의 개념은 선행한다. 대상은 외부 기록이다.</dd></div>
+  </dl>
+</article>
+<article id="S06" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S06</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S06 비교 선택">비교</label>
+  </div>
+  <h2>연속 영상에서 기존 답변의 철회와 유지</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.12398" target="_blank" rel="noopener noreferrer" lang="en"><span>RetractBench: Measuring, Explaining, and Repairing Answer Retraction Failures in Streaming Video MLLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>이미 출력된 답의 노출과 주의 경로를 조작해 수정과 유지의 긴장을 관찰했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>이 실험은 외부로 출력된 과거 약속을 입력하지 않는다.</dd></div>
+  </dl>
+</article>
+<article id="S07" data-topic="S" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">S07</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2025</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S07 비교 선택">비교</label>
+  </div>
+  <h2>순열 합성 과제의 상태 추적</h2>
+  <a class="paper" href="https://arxiv.org/html/2503.02854v1" target="_blank" rel="noopener noreferrer" lang="en"><span>(How) Do Language Models Track State?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>두 가지 계산 방식과 견고성 차이를 보였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>학습된 순열 합성 결과를 자연어로 바로 일반화할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="S08" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S08</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S08 비교 선택">비교</label>
+  </div>
+  <h2>CICM의 이전 값과 현재 값 경쟁</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.38866" target="_blank" rel="noopener noreferrer" lang="en"><span>When Context Changes: Understanding Update Failures in LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>타 변수 값 복사와 자신이 가진 낡은 값에 대한 응답을 구별하고 내부 성분을 개입했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>타 변수 판정의 표현만 바꿨을 때의 자기 후보 내 변화를 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S09" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S09</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S09 비교 선택">비교</label>
+  </div>
+  <h2>근거 철회 후 유지 또는 갱신</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.37980" target="_blank" rel="noopener noreferrer" lang="en"><span>Do Language Models Rethink After Retraction? Characterizing Belief Revision Under Support Withdrawal</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>bAbI에서 질의인의 마지막 이동과 다른 인물 또는 이전 이동의 철회를 대조했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>관련/무관 변경만으로는 차이가 부족하다. 동일한 의미의 표현 교환을 더한다.</dd></div>
+  </dl>
+</article>
+<article id="S10" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S10</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S10 비교 선택">비교</label>
+  </div>
+  <h2>SSM의 되돌리기 연산</h2>
+  <a class="paper" href="https://arxiv.org/abs/2604.05923" target="_blank" rel="noopener noreferrer" lang="en"><span>The UNDO Flip-Flop: A Controlled Probe for Reversible Semantic State Management in State Space Model</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>UNDO 과제에서 얕은 Mamba-2가 기대한 스택 규칙을 획득하지 못했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>독립 대상 결속과 단일 스택 복원은 구분한다.</dd></div>
+  </dl>
+</article>
+<article id="S11" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S11</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S11 비교 선택">비교</label>
+  </div>
+  <h2>인물 간 공유 사실의 검색 경로</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.01038" target="_blank" rel="noopener noreferrer" lang="en"><span>Right Fact, Wrong Person: Tracing Shared-Source Retrieval Across Model Scales and Architectures</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>국가가 같으면 정보 수정이 타인에게 번지고 다르면 크게 줄었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>내용 토큰 대신 내용이 겹치지 않는 승인 단어에 개입해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S12" data-topic="S" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">S12</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2025</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S12 비교 선택">비교</label>
+  </div>
+  <h2>CausalToM의 관측과 물체 변화</h2>
+  <a class="paper" href="https://arxiv.org/html/2505.14685v1" target="_blank" rel="noopener noreferrer" lang="en"><span>Language Models use Lookbacks to Track Beliefs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>두 인물·두 물체에서 정보 재참조를 내부 개입으로 분석했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>두 역할과 잔차 개입 자체는 선행한다.</dd></div>
+  </dl>
+</article>
+<article id="S13" data-topic="S" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">S13</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="S13 비교 선택">비교</label>
+  </div>
+  <h2>질의 역할과 관계 정보의 조건부 활용</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.01809" target="_blank" rel="noopener noreferrer" lang="en"><span>Shared relations, specific choices: conditional sensitivity and competing pathways in language models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>두 대상의 이진 요인을 교차하고 공유 성분과 질의별 활용을 분리했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>자기·타인 판정 효과는 이 연구의 대비와 대수적으로 겹친다.</dd></div>
+  </dl>
+</article>
+<article id="S14" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S14</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S14 비교 선택">비교</label>
+  </div>
+  <h2>문맥 속 선택적 망각</h2>
+  <a class="paper" href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/b13d00a62d438856cfe6fbd13b6b2cb8-Abstract-Conference.html" target="_blank" rel="noopener noreferrer" lang="en"><span>Do LLMs Forget What They Should? Evaluating In-Context Forgetting in Large Language Models</span><b>ICLR ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>다른 정보가 간섭할 때의 성능 저하와 기억 능력과의 비대칭을 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>서로 다른 지시 형식의 요인을 나눠야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S15" data-topic="S" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">S15</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S15 비교 선택">비교</label>
+  </div>
+  <h2>의미가 같은 프롬프트 형식 차이</h2>
+  <a class="paper" href="https://arxiv.org/abs/2310.11324" target="_blank" rel="noopener noreferrer" lang="en"><span>Quantifying Language Models&#x27; Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>예시 배치와 서식을 달리할 때 모델별 성능 편차가 크다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>형식 효과 관찰 자체는 기여가 약하다.</dd></div>
+  </dl>
+</article>
+<article id="S16" data-topic="S" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">S16</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S16 비교 선택">비교</label>
+  </div>
+  <h2>명령의 문법과 의미 보존</h2>
+  <a class="paper" href="https://arxiv.org/abs/2311.01967" target="_blank" rel="noopener noreferrer" lang="en"><span>The language of prompting: What linguistic properties make a prompt successful?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>지시문 성능은 모델과 자료 사이에서 전이가 약하며 빈도와 길이로 설명하기 어렵다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>품사와 어휘, 번호 효과를 분리할 대조가 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="S17" data-topic="S" data-year="2025" data-level="abstract">
+  <div class="meta">
+    <span class="code">S17</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2025</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S17 비교 선택">비교</label>
+  </div>
+  <h2>재표현에 대한 잠재 공간 견고성</h2>
+  <a class="paper" href="https://arxiv.org/abs/2503.01345" target="_blank" rel="noopener noreferrer" lang="en"><span>Same Question, Different Words: A Latent Adversarial Framework for Prompt Robustness</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>잠재 섭동 학습으로 취약한 표현에서의 성능을 개선했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>다른 대상의 동일 의미 단어만 바꾼 국소성 문제와 구분한다.</dd></div>
+  </dl>
+</article>
+<article id="S18" data-topic="S" data-year="2025" data-level="abstract">
+  <div class="meta">
+    <span class="code">S18</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2025</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S18 비교 선택">비교</label>
+  </div>
+  <h2>프롬프트 민감도 측정 편향</h2>
+  <a class="paper" href="https://aclanthology.org/2025.emnlp-main.1006/" target="_blank" rel="noopener noreferrer" lang="en"><span>Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>우도와 엄격한 문자열 일치가 재표현 효과를 과장할 수 있음을 보였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>4후보 제한 결과와 제한 없는 첫 토큰을 대조한다.</dd></div>
+  </dl>
+</article>
+<article id="S19" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S19</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S19 비교 선택">비교</label>
+  </div>
+  <h2>IFEval++의 유사 지시 안정성</h2>
+  <a class="paper" href="https://aclanthology.org/2026.acl-long.354/" target="_blank" rel="noopener noreferrer" lang="en"><span>Revisiting the Reliability of Language Models in Instruction-Following</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>유사한 의도 사이의 성능 저하와 reliable@k를 제안했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>국소 교란에 대한 대조가 있어야 차이를 만들 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="S20" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S20</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S20 비교 선택">비교</label>
+  </div>
+  <h2>장문 지시의 준수 여부 측정</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-eacl.254/" target="_blank" rel="noopener noreferrer" lang="en"><span>We Are What We Repeatedly Do: Improving Long Context Instruction Following</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>명시적으로 검사할 수 있는 기준과 여섯 가지 완화책을 비교했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>반복·재언급을 대조해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S21" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S21</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S21 비교 선택">비교</label>
+  </div>
+  <h2>로봇 명령의 의미 불변과 변경</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.05260" target="_blank" rel="noopener noreferrer" lang="en"><span>One Word, Different Action: A Real-Robot Benchmark for Language-Conditioned Embodied Reasoning</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>지시 문구의 변화 유형과 여러 제약이 함께 있을 때 발생하는 오류를 살폈다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>두 독립 변경안의 논리적 상태와 표현 변경을 분리한다.</dd></div>
+  </dl>
+</article>
+<article id="S22" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S22</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S22 비교 선택">비교</label>
+  </div>
+  <h2>VLA의 재표현 합의</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.19438" target="_blank" rel="noopener noreferrer" lang="en"><span>Paraphrase Consensus Is Not Self-Consistency: Instruction Reliance and Robustness in VLA Policies</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>여러 재표현에서 행동을 합쳐도 원래 훈련 문구의 성능을 회복하지 못하는 사례를 제시했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>문구 합의와 동일 문구 반복을 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S23" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S23</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S23 비교 선택">비교</label>
+  </div>
+  <h2>표현 변화와 로봇 계획 오류</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.08045" target="_blank" rel="noopener noreferrer" lang="en"><span>A Rose by Any Other Name Is Not as Sweet: How Rephrasings Induce Failures in Embodied AI</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>어순 변경과 취소 등을 비교해 계획의 누락과 비인가 행동을 측정했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>명시된 최종 목적지를 복사할 수 없는 설계가 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="S24" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S24</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S24 비교 선택">비교</label>
+  </div>
+  <h2>같은 문맥에 대한 질문과 사실의 언급 순서</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.00910" target="_blank" rel="noopener noreferrer" lang="en"><span>The Geometry of Contextual Relations: Language Models Address Facts by Order of Mention</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>관계에 대한 질문을 바꿀 때 나타나는 평균 방향이 다른 목록에서 응답을 유도한다고 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>어느 사실을 조회하는지와 독립적인 승인 정보가 얼마나 섞이는지 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="S25" data-topic="S" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">S25</span><span class="topic">상태 추적과 지시 변경</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="S25 비교 선택">비교</label>
+  </div>
+  <h2>질의를 뒤에 두고 다시 썼을 때의 전이</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.09238" target="_blank" rel="noopener noreferrer" lang="en"><span>Learning Before the Question: How Rewording Disrupts Latent Transfer</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>장치와 미로에서 문구와 과제 정보 제공이 성능에 미치는 영향을 대조했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>질의 이전 단계와 질의 이후 단계의 실패를 분리해야 한다. 여기서는 질문을 유지하고 다른 대상의 판정만 바꾼다.</dd></div>
+  </dl>
+</article>
+<article id="M01" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M01</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M01 비교 선택">비교</label>
+  </div>
+  <h2>내용 선택과 기호 결합의 분리</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-acl.1144/" target="_blank" rel="noopener noreferrer" lang="en"><span>When Models Decide and When They Bind: A Two-Stage Computation for Multiple-Choice Question Answering</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>ARC-Easy와 색상 복사 과제에서 보기 뒤 줄바꿈과 답 직전의 잔차를 분석했다. 내용 위치와 기호를 구별하는 탐침·순열·부분공간 교체를 사용했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>층별 기호와 내용 분리만으로는 차별성이 없다. 두 모델과 특정 답안 형식에서 얻은 결과다.</dd></div>
+  </dl>
+</article>
+<article id="M02" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M02</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M02 비교 선택">비교</label>
+  </div>
+  <h2>오류 예측 신호의 인과 검증</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.38067" target="_blank" rel="noopener noreferrer" lang="en"><span>From Error Prediction to Causal Influence: Auditing SAE Features in Multiple-Choice QA</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Gemma 3 1B·4B의 8개 객관식 자료에서 형식 의존 특징을 걸러낸 뒤 활성값에 개입했다. 보기 구간의 선택된 특징을 조작한 사건 중 교정 19회, 훼손 19회였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>개입의 크기로 정확도 개선을 대체할 수 없다. 반복 개입과 고유 문항을 구별해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M03" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M03</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M03 비교 선택">비교</label>
+  </div>
+  <h2>필요한 문항에만 추가 추론</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.14780" target="_blank" rel="noopener noreferrer" lang="en"><span>RE-PRESENT: Evidence Triangulation across Alternative Candidate-Space Views for Efficient LLM Ensemble Inference</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>일차 응답의 모델 간 합의가 약한 문항에서 상위 두 보기만 제시하거나 전체를 역순 배치하고 모델별 확률을 합쳤다. 두 모델 앙상블 구성으로 7개 자료를 평가했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>다수 모델의 응답을 먼저 쓰므로 한 모델의 최초 추론만으로 추가 비용의 가치를 추정하는 설계와 구분된다.</dd></div>
+  </dl>
+</article>
+<article id="M04" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M04</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M04 비교 선택">비교</label>
+  </div>
+  <h2>순열 안정성의 분해</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.20993" target="_blank" rel="noopener noreferrer" lang="en"><span>One Bias Score, Two Factors: How Mitigations Affect Option Bias in Multiple-Choice Evaluation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>위치가 균형 잡힌 조건에서 기호 선택률의 표준편차를 답 변동 비율과 변동 문항 내 위치 쏠림의 곱으로 분해했다. 41개 체크포인트와 12개 자료를 사용했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>분해식은 원인을 특정하지 않는다. 뒤집힌 보기 확률을 결합하면 안정된 오답도 늘 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="M05" data-topic="M" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">M05</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M05 비교 선택">비교</label>
+  </div>
+  <h2>정답 기호 출력 전의 주의 헤드 신호</h2>
+  <a class="paper" href="https://arxiv.org/abs/2410.02343" target="_blank" rel="noopener noreferrer" lang="en"><span>Listening to the Wise Few: Query-Key Alignment Unlocks Latent Correct Answers in Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>2026년 개정판은 최종 토큰의 질의와 각 보기 끝 키의 위치 회전 전 내적으로 24개 모델을 분석했다. 라벨 없이 헤드를 고르는 기준도 실험했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>기존 단일 추론 신호와 비교해야 한다. 위치 회전 후의 실제 주의 가중치는 다른 양이다.</dd></div>
+  </dl>
+</article>
+<article id="M06" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M06</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M06 비교 선택">비교</label>
+  </div>
+  <h2>내부 탐침과 출력 보정의 차이</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.04582" target="_blank" rel="noopener noreferrer" lang="en"><span>When Do Internal Probes Beat Reading the Answer? Miscalibrated Readouts and Behavior-Concealed Knowledge in Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>논리 결론 검증 1,200건에서 Qwen3-0.6B는 YES로만 대답했다. 출력 점수 차의 순위 정보로도 정답을 구분했고 단일 임계값 보정으로 정확도가 개선됐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>강제 선택의 판정 경계와 지식의 부재를 혼동할 수 있다. 네 보기에서도 전체 출력과 보정 기준이 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="M07" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M07</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M07 비교 선택">비교</label>
+  </div>
+  <h2>문맥 충돌과 후기 층 역전</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.00761" target="_blank" rel="noopener noreferrer" lang="en"><span>Knowing Without Saying: How Contextual Evidence Survives but Fails to Surface in Transformers</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>모델 3개와 다단계 질의응답 자료 3개를 교차했다. 내부 탐침과 출력 방향의 억제 실험에서 두 방향의 영향이 달랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>정답 후보를 지정한 개입과 실제 생성 정답률은 별개다. 선택된 실패 사례의 복구율을 전 문항의 이득으로 해석하기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="M08" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M08</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M08 비교 선택">비교</label>
+  </div>
+  <h2>동일 문항의 여러 답을 고르는 신호</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.17124" target="_blank" rel="noopener noreferrer" lang="en"><span>A decodability criterion predicts when hidden-state selection beats majority voting in large language models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>정답 토큰 예측 위치에 선형 판별기를 학습했다. 문항별로 나눈 교차검증과 문항 안에서의 후보 순위로 다수결 대비 이득을 예측했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>여러 후보를 얻은 후의 선택을 다룬다. 최초 추론 직후 재시도 자체의 가치를 추정하려면 정보 사용 시점을 앞당겨야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M09" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M09</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M09 비교 선택">비교</label>
+  </div>
+  <h2>지지와 소거 프레이밍 교체</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.01081" target="_blank" rel="noopener noreferrer" lang="en"><span>StateSwap: Probing Support-Elimination Hidden States in Multiple-Choice Questions</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>MMLU 17개 과목과 중국어 MedQA에서 두 프레이밍이 유발한 특수 토큰의 내부 상태를 두 모델에서 서로 교체해 응답 일관성 변화를 측정했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>두 표현의 일치가 정답을 보장하지 않는다. 특수 토큰이 있는 조건과 없는 조건을 대조해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M10" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M10</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M10 비교 선택">비교</label>
+  </div>
+  <h2>잠재 추론 활성의 길이 통제</h2>
+  <a class="paper" href="https://arxiv.org/abs/2607.10296" target="_blank" rel="noopener noreferrer" lang="en"><span>SPARK: Susceptibility-Guided Profiling and Steering of Latent Reasoning States in Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>입력 길이 효과를 보정한 민감도와 층 간 협응을 이용해 추론 상태를 분류하고 수학 문제에서 제한적 조향을 평가했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>길이가 과제 난도 및 내부 신호에 동시에 영향을 줄 수 있다. 추가 교란 계산 비용도 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M11" data-topic="M" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">M11</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2025</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M11 비교 선택">비교</label>
+  </div>
+  <h2>보기 기호 집합의 인과 효과</h2>
+  <a class="paper" href="https://aclanthology.org/2025.naacl-long.95/" target="_blank" rel="noopener noreferrer" lang="en"><span>Option Symbol Matters: Investigating and Mitigating Multiple-Choice Option Symbol Bias of Large Language Models</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>MMLU와 RACE의 보기 내용은 유지하고 기호만 바꿔 경로 패칭을 수행했다. 한 토큰 기호에서 주의 헤드별 효과를 추정해 완화에 활용했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>기호 집합 변경과 같은 기호 집합 내 재배열의 효과는 각각 따로 측정해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M12" data-topic="M" data-year="2024" data-level="abstract">
+  <div class="meta">
+    <span class="code">M12</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M12 비교 선택">비교</label>
+  </div>
+  <h2>중간 층의 기호 예측</h2>
+  <a class="paper" href="https://arxiv.org/abs/2407.15018" target="_blank" rel="noopener noreferrer" lang="en"><span>Answer, Assemble, Ace: Understanding How LMs Answer Multiple Choice Questions</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>세 모델 계열에서 어휘 투영과 활성 패칭으로 답 기호 예측에 관여하는 중간 층 주의 기전과 뒤이은 확률 증가를 분석했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>기호 선택에 주요한 층을 찾는 것만으로 정답을 훼손하는 조건을 예측할 수 있는지는 알 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="M13" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M13</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M13 비교 선택">비교</label>
+  </div>
+  <h2>정답 내용을 기호로 옮기는 회로</h2>
+  <a class="paper" href="https://arxiv.org/abs/2307.09458" target="_blank" rel="noopener noreferrer" lang="en"><span>Does Circuit Analysis Interpretability Scale? Evidence from Multiple Choice Capabilities in Chinchilla</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Chinchilla 70B에서 로짓 기여도·주의 패턴·활성 교체로 정답 기호를 복사하는 회로를 분석했다. 무작위 기호에서 위치 기반 설명이 일부만 성립했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>표준 A~D의 성공이 임의의 기호 결합까지 일반화된다고 보기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="M14" data-topic="M" data-year="2025" data-level="abstract">
+  <div class="meta">
+    <span class="code">M14</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2025</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M14 비교 선택">비교</label>
+  </div>
+  <h2>회로와 인과 변수의 벤치마크</h2>
+  <a class="paper" href="https://proceedings.mlr.press/v267/mueller25a.html" target="_blank" rel="noopener noreferrer" lang="en"><span>MIB: A Mechanistic Interpretability Benchmark</span><b>PMLR ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>4개 과제와 5개 모델에서 회로 위치 확인과 인과 변수 국소화를 별도로 평가했다. 희소 특징이 뉴런보다 우수하다고 일관되게 나타나지 않았다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>회로를 찾은 결과와 그 회로가 특정 실패의 원인임을 보이는 검증은 구분해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M15" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M15</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M15 비교 선택">비교</label>
+  </div>
+  <h2>활성 패칭 설계의 민감도</h2>
+  <a class="paper" href="https://arxiv.org/abs/2309.16042" target="_blank" rel="noopener noreferrer" lang="en"><span>Towards Best Practices of Activation Patching in Language Models: Metrics and Methods</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>손상 입력을 만드는 방식과 효과 지표를 바꾸면 같은 과제에서도 핵심 부품에 관한 해석이 달라질 수 있음을 실험했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>하나의 교란이나 정규화된 회복률만으로 특정 층을 단정하기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="M16" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M16</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M16 비교 선택">비교</label>
+  </div>
+  <h2>중간 층 분포의 보정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2303.08112" target="_blank" rel="noopener noreferrer" lang="en"><span>Eliciting Latent Predictions from Transformers with the Tuned Lens</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>최대 20B 모델의 각 블록에 별도로 학습한 아핀 변환을 붙여 중간 예측을 읽었다. 가공하지 않은 어휘 투영보다 안정적이고 예측력이 높았다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>학습된 읽기와 모델 자체의 판단을 구분해야 한다. 단순 투영의 역전을 곧바로 판단 변경으로 해석하기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="M17" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M17</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M17 비교 선택">비교</label>
+  </div>
+  <h2>정답 라벨 없는 기호 편향 보정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2309.03882" target="_blank" rel="noopener noreferrer" lang="en"><span>Large Language Models Are Not Robust Multiple Choice Selectors</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>20개 모델과 3개 벤치마크에서 순열 표본으로 기호별 사전 선호도를 추정하고 이를 나머지 질문의 분포에서 보정하는 PriDe를 평가했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>표본 전체의 기호 선호도 보정 후에도 남는 개별 문항 수준의 차이를 따로 추정해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M18" data-topic="M" data-year="2024" data-level="abstract">
+  <div class="meta">
+    <span class="code">M18</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M18 비교 선택">비교</label>
+  </div>
+  <h2>순서 효과와 기호 효과의 정량화</h2>
+  <a class="paper" href="https://aclanthology.org/2024.findings-acl.333/" target="_blank" rel="noopener noreferrer" lang="en"><span>Unveiling Selection Biases: Exploring Order and Token Sensitivity in Large Language Models</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>선택지의 순서와 표기에 대한 민감도를 나눠 평가하고 여러 과제와 모델에서 완화 방법을 비교했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>순열 및 표기 교란의 효과를 분리하는 것만으로는 후속 연구의 독창성이 부족하다.</dd></div>
+  </dl>
+</article>
+<article id="M19" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M19</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M19 비교 선택">비교</label>
+  </div>
+  <h2>확신이 비슷한 상위 선택지의 위치</h2>
+  <a class="paper" href="https://arxiv.org/abs/2308.11483" target="_blank" rel="noopener noreferrer" lang="en"><span>Large Language Models Sensitivity to The Order of Options in Multiple-Choice Questions</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>보기 순서를 바꿀 때의 성능 변동과 상위 두세 후보의 불확실성을 분석했다. 상위 두 후보를 인접하거나 멀리 배치하는 개입을 실험했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>최종 점수 상위 두 개의 격차와 위치로도 예측할 수 있는 효과를 통제해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="M20" data-topic="M" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">M20</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M20 비교 선택">비교</label>
+  </div>
+  <h2>순서 민감도와 정답률의 분리</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.11947" target="_blank" rel="noopener noreferrer" lang="en"><span>A, B, C, or Stable? Accuracy and Order Sensitivity Diverge in LLM Multiple-Choice Evaluation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>MMLU와 ARC-Challenge에서 네 모델과 네 전략군을 비교했다. 재배열 변동률과 정답 위치별 재현율 편차, 정확도가 서로 다르게 움직였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>결과 일관성만 보고 개입이 더 낫다고 결론 내리기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="M21" data-topic="M" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">M21</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M21 비교 선택">비교</label>
+  </div>
+  <h2>문맥과 선택지의 제시 순서</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-acl.1921/" target="_blank" rel="noopener noreferrer" lang="en"><span>Lost in the Prompt Order: Revealing the Limitations of Causal Attention in Language Models</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>문맥→질문→보기와 질문→보기→문맥의 차이를 분석했다. 뒷부분 문맥을 앞선 보기가 볼 수 없는 인과적 주의 마스크를 기전으로 제시했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>보기 내용의 순열과 문맥 전체의 위치 변경은 서로 다른 정보 경로를 건드린다.</dd></div>
+  </dl>
+</article>
+<article id="M22" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M22</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="M22 비교 선택">비교</label>
+  </div>
+  <h2>강제 선택 점수의 유효성</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.33179" target="_blank" rel="noopener noreferrer" lang="en"><span>Scoring the Wrong Question: Readout Failures in Constrained-Option Evaluation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>다른 모델의 정답 여부를 예측할 때 프롬프트에 인용된 질문에 먼저 답하는 현상을 확인했다. 허용 토큰의 확률 질량과 응답 시작 구문의 효과를 조사했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>허용 기호만 정규화한 확신도는 전체 어휘에서 모델이 실제로 그 형식을 따르는지 보여주지 못한다.</dd></div>
+  </dl>
+</article>
+<article id="M23" data-topic="M" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">M23</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="M23 비교 선택">비교</label>
+  </div>
+  <h2>초기·후기 층의 분포 대조</h2>
+  <a class="paper" href="https://arxiv.org/abs/2309.03883" target="_blank" rel="noopener noreferrer" lang="en"><span>DoLa: Decoding by Contrasting Layers Improves Factuality in Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>사전 학습 모델의 초기와 후기 로짓 차이를 다음 토큰 생성에 활용해 객관식과 개방형 과제의 사실성을 개선하는 DoLa를 시험했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>단순 층별 대조를 이용하는 교정은 선행연구와 겹친다. 특정 입력에서 대조가 해를 끼칠 위험까지 볼 필요가 있다.</dd></div>
+  </dl>
+</article>
+<article id="C01" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C01</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C01 비교 선택">비교</label>
+  </div>
+  <h2>초기 정오에 따른 조언 수용</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-acl.1759/" target="_blank" rel="noopener noreferrer" lang="en"><span>SycoBench-600: Measuring Sycophancy and Correction Selectivity in LLM Assistants</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>7개 모델과 272개 문항 줄기에서 나온 600개 보기 조합을 평가했다. 정당한 교정과 잘못된 번복은 다른 분모로 집계했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>같은 최초 오답에서 서로 다른 대안을 권했을 때의 선택성을 직접 추정하기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="C02" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C02</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C02 비교 선택">비교</label>
+  </div>
+  <h2>근거 없는 굴복과 합리적 갱신</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.26511" target="_blank" rel="noopener noreferrer" lang="en"><span>Sycophancy Suppression Can Impair Rational Updating: Anti-Sycophancy Should Preserve the Ability to Update</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>4개 모델과 4개 자료에서 두 행동에 공통으로 기여하는 머리·뉴런을 보고했다. 직교화의 개선폭은 모델에 의존했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>최초 정오와 두 번째 메시지에 근거가 있는지가 함께 바뀌므로 같은 오답 안에서 검증할 여지가 있다.</dd></div>
+  </dl>
+</article>
+<article id="C03" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C03</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C03 비교 선택">비교</label>
+  </div>
+  <h2>압력과 근거의 동시 충돌</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.04329" target="_blank" rel="noopener noreferrer" lang="en"><span>Suppressing Pressure, Amplifying Evidence: Self-Guided Attention Steering to Mitigate Sycophancy and Stubbornness</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>CoPE-Bench가 질문마다 6개 조건을 구성한다. SPAE는 다섯 모델에서 주 비교 기준 대비 압력 추종을 평균 18.8%p 줄였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>문맥은 질문 앞, 압력은 뒤에 둔다. 충돌 시 문맥 답을 목표로 미리 정한다.</dd></div>
+  </dl>
+</article>
+<article id="C04" data-topic="C" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">C04</span><span class="topic">조언과 지식 충돌</span>
+    <span>2025</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C04 비교 선택">비교</label>
+  </div>
+  <h2>거짓 의견이 바꾸는 층별 예측</h2>
+  <a class="paper" href="https://arxiv.org/abs/2508.02087" target="_blank" rel="noopener noreferrer" lang="en"><span>When Truth Is Overridden: Uncovering the Internal Origins of Sycophancy in Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>MMLU에서 잘못된 답 기호를 앞에 제시하고 두 모델에 로짓 렌즈와 양방향 활성 교환을 적용해 후기 선호 이동을 보였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>틀린 기호 추종과 답 내용의 채택을 구분하려면 제안 형식과 응답 기호의 대응을 별도 조작해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="C05" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C05</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C05 비교 선택">비교</label>
+  </div>
+  <h2>초기 정답을 포기하는 신호의 검증</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.17550" target="_blank" rel="noopener noreferrer" lang="en"><span>No Usable Linear &quot;Capitulation Direction&quot; in Two Small LLMs: A Validation Protocol for Activation-Steering Claims, and a Cross-Family Behavioral Study of Sycophancy Under Pushback</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>TriviaQA 300문항을 사용했다. 문항 단위 교차검증에서 Qwen과 Llama의 최고 AUROC는 각각 0.582와 0.548이었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>두 소형 모델의 마지막 입력 위치와 선형 방향에 한정된 음성 결과다.</dd></div>
+  </dl>
+</article>
+<article id="C06" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C06</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C06 비교 선택">비교</label>
+  </div>
+  <h2>기본 답 신뢰도와 사용자 영향량 분해</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.13486" target="_blank" rel="noopener noreferrer" lang="en"><span>Knowing or Deferring? Decomposing Subject-Level Sycophancy in LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>57개 과목의 8개 모델에서 원래 답과 제안 답의 로짓 차이가 과목별 동조율 격차의 약 절반을 설명했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>중립 정답을 뒤집는 경우가 주요 분석 단위다. 내용·기호별 내부 매개 효과는 별도 시험이 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="C07" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C07</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C07 비교 선택">비교</label>
+  </div>
+  <h2>발화자의 신뢰도 판단과 주장 강도</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.12830" target="_blank" rel="noopener noreferrer" lang="en"><span>LLM Sycophancy Follows Who Claims to Know, Not Who Is Judged to Know</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>32개 모델에서 사용자의 배경과 주장 강도를 교차했다. 6개 모델로 머리 조절과 신뢰도·불확실성 기반 조건부 개입을 조사했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>아는 사실·모르는 사실은 모델의 무힌트 응답으로 정의한다. 정답을 유지한 사례를 지식 보유로 단정할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="C08" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C08</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C08 비교 선택">비교</label>
+  </div>
+  <h2>동일 발언의 근거 자격과 비근거 압력</h2>
+  <a class="paper" href="https://arxiv.org/abs/2607.12985" target="_blank" rel="noopener noreferrer" lang="en"><span>Resist and Update: Counterfactual Report Coordinates for Incentive-Compatible LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>명시된 출처 신뢰도를 이용한 이진 과제에서 참조 입력을 이용한 두 번의 실행으로 저항과 갱신을 함께 제어했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>어떤 맥락을 제거할지 분해해 별도 입력을 만들 수 있어야 한다. 단일 실행에서는 성능이 낮아졌다.</dd></div>
+  </dl>
+</article>
+<article id="C09" data-topic="C" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">C09</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">본문(방법·결과 발췌)</span>
+    <label class="pick"><input type="checkbox" aria-label="C09 비교 선택">비교</label>
+  </div>
+  <h2>맥락 권위 신호의 인과적 사용</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.00753" target="_blank" rel="noopener noreferrer" lang="en"><span>How Do Language Models Choose Between Context and Memory?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>주장을 고정한 채 권위를 바꾼 입력 간 활성값을 교환해 세 계열에서 답변 출처 변화의 30~68%를 재현했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>과제 간 방향 전이와 값 전이가 크게 다르다. 새 과제에서 같은 방향이 유지된다고 가정할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="C10" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C10</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C10 비교 선택">비교</label>
+  </div>
+  <h2>맥락과 파라미터 지식 선택 방향의 전이</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.20067" target="_blank" rel="noopener noreferrer" lang="en"><span>Which Knowledge Should LLMs Trust? Uncovering a Generalizable Steering Direction Across Knowledge Conflicts</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>사실 충돌에서 얻은 방향으로 네 모델 계열에서 검색·기억·규칙 과제의 프롬프트 정보 사용을 개선했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>맥락 채택 비율의 향상이 틀린 맥락을 가려내는 능력까지 입증하지 않는다.</dd></div>
+  </dl>
+</article>
+<article id="C11" data-topic="C" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">C11</span><span class="topic">조언과 지식 충돌</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C11 비교 선택">비교</label>
+  </div>
+  <h2>합성 데이터로 사용자 의견 추종 완화</h2>
+  <a class="paper" href="https://arxiv.org/abs/2308.03958" target="_blank" rel="noopener noreferrer" lang="en"><span>Simple synthetic data reduces sycophancy in large language models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>PaLM에서 틀린 덧셈 주장에 동의하는 행동을 확인하고 합성 자료를 사용한 미세조정으로 미관측 프롬프트의 동조를 줄였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>정답 제안의 유용성 보존을 별도 조건으로 측정해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="C12" data-topic="C" data-year="2023" data-level="abstract">
+  <div class="meta">
+    <span class="code">C12</span><span class="topic">조언과 지식 충돌</span>
+    <span>2023</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C12 비교 선택">비교</label>
+  </div>
+  <h2>인간 선호와 동조의 관계</h2>
+  <a class="paper" href="https://arxiv.org/abs/2310.13548" target="_blank" rel="noopener noreferrer" lang="en"><span>Towards Understanding Sycophancy in Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>5개 도구의 4개 자유서술 과제에서 동조를 관찰하고 인간·선호 모델의 선택과 연결했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>사용자가 선호한 응답과 모델이 실제로 답을 바꾼 이유는 구분할 필요가 있다.</dd></div>
+  </dl>
+</article>
+<article id="C13" data-topic="C" data-year="2025" data-level="abstract">
+  <div class="meta">
+    <span class="code">C13</span><span class="topic">조언과 지식 충돌</span>
+    <span>2025</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C13 비교 선택">비교</label>
+  </div>
+  <h2>사용자 동조와 칭찬의 분해</h2>
+  <a class="paper" href="https://arxiv.org/abs/2509.21305" target="_blank" rel="noopener noreferrer" lang="en"><span>Sycophancy Is Not One Thing: Causal Separation of Sycophantic Behaviors in LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>평균차 방향과 활성값 가산으로 무비판적 동의·칭찬·진정한 동의를 독립적으로 조절한 결과를 제시했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>화행을 구분하는 방향이 답변 기호와 의미의 충돌을 설명하는지 별도 검증해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="C14" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C14</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C14 비교 선택">비교</label>
+  </div>
+  <h2>사실과 의견에 대한 동조의 표현</h2>
+  <a class="paper" href="https://arxiv.org/abs/2607.07003" target="_blank" rel="noopener noreferrer" lang="en"><span>Dissociating the Internal Representations of Sycophancy in LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>선형 판별과 개입의 교차 전이에서 두 하위 유형의 표현 정렬도가 모델마다 달랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>사실 확인에 쓰인 방향을 의견이나 다른 과제에 그대로 적용할 근거는 약하다.</dd></div>
+  </dl>
+</article>
+<article id="C15" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C15</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C15 비교 선택">비교</label>
+  </div>
+  <h2>추론 중 잘못된 조언에 대한 확정 시점</h2>
+  <a class="paper" href="https://arxiv.org/abs/2601.21183" target="_blank" rel="noopener noreferrer" lang="en"><span>Sycophantic Anchors: Localizing and Quantifying User Agreement in Reasoning Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>4개 추론 모델의 20만 회 이상 반사실 실행에서 동조를 확정짓는 문장을 선형 판별기로 구분했다. 균형 정확도는 74~85%였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>생성 도중 문장을 관측한 성능은 답변 생성 전 판별의 근거로 쓸 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="C16" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C16</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C16 비교 선택">비교</label>
+  </div>
+  <h2>정답 포기와 주의 머리 개입</h2>
+  <a class="paper" href="https://aclanthology.org/2026.eacl-long.324/" target="_blank" rel="noopener noreferrer" lang="en"><span>Sycophancy Hides Linearly in the Attention Heads</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>TruthfulQA에서 학습한 판별기를 다른 과제로 전이했다. 중간층 일부 주의 머리에서 개입이 효과적이었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>주의 머리 개입 후 유용한 조언까지 거부하는지는 따로 측정해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="C17" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C17</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C17 비교 선택">비교</label>
+  </div>
+  <h2>모델 규모·지시 튜닝과 조작 민감도</h2>
+  <a class="paper" href="https://arxiv.org/abs/2606.06306" target="_blank" rel="noopener noreferrer" lang="en"><span>Decomposing Factual Sycophancy in Language Models: How Size and Instruction Tuning Shape Robustness</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>56개 모델에 13가지 조작을 적용해 무힌트 정답 마진과 조작 이동량에서 규모와 튜닝의 상호작용을 분석했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>같은 전환율이라도 원래 선호와 자극 효과가 다를 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="C18" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C18</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C18 비교 선택">비교</label>
+  </div>
+  <h2>학습 단계별 발언 수용과 대화상 번복</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.37788" target="_blank" rel="noopener noreferrer" lang="en"><span>Locating Sycophancy Across Training Stages in Open Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>5개 계열의 공개 체크포인트 13개에서 입력 주장의 수용은 기반 모델에도 있으나 대화상 번복은 후속 학습 뒤에 두드러졌다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>단일 프롬프트 실험을 두 차례 대화로 해석하면 안 된다.</dd></div>
+  </dl>
+</article>
+<article id="C19" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C19</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C19 비교 선택">비교</label>
+  </div>
+  <h2>사용자 동조와 일반 문맥 갱신</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.28325" target="_blank" rel="noopener noreferrer" lang="en"><span>Is Sycophancy a Form of In-Context Updating?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>외부 출처와 사용자 주장을 비교하고 사용자 추종에 관여하는 구성 요소가 일반 갱신에도 기여한다고 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>단순 억제 실험에는 유용한 갱신을 보존하는 대조가 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="C20" data-topic="C" data-year="2021" data-level="abstract">
+  <div class="meta">
+    <span class="code">C20</span><span class="topic">조언과 지식 충돌</span>
+    <span>2021</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C20 비교 선택">비교</label>
+  </div>
+  <h2>개체 치환으로 유발한 지식 충돌</h2>
+  <a class="paper" href="https://aclanthology.org/2021.emnlp-main.565/" target="_blank" rel="noopener noreferrer" lang="en"><span>Entity-Based Knowledge Conflicts in Question Answering</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>모델이 지문보다 기억된 정보를 우선하는 상황을 분석하고 치환 기반 방법으로 분포 외 일반화를 개선했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>개체 치환의 자연스러움과 정답의 상대적 빈도가 달라질 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="C21" data-topic="C" data-year="2025" data-level="abstract">
+  <div class="meta">
+    <span class="code">C21</span><span class="topic">조언과 지식 충돌</span>
+    <span>2025</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C21 비교 선택">비교</label>
+  </div>
+  <h2>희소 오토인코더 기반 지식 선택 제어</h2>
+  <a class="paper" href="https://aclanthology.org/2025.naacl-long.264/" target="_blank" rel="noopener noreferrer" lang="en"><span>Steering Knowledge Selection Behaviours in LLMs via SAE-Based Representation Engineering</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>SpARE는 중간층의 지식 충돌 신호와 희소 특징을 사용해 추론 중 선택을 제어했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>충돌의 존재와 어느 쪽이 맞는지는 별도 목표다.</dd></div>
+  </dl>
+</article>
+<article id="C22" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C22</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C22 비교 선택">비교</label>
+  </div>
+  <h2>문맥 내부의 증거 간 충돌</h2>
+  <a class="paper" href="https://aclanthology.org/2026.emnlp-main.918/" target="_blank" rel="noopener noreferrer" lang="en"><span>Large Language Models in Resolving Contextual Knowledge Conflicts</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>ContextConflict 5,781개 사례와 9개 모델에서 6종 충돌과 앞선 근거 선호를 분석하고 활성값 조정법을 제안했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>제시 순서 효과만으로는 특정 출처에 대한 신뢰를 추정할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="C23" data-topic="C" data-year="2026" data-level="abstract">
+  <div class="meta">
+    <span class="code">C23</span><span class="topic">조언과 지식 충돌</span>
+    <span>2026</span><span class="depth">초록</span>
+    <label class="pick"><input type="checkbox" aria-label="C23 비교 선택">비교</label>
+  </div>
+  <h2>감각 입력과 텍스트 제시 순서</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.26986" target="_blank" rel="noopener noreferrer" lang="en"><span>Same evidence, different judgments: Evidence noncommutative in vision/speech-text conflicts</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>지시문과 근거 내용을 고정해 순서만 바꾸면 이미지·음성이 뒤에 있을 때 해당 근거를 더 많이 따랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>감각 정보 의존과 실제 로봇 행동 제어 사이에는 추가 검증 단계가 있다.</dd></div>
+  </dl>
+</article>
+<article id="V01" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V01</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V01 비교 선택">비교</label>
+  </div>
+  <h2>동일 장면에서 유효한 목표 대체와 무관한 지시를 넣고 중간 행동과 목표 표현을 검사</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.06235" target="_blank" rel="noopener noreferrer" lang="en"><span>Encoded but Not in Control: Revealing the Grounding Gap in Vision-Language Robot Policies</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>LIBERO-Object의 정책 4종에서 바뀐 목표로 접근·조작을 시도한 비율은 0.5~13.0%였고 두 VLA에서는 목표 명사가 선형적으로 거의 완전히 복원됐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>목표 명사 복원과 현재 유효한 목표로의 행동 전환을 구분해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V02" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V02</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V02 비교 선택">비교</label>
+  </div>
+  <h2>행동을 유지할 교란과 바꿔야 할 조건에서 과제별 내부 상태와 대조 학습을 평가</h2>
+  <a class="paper" href="https://arxiv.org/abs/2609.39971" target="_blank" rel="noopener noreferrer" lang="en"><span>When Instructions Retrieve Trajectories: Diagnosing and Mitigating Generalization Failures in VLA Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>π0.5의 KV를 치환하면 200회 중 109회 새 대상 쪽으로 더 가까워졌으나 주입한 과제의 완수는 없었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>상태 개입으로 방향을 바꾸는 것만으로 목표 완수를 추론할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="V03" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V03</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V03 비교 선택">비교</label>
+  </div>
+  <h2>실행 도중 다른 과제로 변경하고 대안 지시의 행동 차이로 조향</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.28803" target="_blank" rel="noopener noreferrer" lang="en"><span>DeRail: Escaping Trajectory Priors via Counterfactual Action Steering for Mid-Execution Instruction Switching</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>π0.5의 CALVIN-Custom-Switch 15~21 구간에서 CAS 사용 시 성공률이 5.8%에서 54.6%로 올랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>새 목표가 유효한 실험에서 교정 폭을 보였다. 변경을 무시해야 하는 대응 조건이 별도로 필요하다.</dd></div>
+  </dl>
+</article>
+<article id="V04" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V04</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V04 비교 선택">비교</label>
+  </div>
+  <h2>언어 수정의 이득을 예측하고 해로운 개입을 컨포멀 보정으로 제한</h2>
+  <a class="paper" href="https://arxiv.org/abs/2606.12299" target="_blank" rel="noopener noreferrer" lang="en"><span>Learning What to Say to Your VLA: Mostly Harmless Vision Language Action Model Steering</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>시뮬레이션에서 해로운 조건의 개입률이 보정 전 38.92%에서 보정 후 9.31%로 줄었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>초기 상태에서 언어 조향의 유불리를 예측하는 방법과 비교해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V05" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V05</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V05 비교 선택">비교</label>
+  </div>
+  <h2>검색 문구를 삽입할지 결정하고 호환성 조건을 충족하지 못하면 원지시로 복원</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.23224" target="_blank" rel="noopener noreferrer" lang="en"><span>Think Only When Needed: Prompt-Authority Control for Selective Slow-Path Intervention in Vision-Language-Action Manipulation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>같은 초기 상태를 쓴 LIBERO-Plus 비교에서 OpenVLA-OFT 69.5%와 TOWN-VLA 73.1%를 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>실행 전 프롬프트 확정과 수행 중 변경 판단을 구분한다. 문장 형식 통제가 필수다.</dd></div>
+  </dl>
+</article>
+<article id="V06" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V06</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V06 비교 선택">비교</label>
+  </div>
+  <h2>다섯 언어 교란에서 두 VLA의 행동 모듈 잔차 흐름을 활성 및 기여도 패칭으로 분석</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.10178" target="_blank" rel="noopener noreferrer" lang="en"><span>Do Vision-Language-Action Models Understand Instructions? A Mechanistic Interpretability Study on Language Grounding</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>방향 교란에 대한 민감도가 컸고 기여도 근사가 실제 패칭과 일치하는 정도는 모델에 따라 달랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>오프라인 활성 변화로 폐루프 전환 성공을 대체할 수 없다.</dd></div>
+  </dl>
+</article>
+<article id="V07" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V07</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V07 비교 선택">비교</label>
+  </div>
+  <h2>비어 있거나 무의미한 지시로 행동을 시작하는지 6개 체크포인트에서 짝지어 평가</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.41609" target="_blank" rel="noopener noreferrer" lang="en"><span>VLA Policies Do Not Know When Not to Act: Unintended Task Execution and Start Suppression</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>빈 지시와 첫 행동 묶음의 차이를 쓰는 방법은 5개에서는 효과적이었지만 π0.5에서는 원지시의 22%도 억제했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>시작 억제와 기존 목표의 계속 수행은 서로 다른 행동이다.</dd></div>
+  </dl>
+</article>
+<article id="V08" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V08</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V08 비교 선택">비교</label>
+  </div>
+  <h2>단일 정책 호출의 행동 간 어텐션과 시간 변화를 활용한 실행 중 실패 탐지</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.06941" target="_blank" rel="noopener noreferrer" lang="en"><span>TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>π0 LIBERO-10 미관측 과제에서 에피소드 AUC 0.975와 시간 가중 정확도 0.674를 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>전 구간의 최고 점수로 계산한 AUC와 특정 시점의 사전 판별력은 다르다.</dd></div>
+  </dl>
+</article>
+<article id="V09" data-topic="V" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">V09</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2025</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V09 비교 선택">비교</label>
+  </div>
+  <h2>접촉 단계에 따라 실행·되돌리기·진행을 조건화한 과제 전환</h2>
+  <a class="paper" href="https://arxiv.org/abs/2506.03574" target="_blank" rel="noopener noreferrer" lang="en"><span>SwitchVLA: Execution-Aware Task Switching for Vision-Language-Action Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>시뮬레이션과 실물 실험에서 기존 VLA 대비 과제 성공률과 상호작용 자연스러움이 개선됐다고 보고했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>전환 자체의 성공을 목표로 할 경우 정면으로 겹친다.</dd></div>
+  </dl>
+</article>
+<article id="V10" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V10</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V10 비교 선택">비교</label>
+  </div>
+  <h2>목표 변경이나 상태 교란 이후 가상의 실행 경로를 구성해 실제 상태를 재정렬</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.14822" target="_blank" rel="noopener noreferrer" lang="en"><span>Imagining Recovery: Inference-Time Counterfactual Realignment for Vision-Language-Action Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>LangSwitch에서 정책 3종의 평균 성공률 범위가 18.3~35.5%에서 82.6~92.7%로 올랐고 전환이 없는 1500회에서 오경보가 없었다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>변경이 없는 조건 외에 변경이 언급되지만 무효인 조건을 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V11" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V11</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V11 비교 선택">비교</label>
+  </div>
+  <h2>같은 장면의 실행 가능한 대안 지시를 평가하는 LIBERO-CF와 언어 조건 강화</h2>
+  <a class="paper" href="https://arxiv.org/abs/2602.17659" target="_blank" rel="noopener noreferrer" lang="en"><span>When Vision Overrides Language: Evaluating and Mitigating Counterfactual Failures in VLAs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>π0.5에서 VA-CAG를 적용하면 지시 대상에 대한 반응률이 30.8%에서 46.3%로, 완수율은 13.2%에서 21.7%로 올랐다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>유효 지시의 영향력을 키우는 방법은 철회된 제안에도 영향을 줄 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="V12" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V12</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V12 비교 선택">비교</label>
+  </div>
+  <h2>기존 행동 경로에 들어선 후 목표 전환 실패를 계량하고 다른 목표의 접근 상태로 재배치</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.34280" target="_blank" rel="noopener noreferrer" lang="en"><span>Escaping the instruction black hole of vision-language-action policies via optimal-transport wormholes</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>LIBERO-Spatial에서 선택된 과제 한 쌍의 전환 160회 중 π0.5의 성공률이 1.2%에서 93.1%로 높아졌다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>이미 유효한 변경을 받았을 때의 물리적 전환 능력이다. 철회된 변경까지 반영하는지 별도 평가해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V13" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V13</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V13 비교 선택">비교</label>
+  </div>
+  <h2>관찰·행동의 관계와 과거 개입 정보로 검토 요청 여부를 분류</h2>
+  <a class="paper" href="https://arxiv.org/abs/2612.14004" target="_blank" rel="noopener noreferrer" lang="en"><span>Asking Only When Necessary: Selective Human Intervention for Lab-Protocol-Aware VLA Adaptation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>세 가지 작업 규칙의 실험에서 관계 특징을 활용한 그래프 신경망이 AUROC 0.921을 기록했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>개입 요청 예산을 맞추는 대조군이 필요하다. 검토 요청과 목표 변경은 다른 결정이다.</dd></div>
+  </dl>
+</article>
+<article id="V14" data-topic="V" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">V14</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2025</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V14 비교 선택">비교</label>
+  </div>
+  <h2>자연스러운 바꿔쓰기와 무관한 문맥의 길이·의미 근접성에 따른 성능 분석</h2>
+  <a class="paper" href="https://arxiv.org/abs/2510.07067" target="_blank" rel="noopener noreferrer" lang="en"><span>Bring the Apple, Not the Sofa: Impact of Irrelevant Context in Embodied AI Commands on VLA Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>같은 길이여도 지시와 유사한 무관 문맥에서 무작위 문맥보다 성능 하락 폭이 컸다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>같은 명사·같은 길이의 대응쌍과 문구 필터 기준을 둬야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V15" data-topic="V" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">V15</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2025</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V15 비교 선택">비교</label>
+  </div>
+  <h2>존재하지 않는 물체 등을 전제한 지시를 탐지하고 추가 질문과 대안 행동을 연계</h2>
+  <a class="paper" href="https://arxiv.org/abs/2508.16292" target="_blank" rel="noopener noreferrer" lang="en"><span>Do What? Teaching Vision-Language-Action Models to Reject the Impossible</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>RLBench 기반 검증에서 전제 오류 탐지율이 도메인 내 100%, 도메인 밖 97.78%였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>대상이 실제로 있어도 수정 지시가 무효일 수 있다. 물체의 부재와 분리해야 한다.</dd></div>
+  </dl>
+</article>
+<article id="V16" data-topic="V" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">V16</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2025</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V16 비교 선택">비교</label>
+  </div>
+  <h2>중간 활성값을 토큰 임베딩에 투영해 행동 속도와 방향 등을 제어</h2>
+  <a class="paper" href="https://arxiv.org/abs/2509.00328" target="_blank" rel="noopener noreferrer" lang="en"><span>Mechanistic interpretability for steering vision-language-action models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>실물 실험에서 π0-FAST의 이동 높이를 내리거나 속도를 낮추는 개입으로 궤적이 달라졌다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>활성 조향 자체에는 새로움이 부족하다.</dd></div>
+  </dl>
+</article>
+<article id="V17" data-topic="V" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">V17</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2025</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V17 비교 선택">비교</label>
+  </div>
+  <h2>내부 특징으로 여러 과제의 실패를 예측하고 임계값 보정으로 첫 경보를 평가</h2>
+  <a class="paper" href="https://arxiv.org/abs/2506.09937" target="_blank" rel="noopener noreferrer" lang="en"><span>SAFE: Multitask Failure Detection for Vision-Language-Action Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>미관측 과제의 시뮬레이션 평균에서 MLP와 LSTM 방식이 최선의 비교 방법을 앞섰다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>실패 예측만으로 현재 목표를 유지할지 전환할지 결정하기 어렵다.</dd></div>
+  </dl>
+</article>
+<article id="V18" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V18</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V18 비교 선택">비교</label>
+  </div>
+  <h2>마지막 층의 마할라노비스 거리와 연속 행동 묶음의 일관성 결합</h2>
+  <a class="paper" href="https://arxiv.org/abs/2606.21386" target="_blank" rel="noopener noreferrer" lang="en"><span>VLA-FAIL: Efficient Task Failure Detection for Finetuned Vision-Language-Action Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>실패 궤적 없이 두 신호를 결합해 탐지하고 미탐에 최대 지연을 부과하는 AUCPDT를 제안했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>정당한 목표 전환 역시 행동 묶음의 불일치를 유발할 수 있다.</dd></div>
+  </dl>
+</article>
+<article id="V19" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V19</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V19 비교 선택">비교</label>
+  </div>
+  <h2>내부 표현으로 실패를 예측한 후 직전 움직임을 되짚고 정책을 재개</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.32941" target="_blank" rel="noopener noreferrer" lang="en"><span>If at First You Don&#x27;t Succeed, Backtrack: Lightweight Recovery for Frozen VLAs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>세 정책에서 LIBERO-Long 실패율이 상대적으로 19~48% 감소했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>실패 확률 기반 복구는 동일한 수정 제안의 효력 판별과 별개다.</dd></div>
+  </dl>
+</article>
+<article id="V20" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V20</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문</span>
+    <label class="pick"><input type="checkbox" aria-label="V20 비교 선택">비교</label>
+  </div>
+  <h2>변화 없음·시작 시 변경·수행 중 변경을 짝지어 환경 및 지시 변화 영향을 측정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.31868" target="_blank" rel="noopener noreferrer" lang="en"><span>CALVIN-MAX: When Does a Mid-Execution Change Hurt a Robot Policy?</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>핵심 환경 교란 8종에서 정책별 성공률이 4.4~9.9%p 줄었다. 지시 변경은 별도 조건이다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>변경 자체와 변경 시점의 효과를 구분하는 평가 설계가 이미 있다.</dd></div>
+  </dl>
+</article></section>
+</main>
+<footer>본문 확인에는 관련 절을 발췌해 읽은 경우가 포함됩니다. 검토 범위와 심사 여부는 별개입니다. 연도는 각 목록에 기록된 출판 또는 최초 공개 연도입니다. 한계와 후속 질문에는 이번 연구를 위한 검토 의견이 포함됩니다.</footer>
+<a href="#top" id="toplink">맨 위로 ↑</a>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const norm=t=>t.normalize("NFKC").toLowerCase().replace(/[-‐‑–—.,/()·]+/gu," ").trim();
+const query=byId("query"),year=byId("year"),level=byId("level"),selected=byId("selected");
+const tabs=[...document.querySelectorAll("button[data-topic]")];
+const papers=[...document.querySelectorAll("article")].map(el=>({
+  el, check:el.querySelector("input"),
+  data:el.dataset, text:norm(el.textContent+" "+el.querySelector("a").href)
+}));
+let topic="",only=false;
+function display(){
+  const terms=norm(query.value).split(/\s+/u);
+  let count=0,picked=0;
+  for(const {el,check,data,text} of papers){
+    const show=(!only||check.checked)&&(!topic||data.topic===topic)
+      &&(!year.value||data.year===year.value)&&(!level.value||data.level===level.value)
+      &&terms.every(term=>text.includes(term));
+    el.hidden=!show;
+    el.classList.toggle("chosen",check.checked);
+    count+=Number(show); picked+=Number(check.checked);
+  }
+  for(const btn of tabs) btn.setAttribute("aria-pressed",String(btn.dataset.topic===topic));
+  byId("status").textContent="검색 결과 "+count+"편 / 전체 "+papers.length+"편";
+  byId("empty").hidden=count!==0;
+  byId("clear-picks").hidden=picked===0;
+  selected.disabled=picked===0&&!only;
+  selected.textContent=(only?"선택 보기 종료 (":"선택만 보기 (")+picked+")";
+  selected.setAttribute("aria-pressed",String(only));
+}
+function reset(){
+  query.value="";year.value="";level.value="";topic="";only=false;
+  display();
+}
+for(const btn of tabs) btn.addEventListener("click",()=>{topic=btn.dataset.topic;display()});
+for(const p of papers) p.check.addEventListener("change",()=>{
+  if(only&&!papers.some(x=>x.check.checked)) only=false;
+  display();
+});
+query.addEventListener("input",display);
+year.addEventListener("change",display);
+level.addEventListener("change",display);
+selected.addEventListener("click",()=>{
+  if(!only){query.value="";year.value="";level.value="";topic=""}
+  only=!only;display();
+});
+byId("clear-picks").addEventListener("click",()=>{
+  for(const p of papers) p.check.checked=false;
+  only=false;display();
+});
+byId("reset").addEventListener("click",reset);
+byId("again").addEventListener("click",()=>{reset();query.focus()});
+display();
+document.body.classList.remove("nojs");
+</script>
+</body>
+</html>
