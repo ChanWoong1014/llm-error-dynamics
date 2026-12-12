@@ -10,7 +10,7 @@ from dialogue import combined
 def run(tag,bs,probe=False):
     assert tag=='q7' or tag.endswith('nf4')
     m=Decoder(tag,bs)
-    assert not getattr(m.m,'hf_device_map',{}).get('lm_head','').__str__().startswith(('cpu','disk'))
+    assert all(p.device.type=='cuda' for p in m.m.parameters())
     if probe:
         rows=infer(m,list(data())[:8],'base')
         print('finite',len(rows),max(abs(r['margin']) for r in rows),'peak MiB',int(torch.cuda.max_memory_allocated()/2**20),flush=True)

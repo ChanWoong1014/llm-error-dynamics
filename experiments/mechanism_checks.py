@@ -111,6 +111,12 @@ def check(tag):
             assert all(k.aligned.values())
     from address import counterfactuals,batch as address_batch
     with torch.no_grad():
+        from select_sites import scan
+        x=scan(b,2)
+        assert x.shape==(8,4,6) and torch.isfinite(x).all()
+        direct=b.patch([[],[(2,1,'mix:other:v:direct')]])
+        d=direct[:,1]-direct[:,0]
+        torch.testing.assert_close(x[:,1,0],(d[:,1]-d[:,0])*b.sign('other'),atol=1e-5,rtol=1e-4)
         items=list(counterfactuals())
         for i in [0,48,128,256,512,992]:
             assert len(address_batch(m,items[i:i+16],2,2))==16

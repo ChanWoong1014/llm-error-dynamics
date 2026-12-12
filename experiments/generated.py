@@ -20,6 +20,10 @@ def parse(text):
     return [m.group(1) if (m:=re.search(pattern,t)) else '' for pattern in patterns]
 
 def cases(domain,lang,mode='base'):
+    if domain=='sgd_correction':
+        from corrections import items,pairs
+        assert mode in ('base','focus')
+        return list(items(pairs(),mode=='focus'))
     if domain=='dialogue_booking':
         from dialogue import combined
         return list(combined(lang,mode=mode))
@@ -99,7 +103,7 @@ def run(tag,bs,domains,modes,stem):
     m=Decoder(tag,bs)
     current=[]
     path=OUT/f'{tag}_{stem}.csv'
-    for d,l in TASKS[1:]+[('dialogue_booking','en'),('dialogue_booking','ko')]:
+    for d,l in TASKS[1:]+[('dialogue_booking','en'),('dialogue_booking','ko'),('sgd_correction','en')]:
         if d not in domains:continue
         for mode in modes:
             batch=generate(m,cases(d,l,mode),mode)
@@ -113,7 +117,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--tag',default='q15')
     p.add_argument('--bs',type=int,default=16)
-    p.add_argument('--domains',nargs='+',default=['booking','shipping','dialogue_booking'])
+    p.add_argument('--domains',nargs='+',default=['booking','shipping','dialogue_booking','sgd_correction'])
     p.add_argument('--modes',nargs='+',default=['base','focus'])
     p.add_argument('--stem',default='generate')
     a=p.parse_args()
