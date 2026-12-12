@@ -6,6 +6,7 @@ route = z-c_o+a_o*mean_target_value
 The two spans are extracted from rendered text with a closed-vocabulary parser.
 """
 import re
+import math
 import numpy as np
 import torch
 from scope_data import NOUNS
@@ -95,6 +96,13 @@ def intervention(kind,z,parts):
     if kind=='mask':
         return torch.where(wb<.999999,(z-vb)/(1-wb).clamp_min(1e-7),z)
     if kind=='subtract':return z-vb
+    if kind.startswith(('sym','ratio')):
+        # Symmetric attention-logit bias. Only verdict *roles* are observable.
+        # For target ratio R, exp(2*beta) = R * wb/wa, with 0 <= beta <= 4.
+        if kind.startswith('sym'):f=math.exp(float(kind[3:]))
+        else:
+            f=torch.sqrt(float(kind[5:])*wb/wa.clamp_min(1e-14)).clamp(1.,math.exp(4.))
+        return (z+(f-1.)*va+(1./f-1.)*vb)/(1+(f-1.)*wa+(1./f-1.)*wb).clamp_min(1e-9)
     if kind.startswith('boost'):
         f=float(kind[len('boost'):])
         return (z+(f-1.)*va)/(1+(f-1.)*wa)

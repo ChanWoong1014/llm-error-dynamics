@@ -41,10 +41,14 @@ def math_controls():
     p={'own':part(slice(0,2)),'other':part(slice(2,5))}
     wa,wb=p['own'][0],p['other'][0]
     mods={}
-    for op in ['mask','route','match','boost2','boost4','boost10','sink','anti-route']:
+    for op in ['mask','route','match','boost2','boost4','boost10','sink','anti-route','sym1','sym2','ratio4','ratio10']:
         w=a.clone()
         if op=='mask':w[:,2:5]=0
         if op.startswith('boost'):w[:,:2]*=float(op[5:])
+        if op.startswith(('sym','ratio')):
+            mult=(np.exp(float(op[3:])) if op.startswith('sym')
+                  else torch.exp((.5*torch.log(float(op[5:])*wb/wa)).clamp(0,4)))
+            w[:,:2]*=mult;w[:,2:5]/=mult
         if op in ['match','route']:w[:,:2]*=1+wb/wa
         if op in ['route','sink']:w[:,2:5]=0
         if op=='sink':w[:,5:]*=1+wb/(1-wa-wb)

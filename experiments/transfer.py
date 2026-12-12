@@ -61,7 +61,7 @@ def run(tag,bs,kind,stem,domains):
     if kind=='native':targets=['base','one_route','one_anti-route']
     ops={k:all_ops[k] for k in targets}
     if kind=='fast':
-        for f in ('match','sink','boost2','boost4','boost10'):
+        for f in ('match','sink','boost2','boost4','boost10','sym1','sym2','ratio4','ratio10'):
             ops['one_'+f]=[(*spec['other_top1'][0],'span:'+f)]
     out=[];att=[];err=[]
     name=OUT/f'{tag}_{stem}.csv'

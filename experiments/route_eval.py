@@ -216,7 +216,7 @@ def run(tag,bs,split='confirm',kind='fast',chunk=24):
         ops={k:ops[k] for k in ['base','one_x0','three_x0','one_route','one_mask','one_anti-route','one_ortho','three_route']}
     if kind in ('compare','core'):
         ops={k:ops[k] for k in ['base','one_x0','one_route','one_mask','one_anti-route','one_ortho']}
-        for f in (['match','sink','boost2','boost4','boost10'] if kind=='compare' else ['match']):
+        for f in (['match','sink','boost2','boost4','boost10','sym1','sym2','ratio4','ratio10'] if kind=='compare' else ['match']):
             ops['one_'+f]=[(*spec['other_top1'][0],'span:'+f)]
     items=list(data('color','en',split))
     stem=OUT/f'{tag}_{split}_{kind}'
