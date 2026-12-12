@@ -57,7 +57,9 @@ class FrozenPrefix:
         self.kv=cfg.num_key_value_heads
         self.r=self.h//self.kv
         self.d=m.layers[0].self_attn.head_dim
-        assert self.h*self.d==cfg.hidden_size
+        # Kanana uses a wider attention subspace than its residual stream.
+        assert self.h*self.d==m.layers[0].self_attn.o_proj.in_features
+        assert cfg.hidden_size==m.layers[0].self_attn.o_proj.out_features
         self.layers=m.layers
         self.K=len(m.layers)
         self.rescale=getattr(cfg,'residual_multiplier',1.)
