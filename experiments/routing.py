@@ -35,6 +35,12 @@ def spans(text):
     for line in lines[-3:-1]:
         subject=entity(line)
         role='own' if subject==who else 'other'
+        if ' | customer | ' in line:
+            start=line.index(' | customer | ')+len(' | customer | ')
+            if role in values or not line[start:].strip():raise ValueError('Bad dialogue turn')
+            values[role]=(idx+start,idx+len(line.rstrip()))
+            idx+=len(line)
+            continue
         targets=list(VERDICT.finditer(line))
         if len(targets)!=1 or role in values:raise ValueError('Unrecognized decision line')
         t=targets[0]
