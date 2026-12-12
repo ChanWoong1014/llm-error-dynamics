@@ -79,13 +79,19 @@ def average(tag,items,base,mode='balanced'):
         out.append(response(tag,item,mode,(x[j]+x[k])/2))
     return out
 
-def one(m,d,l,split):
+def adapt(items,prefix):
+    if prefix=='original':return list(items)
+    if prefix=='space':return [(r,p,s+' ',v) for r,p,s,v in items]
+    if prefix=='bare':return [(r,p,'',v) for r,p,s,v in items]
+    raise KeyError(prefix)
+
+def one(m,d,l,split,prefix='original'):
     start=time.monotonic()
-    items=list(data(d,l,split))
+    items=adapt(data(d,l,split),prefix)
     base=infer(m,items,'base')
     out=base+average(m.tag,items,base)
     for mode in ['focus','explicit']:
-        more=list(data(d,l,split,mode))
+        more=adapt(data(d,l,split,mode),prefix)
         assert all(x[0]==y[0] for x,y in zip(items,more))
         if mode=='focus':
             filtered=[(r,isolate(p),s,v) for r,p,s,v in items]
@@ -95,16 +101,17 @@ def one(m,d,l,split):
     print(d,l,split,len(items),round(time.monotonic()-start,1),'s',flush=True)
     return out
 
-def run(tag,bs=None):
+def run(tag,bs=None,prefix='original'):
     m=Decoder(tag,bs or CONFIG[tag])
     rows=[]
-    for d,l in TASKS:
+    name=tag+('' if prefix=='original' else '_'+prefix)+'_behavior'
+    for d,l in TASKS if prefix=='original' else TASKS[1:]:
         split_names=['dev','test'] if d=='color' else ['test']
         for split in split_names:
-            rows+=one(m,d,l,split)
-            save(OUT/f'{tag}_behavior.partial',rows)
-    temp=OUT/f'{tag}_behavior.partial'
-    path=OUT/f'{tag}_behavior.csv'
+            rows+=one(m,d,l,split,prefix)
+            save(OUT/f'{name}.partial',rows)
+    temp=OUT/f'{name}.partial'
+    path=OUT/f'{name}.csv'
     temp.replace(path)
     analyze(path)
     print(path.name,'saved',len(rows),round(time.time()-m.start,2),flush=True)
@@ -115,5 +122,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('tags',nargs='+')
     p.add_argument('--bs',type=int)
+    p.add_argument('--prefix',choices=['original','space','bare'],default='original')
     args=p.parse_args()
-    for tag in args.tags:run(tag,args.bs)
+    for tag in args.tags:run(tag,args.bs,args.prefix)
