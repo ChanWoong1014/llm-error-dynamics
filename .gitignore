@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.log
+*.partial
+*.tmp
+*.npz
+*.pt
+*.safetensors
+*.zip
+*.aux
+*.out
+*.synctex.gz
+*.xdv
+models/
+cache/
+runs/
+.env*
