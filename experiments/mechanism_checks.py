@@ -125,6 +125,27 @@ def check(tag):
         for i in {0,len(x)//3//8*8,len(x)-8}:
             group=x[i:i+8]
             attach(FrozenPrefix(m,group))
+    from unprompted import GenerationEdit
+    from scope_run import format_input
+    with torch.no_grad():
+        if m.t.pad_token_id is None:m.t.pad_token_id=m.t.eos_token_id
+        m.t.padding_side='left'
+        group=[(r,p,'',v) for r,p,s,v in list(data())[:8]+list(data())[40:48]]
+        texts=[format_input(m,p,'') for _,p,s,v in group]
+        toks=m.t(texts,padding=True,return_tensors='pt',add_special_tokens=False)
+        f=GenerationEdit(m,group,[(1,0,'span:route')],toks)
+        with f:
+            y=m.m.generate(**toks,max_new_tokens=2,pad_token_id=m.t.pad_token_id,do_sample=False,output_scores=True,return_dict_in_generate=True)
+        assert f.edited==[1] and float(max(f.match))<1e-4
+        # Direct right-padded forward and left-padded generation should agree.
+        seq=m.t(texts,add_special_tokens=False)['input_ids']
+        from head_replay import tensorize
+        from routing import locations
+        g=GenerationEdit(m,group,[(1,0,'span:route')],toks)
+        g.tid,g.mask,g.last=tensorize(seq,m.device);g.spans=locations(m,group)
+        with g:
+            z=m.batch(seq,[1,2,3,4])['end']/b.scale
+        np.testing.assert_allclose(y.scores[0][:,1:5].cpu().numpy(),z,atol=2e-5,rtol=1e-4)
     print(tag,'native / replay / gradient / path / control checks passed',flush=True)
 if __name__=='__main__':
     p=argparse.ArgumentParser()

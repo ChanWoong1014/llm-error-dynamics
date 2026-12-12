@@ -36,7 +36,8 @@ def rank(tag):
     profile['other_mass_first']=np.mean([float(r['mass_other']) for r in mass if r['order']!=r['q']])
     profile['other_mass_last']=np.mean([float(r['mass_other']) for r in mass if r['order']==r['q']])
     all_checks=[]
-    for key in ('scan','test_patch','confirm_fast','transfer','gates','semantic','blind_compare'):
+    for key in ('scan','test_patch','confirm_fast','transfer','gates','semantic','blind_compare',
+                'sites','corrections_route','polarity'):
         file=D/f'{tag}_{key}_checks.csv'
         if not file.is_file():continue
         group=defaultdict(list)

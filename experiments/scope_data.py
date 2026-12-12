@@ -40,7 +40,7 @@ def new_color_histories():
         seen.update(fingerprint(n,v) for _,n,v in source)
     for split,n_hist,seed in [('dev',24,183521),('test',96,576931),('confirm',96,617452),
                               ('semantic',64,948721),('fit',48,715493),
-                              ('blind',160,131174),('transfer',96,271828)]:
+                              ('blind',160,131174),('transfer',96,271828),('signal',96,807161)]:
         rng=random.Random(seed)
         layouts=list(product(range(2),repeat=3))
         for idx in range(n_hist):
