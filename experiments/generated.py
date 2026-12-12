@@ -105,6 +105,7 @@ def run(tag,bs,domains,modes,stem):
     path=OUT/f'{tag}_{stem}.csv'
     for d,l in TASKS[1:]+[('dialogue_booking','en'),('dialogue_booking','ko'),('sgd_correction','en')]:
         if d not in domains:continue
+        m.bs=min(8,bs) if tag=='s17' and l=='ko' else bs
         for mode in modes:
             batch=generate(m,cases(d,l,mode),mode)
             current+=batch

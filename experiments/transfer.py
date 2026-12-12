@@ -67,6 +67,9 @@ def run(tag,bs,kind,stem,domains):
     name=OUT/f'{tag}_{stem}.csv'
     for d,l in EXTRA:
         if domains and d not in domains:continue
+        # Long byte-tokenized Korean batches can page into shared GPU memory
+        # on the 8 GB card. Preserve complete eight-response histories.
+        m.bs=min(8,bs) if tag=='s17' and l=='ko' else bs
         items=samples(d,l)
         if kind=='fast':
             rows,weights,ck=fast(m,items,ops,spec['other_top3'])

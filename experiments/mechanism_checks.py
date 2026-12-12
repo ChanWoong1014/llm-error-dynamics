@@ -130,6 +130,23 @@ def check(tag):
         from demo import answer
         vals,_,_=answer(m,xs[0][1],xs[0][2],[(2,1,'span:route')])
         torch.testing.assert_close(vals[[m.token(k) for k in xs[0][3]]],route[0,1],rtol=1e-4,atol=1e-5)
+        import load_test as lt
+        from itertools import islice
+        shared=[]
+        for k in (1,2,3,4):
+            subset=list(islice(lt.scenarios(k),8 if k==1 else k*2**k))
+            spans,c0=lt.batch(m,subset,2,1)
+            assert c0['max_error']<1e-4
+            shared+=spans
+        all_modes=lt.load_records(shared)
+        for (k,mode,story),states in all_modes.items():
+            stats=lt.score_story(states,k)
+            if mode=='focus':assert stats['local'][0]==0 and stats['abs_other_delta'][0]==0
+            for row in states.values():
+                row['choice']=row['new'] if row['own'] else row['old']
+                row['ok']=1
+            clean=lt.score_story(states,k)
+            if k>1:assert clean['robust'][0]==clean['both'][0]==1 and clean['local'][0]==0
         items=list(counterfactuals())
         for i in [0,48,128,256,512,992]:
             assert len(address_batch(m,items[i:i+16],2,2))==16
