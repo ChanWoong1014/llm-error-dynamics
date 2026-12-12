@@ -42,6 +42,8 @@ def spans(text):
             idx+=len(line)
             continue
         targets=list(VERDICT.finditer(line))
+        if not targets and line.startswith('Review for the '):
+            targets=list(re.finditer(r'(?<=: )[AB](?=\.\s*$)',line))
         if len(targets)!=1 or role in values:raise ValueError('Unrecognized decision line')
         t=targets[0]
         values[role]=(idx+t.start(),idx+t.end())

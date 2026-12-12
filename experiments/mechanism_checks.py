@@ -107,7 +107,7 @@ def check(tag):
         np.testing.assert_allclose(trace[:,-1,1],((shift[:,1]-shift[:,0])*b.sign('other')).numpy(),atol=2e-5)
     for code in (False,True):
         for reverse in (False,True):
-            k=FrozenPrefix(m,list(policy(reverse,code))[:8])
+            k=attach(FrozenPrefix(m,list(policy(reverse,code))[:8]))
             assert all(k.aligned.values())
     from address import counterfactuals,batch as address_batch
     with torch.no_grad():
@@ -117,6 +117,19 @@ def check(tag):
         direct=b.patch([[],[(2,1,'mix:other:v:direct')]])
         d=direct[:,1]-direct[:,0]
         torch.testing.assert_close(x[:,1,0],(d[:,1]-d[:,0])*b.sign('other'),atol=1e-5,rtol=1e-4)
+        from polarity import learn,combine
+        u,center,_=learn([b],2,1)
+        summary=[]
+        rows,detail=combine(b,2,1,u,center,summary,True)
+        route=b.patch([[],[(2,1,'span:route')]])
+        assert len(summary)==1 and len(rows)==56 and len(detail)==8
+        np.testing.assert_allclose([x['margin'] for x in rows if x['mode']=='one_route'],
+                                   (route[:,1,1]-route[:,1,0]).numpy(),rtol=1e-4,atol=1e-5)
+        np.testing.assert_allclose([x['other_direct_effect'] for x in detail],
+                                   ((d[:,1]-d[:,0])*b.sign('other')).numpy(),rtol=1e-4,atol=1e-5)
+        from demo import answer
+        vals,_,_=answer(m,xs[0][1],xs[0][2],[(2,1,'span:route')])
+        torch.testing.assert_close(vals[[m.token(k) for k in xs[0][3]]],route[0,1],rtol=1e-4,atol=1e-5)
         items=list(counterfactuals())
         for i in [0,48,128,256,512,992]:
             assert len(address_batch(m,items[i:i+16],2,2))==16
