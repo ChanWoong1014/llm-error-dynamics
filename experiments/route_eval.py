@@ -195,13 +195,15 @@ def fast(m,items,ops,selected,chunk=24):
                            mean_error=float(abs(e[:,1]-e[:,0]).mean()),max_error=float(abs(e[:,1]-e[:,0]).max())))
         for mode,z in results.items():
             full.extend(response(m.tag,r,mode,val) for r,val in zip(batch,z))
+        lengths={role:x.sum(1).cpu().numpy() for role,x in b.spans.items()}
         for j,h in selected:
             z,att=b.attend(j,*b.qkv(j,b.inputs[j]),weights=True)
             info={key:(att[:,0,h,:]*mask.float()).sum(1).cpu().numpy() for key,mask in b.spans.items()}
             for p,(r,*_) in enumerate(batch):
                 attention.append(dict(tag=m.tag,domain=r['domain'],lang=r['lang'],split=r['split'],
                                      story=r['story'],frame=r['frame'],order=r['order'],a=r['a'],b=r['b'],q=r['q'],
-                                     layer=j,head=h,mass_own=info['own'][p],mass_other=info['other'][p]))
+                                     layer=j,head=h,mass_own=info['own'][p],mass_other=info['other'][p],
+                                     own_tokens=int(lengths['own'][p]),other_tokens=int(lengths['other'][p])))
         del b
     print(m.tag,'fast',len(items),len(ops),'time',round(time.monotonic()-start,2),flush=True)
     return full,attention,errors
@@ -212,9 +214,13 @@ def run(tag,bs,split='confirm',kind='fast',chunk=24):
     ops=candidate_ops(spec,controls=True)
     if kind=='native':
         ops={k:ops[k] for k in ['base','one_x0','three_x0','one_route','one_mask','one_anti-route','one_ortho','three_route']}
+    if kind in ('compare','core'):
+        ops={k:ops[k] for k in ['base','one_x0','one_route','one_mask','one_anti-route','one_ortho']}
+        for f in (['match','sink','boost2','boost4','boost10'] if kind=='compare' else ['match']):
+            ops['one_'+f]=[(*spec['other_top1'][0],'span:'+f)]
     items=list(data('color','en',split))
     stem=OUT/f'{tag}_{split}_{kind}'
-    if kind=='fast':
+    if kind in ('fast','compare'):
         out,att,err=fast(m,items,ops,spec['other_top3'],chunk)
         save(str(stem)+'_attention.csv',att)
         save(str(stem)+'_checks.csv',err)
@@ -228,8 +234,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--tag',default='q15')
     p.add_argument('--bs',type=int,default=24)
-    p.add_argument('--kind',choices=('fast','native'),default='fast')
-    p.add_argument('--split',choices=('dev','test','confirm'),default='confirm')
+    p.add_argument('--kind',choices=('fast','native','core','compare'),default='fast')
+    p.add_argument('--split',choices=('dev','test','confirm','blind','fit'),default='confirm')
     p.add_argument('--chunk',type=int,default=24)
     a=p.parse_args()
     run(a.tag,a.bs,a.split,a.kind,a.chunk)

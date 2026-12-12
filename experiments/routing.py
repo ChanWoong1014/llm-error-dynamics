@@ -13,8 +13,14 @@ from scenarios import NAMES
 from scope_run import format_input
 
 NAMES_SET=set(NOUNS[0]+NOUNS[1]+list(NAMES['en'])+list(NAMES['ko']))
+NEW_NOUNS='lamp desk coat watch scarf truck guitar boat door vase glove kettle mirror rug sofa helmet'.split()
+NAMES_SET.update(NEW_NOUNS)
 VERDICT=re.compile(r'\b(?:accepted|rejected|approved|denied|declined)\b|(?:승인|거절)(?:됐어요|했어요)?')
 def entity(text):
+    # In the public-utterance task A and B are account IDs. Neither value
+    # of a decision nor a candidate answer is required to find the account.
+    account=re.search(r'(?:예약|Booking|booking)\s+([AB])(?![A-Za-z])',text)
+    if account:return account.group(1)
     words=set(re.findall(r'\b[A-Za-z가-힣]+\b',text))
     candidates=NAMES_SET & words
     if len(candidates)!=1:raise ValueError('Unknown or ambiguous entity')
@@ -89,6 +95,20 @@ def intervention(kind,z,parts):
     if kind=='mask':
         return torch.where(wb<.999999,(z-vb)/(1-wb).clamp_min(1e-7),z)
     if kind=='subtract':return z-vb
+    if kind.startswith('boost'):
+        f=float(kind[len('boost'):])
+        return (z+(f-1.)*va)/(1+(f-1.)*wa)
+    if kind=='match':
+        # Increase mass on the queried verdict by exactly wb but take the
+        # increase proportionally from ALL non-target positions.
+        other_mean=(z-va)/(1-wa).clamp_min(1e-14)
+        d=wb*(va/wa.clamp_min(1e-14)-other_mean)
+        return torch.where((wa>1e-14)&(wa<1-1e-7),z+d,z)
+    if kind=='sink':
+        # Drop other verdict mass and return it proportionally to all positions
+        # outside both verdicts. No extra attention to the queried verdict.
+        rest=1-wa-wb
+        return torch.where(rest>1e-7,z-vb+wb*(z-va-vb)/rest.clamp_min(1e-14),z)
     if kind in ['route','ortho','reverse','half','mean']:
         d=wb*(va/wa.clamp_min(1e-14))-vb
         d=torch.where(wa>1e-14,d,torch.zeros_like(d))

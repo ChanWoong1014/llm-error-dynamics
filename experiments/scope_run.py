@@ -15,7 +15,7 @@ def encode(m,items):
     prompts=[format_input(m,p,s) for _,p,s,_ in items]
     tokens=m.t(prompts,add_special_tokens=False,return_attention_mask=False)['input_ids']
     vocab=sorted({x for _,_,_,v in items for x in v})
-    space=' ' if items[0][0]['domain']=='color' else ''
+    space=' ' if items[0][0]['domain'] in ('color','inventory','multi','policy') else ''
     ids=[]
     for word in vocab:
         piece=m.t.encode(space+word,add_special_tokens=False)
