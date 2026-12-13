@@ -76,28 +76,28 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
 <header><div>
 <div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
 <h1>모델의 판단과 행동은 언제 달라지는가?</h1>
-<p><strong>전체 122편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 122편 &nbsp; · &nbsp; 비교 주제 6개</p>
+<p><strong>전체 127편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 127편 &nbsp; · &nbsp; 비교 주제 7개</p>
 </div></header>
 <main>
 <noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
 <section class="controls" aria-label="문헌 검색과 필터">
-  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>122</span></button>
+  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>127</span></button>
 <button type="button" data-topic="S" aria-pressed="false">상태 추적과 지시 변경<span>25</span></button>
 <button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>26</span></button>
-<button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>27</span></button>
+<button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>32</span></button>
 <button type="button" data-topic="C" aria-pressed="false">조언과 지식 충돌<span>23</span></button>
 <button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>21</span></button></div>
   <div class="grid">
     <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
     <label>연도<select id="year"><option value="">전체 연도</option><option value="2026">2026년</option><option value="2025">2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2022">2022년</option><option value="2021">2021년</option><option value="2019">2019년</option><option value="2018">2018년</option></select></label>
-    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (4)</option></select></label>
+    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (4)</option></select></label>
     <button id="reset" type="button">필터 초기화</button>
   </div>
   <p id="hint" role="status" hidden></p>
   <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
 </section>
 <div class="bar">
-  <output id="status" aria-live="polite" aria-atomic="true">전체 122편</output>
+  <output id="status" aria-live="polite" aria-atomic="true">전체 127편</output>
   <button id="selected" type="button" aria-pressed="false">선택만 보기 (0)</button>
   <button id="clear-picks" type="button">선택 해제</button>
 </div>
@@ -1114,6 +1114,71 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <dl>
     <div><dt>핵심 근거</dt><dd>자연어 과학 문항 중 검색 방법과 단어 동시 출현 방법이 모두 실패한 경우를 Challenge로 따로 분류하고 Easy와 구분했다.</dd></div>
     <div><dt>한계와 후속 질문</dt><dd>선택한 ARC-Easy 문항으로 특정 개입의 부작용을 확인한다. 일반 지능을 검증하는 포괄적인 평가가 아니다.</dd></div>
+  </dl>
+</article>
+<article data-lists="carry" id="I28" data-topic="I" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">I28</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2024</span><span class="depth">본문(arXiv 2405.08553 PDF 18쪽, 부록 G)</span>
+    <label class="pick"><input type="checkbox" aria-label="I28 비교 선택">비교</label>
+  </div>
+  <h2>위치 점수와 내용 전달에 서로 다른 헤드 사용</h2>
+  <a class="paper" href="https://proceedings.mlr.press/v235/xiao24d.html" target="_blank" rel="noopener noreferrer" lang="en"><span>Improving Transformers with Dynamically Composable Multi-Head Attention</span><b>PMLR ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Xiao 외는 헤드 사이의 동적 결합을 학습한다. 부록 G에서 16층 2번과 17번 헤드의 QK로 11번 헤드의 OV를 쓰는 경우를 보였다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>서로 다른 헤드에서 위치와 내용을 가져오는 생각이 선행한다. 여기서 검증하는 것은 이미 학습된 두 층 사이에 한 위치 번호만 보낼 때의 갱신과 보존이다.</dd></div>
+  </dl>
+</article>
+<article data-lists="carry" id="I29" data-topic="I" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">I29</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2024</span><span class="depth">본문(arXiv v2 PDF 1–2쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I29 비교 선택">비교</label>
+  </div>
+  <h2>기존 모델의 다른 층에서 어텐션 재사용</h2>
+  <a class="paper" href="https://arxiv.org/abs/2408.01890" target="_blank" rel="noopener noreferrer" lang="en"><span>Cross-layer Attention Sharing for Pre-trained Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Mu 외의 LISA는 작은 신경망으로 서로 다른 층의 헤드를 정렬하고 저랭크 행렬로 층별 차이를 근사해 어텐션 계산을 줄인다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>효율을 위한 층간 정렬과 차이 보정의 선례다. 우리 실험에서는 사전에 고른 두 헤드에서 네 판정의 가중치 합을 유지한 채 위치 선택만 바꾼다.</dd></div>
+  </dl>
+</article>
+<article data-lists="carry" id="I30" data-topic="I" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">I30</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2025</span><span class="depth">본문(PDF 4–5쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I30 비교 선택">비교</label>
+  </div>
+  <h2>다른 층의 헤드에서 선택한 위치의 재사용</h2>
+  <a class="paper" href="https://arxiv.org/abs/2505.19578" target="_blank" rel="noopener noreferrer" lang="en"><span>Accelerating Prefilling for Long-Context LLMs via Sparse Pattern Sharing</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Peng 외의 SharePrefill은 어텐션 지도가 유사한 헤드를 미리 군집화한다. 실행 중 계산할 블록을 가리키는 패턴을 관련 헤드들이 공유한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>위치 패턴을 재사용한 선례다. 여기서는 두 헤드를 서로 다른 기준으로 고르고 뒤 헤드의 후보 가중치 합을 보존한 채 이미 학습된 답의 변화를 측정한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="carry" id="I31" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I31</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 3–4쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I31 비교 선택">비교</label>
+  </div>
+  <h2>다른 계산 시점의 질의 이식과 답 교정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2610.34639" target="_blank" rel="noopener noreferrer" lang="en"><span>Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Mu와 Wang은 같은 순환 모델의 나중 반복에서 얻은 층별 질의를 앞선 반복에 넣고 무작위 대응과 비교한다. 앞에서 틀리고 뒤에서 맞힌 문항에 한정한 복구율과 전체 정확도를 구분한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>우리 실험에서는 앞층이 고른 판정 위치 한 개를 뒤층에 전달한다. 처음부터 맞은 질문도 포함해 손상과 복구를 모두 센다.</dd></div>
+  </dl>
+</article>
+<article data-lists="carry" id="I32" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I32</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 3–4쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I32 비교 선택">비교</label>
+  </div>
+  <h2>조건의 참·거짓과 그에 대응하는 답 분리</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.04183" target="_blank" rel="noopener noreferrer" lang="en"><span>Test, then Route: How Language Models Execute In-Context Conditional Rules Across Models and Languages</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Thavarasa와 Sukumar는 조건의 결과와 규칙의 답 대응을 교차한 네 문장을 구성하고 응답 직전 잔차 벡터를 층별로 교체한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>규칙을 뒤집어 조건과 답의 관계를 시험한 선례다. 여기서는 두 물건의 판정과 값이 따로 존재할 때 판정 신호를 준 문맥과 받은 문맥의 영향을 따로 본다.</dd></div>
   </dl>
 </article>
 <article data-lists="" id="C01" data-topic="C" data-year="2026" data-level="body">

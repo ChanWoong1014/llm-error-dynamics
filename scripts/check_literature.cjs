@@ -14,9 +14,9 @@ const path=require('node:path');
   await page.goto(url);
   const visible=async()=>page.locator('article:not([hidden])').count();
   const all=await visible();
-  assert.equal(all,122);
+  assert.equal(all,127);
   await page.locator('button[data-topic="I"]').click();
-  assert.equal(await visible(),27);
+  assert.equal(await visible(),32);
   await page.fill('#query','calibration content');
   assert.equal(await visible(),1);
   await page.check('#I14 input');
@@ -37,9 +37,9 @@ const path=require('node:path');
   await page.fill('#query','ZZZ_no_possible_result');
   assert.equal(await visible(),0);
   await page.click('#again');
-  assert.equal(await visible(),122);
+  assert.equal(await visible(),127);
   assert.equal(await page.locator('article[data-level="body"]').count(),all);
-  for(const [key,n] of Object.entries({state:6,path:8,score:9,order:6,decoding:7,robot:4})){
+  for(const [key,n] of Object.entries({state:6,path:8,carry:5,score:9,order:6,decoding:7,robot:4})){
     await page.selectOption('#level',key);
     assert.equal(await visible(),n);
     assert.equal(await page.locator('#hint').isVisible(),true);
