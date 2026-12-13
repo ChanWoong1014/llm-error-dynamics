@@ -1312,6 +1312,61 @@ def geometry():
         r'위 항등식에 따른 네 답 성공률 변화의 분해(\%p)와 개별 정답 수가 같은 이력 내 변화.',
         '앞의 네 항은 부호와 계수를 반영한 값이다. 마지막 세 칸의 단위는 이력 수다. 상승과 하락은 동률 중 네 답 성공률이 달라진 경우다.',True)
 
+def shared_actions():
+    x=sel(table('common_choice'),study='binding',actions='FSUB')
+    assert len(x)==5
+    parts=[]
+    for t in ['g2','q15','k21','q3','s17']:
+        r=only(x,tag=t)
+        assert int(r['missing'])==0 and int(r['total'])==512
+        for k in ['first','second','table','max']:assert r[k+'_lo']==r[k+'_hi']
+        assert r['not_shared']==r['gains_require']
+        single=max(int(r[h]) for h in ['base','uniform','first_lo','second_lo'])
+        parts.append([NAMES[t],r['base'],r['uniform'],r['target'],single,r['table_lo'],r['max_lo'],
+                      r['gains'],r['gains_require'],r['stories']])
+    tab('shared_actions','lrrrrrrrrr',['모델','기본','균등','질문 대조','고정','판정쌍','상태','복구','분리 필요','이력'],parts,
+        '질문 교차 자료에서 네 가지 명령을 허용한 사후 비교. 모델당 128이력, 512묶음.',
+        '질문 대조는 두 질문의 차이로 배분을 결정한다. 고정, 판정쌍, 상태는 두 질문에 같은 명령을 쓰는 제약에서의 최고점이다. 복구는 질문 대조가 고친 묶음, 분리 필요는 그중 상태별 공통 명령으로도 얻을 수 없는 묶음, 이력은 이 묶음을 포함한 서로 다른 이력 수다.',True)
+
+def grid_ceiling():
+    x=table('grid_limits')
+    assert len(x)==42
+    zz=table('grid_matches')
+    assert len(zz)==6 and sum(int(r['answers']) for r in zz)==128000
+    parts=[];details=[]
+    for tag,label in [('g2','G'),('q15','Q')]:
+        if parts:parts.append(None);details.append(None)
+        for sp,title in [('binding','교차'),('pref','한 질문'),('lexical','어휘'),('phrasing','문장'),
+                         ('plain','색 생성'),('shop','작업장'),('week','요일')]:
+            a,b,c=[only(x,tag=tag,split=sp,den=k) for k in [2,4,8]]
+            for v in ('single','by_word','by_state','by_query'):assert int(a[v])<=int(b[v])<=int(c[v])
+            assert int(a['needed'])>=int(b['needed'])>=int(c['needed'])
+            assert c['fixed_actions']==only(x,tag=tag,split='pref',den=8)['word_actions']
+            parts.append([label+' '+title,*[c[k] for k in ('total','target','single','by_word','by_state',
+                                                          'by_query','gain','needed','needed_stories')]])
+            details.append([label+' '+title,*[z['by_word'] for z in [a,b,c]],*[z['by_state'] for z in [a,b,c]],
+                            *[z['needed'] for z in [a,b,c]],c['word_actions'],c['fixed_table']])
+    tab('grid_ceiling','lrrrrrrrrr',['과제','전체','보정','고정','판정쌍','상태','질문','복구','분리 필요','이력'],parts,
+        '첫째 몫을 1/8 간격으로 바꾸거나 원래대로 둔 열 가지 명령에서 가능한 최고점과 복구의 한계.',
+        'G는 Granite 2B, Q는 Qwen 1.5B다. 교차의 보정은 질문 대조, 다른 행에서는 평균 질의 보정의 부호를 쓴다. 교차부터 문장까지는 네 후보, 나머지 세 행은 자유 생성 첫 단어로 채점했다. 질문은 각 질문에 가장 유리한 명령을 각각 쓴 상한이다.',True)
+    tab('grid_steps','lrrrrrrrrrlr',['과제','판2','판4','판8','상2','상4','상8','분2','분4','분8','최적표','이식'],details,
+        '허용 비율을 바꾸었을 때의 두 상한과 질문별 분리가 필요한 복구 수, 한 질문 기본문에서 정한 표의 이식.',
+        '판은 판정쌍, 상은 상태, 분은 분리 필요다. 숫자 2, 4, 8은 비율 간격의 분모를 가리킨다. 최적표는 간격 1/8에서 거절·거절, 거절·승인, 승인·거절, 승인·승인 순의 명령이다. B는 원래 값, 숫자는 첫째 몫의 분자다. 이식은 각 모델의 한 질문 행의 최적표로 얻은 점수다.',True)
+    u=sel(table('g2_grid_binding'),story='32',a='0',b='1')
+    assert len(u)==20
+    pairs=[]
+    for q,st in [('0','수레'),('1','상자')]:
+        zs=[only(u,q=q,eighths=v) for v in range(-1,9)]
+        assert [(r['obj'],r['old'],r['new'],r['order']) for r in zs]==[
+                ('cart','white','green','0') if q=='0' else ('box','black','brown','0')]*10
+        assert all(r['own']==q and int(r['choice']) in (0,1) for r in zs)
+        vals=[float(r['logit'+q])-float(r['logit'+str(1-int(q))]) for r in zs]
+        assert all((z>0)==(r['choice']==q) and abs(z)>.005 for r,z in zip(zs,vals))
+        pairs.append([st]+[fmt(z,2) for z in vals])
+    tab('grid_cart','lrrrrrrrrrr',['질문','기본',*['%d/8'%v for v in range(9)]],pairs,
+        'Granite의 교차 이력 32번. 해당 물건의 정답 로짓에서 같은 물건의 오답 로짓을 뺀 값.',
+        '같은 열의 두 수가 모두 양수면 두 질문을 공통 명령으로 맞힐 수 있다. 이 사례에서는 다른 물건의 색이 1등인 경우가 없었다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1330,6 +1385,8 @@ def main():
                         ('source_tests.csv',sources),
                         ('order_summary.csv',order_cross),
                         ('timing_tests.csv',timing),
+                        ('common_choice.csv',shared_actions),
+                        ('grid_limits.csv',grid_ceiling),
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
                         ('response_forms.csv',form_sensitivity),
