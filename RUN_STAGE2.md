@@ -135,11 +135,14 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -X utf8 experiments/carry.py --tag q15 --task fixed --bs 16 --resume
 & $py -X utf8 experiments/carry.py --tag q15 --task free --bs 16 --resume
 & $py -X utf8 scripts/carry_stats.py --decode
+& $py -X utf8 scripts/carry_cross.py --tokens
 ```
 
 첫 명령은 로컬 토크나이저와 작은 무작위 모델로 기계적 동작을 확인한다. 본 실행은 고정 응답 구절의 경우 여덟 색 점수를, 자유 생성의 경우 나머지 토큰을 직접 생성해 문자열과 토큰 번호를 저장한다. 위치의 번호는 문장에 나온 순서다. 판정 조합은 물건 순서이고 `order`가 문장 순서의 물건 번호다. `fixed`와 `free`는 다른 입력이다. 단순한 채점 방식의 차이로 해석하지 않는다.
 
-검산의 `--decode`는 자유 생성의 저장된 토큰으로 문장을 다시 만들어 비교한다. 옵션을 빼면 문자열, 해시, 길이와 채점 규칙까지 검사한다. `--inspect g2 fixed`처럼 조건 하나만 출력하면 표는 쓰지 않는다. `carry_summary.csv`의 missing은 채점 방식에 맞게 식별된 색이 없는 답, foreign은 다른 물건의 색, opposite은 자기 물건의 틀린 색이다. 이 세 수와 correct의 합은 3,072다. `carry_projection.csv`의 matched는 양쪽 길이가 양수이고 큰 투영 길이가 작은 길이의 1.10배를 넘지 않는 경우다. `any`에는 모든 답이 있다. `opposite`은 앞 헤드가 위치를 맞혔고 다음 줄의 판정이 반대인 경우다. 명령과 무관한 답에 부여한 위치 적중률을 0으로 간주하지 않는다.
+검산의 `--decode`는 자유 생성의 저장된 토큰으로 문장을 다시 만들어 비교한다. 옵션을 빼면 문자열, 해시, 길이와 채점 규칙까지 검사한다. `--inspect g2 fixed`처럼 조건 하나만 출력하면 표는 쓰지 않는다. `carry_summary.csv`의 missing은 채점 방식에 맞게 식별된 색이 없는 답, foreign은 다른 물건의 색, opposite은 자기 물건의 틀린 색이다. 이 세 수와 correct의 합은 3,072다. `carry_projection.csv`의 matched는 양쪽 길이가 양수이고 큰 투영 길이가 작은 길이의 1.10배를 넘지 않는 경우다. `any`에는 모든 답이 있다. `opposite`은 앞 헤드가 위치를 맞혔고 다음 줄의 판정이 반대인 경우다. 기본과 균등은 특정 위치를 고르지 않아서 위치 적중률을 비워 둔다.
+
+`scripts/carry_cross.py`는 뒤에 같은 위치를 지정한 방법끼리 점수 또는 생성 토큰과 선택 결과를 대조하고 기본·주인·전달의 성공 조합 여덟 가지를 센다. `--tokens`를 붙이면 별도 구현에서 원래 이력에 들어간 이름, 색과 순서를 읽어 입력 문장을 다시 구성한다. 로컬 토크나이저로 전체 토큰 열 해시, 판정의 위치와 글자, 응답 종료 토큰, 생성 문자열을 대조한다.
 
 ## 질문과 답변 구절의 조합 검산
 

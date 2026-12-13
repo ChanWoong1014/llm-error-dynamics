@@ -1,0 +1,25 @@
+style,noun,stories,seen
+same,backpack,15,0
+same,cell phone,14,0
+same,faucet,17,0
+same,flashlight,19,0
+same,mailbox,17,0
+same,pants,15,0
+same,purse,17,0
+same,sneakers,18,0
+same,suitcase,24,0
+same,sweater,8,0
+same,taxi,12,0
+same,trash can,16,0
+alias,cab,12,0
+alias,handbag,17,0
+alias,jumper,8,0
+alias,mobile phone,14,0
+alias,postbox,17,0
+alias,rubbish bin,16,0
+alias,rucksack,15,0
+alias,tap,17,0
+alias,torch,19,0
+alias,trainers,18,0
+alias,trousers,15,0
+alias,valise,24,0

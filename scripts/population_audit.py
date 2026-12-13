@@ -56,6 +56,32 @@ def setup():
         assert [palette(out[a][j]) for j in sorted(out[a])]==[palette(out[b][j]) for j in sorted(out[b])]
     return out
 
+def separate_four(db):
+    from carry import histories,NAMES
+    from assignment import ALIAS
+    terms={word for x in NAMES for word in x}
+    assert len(terms)==24 and terms.isdisjoint({word for x in ALIAS for word in x})
+    names={n for v in db.values() for pair in v.values() for n,_,_ in pair}
+    names.update(n for nouns,*_ in design() for n in nouns)
+    rows=[]
+    for u,style in enumerate(('same','alias')):
+        words=Counter()
+        pairs=set()
+        for s,items,c,_,_ in histories():
+            n=[p[u] for p in items]
+            words.update(n)
+            for j,k in combinations(range(4),2):
+                key=fingerprint([n[j],n[k]],c[2*j:2*j+2]+c[2*k:2*k+2])
+                assert key not in pairs
+                pairs.add(key)
+        assert len(words)==12 and sum(words.values())==192 and len(pairs)==288
+        reused=set(words)&names
+        assert not reused,reused
+        for item,n in sorted(words.items()):
+            rows.append(dict(style=style,noun=item,stories=n,seen=int(item in reused)))
+    save('carry_names.csv',rows)
+    print('Checked new four-name histories and their object-pair subsets.',len(rows),'surface forms.')
+
 def overview(database):
     rows=[];pair_rows=[]
     for group,v in database.items():
@@ -178,5 +204,5 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
     args=p.parse_args()
-    db=setup();overview(db);sensitivity(db,args.partial)
+    db=setup();overview(db);separate_four(db);sensitivity(db,args.partial)
     check_load(subset_overlap(db),args.partial)

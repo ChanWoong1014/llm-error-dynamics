@@ -580,6 +580,24 @@ def carry():
     tab('carry_audit','llrrrr',['모델','방법','검사한 답','평균 차이','최대 차이','선택 불일치'],num,
         '고정 구절에서 여덟 색 점수를 캐시로 다시 계산하고 일반 순전파와 비교했다.',
         '절대 차이와 가장 높은 색이 다른 질문 수를 집계했다. 둘 다 같은 체크포인트를 사용했다. 자유 생성 점수는 모두 일반 생성 실행에서 산출했다.',True)
+    state=table('carry_joint');checks=table('carry_matches')
+    lines=[]
+    for tag in ['g2','q15']:
+        for task in ['fixed','free']:
+            for group in ['same','alias']:
+                keys=dict(tag=tag,task=task,group=group)
+                v=only(state,unit='edit',**keys)
+                r=only(checks,**keys)
+                assert int(v['n'])==1536
+                lines.append([NAMES[tag] if task=='fixed' and group=='same' else '',
+                             title[task] if group=='same' else '',title[group],
+                             *[v[k] for k in ('both_fix','exact_fix','carry_fix','neither',
+                                           'both_loss','exact_loss','carry_loss','safe')],
+                             r['choice_diff']+'/'+r['matched']])
+        if tag=='g2':lines.append(None)
+    tab('carry_joint','lllrrrrrrrrr',['모델','입력','이름','함께','주인','전달','없음','함께','주인','전달','유지','불일치'],lines,
+        '위치 전달과 주인 제공의 교집합. 앞 네 열은 기본 실패 중 복구, 다음 네 열은 기본 성공 중 새로 생긴 실패를 센다.',
+        '함께는 두 방법에서 모두, 주인과 전달은 그 방법에서만 바뀐 변경 수다. 없음은 계속 실패, 유지는 계속 성공이다. 불일치는 뒤 헤드에 같은 위치를 지정한 다섯 방법 사이의 답 차이 수 / 같은 위치를 지정한 방법 쌍 수다.',True)
 
 def word_pairs():
     t=table('wording_thresholds')
@@ -1727,7 +1745,7 @@ def main():
                         ('repair_preference_summary.csv',lambda:repairs('preference')),
                         ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
                         ('wording_coupling.csv',word_pairs),
-                        ('carry_tests.csv',carry),
+                        ('carry_joint.csv',carry),
                         ('q3_wording_early_tests.csv',wording),
                         ('rule_geometry.csv',axes),
                         ('relay_new_tests.csv',relay),
