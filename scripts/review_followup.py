@@ -103,6 +103,23 @@ def granite_outputs():
         assert tuple(wins[k] for k in keys+['fixed','lost'])==expected
         if sp=='plain':assert (wins['compact_fixed'],wins['compact_lost'])==(71,1)
         print('Granite generated replies vs base',sp,dict(wins))
+        # Each answer belongs to two bundles. Check that the repaired
+        # bundles each have one unambiguous contributing answer here.
+        keys_one=grid[sp,'base'];alt=grid[sp,'meanq_hard']
+        successes={k for k in keys_one if alt[k][0] and not keys_one[k][0]}
+        regressions={k for k in keys_one if keys_one[k][0] and not alt[k][0]}
+        degree=Counter()
+        for i,fixed,bit in product(range(128),[0,1],[0,1]):
+            addresses=[(i,a,b,q) for a,b,q in CASES if (a,b)[fixed]==bit]
+            if all(alt[k][0] for k in addresses) and not all(keys_one[k][0] for k in addresses):
+                change,=successes.intersection(addresses)
+                degree[change]+=1
+        assert set(degree)==successes and sum(degree.values())==wins['fixed']
+        if sp=='plain':
+            assert (len(successes),len(regressions))==(42,1)
+            assert Counter(degree.values())=={2:41,1:1}
+        else:assert (len(successes),len(regressions),set(degree.values()))==(2,0,{2})
+        print('Granite',sp,'answers fixed/lost:',len(successes),len(regressions),'bundles per repair:',dict(Counter(degree.values())))
 
 def global_limit(tag,split,bank):
     # Assess every possible threshold by following the 1,024 individual predictions.

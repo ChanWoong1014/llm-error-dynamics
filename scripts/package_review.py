@@ -13,6 +13,7 @@ TAGS=('g2','q15','k21','q3','s17')
 CORE='tag story order a b q own domain lang obj second old new other_old other_new split mode choice'.split()
 SCORES=CORE+['logit'+str(i) for i in range(4)]
 TRACE='story order a b q score mass1 mass2'.split()
+PTRACE='split story order a b q logodds fixed drop_k drop_q mix all_p k_left k_right'.split()
 WORD=CORE+['response','sha','lead','stopped']
 def heads():
     result=['tag\trepository\trevision\tlayer\thead']
@@ -26,7 +27,7 @@ def heads():
 
 def files(preview):
     bundle={'models.tsv':heads()}
-    for f in ('scripts/review_short.py','scripts/review_followup.py','output/ASK-short.docx','output/pdf/ASK-short.pdf'):
+    for f in ('scripts/review_short.py','scripts/review_followup.py','scripts/review_exact.py','output/ASK-short.docx','output/pdf/ASK-short.pdf'):
         bundle[f]=(ROOT/f).read_bytes()
     assert not re.search(rb'(?i)(?:jcw02|[/\\]users[/\\]|@)',b''.join(
                           [k.encode() for k in bundle]))
@@ -48,7 +49,7 @@ def files(preview):
         with (D/path).open('r',encoding='utf-8-sig',newline='') as f:
             for x in csv.DictReader(f):
                 if not keep(x):continue
-                if cols!=TRACE:
+                if cols not in (TRACE,PTRACE):
                     assert x['tag']==tag and x['domain'] in {'color','weekday'} and x['lang']=='en'
                 if edit:edit(x)
                 out.writerow({k:x[k] for k in cols})
@@ -62,11 +63,14 @@ def files(preview):
     for t in TAGS:
         take(t,'behavior',SCORES,768,lambda x:(x['domain'],x['lang'],x['mode'],x['split'])==('color','en','base','test'))
         take(t,'binding_trace',TRACE,2048)
-        take(t,'binding',SCORES,5120,lambda x:x['mode'] in {'base','erase_p','uniform','query_hard','route'})
+        take(t,'binding',SCORES,8192,lambda x:x['mode'] in {'base','erase_p','uniform','query_hard','route',
+                                                        'erase_m','hard_raw','only_m'})
+    take('g2','preference_trace',PTRACE,2560,lambda x:x['split']=='pref')
     for t in TAGS[:2]:
-        take(t,'preference',SCORES,(160+128*(t=='g2'))*64,lambda x:
-             (t=='g2' or x['split']=='pref') and x['mode'] in {
-                 'base','drop_k','drop_q','meanq','paired','uniform','route','meanq_hard'})
+        take(t,'preference',SCORES,288*8*14,lambda x:
+             x['mode'] in {
+                 'base','drop_k','drop_q','meanq','paired','uniform','route','meanq_hard',
+                 'raw_hard','paired_hard','all_p','lexicon','constant','meanq_reverse'})
         take(t,'writer',SCORES,6144,lambda x:x['mode'] in {'base','uniform','meanq'})
         if not preview:
             from tokenizers import Tokenizer
@@ -81,7 +85,7 @@ def files(preview):
     bundle['README.md']=(ROOT/'notes/review_readme.md').read_bytes()
     start=(ROOT/'scripts/verify_bundle.py').read_bytes()
     if preview:
-        start=start.replace(b'str(root/s)]',b"str(root/s)]+(['--writer-only'] if 'followup' in s else [])")
+        start=start.replace(b'str(root/s)]',b"str(root/s)]+(['--writer-only'] if 'followup' in s else ['--core'] if 'exact' in s else [])")
         bundle['README.md']=b'Local packaging test only, no free generations. Not a final submission.\n'
     bundle['verify.py']=start
     bundle['SHA256SUMS']=''.join(f'{sha(v)}  {k}\n' for k,v in sorted(bundle.items())).encode()

@@ -143,7 +143,7 @@ def verify_bundle():
         for line in contents:
             v,k=line.split('  ',1)
             assert sha(z.read(k))==v
-        for rel in ('output/ASK-short.docx','output/pdf/ASK-short.pdf','scripts/review_short.py','scripts/review_followup.py'):
+        for rel in ('output/ASK-short.docx','output/pdf/ASK-short.pdf','scripts/review_short.py','scripts/review_followup.py','scripts/review_exact.py'):
             assert z.read(rel)==(ROOT/rel).read_bytes()
         assert z.read('verify.py')==(ROOT/'scripts'/'verify_bundle.py').read_bytes()
         assert z.read('README.md')==(ROOT/'notes'/'review_readme.md').read_bytes()

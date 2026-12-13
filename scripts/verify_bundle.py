@@ -1,4 +1,4 @@
-"""Verify the private review copy and run its two independent score readers."""
+"""Verify the private review copy and run the three measurement readers."""
 from pathlib import Path
 from hashlib import sha256
 import subprocess,sys
@@ -14,7 +14,7 @@ for line in lines:
     assert sha256(p.read_bytes()).hexdigest()==h,rel
     expected.add(rel)
 print('Verified',len(lines),'SHA-256 hashes.',flush=True)
-for s in ['scripts/review_short.py','scripts/review_followup.py']:
+for s in ['scripts/review_short.py','scripts/review_followup.py','scripts/review_exact.py']:
     assert s in expected
     subprocess.run([sys.executable,'-I','-B','-S','-X','utf8',str(root/s)],cwd=root,check=True)
 print('All review checks passed.')
