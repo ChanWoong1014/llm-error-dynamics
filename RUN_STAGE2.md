@@ -95,7 +95,7 @@ $py = '.\.venv\Scripts\python.exe'
 | free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), [교정할 수 있었던 답](notes/repair_plan.md), [균등 배분과 직접 비교](notes/uniform_plan.md), free_cal_tests.csv |
 | timing | 첫 토큰과 실제 답 단어 직전의 개입 비교 | [생성 시점](notes/timing_plan.md), timing_tests.csv |
 | ratio_grid | 두 질문에 같은 몫을 줄 때 가능한 최대와 서로 다른 몫이 필요한 경우 | [저장 결과의 범위](notes/common_choice.md) · [추가 배분 계산](notes/ratio_grid.md), grid_limits.csv |
-| precision · load · assignment | 수치 형식, 물건 수, 여러 질문의 일대일 배정 | [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
+| precision · precision_format · load · assignment | 수치 형식, 별표 뒤의 응답, 물건 수, 여러 질문의 일대일 배정 | [응답 형식](notes/precision_format.md), [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
@@ -114,6 +114,12 @@ $py = '.\.venv\Scripts\python.exe'
 `scripts/share_exchange.py`는 [교환 대조](notes/share_exchange.md)에 따라 같은 명령이 어느 질문에 쓰였는지만 바꿔 본다. 완성된 격자를 사용한다. `--check`는 관측 결과 없이도 네 상태의 성공 조합을 전수 대조한다. `--inspect`는 격자가 없어도 질문 교차의 네 명령만으로 다섯 모델을 확인하고 저장하지 않는다. [탐색기](output/explorer.html#cart)에도 같은 측정 기록을 쓴다.
 
 [한국어 후속 대조](notes/korean_reference.md)는 `korean`과 `scripts/korean_stats.py` 다음에 `korean_reference`를 실행하고 `scripts/kref_stats.py`로 집계한다. 이 분석은 별도 모델 학습을 하지 않는다. `scripts/kref_stats.py --baseline g2 q15 k21`은 새 기준을 계산하지 않고 원래 한국어 결과만으로 토큰 수 정규화와 질문 대조를 확인한다. 점수표는 덮어쓰지 않는다.
+
+## 정밀도와 응답 시작 형식의 구분
+
+`precision`은 Qwen2.5 세 크기를 NF4로 실행한다. `scripts/precision_pair.py`는 이미 계산한 반정밀도 두 모델과 같은 입력인지 확인하고 첫 토큰과 네 후보 선택을 비교한다. `scripts/precision_format_stats.py --baseline`은 후속 생성 없이 원래 1.5B NF4의 별표 시작 사례와 질문 묶음 수를 확인한다. 이 두 CPU 감사에는 로컬 토크나이저 파일도 필요하다.
+
+`precision_format`은 해당 모델에서 기존 첫 토큰을 고정하고, 별표로 시작한 61개만 최대 11개 토큰을 더 쓴다. 기존의 첫 토큰 일치 수, 8개씩 생성한 경우와 한 번에 한 문장만 생성했을 때의 토큰열 및 첫 색 일치 수를 `scripts/precision_format_stats.py`에서 집계한다. 61이라는 수는 원래 저장한 결과의 검산 조건이다. 다른 장치나 수치 설정에서 그대로 나오지 않으면 원래 결과와 먼저 비교한다. [계획](notes/precision_format.md)대로 원래 채점 기록을 보존한다.
 
 ## 새 입력의 답을 상수 하나로도 보정할 수 있는가
 

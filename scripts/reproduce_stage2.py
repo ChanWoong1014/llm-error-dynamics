@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
-        'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains',
+        'semantic','sites','polarity','corrections','native','generation','precision','precision_format','load','wording','early','gains',
         'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','audit']
 
 def commands(tags,phases,small=False):
@@ -26,7 +26,7 @@ def commands(tags,phases,small=False):
                     'experiments/edge.py --steps check','experiments/rules.py','experiments/preference.py',
                     'experiments/relay.py --steps check','experiments/wording_early.py','experiments/free_calibration.py',
                     'experiments/korean.py','experiments/korean_reference.py','experiments/writer.py','experiments/source_path.py','experiments/query_demo.py --check','experiments/order_cross.py','experiments/timing.py','experiments/ratio_grid.py','scripts/ratio_stats.py --check',
-                    'scripts/share_exchange.py --check']:
+                    'scripts/share_exchange.py --check','experiments/precision_format.py']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -85,6 +85,8 @@ def commands(tags,phases,small=False):
                 script='native_holdout';yield selected(phase,tag,bs)
             elif phase=='generation':
                 for script in ('unprompted','generated'):yield selected(phase,tag,bs)
+            elif phase=='precision_format' and tag=='q15':
+                yield kind(phase,'experiments/precision_format.py',f'--bs {8 if small else 24} --execute')
             elif phase=='load':
                 script='load_test';yield selected(phase,tag,min(16 if tag=='s17' else 24,bs))
             elif phase=='wording' and tag in ['q15','g2','q3']:
@@ -127,7 +129,7 @@ def commands(tags,phases,small=False):
                 script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
-                       'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
+                       'output_checks','precision_pair','precision_format_stats','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','free_calibration_stats',
                        'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','multiplicity','joint_geometry','population_audit','build_explorer','review_exact','paper_results','guide'):
             flags='--save' if script=='common_choice' else '--cross-check --save' if script=='review_exact' else ''
