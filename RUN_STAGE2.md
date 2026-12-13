@@ -88,6 +88,7 @@ $py = '.\.venv\Scripts\python.exe'
 | polarity · rules | 승인과 거절의 부호, 적용 규칙이 바뀔 때의 반응 | [판정 방향](notes/polarity_plan.md), [규칙 교차](notes/rule_plan.md), rule_geometry.csv |
 | binding · preference · writer | 질문 차이, 두 판정 중 선호, 키의 내용과 위치 회전 | [질문 대조](notes/binding_plan.md), [편향 제거](notes/preference_plan.md), [키 분해](notes/writer_plan.md) |
 | path · early · edge · relay | 마지막 토큰, 앞선 질문 위치, 교정된 답의 전달 | [경로](notes/path_extension.md), [질문 이름](notes/early_path.md), [판정 위치](notes/edge_plan.md), [전달 검증](notes/relay_plan.md) |
+| source | 앞 MLP의 출력을 바꾸고 뒤 헤드의 키·값·질의만 교체 | [앞층부터 다시 계산](notes/source_plan.md), source_tests.csv |
 | order_cross | 두 사실의 순서와 판정의 순서를 독립적으로 바꾸는 교차 검증 | [순서 대조](notes/order_plan.md), order_summary.csv |
 | public · transfer · corrections · korean | 대화 발췌 및 편집, 한국어 판정 구간 | [전이](notes/stage2_extension.md), [예약 변경](notes/korean_plan.md) |
 | blind · native · generation · gains | 학습 계수, 새 문장과 응답 시작 구절을 없앤 생성 | [학습법](notes/gate_recipe.md), [재학습](notes/gate_checks.md) |

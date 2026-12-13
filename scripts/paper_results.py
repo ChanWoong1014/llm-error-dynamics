@@ -788,10 +788,49 @@ def models():
         '고정한 지시 모델과 응답 준비 위치에서 선정한 헤드. 7B는 양자화 대조에만 사용했다.',
         r'전체 리비전과 개별 파일의 SHA-256은 \texttt{results/} 안의 각 모델 \texttt{\_model.json} 파일에 있다.')
 
+def sources():
+    s=table('source_summary');test=table('source_tests');checks=table('source_checks')
+    assert len(test)==24 and len(s)==34 and len(checks)==8
+    rows=[];cmp=[];errors=[]
+    refs=[('base','기본 B'),('mixed','앞층 W'),('away','반대 A'),('key','키 K'),('away_key','반대 키'),
+          ('value','값 V'),('kv','키와 값'),('query','질의 Q'),('head','출력 Z'),('ratio','비율만'),
+          ('total','총량만'),('uniform','균등'),('restore_key','W의 키 복원'),('restore_value','W의 값 복원'),
+          ('restore_kv','W의 둘 복원'),('restore_query','W의 질의 복원'),('restore_head','W의 출력 복원')]
+    for m,title in refs:
+        if m in ('key','ratio','restore_key'):rows.append(None)
+        line=[title]
+        for tag in ('g2','q15'):
+            v=only(s,tag=tag,mode=m)
+            line+=[pct(v[k]) for k in ('mass','hit','both','local','robust')]
+        rows.append(line)
+    tab('src_pass','lrrrrrrrrrr',
+        ['개입','총량','위치','갱신','전환','네 답','총량','위치','갱신','전환','네 답'],rows,
+        r'앞의 MLP 출력을 바꾸고 뒤의 한 헤드에 전달한 결과(\%). 왼쪽은 Granite 2B, 오른쪽은 Qwen 1.5B다.',
+        '총량은 전체 주의에서 두 판정의 몫이다. 위치는 그 안에서 질문한 판정에 더 큰 몫을 둔 비율이다. W의 복원은 앞층을 바꾼 채 해당 부위만 원래 계산으로 돌린 경우다.',True)
+    names=dict(refs)
+    for z in sel(test,tag='g2'):
+        m,k=z['method'],z['reference']
+        line=[names[m]+' / '+names[k]]
+        for tag in ('g2','q15'):
+            x=only(test,tag=tag,method=m,reference=k)
+            line+=[diff(x['mean']),interval(x),pv(x['holm24'])]
+        cmp.append(line)
+    tab('src_tests','lrrrrrr',['앞 / 뒤','G 차이','95\\% 구간','보정 $p$','Q 차이','95\\% 구간','보정 $p$'],cmp,
+        r'두 모델의 이력별 대응 차이와 24개 Holm 보정 결과. 네 답 성공률에서 앞에서 뒤를 뺀 값(\%p)이다.',tight=True)
+    for t in ('g2','q15'):
+        for j,(mode,title) in enumerate(refs[:4]):
+            v=only(checks,tag=t,mode=mode)
+            r=only(s,tag=t,mode=mode)
+            errors.append([NAMES[t] if not j else '',title,pct(v['cache']),pct(v['native']),v['disagree'],
+                           fmt(v['logit_max'],3),pct(r['acc']),fmt(r['first'],3),fmt(r['second'],3)])
+    tab('src_exact','llrrrrrrr',['모델','개입','캐시','일반','불일치','최대차','개별','첫 변화','둘째 변화'],errors,
+        r'개별 입력 1,024개 기준의 검산. 캐시와 일반은 네 답 정답률, 개별은 캐시 개별 정답률(\%)이다.',
+        r'불일치는 두 실행의 선택이 다른 개수, 최대차는 후보 로짓 최대 절대차다. 변화는 각 단어만 거절에서 승인으로 바꿀 때 첫째 대 둘째 가중치 로그 비율의 평균 차이다.',True)
+
 def populations():
     a=table('population_index')
     b=table('population_overlap')
-    assert len(a)==22 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
+    assert len(a)==23 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
     src=table('leave_one_range')
     def span(x):return interval(x,2,100,'low','high')
     rows=[]
@@ -810,6 +849,7 @@ def populations():
         rows.append(None)
         for stem,split,method,name in [
             ('writer','direct','project','키 투영'),
+            ('source','source','key','앞층에서 키만 전달'),
             ('writer','synonym','project','키 투영 · 동의어'),
             ('free_cal','plain','meanq_hard','생성 · 색'),
             ('free_cal','shop','meanq_hard','생성 · 작업장'),
@@ -1142,6 +1182,7 @@ def main():
                         ('precision_checked.csv',quantization),
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
+                        ('source_tests.csv',sources),
                         ('order_summary.csv',order_cross),
                         ('timing_tests.csv',timing),
                         ('korean_tests.csv',korean),

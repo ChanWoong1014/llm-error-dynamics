@@ -32,7 +32,7 @@ MODES=('base','uniform','meanq','project','perp','amplify','route','all_k','phas
        'embedding','attention','mlp','norm','winner','except_winner')
 CHECK=('base','meanq','project')
 
-def layouts():
+def exclusions():
     seen=avoid()
     for _,names,c,_ in frames():
         seen.update(fingerprint(n,c) for n in names)
@@ -47,6 +47,10 @@ def layouts():
             z=line.rstrip('.').split()
             sub[z[5]][int(z[1]=='proposed')]=z[-1]
         for i,j in itertools.combinations(sub,2):seen.add(fingerprint([i,j],sub[i]+sub[j]))
+    return seen
+
+def layouts():
+    seen=exclusions()
     opts=list(product([0,1],repeat=3))
     rng=random.Random(SEED)
     for i in range(N):
