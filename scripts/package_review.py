@@ -72,6 +72,7 @@ def files(preview):
                  'base','drop_k','drop_q','meanq','paired','uniform','route','meanq_hard',
                  'raw_hard','paired_hard','all_p','lexicon','constant','meanq_reverse'})
         take(t,'writer',SCORES,6144,lambda x:x['mode'] in {'base','uniform','meanq'})
+        take(t,'wording',SCORES,768,lambda x:x['mode']=='base' and x['split'] in ('w00','w16'))
         if not preview:
             from tokenizers import Tokenizer
             tok=Tokenizer.from_file(str(ROOT/'models'/t/'tokenizer.json'))

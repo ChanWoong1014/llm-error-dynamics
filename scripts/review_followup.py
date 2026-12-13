@@ -204,6 +204,42 @@ def parse(tag,stem):
                        p=signed_test(d),p_block=signed_test(blocks)))
     return results
 
+def wording():
+    """Two original, unintervened strings. Do not add tests to the 16-member family."""
+    identity={}
+    observed={}
+    for tag in ('g2','q15'):
+        hits={'w00':{},'w16':{}}
+        for r in read(tag+'_wording'):
+            split=r['split']
+            if r['mode']!='base' or split not in hits:continue
+            i,a,b,q=(int(r[k]) for k in ('story','a','b','q'))
+            assert (r['tag'],r['domain'],r['lang'])==(tag,'color','en')
+            assert 0<=i<48 and (a,b,q) in CASES and (i,a,b,q) not in hits[split]
+            assert (a,b)[q]==int(r['own']) and r['order'] in ('0','1')
+            values=tuple(r[k] for k in ('old','new','other_old','other_new'))
+            assert len(set(values))==4 and set(values)<=set(PALETTE)
+            who=(r['obj'],r['second'])
+            assert who[0]!=who[1]
+            state=(r['order'],who[q],who[1-q],values[2*q:2*q+2],values[2-2*q:4-2*q])
+            assert identity.setdefault(i,state)==state
+            scores=[float(r['logit'+str(j)]) for j in range(4)]
+            assert all(map(isfinite,scores))
+            choice=max(range(4),key=scores.__getitem__)
+            assert choice==int(r['choice'])
+            hits[split][i,a,b,q]=choice==(a,b)[q]
+        for split,d in hits.items():
+            assert len(d)==48*8
+            count=0
+            for i in range(48):
+                for fixed,value in product((0,1),repeat=2):
+                    answers=[d[i,a,b,q] for a,b,q in CASES if (a,b)[fixed]==value]
+                    assert len(answers)==4
+                    count+=all(answers)
+            observed[tag,split]=count
+    assert observed=={('g2','w00'):111,('g2','w16'):183,('q15','w00'):111,('q15','w16'):59}
+    print('Exploratory wording, bundles out of 192:',observed)
+
 def compare(rows):
     # Optional cross-check. This is never used to compute the effects.
     idx=('tag','source','split','method')

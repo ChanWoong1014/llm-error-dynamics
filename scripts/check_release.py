@@ -111,7 +111,7 @@ def ask():
     doc,pages,actions=inspect_pdf(OUT/'pdf'/'ASK-short.pdf')
     assert not actions and len(pages)==3 and not doc.metadata.get('/Author')
     s=compressed(''.join(pages))
-    for what in ('독립갱신','질문대조','익명','Anonymous','3,840','141개','170개','110개','생성형AI','[5]'):
+    for what in ('독립갱신','질문대조','익명','Anonymous','3,840','141개','170개','110개','생성형AI','[5]','111/192','183/192','59/192'):
         assert what in s and what in compressed(content),what
     return dict(ask_pages=len(pages),data_tables=4)
 
@@ -148,6 +148,8 @@ def verify_bundle():
         assert z.read('verify.py')==(ROOT/'scripts'/'verify_bundle.py').read_bytes()
         assert z.read('README.md')==(ROOT/'notes'/'review_readme.md').read_bytes()
         assert 'results/stage2/q15_free_cal.csv' in z.namelist()
+        for tag in ('q15','g2'):
+            assert len(z.read(f'results/stage2/{tag}_wording.csv').splitlines())==769
     return dict(review_hashes=len(contents))
 
 def main():
