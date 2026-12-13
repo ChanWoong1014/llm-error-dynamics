@@ -307,6 +307,65 @@ const { chromium } = require('playwright');
         await screenshot('timing');
       }
     }
+    const grid=await page.locator('button[data-tab="grid"]').isVisible();
+    if(grid){
+      await page.click('button[data-tab="grid"]');
+      await page.click('#grCart');
+      assert.equal(await page.inputValue('#grIndex'),'129');
+      assert.match(await read('#grHint'),/공통 명령으로는/);
+      assert.match(await read('#grPolicy'),/2개/);
+      assert.match(await read('#grAnswer'),/white.+정답[\s\S]*black.+오답/);
+      assert.match(await read('#grTotals'),/434\s*\/\s*512[\s\S]*469\s*\/\s*512[\s\S]*2\s*\/\s*141/);
+      await screenshot('grid-pair');
+      await page.click('#grPicks [data-code="0"]');
+      assert.match(await read('#grAnswer'),/green.+오답[\s\S]*brown.+정답/);
+      await page.focus('#grSlider');await page.keyboard.press('ArrowRight');
+      assert.equal(await page.inputValue('#grSlider'),'4');
+      await page.click('#grPicks [data-code="B"]');
+      assert.match(await read('#grAmount'),/기본/);
+      if(await page.locator('#grStep option[value="8"]').count()){
+        await page.selectOption('#grStep','8');await page.click('#grPicks [data-code="3"]');
+        await screenshot('grid-fine');
+      }
+      const checks=await page.evaluate(()=>{
+        const el=k=>document.getElementById('gr'+k);
+        const select=(k,v)=>{el(k).value=v;el(k).onchange()};
+        let tried=0,states=0,replay=0;
+        const source=JSON.parse(document.getElementById('payload').textContent).grid;
+        for(let [tag,task] of Object.entries(source)){
+          select('Model',tag);
+          for(let [name,z] of Object.entries(task)){
+            select('Task',name);
+            for(let [den,m] of Object.entries(z.limits)){
+              select('Step',den);let n=0;
+              for(let f of ['need','can','miss','none']){
+                select('Filter',f);let count=el('Index').length;
+                if(el('Empty').hidden!==!!count||el('Live').hidden===!!count||
+                  (f==='need'&&m.witness!==count))throw Error('paired prompt count '+tag+name+den+f);
+                n+=count;
+                if(!count)continue;
+                el('Next').click();el('Back').click();
+                const j=+el('Index').value;
+                for(const button of el('Picks').children){
+                  button.click();replay++;
+                  const id='B012345678'.indexOf(button.dataset.code);
+                  const actual=[...el('Answer').querySelectorAll('strong')].filter(x=>x.textContent.endsWith('정답')).length;
+                  const expected=+(Number(z.answers[2*j][id])===((j>>1)&1))+(Number(z.answers[2*j+1][id])===(j&1));
+                  if(expected!==actual||actual!==Number(button.querySelector('small').textContent[0]))throw Error('paired answers');
+                  if(/undefined|NaN|null/.test(el('Live').innerText))throw Error('bad pair presentation');
+                }
+              }
+              if(n!==m.total)throw Error('paired state count '+n);
+              tried++;states+=n;
+            }
+          }
+        }
+        return [tried,states,replay];
+      });
+      console.log('Grid checks (conditions, states including nested grids, buttons)',checks);
+      assert.ok(checks[0]===5||checks[0]===45);
+      await page.click('#grCart');
+    }
     await page.click('button[data-tab="results"]');
     const count=await page.evaluate(()=>{
       let n=0;
@@ -324,7 +383,7 @@ const { chromium } = require('playwright');
     await screenshot('tables');
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
-      for(let tab of ['results',...(generated?['decode']:[]),'paths','binding','cal','offset','moves','cases']){
+      for(let tab of ['results',...(generated?['decode']:[]),...(grid?['grid']:[]),'paths','binding','cal','offset','moves','cases']){
         await page.click('button[data-tab="'+tab+'"]');
         let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
         assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);

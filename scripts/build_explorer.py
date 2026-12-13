@@ -3,6 +3,7 @@ import csv,json,math
 from pathlib import Path
 from collections import defaultdict
 from answer_view import pack
+from common_view import pack_grid
 
 ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'results/stage2'
@@ -193,7 +194,7 @@ def generate():
         assert all(seq) and all(abs((seq[k]['logodds']+seq[k+1]['logodds'])/2-seq[k]['paired'])<.0001 for k in range(0,len(seq),2))
         pref[tag]=seq
         assert all(len(s['c'])==len(seq) for s in view['scores'][tag].values())
-    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
+    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),grid=pack_grid(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
                 methods=METHODS,defs=defs,views=views,heads=prof,tables=tables)
 if __name__=='__main__':
     data=generate()

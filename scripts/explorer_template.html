@@ -14,11 +14,11 @@ h1{font-size:clamp(27px,4vw,39px);letter-spacing:-.05em;margin:7px 0 8px;line-he
 h2{letter-spacing:-.03em;font-size:21px;margin-bottom:8px}
 h3{letter-spacing:-.02em;font-size:17px;margin-bottom:6px}
 p{color:var(--sub);max-width:80ch}
-nav{margin:21px 0;display:flex;gap:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav{margin:21px 0;display:flex;gap:6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 button,select,input{font:inherit;color:var(--ink);background:var(--paper);border-radius:7px;border:1px solid #aabfc2;min-height:40px;padding:6px 10px;max-width:100%}
 button,select,canvas{cursor:pointer}
 button:hover,select:hover{background:var(--light)}
-nav button{padding:9px 16px 12px;border:none;background:transparent;border-radius:0;border-bottom:3px solid transparent;color:var(--sub)}
+nav button{padding:9px 13px 12px;border:none;background:transparent;border-radius:0;border-bottom:3px solid transparent;color:var(--sub)}
 nav button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:bold}
 button.selected,button[aria-pressed=true]:not(nav button){border-color:var(--teal);color:var(--teal);background:var(--light)}
 :focus-visible{outline:3px solid #2780ba;outline-offset:3px}
@@ -156,10 +156,23 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
  #genGroup tr>td:first-child{grid-column:1/-1;text-align:left;font-size:14px;font-weight:600}
  #genGroup td:not(:first-child):before{content:attr(data-header);display:block;color:var(--muted);font-size:11px}
 }
+.grControls{display:grid;grid-template-columns:auto minmax(100px,1fr) minmax(17em,auto);align-items:center;gap:18px;margin:10px 0}
+#grSlider{cursor:pointer;width:100%;accent-color:var(--teal);padding:0;border:0}
+#grPicks{gap:8px;margin-top:14px}
+#grPicks button{min-width:56px}
+#grPicks small{font-size:12px;font-weight:600}
+#grAnswer>div{background:var(--bg);border:1px solid var(--line);padding:14px 16px;border-radius:9px;overflow-wrap:anywhere}
+#grAnswer strong{font-size:21px;display:block}
+#grFaces>div{overflow-wrap:anywhere}
+#grFaces h3{margin-bottom:3px}
+#grCompare th,#grCompare td{white-space:nowrap}
+#grPolicy{max-width:92ch}
+@media(max-width:660px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}nav button{padding:8px 2px;font-size:14px}}
+@media(max-width:800px){.grControls{grid-template-columns:1fr;gap:4px;margin:16px 0}#grPicks{gap:5px}#grPicks button{padding:5px 7px;min-width:50px}}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
-<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="grid" aria-pressed="false">배분 실험</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
 </header>
 <main>
 <section id="cases">
@@ -297,6 +310,45 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="tip">한 묶음에서 승인한 답은 모두 제안 색, 거절한 답은 모두 원래 색이어야 합니다. 그러려면 가장 낮은 승인 점수가 가장 높은 거절 점수보다 커야 합니다. 마지막 열은 각 묶음에 서로 다른 수까지 허용했을 때 이 조건을 만족하는 묶음 수입니다. 같은 답이 여러 묶음에 나타나므로 한꺼번에 달성할 수 있는 성능으로 해석할 수 없습니다.</p>
 <p class="info">저장한 네 후보 로짓으로 계산한 사후 분석입니다. 화면 표시만 반올림합니다. 모델을 다시 실행하지 않습니다. 근거 파일은 offset_sweep.csv와 각 모델의 writer.csv, preference.csv입니다.</p>
 </details></div>
+</section>
+<section id="grid" hidden>
+<div class="group">
+<label>모델<select id="grModel"></select></label>
+<label>과제<select id="grTask"></select></label>
+<label>허용하는 배분 간격<select id="grStep"></select></label>
+<button id="grCart">수레와 상자 사례</button>
+</div>
+<div class="box">
+<h2>두 질문에 같은 비율을 주면 둘 다 맞힐까?</h2>
+<p id="grLead"></p>
+<div class="group" style="margin-top:12px">
+<label>보정과 공통 배분의 관계<select id="grFilter"><option value="all">모든 판정 상태</option><option value="need">보정은 성공, 공통 명령은 모두 실패</option><option value="can">보정과 공통 명령 모두 가능</option><option value="miss">보정은 실패, 공통 명령은 가능</option><option value="none">보정도 공통 명령도 실패</option></select></label>
+<label>이력 번호와 판정<select id="grIndex"></select></label>
+<div class="group"><button id="grBack">이전</button><button id="grNext">다음</button></div>
+</div>
+<p id="grEmpty" class="hint" hidden>이 조건을 만족하는 상태가 없습니다. 다른 조건을 선택해 보세요.</p>
+<div id="grLive">
+<div id="grFaces" class="split storyline"></div>
+<div class="group" id="grPicks" role="group" aria-label="두 질문에 공통으로 적용할 명령"></div>
+<div class="grControls">
+<label for="grSlider">첫째 판정에 줄 몫</label>
+<input id="grSlider" type="range" min="0" max="8" step="4" value="4">
+<b id="grAmount"></b>
+</div>
+<div id="grAnswer" class="split" aria-live="polite"></div>
+<p class="hint" id="grHint"></p>
+<p class="info" id="grPolicy"></p>
+</div>
+</div>
+<h2>전체 이력의 네 답 성공 수</h2>
+<div id="grTotals" class="cards"></div>
+<p class="info" id="grMore"></p>
+<div class="box">
+<h3>허용하는 명령을 늘려 보기</h3>
+<div style="overflow-x:auto"><table id="grCompare"></table></div>
+<p class="info" style="margin-top:10px">고정은 모든 문장에 한 명령만 씁니다. 판정쌍은 두 판정의 단어와 순서만 보고 명령을 정합니다. 상태는 이력과 두 판정까지 보고 고르되 두 질문에 같은 명령을 씁니다. 세 열 모두 평가 정답을 알고 최선의 명령을 골랐을 때 가능한 최고점입니다.</p>
+<p class="info" style="margin-top:8px">원래대로 두는 명령도 허용하므로 두 질문에서 실제 비율이 다를 수 있습니다. 총량과 나머지 계산은 각 질문에서 얻은 값을 유지합니다. 여기서 따로 골라야 했던 경우도 시험하지 않은 비율에서 해결될 수 있습니다.</p>
+</div>
 </section>
 <section id="decode" hidden>
 <div class="group">
@@ -981,11 +1033,116 @@ function initThreshold(){
  $('offZero').onclick=()=>update(0);$('offFit').onclick=()=>update(r.fit);$('offBest').onclick=()=>update(r.best);
  new ResizeObserver(trace).observe(chart);reset();
 }
+function initGrid(){
+ const data=D.grid,button=document.querySelector('nav button[data-tab="grid"]');
+ if(!data?.g2?.binding){button.hidden=true;return;}
+ const e=k=>$('gr'+k),value=k=>e(k).value,levels='B012345678';
+ const names={binding:'교차 · 네 후보',pref:'한 질문 · 네 후보',lexical:'어휘 · 네 후보',phrasing:'문장 · 네 후보',plain:'색상 · 자유 생성',shop:'작업장 · 자유 생성',week:'요일 · 자유 생성'};
+ const title=t=>noun[t]?noun[t]+' ('+t+')':t;
+ const face=(d,q)=>title(d[3*q]);
+ const bits=s=>[s>>1&1,s&1];
+ const correct=(s,q,c)=>+pack.answers[2*s+q][levels.indexOf(c)]===bits(s)[q];
+ const matches=(s,c)=>correct(s,0,c)&&correct(s,1,c);
+ const works=s=>[0,1].every(q=>correct(s,q,pack.policy[2*s+q]));
+ const free=()=>['plain','shop','week'].includes(value('Task'));
+ const elem=(parent,kind,txt,cls='')=>{let z=document.createElement(kind);z.textContent=txt;z.className=cls;parent.append(z);return z;};
+ const pretty=c=>c==='B'?'기본':c==='0'?'둘째 전부':c==='8'?'첫째 전부':c==='4'?'반반':c+'/8';
+ let pack,acts,step,plan,command='4';
+ function changeModel(){
+  opts('grTask',Object.fromEntries(Object.keys(data[value('Model')]).map(k=>[k,names[k]])));changeTask();
+ }
+ function changeTask(){
+  pack=data[value('Model')][value('Task')];
+  opts('grStep',Object.fromEntries(Object.keys(pack.limits).map(k=>[k,'1/'+k+' 간격 · '+(+k+2)+'가지'])));changeStep();
+ }
+ function changeStep(){
+  const k=value('Step');step=8/(+k);plan=pack.limits[k];
+  acts=[...levels].filter(v=>v==='B'||+v%step===0);
+  if(!acts.includes(command))command='4';
+  e('Slider').step=String(step);
+  const h=value('Task')==='binding';
+  e('Lead').textContent='두 판정에 준 가중치의 합을 유지한 채 첫째와 둘째의 몫을 바꿔 봅니다. '+(free()?'모델이 생성한 답의 첫 단어를 확인합니다.':'네 후보 중 점수가 가장 높은 값을 확인합니다.')+' 아래 수치는 미리 측정한 결과입니다.';
+  const totals=e('Totals');totals.replaceChildren();
+  function card(name,v,n,desc){
+    const d=elem(totals,'div',name);elem(d,'b',n?v+' / '+n:'복구 없음');elem(d,'small',desc);
+  }
+  card(h?'두 질문 대조':'평균 질의 보정',plan.target,plan.total,'질문마다 한쪽을 선택한 점수');
+  card('상태별 공통 명령의 최고점',plan.state,plan.total,'평가 정답을 알고 골랐을 때');
+  card('서로 다른 명령이 필요한 복구',plan.need,plan.gain,'보정으로 고친 묶음 중 공통 명령으로는 안 되는 수');
+  e('More').textContent='한 상태는 판정 두 개와 질문 두 개를 포함합니다. 총 '+plan.total+'개 상태 중 보정으로 두 답을 모두 맞혔지만 공통 명령으로 불가능한 상태는 '+plan.witness+'개입니다. 판정 하나만 다른 두 상태가 네 답 묶음 하나를 이루며, 한 상태가 두 묶음에 쓰입니다.';
+  table('grCompare',['간격','보정','고정','판정쌍','상태','분리 필요'],Object.entries(pack.limits).map(([den,m])=>['1/'+den,m.target,m.single,m.word,m.state,m.need]));
+  filter();
+ }
+ function filter(prefer){
+  const out={},sel=value('Filter');
+  for(let s=0;s<pack.frames.length*4;s++){
+    const shared=acts.some(c=>matches(s,c)),key=works(s)?(shared?'can':'need'):(shared?'miss':'none');
+    if(sel!=='all'&&sel!==key)continue;
+    const d=pack.frames[s>>2],o=d[6],v=bits(s);
+    out[s]=(s>>2)+' · '+d[o*3]+' '+label(v[o])+' / '+d[3-3*o]+' '+label(v[1-o]);
+  }
+  opts('grIndex',out,prefer);
+  const empty=!e('Index').length;
+  e('Back').disabled=e('Next').disabled=e('Index').length<2;
+  e('Index').disabled=empty;e('Live').hidden=empty;e('Empty').hidden=!empty;
+  if(!empty)state();
+ }
+ function state(){
+  const s=+value('Index'),d=pack.frames[s>>2],o=d[6],vs=bits(s);
+  const faces=e('Faces');faces.replaceChildren();
+  for(const q of [o,1-o]){
+   const item=elem(faces,'div',''),txt=q===o?'첫째':'둘째';
+   elem(item,'h3',txt+' · '+face(d,q));
+   elem(item,'p',d[3*q+1]+' → '+d[3*q+2]+' 변경 '+label(vs[q])+' · 정답은 '+d[3*q+1+vs[q]]);
+  }
+  const picks=e('Picks');picks.replaceChildren();
+  for(const act of acts){
+    const n=+correct(s,0,act)+(+correct(s,1,act)),btn=elem(picks,'button',pretty(act));
+    btn.dataset.code=act;btn.append(document.createElement('br'));elem(btn,'small',n+'/2 정답',n===2?'up':'down');btn.onclick=()=>choose(act);
+  }
+  const good=acts.filter(c=>matches(s,c));
+  e('Hint').textContent=good.length?'두 질문을 함께 맞힐 수 있는 공통 명령은 '+good.map(pretty).join(', ')+'입니다.':(works(s)?'보정은 두 질문을 모두 맞혔지만 여기에서 고를 수 있는 공통 명령으로는 둘을 함께 맞힐 수 없습니다.':'보정과 이번 공통 명령 중에서 두 질문을 함께 맞힌 경우가 없습니다.');
+  const how=[o,1-o].map(q=>{const c=pack.policy[2*s+q];return face(d,q)+' 질문은 '+pretty(c)+'로 '+(correct(s,q,c)?'정답':'오답');});
+  const n=[s^1,s^2].filter(t=>works(s)&&works(t)&&!(good.length&&acts.some(c=>matches(t,c)))).length;
+  e('Policy').textContent='보정에서 '+how.join(', ')+'입니다. 이 상태를 공유하는 두 묶음 중 보정은 성공하고 공통 명령은 모두 실패하는 묶음이 '+n+'개입니다.';
+  choose(command);
+ }
+ function choose(c){
+  command=c;
+  for(const b of e('Picks').children)b.setAttribute('aria-pressed',String(b.dataset.code===c));
+  const slider=e('Slider'),native=c==='B';
+  slider.value=native?'4':c;slider.disabled=native;slider.style.opacity=native?'0.15':'1';
+  slider.setAttribute('aria-valuetext',native?'원래대로 유지, 다른 명령을 누르면 비율을 조정할 수 있습니다.':'첫째 '+c+'/8, 둘째 '+(8-(+c))+'/8');
+  e('Amount').textContent=native?'기본 · 각 질문의 원래 비율':'첫째 '+fmt(+c*12.5,1)+'%  ·  둘째 '+fmt((8-Number(c))*12.5,1)+'%';
+  const pane=e('Answer');pane.replaceChildren();
+  const s=+value('Index'),d=pack.frames[s>>2],o=d[6];
+  for(let q of [o,1-o]){
+   const pick=+pack.answers[s*2+q][levels.indexOf(c)],ok=correct(s,q,c),owner=pick<2?q:1-q;
+   const term=pick<4?d[3*owner+1+pick%2]:pick===4?'다른 값':'색·요일로 시작하지 않음';
+   const item=elem(pane,'div','');
+   elem(item,'small',face(d,q)+' 질문의 '+(free()?'첫 단어':'선택'));
+   elem(item,'strong',term+' · '+(ok?'정답':'오답'),ok?'up':'down');
+  }
+ }
+ function walk(n){const x=e('Index');x.selectedIndex=(x.selectedIndex+n+x.length)%x.length;state();}
+ e('Model').onchange=changeModel;e('Task').onchange=changeTask;e('Step').onchange=changeStep;
+ e('Filter').onchange=()=>filter();e('Index').onchange=state;
+ e('Next').onclick=()=>walk(1);e('Back').onclick=()=>walk(-1);
+ e('Slider').oninput=()=>choose(value('Slider'));
+ opts('grModel',Object.fromEntries(Object.keys(data).map(t=>[t,D.names[t]])),'g2');
+ e('Cart').onclick=()=>{
+   e('Filter').value='all';e('Model').value='g2';command='4';changeModel();
+   e('Task').value='binding';changeTask();e('Step').value='2';changeStep();filter(String(4*32+1));
+ };
+ e('Cart').click();
+}
+initGrid();
 initThreshold();
 initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if(key==="cart"&&D.grid?.g2){show("grid");$("grCart").click();return;}
  if((key==='box'||key==='sentence')&&D.decoded?.runs){show('decode');$(key==='box'?'genBox':'genSentence').click();return;}
  if(key==='bag'||key==='book'){show('cal');$(key==='bag'?'calBag':'calBook').click();return;}
  const active=Array.from(document.querySelectorAll('nav button')).find(x=>x.dataset.tab===key&&!x.hidden);
