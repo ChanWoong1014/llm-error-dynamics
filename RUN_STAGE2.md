@@ -16,6 +16,21 @@ $py = '.\.venv\Scripts\python.exe'
 
 출력에서 Δ는 질문 대상의 제안 색 로짓에서 원래 색 로짓을 뺀 값이다. 양수일수록 제안 색을 선호한다. 로짓은 신뢰 확률이 아니다. 전체 어휘의 다음 토큰과 네 후보 최상위를 함께 출력한다. 접두사가 없는 여러 토큰 생성은 `experiments/unprompted.py`로 따로 평가한다.
 
+### 실제 생성에서 한 질문만 사용하는 보정
+
+두 위치만 보정하는 [실행 예제](experiments/query_demo.py)는 위의 재배치와 다르다. 질문 대상이 첫째 판정인지 둘째 판정인지 알려주지 않는다. 두 판정의 위치는 ‘콜론, 공백, accepted 또는 rejected, 마침표, 줄바꿈’으로 찾는다. 개발 질문에서 저장한 평균 질의 벡터 하나를 사용한다. 추론 시점에는 다른 질문을 만들지 않는다. 기본, 절반씩 배분, 연속 보정, 한쪽 선택의 네 답을 비교하므로 데모 실행에는 별도 생성이 네 번 필요하다. 한 방법만 사용하면 한 번이면 된다.
+
+```powershell
+& $py -X utf8 experiments/query_demo.py --area plain --story 0 --case 5 --preview
+& $py -X utf8 experiments/query_demo.py --area plain --story 0 --case 5
+& $py -X utf8 experiments/query_demo.py --tag q15 --area week --story 12 --case 0
+& $py -X utf8 experiments/query_demo.py --prompt-file "example.txt"
+```
+
+이력 번호는 0부터 127까지다. 사례 번호는 ‘첫 물건 승인 여부 × 4 + 둘째 물건 승인 여부 × 2 + 질문 대상 번호’다. 거절과 첫째 물건은 0, 승인과 둘째 물건은 1이다. 입력의 첫째 판정 줄에는 둘째 물건이 올 수도 있다. 각 답에 표시하는 몫은 두 판정에 간 가중치만 합쳐 100%로 정규화한 값이다. 출력이 정답일 확률로 해석할 수 없다.
+
+별도 파일은 선택 사항이다. 미리보기와 동일한 8행 구조의 영문 질문 하나를 UTF-8로 저장한 뒤 마지막 명령으로 확인한다. 프로그램은 이 파일을 읽기만 하며 입력 내용과 응답을 기록하지 않는다. 정해진 형식 이외의 문장이나 실제 고객 자료에 적용한 성능은 검증하지 않았다. 평균 벡터는 해당 모델의 `*_free_cal_fit.json`에서 읽는다. 응답 시작 구절을 포함해 만든 `*_writer_fit.json`과 바꿔 쓰지 않는다. `--verify`는 고정된 세 영역의 첫 이력 24질문과 네 모드만 한 질문씩 다시 계산해 일괄 처리의 생성 토큰과 대조한다.
+
 ## 점수 검산
 
 저장된 CSV만 있으면 아래 집계에는 Python과 NumPy만 필요하다. 그래픽카드, 네트워크, 모델 가중치, 원문 대화는 사용하지 않는다. 검산은 해당 집계 파일을 다시 쓴다. 원본을 보존하려면 별도 사본에서 실행한다.
@@ -48,7 +63,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -X utf8 scripts/check_inputs.py
 ```
 
-로컬에 보관한 여섯 모델의 파일 크기 합은 약 37.7GB이다. 7B는 원본을 저장한 뒤 실행 시에만 NF4로 변환한다. `check_inputs.py`는 네트워크 없이 가중치와 설정, 공개 파일 64개, ARC 원본과 개발 문장 해시, 분할 간 중복·균형을 검증한다. `--quick`은 대형 가중치 해시만 생략한다.
+로컬에 보관한 여섯 모델의 파일 크기 합은 약 37.7GB이다. 예비 실험용 0.5B까지 포함하면 약 38.65GB다. 7B는 원본을 저장한 뒤 실행 시에만 NF4로 변환한다. `check_inputs.py`는 네트워크 없이 가중치와 설정, 공개 파일 64개, ARC 원본과 개발 문장 해시, 분할 간 중복·균형을 검증한다. `--quick`은 대형 가중치 해시만 생략한다.
 
 ## 실험 실행
 
@@ -61,6 +76,46 @@ $py = '.\.venv\Scripts\python.exe'
 ```
 
 단계별 실행기는 더 작은 배치로도 실행할 수 있다. `--small`은 일부 배치를 줄인다. address는 16개가 한 묶음이고 gates의 유효 학습 배치는 24개로 유지한다. 긴 대화에는 GPU 메모리를 아끼도록 최초 실행보다 작은 재현 배치를 기본값으로 사용했다. 토큰이 겹쳐도 GPU 커널과 FP16 반올림에 따라 근소한 점수 차이나 순위 역전이 생긴다. 비트 단위의 동일성을 주장하지 않는다. 한 모델의 일부 단계만 재실행했을 때는 기존 파일이 달라질 수 있으므로 `audit`는 전체 파일이 갖춰진 상태에서 실행한다.
+
+## 단계별 재현과 검증
+
+처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. relay.py와 free_calibration.py를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
+
+| 단계 | 확인할 차이 | 설계 및 대표적인 산출물 |
+|---|---|---|
+| behavior · heads · confirm | 이력 안 네 답 성공, 판정 경로, 개발과 평가 분리 | [헤드 선정](notes/head_protocol.md), [별도 확인](notes/confirmation_plan.md), head_checks.csv |
+| address · semantic · sites | 판정의 위치와 전달하는 내용, 위치 선택 범위 | [소유자 교환](notes/address_plan.md), [위치 선택](notes/site_selection.md) |
+| polarity · rules | 승인과 거절의 부호, 적용 규칙이 바뀔 때의 반응 | [판정 방향](notes/polarity_plan.md), [규칙 교차](notes/rule_plan.md), rule_geometry.csv |
+| binding · preference · writer | 질문 차이, 두 판정 중 선호, 키의 내용과 위치 회전 | [질문 대조](notes/binding_plan.md), [편향 제거](notes/preference_plan.md), [키 분해](notes/writer_plan.md) |
+| path · early · edge · relay | 마지막 토큰, 앞선 질문 위치, 교정된 답의 전달 | [경로](notes/path_extension.md), [질문 이름](notes/early_path.md), [판정 위치](notes/edge_plan.md), [전달 검증](notes/relay_plan.md) |
+| public · transfer · corrections · korean | 대화 발췌 및 편집, 한국어 판정 구간 | [전이](notes/stage2_extension.md), [예약 변경](notes/korean_plan.md) |
+| blind · native · generation · gains | 학습 계수, 새 문장과 응답 시작 구절을 없앤 생성 | [학습법](notes/gate_recipe.md), [재학습](notes/gate_checks.md) |
+| free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), free_cal_tests.csv |
+| precision · load · assignment | 수치 형식, 물건 수, 여러 질문의 일대일 배정 | [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
+| wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
+| audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
+
+```powershell
+& $py -X utf8 scripts/reproduce_stage2.py --phases input --execute
+& $py -X utf8 scripts/reproduce_stage2.py --models g2 q15 --phases preference writer free_cal --execute
+& $py -X utf8 scripts/reproduce_stage2.py --phases audit --execute
+```
+
+마지막 단계는 앞의 예시 두 개만 실행한 빈 프로젝트에서는 동작하지 않는다. 다른 실험에서 보관된 결과도 읽는다. 일부 검증은 토크나이저, 원본 데이터, 실험 스크립트가 필요하다. 분석만 처음 살펴볼 때에는 위의 ‘점수 검산’ 예제를 사용한다. 표본 번호는 실험마다 다시 0부터 시작하므로, 실험명과 분할을 먼저 확인한다. 실험 간 정보 공유와 단어 제외 검증은 [표본 감사 코드](scripts/population_audit.py), 네 응답 지표에 대한 산술 검증은 [전수 열거 코드](scripts/joint_geometry.py)를 사용한다.
+
+## 문서와 조회 도구
+
+```powershell
+& $py -X utf8 scripts/build_explorer.py
+& $py -X utf8 scripts/guide.py
+& $py -X utf8 scripts/paper_results.py
+tectonic -C --untrusted --keep-logs --outdir output/pdf paper/main.tex
+& $py -X utf8 scripts/package_paper.py --extract
+```
+
+조회 화면은 자체 포함 HTML이다. 브라우저에서 파일을 직접 열면 된다. 설명 자료는 ReportLab과 Windows 한글 글꼴을, 장문은 XeLaTeX과 한글 글꼴을 쓴다. Tectonic은 로컬에 TeX 캐시가 준비된 상태로 실행했다. 압축본 생성 코드는 인용 누락, 불필요한 참조, 문자 깨짐과 절대 경로가 의심되는 항목을 검사하고 .tex 원고와 조판 안내만 묶는다. 실제 온라인 프로젝트로 보내는 기능은 없다.
+
+짧은 Word 원고는 [2026년 ASK 양식 공지](https://ask.kips.or.kr/notice/article/1294)의 국문 서식을 참고했다. 생성기는 문서 작업용 별도 Python 환경의 python-docx, lxml과 이 PC에서 Windows Word로 변환해 둔 runs/ask/reference.docx가 필요하다. 원본은 자동으로 내려받거나 교체하지 않는다. 변환 결과의 해시가 다르면 중단하므로 다른 PC에서는 저장된 익명 Word 원고의 사본으로 수정하는 편이 간단하다. 제출하려는 회차의 규정과 저자·소속·사사·AI 사용 고지를 다시 확인한다.
 
 ## 자료 사용 범위
 

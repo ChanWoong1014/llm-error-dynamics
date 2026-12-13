@@ -25,7 +25,7 @@ def commands(tags,phases,small=False):
                     'experiments/mechanism_checks.py','experiments/matched_checks.py','experiments/assignment.py',
                     'experiments/edge.py --steps check','experiments/rules.py','experiments/preference.py',
                     'experiments/relay.py --steps check','experiments/wording_early.py','experiments/free_calibration.py',
-                    'experiments/korean.py','experiments/writer.py']:
+                    'experiments/korean.py','experiments/writer.py','experiments/query_demo.py --check']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -107,6 +107,7 @@ def commands(tags,phases,small=False):
                 yield kind(phase,'experiments/wording_early.py',f'--bs {8 if small else 16} --execute')
             elif phase=='free_cal' and tag in ('g2','q15'):
                 yield kind(phase,'experiments/free_calibration.py',f'--tag {tag} --bs {8 if small else 16}')
+                yield kind(phase,'experiments/query_demo.py',f'--tag {tag} --verify')
             elif phase=='korean' and tag in ('g2','q15','k21'):
                 script='korean';yield selected(phase,tag,min(16,bs))
             elif phase=='writer' and tag in ('g2','q15'):
