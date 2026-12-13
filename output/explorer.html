@@ -195,18 +195,22 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p id="bindFoot"></p><p class="info" style="margin-top:12px">막대는 두 판정에 쓰인 주의 가중치만 100%로 맞춰 보여줘요. 나머지 단어에 준 가중치는 보존했어요. 이력은 별도 실험의 128개 조합이고, 답은 응답 시작 구절 뒤에 네 색의 점수를 비교한 결과예요. 정답 위치를 직접 제공한 조건과 가상의 입력이 필요한 조건은 따로 표시했어요.</p></div>
 </section>
 <section id="cal" hidden>
-<div class="group"><label>확인 모델<select id="calModel"></select></label><label>주의 보정 방식<select id="calOp"></select></label><label>답의 변화<select id="calFilter"><option value="fix">오답을 고침</option><option value="loss">정답을 잃음</option><option value="same">답 유지</option><option value="all">전체</option></select></label></div>
+<div class="group"><label>확인 모델<select id="calModel"></select></label><label>주의 보정 방식<select id="calOp"></select></label><label>답의 변화<select id="calFilter"><option value="fix">오답을 고침</option><option value="could">위치 제공으로 고친 오답</option><option value="stuck">위치 제공으로도 남은 오답</option><option value="rank">평균 보정 후 위치만 맞음</option><option value="loss">정답을 잃음</option><option value="same">답 유지</option><option value="all">전체</option></select></label></div>
 <div id="calTotals" class="cards" aria-live="polite"></div>
 <div class="box">
-<h2>판정의 주인을 찾을 때 생긴 치우침</h2><p class="info" id="calNote"></p>
+<h2>판정 위치를 고를 때 생긴 치우침</h2><p class="info" id="calNote"></p>
 <div class="group" style="margin-top:14px"><label>이력과 물건<select id="calCase"></select></label><button id="calPrev">이전</button><button id="calNext">다음</button></div>
 <p class="hint" id="calSkip" hidden>이 조건에 해당하는 답은 없습니다. 다른 결과를 골라 보세요.</p>
 <div id="calMain" aria-live="polite">
 <div class="split" id="calBody"></div>
 <div class="scroll"><table id="calTerms"></table></div>
 <p class="info" id="calCaption"></p>
+<h3>정확한 위치를 알려 주면 답이 달라질까?</h3>
+<p id="calReading"></p>
+<div class="scroll"><table id="calStrength"></table></div>
+<p class="info">질문 대상의 몫은 두 판정에 간 가중치의 합을 100%로 놓고 계산합니다. 맨 아래는 원래 계산과 한쪽을 고른 계산 중 하나를 순위 변화에 따라 선택했습니다. 이 비교표는 위의 방식 선택과 관계없이 같은 다섯 줄을 보여 줍니다.</p>
 </div></div>
-<div class="box"><h2>같은 헤드를 다르게 고치는 두 방법</h2><p>‘키 변화 제거’는 두 주인 배치와 두 질문, 네 판정 조합을 모두 만들어 공통 선호의 한 성분을 지워 봅니다. 모델 안에서 어디가 달라졌는지 확인하는 실험입니다.</p><p>‘평균 질의’는 이전 24개 이력에서 미리 구한 벡터 하나로 새 두 판정에 대한 치우침을 추정합니다. 새 기록에서는 질문 하나와 두 판정의 위치만 씁니다. 두 판정이 어느 물건에 속하는지는 알려 주지 않습니다.</p><p class="info">표의 원래 값과 개입 후 답은 각 방법으로 실제 계산한 결과입니다. 양쪽의 두 비율은 전체 주의 중 두 판정에 준 몫만 100%로 맞췄습니다. 여기서 고친 답의 개수는 개별 응답 기준입니다.</p></div>
+<div class="box"><h2>같은 헤드를 다르게 고치는 두 방법</h2><p>‘키 변화 제거’는 판정 대상의 두 배치와 두 질문, 네 판정 조합을 모두 만들어 공통 선호의 한 성분을 지워 봅니다. 모델 안에서 어디가 달라졌는지 확인하는 실험입니다.</p><p>‘평균 질의’는 이전 24개 이력에서 미리 구한 벡터 하나로 새 두 판정에 대한 치우침을 추정합니다. 새 기록에서는 질문 하나와 두 판정의 위치만 씁니다. 두 판정이 어느 물건에 속하는지는 알려 주지 않습니다.</p><p class="info">표의 원래 값과 개입 후 답은 각 방법으로 실제 계산한 결과입니다. 양쪽의 두 비율은 전체 주의 중 두 판정에 준 몫만 100%로 맞췄습니다. 여기서 고친 답의 개수는 개별 응답 기준입니다.</p></div>
 </section>
 <section id="results" hidden>
 <div class="group"><label>실험 종류<select id="source"></select></label><label>과제와 언어<select id="domain"></select></label><label>모델<select id="which"></select></label></div>
@@ -367,9 +371,11 @@ function calInit(){
   const h=i>>3,q=i%2,own=q?(i>>1)&1:(i>>2)&1,d=D.defs.pref[h],p=+c.base.c[i],r=+c[m].c[i];
   a+=p===own;b+=r===own;f+=p!==own&&r===own;l+=p===own&&r!==own;
   if(filter==='fix'&&!(p!==own&&r===own)||filter==='loss'&&!(p===own&&r!==own)||filter==='same'&&p!==r)continue;
+  const ref=+c.route.c[i],z=D.pref[t][i],top=(q===+d[6]?1:-1)*(z.logodds-z.meanq)>0;
+  if(filter==='could'&&(p===own||ref!==own)||filter==='stuck'&&(p===own||ref===own)||filter==='rank'&&(!top||+c.meanq.c[i]===own))continue;
   items[i]='#'+String(h).padStart(3,'0')+' · '+noun[d[q]]+' 질문 · '+label((i>>2)&1)+' / '+label((i>>1)&1);
  }
- $('calNote').textContent=D.names[t]+'의 '+D.heads[t].site+'에서 '+calMethods[m];
+ $('calNote').textContent=D.names[t]+'의 '+D.heads[t].site+'에서 '+calMethods[m]+' 현재 필터에 해당하는 질문은 '+Object.keys(items).length+'개입니다. 위의 합계는 전체 '+n+'개를 기준으로 합니다.';
  $('calTotals').innerHTML=[['기본 정답',a],['보정 정답',b],['고친 답',f],['잃은 답',l]].map(([key,v])=>'<div class="card"><small>'+key+'</small><b>'+v+'<small> / '+n+'</small></b></div>').join('');
  opts('calCase',items);
  let none=!Object.keys(items).length;
@@ -389,6 +395,22 @@ function calRender(){
     return '<article class="bindQ"><h3>'+title+'</h3><p>'+noun[d[q]]+'의 정답은 '+paint(d[2+2*q+bits[q]])+'</p><div class="track" aria-hidden="true"><span style="width:'+100*share+'%"></span></div><div class="proportions"><span class="accent1">'+label0(o)+' '+pct(share)+'</span><span class="accent2">'+label0(1-o)+' '+pct(1-share)+'</span></div><p class="response">모델 답 &nbsp;'+paint(v)+' <b class="'+(c===bits[q]?'up':'down')+'">'+(c===bits[q]?'정답':'오답')+'</b></p></article>';
  };
  $('calBody').innerHTML=view('base','원래 계산',sigmoid(us))+view(m,D.methods[m],prop);
+ const rank=us-s.meanq,swap=us*rank<0;
+ const w=+d[6]===q?1:0,hard=(Math.sign(rank)+1)/2;
+ const option=(title,key,part)=>{
+    let a=+sc[key].c[j],v=d[2+2*(a<2?q:1-q)+a%2],right=a===bits[q];
+    return [title,pct(w?part:1-part),paint(v),'<b class="'+(right?'up':'down')+'">'+(right?'정답':'오답')+'</b>'];
+ };
+ table('calStrength',['같은 질문을 처리한 방법','질문 대상의 몫','선택한 색','결과'],[
+   option('원래 모델','base',sigmoid(us)),
+   option('대상 위치를 알려 주고 선택','route',w),
+   option('보정 후 한쪽에 모두 주기','meanq_hard',hard),
+   option('보정한 비율대로 나누기','meanq',sigmoid(rank)),
+   option('순위가 뒤집힐 때만 수정',swap?'meanq_hard':'base',swap?hard:sigmoid(us))]);
+ const before=+sc.base.c[j]===bits[q],changed=+sc.route.c[j]===bits[q],right=+sc.meanq.c[j]===bits[q],loc=(w?rank:-rank)>0;
+ const phrase=before?'원래 맞힌 답입니다.':changed?'정확한 판정 위치를 알려 주면 고칠 수 있었던 오답입니다.':'판정 위치를 알려 주고 한쪽에 모두 줘도 남은 오답입니다.';
+ const phase=loc&&!right?'보정 후 질문 대상에 더 큰 몫을 주고도 답은 틀렸습니다.':!loc&&right?'보정 후 질문 대상에 더 큰 몫을 주지 않아도 답은 맞았습니다.':'';
+ $('calReading').textContent=phrase+' '+phase+' 마지막 줄은 '+(swap?'보정으로 순위가 바뀌어 한쪽에 모두 준':'순위가 바뀌지 않아 원래 계산을 유지한')+' 결과입니다.';
  table('calTerms',['공통항의 구성','상수','질의 변화','키 변화','교호','합계'],[['로그 비율',...['fixed','drop_q','drop_k','mix','all_p'].map(k=>fmt(s[k],3))]]);
  $('calCaption').textContent='위 표는 판정 두 줄에 대한 공통 선호만 분해한 진단입니다. '+
     (m==='route'?'소유자를 이용하면 점수와 관계없이 질문한 물건에 몰아 줍니다.':'선택한 방법에서는 원래 로그 비율 '+fmt(us,3)+'에서 '+fmt(delta,3)+'을 빼면 '+fmt(us-delta,3)+'입니다. 양수는 첫째, 음수는 둘째에 유리합니다.');

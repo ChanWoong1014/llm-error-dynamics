@@ -145,11 +145,18 @@ const { chromium } = require('playwright');
       for(let t of el('calModel').options)for(let op of el('calOp').options)for(let fl of el('calFilter').options){
         el('calModel').value=t.value;el('calOp').value=op.value;el('calFilter').value=fl.value;el('calFilter').onchange();
         const ok=el('calCase').options.length;
+        if(fl.value==='could'&&ok!==(t.value==='g2'?110:20))throw Error('repair key');
+        if(fl.value==='stuck'&&ok!==(t.value==='g2'?35:163))throw Error('stuck key');
         if(!ok){if(!el('calNext').disabled||!el('calMain').hidden)throw Error('empty filter');continue}
         for(let i of new Set([0,Math.floor(ok/2),ok-1])){
           el('calCase').selectedIndex=i;el('calCase').onchange();n++;
           if(/NaN|undefined|null|Infinity/.test(el('calMain').textContent))throw Error('bad score');
           if(el('calBody').querySelectorAll('.response').length!==2)throw Error('empty result');
+          const body=[...el('calStrength').querySelectorAll('tbody tr')];
+          if(body.length!==5||!el('calReading').textContent)throw Error('strength');
+          if(fl.value==='rank'&&(body[3].cells[3].textContent!=='오답'||parseFloat(body[3].cells[1].textContent)<50))throw Error('rank');
+          if(fl.value==='could'&&body[1].cells[3].textContent!=='정답')throw Error('oracle');
+          if(fl.value==='stuck'&&body[1].cells[3].textContent!=='오답')throw Error('stuck');
           const results=[...el('calBody').querySelectorAll('.response b')].map(a=>a.textContent);
           if(fl.value==='fix'&&results.join()!=='오답,정답')throw Error('not fixed');
           if(fl.value==='loss'&&results.join()!=='정답,오답')throw Error('not lost');
