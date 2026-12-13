@@ -79,7 +79,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 단계별 재현과 검증
 
-처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`, `ratio_grid.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
+처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`, `ratio_grid.py`, `carry.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
 
 | 단계 | 확인할 차이 | 설계 및 대표적인 산출물 |
 |---|---|---|
@@ -97,6 +97,7 @@ $py = '.\.venv\Scripts\python.exe'
 | ratio_grid | 두 질문에 같은 몫을 줄 때 가능한 최대와 서로 다른 몫이 필요한 경우 | [저장 결과의 범위](notes/common_choice.md) · [추가 배분 계산](notes/ratio_grid.md), grid_limits.csv |
 | precision · precision_format · load · assignment | 수치 형식, 별표 뒤의 응답, 물건 수, 여러 질문의 일대일 배정 | [응답 형식](notes/precision_format.md), [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
+| carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
 ```powershell
@@ -123,6 +124,27 @@ $py = '.\.venv\Scripts\python.exe'
 
 `scripts/edit_scope.py`는 `load`, `assignment`와 `scripts/assignment_stats.py`를 실행한 뒤 읽는다. [다중 대상의 모든 답 판정](notes/edit_scope.md)을 적용한다. `--inspect g2`는 다중 대상 기본 실행만으로 Granite를 보고 저장하지 않는다. `--check`는 가능한 모든 위치에 오답 하나를 두고 성공한 묶음과 변경 수를 세어 검증한다. 상태, 묶음, 변경, 완전 이력의 분모가 서로 다르다. 배정과 기본 실행 사이에 수치 차이가 있으면 같은 실행에서의 비교를 사용한다.
 
+## 질문 하나에서 앞층이 고른 위치만 쓰는 실험
+
+[계획과 선택 기준](notes/carry_plan.md)을 먼저 확인한다. `assignment`의 개발 헤드 목록, `writer`와 `free_cal`의 질의 평균을 재사용한다. 같은 48이력에 원래 이름과 대체 이름을 적용한다. 각 조건은 3,072문항, 한 번에 한 판정만 바꾼 전후의 여덟 답이 모두 맞아야 성공하는 변경은 1,536개다. 평가 입력에 다른 질문이나 정답을 더하지 않는다. `route`만 판정의 주인을 함께 받는다.
+
+```powershell
+& $py -X utf8 experiments/carry.py
+& $py -X utf8 experiments/carry.py --tag g2 --task fixed --bs 16 --resume
+& $py -X utf8 experiments/carry.py --tag g2 --task free --bs 16 --resume
+& $py -X utf8 experiments/carry.py --tag q15 --task fixed --bs 16 --resume
+& $py -X utf8 experiments/carry.py --tag q15 --task free --bs 16 --resume
+& $py -X utf8 scripts/carry_stats.py --decode
+```
+
+첫 명령은 로컬 토크나이저와 작은 무작위 모델로 기계적 동작을 확인한다. 본 실행은 고정 응답 구절의 경우 여덟 색 점수를, 자유 생성의 경우 나머지 토큰을 직접 생성해 문자열과 토큰 번호를 저장한다. 위치의 번호는 문장에 나온 순서다. 판정 조합은 물건 순서이고 `order`가 문장 순서의 물건 번호다. `fixed`와 `free`는 다른 입력이다. 단순한 채점 방식의 차이로 해석하지 않는다.
+
+검산의 `--decode`는 자유 생성의 저장된 토큰으로 문장을 다시 만들어 비교한다. 옵션을 빼면 문자열, 해시, 길이와 채점 규칙까지 검사한다. `--inspect g2 fixed`처럼 조건 하나만 출력하면 표는 쓰지 않는다. `carry_summary.csv`의 missing은 채점 방식에 맞게 식별된 색이 없는 답, foreign은 다른 물건의 색, opposite은 자기 물건의 틀린 색이다. 이 세 수와 correct의 합은 3,072다. `carry_projection.csv`의 matched는 양쪽 길이가 양수이고 큰 투영 길이가 작은 길이의 1.10배를 넘지 않는 경우다. `any`에는 모든 답이 있다. `opposite`은 앞 헤드가 위치를 맞혔고 다음 줄의 판정이 반대인 경우다. 명령과 무관한 답에 부여한 위치 적중률을 0으로 간주하지 않는다.
+
+## 질문과 답변 구절의 조합 검산
+
+`scripts/wording_pairs.py`는 세 모델의 `wording`이 모두 끝난 뒤 실행한다. `--inspect q15`는 해당 모델을 점검하고 파일을 만들지 않는다. [하나 또는 두 개의 상수로 가능한 보정](notes/wording_pairs.md)은 정답을 검사하고 고른 최댓값과 블록 하나씩 제외한 결과를 구분한다. `wording_thresholds.csv`의 peak는 네 후보 중 제안 색 점수만 바꿨을 때의 최대, relaxed는 원래 색과 제안 색에 서로 다른 공통 상수를 더했을 때의 최대다. 각각의 문턱을 40이력에서 정해 나머지 8이력에서 적용한 점수는 cv와 pair_cv다. `wording_coupling.csv`에는 질문과 응답 구절을 함께 바꾼 효과와 개별 교체 효과 합의 차이를 보존한다.
+
 ## 앞층의 변화가 같은 답을 고치는지 검산
 
 `source`를 실행한 뒤 `scripts/source_stats.py`에서 24개 비교를 계산하고 `scripts/source_cases.py`에서 [양방향 검사](notes/source_cases.md)를 한다. 후자는 표준 라이브러리만 쓴다. `--check`는 파일을 읽지 않고 256가지 정오 패턴과 전체 12개 대응 관계, 여섯 교체 순서를 열거한다. `source_cases.csv`에서 개별 응답의 u와 v는 첫째·둘째 물건의 판정, q는 질문한 물건이다. 묶음에서는 u와 v가 고정한 물건 번호와 그 판정, q가 -1이다. pattern에는 계획에 적은 여덟 조건의 정오가 순서대로 들어간다. `source_overlap.csv`의 n01은 정방향 이식에서 실패하고 복원에서 성공한 개수다. 앞층으로 고친 경우에 ‘복원 검사 통과’는 원래 신호를 되돌리자 다시 틀리는 것을 뜻한다.
@@ -137,7 +159,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 [문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
 
-[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 19개 표를 구분하고 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 20개 표를 구분하고 493개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
 
 ## 문서와 조회 도구
 
