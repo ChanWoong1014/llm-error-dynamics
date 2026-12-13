@@ -196,6 +196,31 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 @media(max-width:555px){#cbSummary{grid-template-columns:1fr}#cbSummary>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#cbSummary b{margin-right:auto}#cbSummary strong{display:inline;font-size:17px}#cbSummary small{width:100%}#cbScene b{min-width:48px}.cbStates{gap:6px}#cbWork .cbStates button{padding:9px 6px}#cbWork .cbStates button strong{font-size:15px}#cbSwitch button{font-size:13px}#cbSwitch small{font-size:12px}#branchTabs button{padding:7px;font-size:13px}}
 #foGain{color:var(--ink);font-weight:600}
 #foHow,#foWords,#foEmpty,#foMovement,#foReview details,#four .box>p+p{margin-top:9px}
+#whNav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#whPanel .box>p+p,#whEmpty,#whPanel .group,#whPermInfo,#whNote{margin-top:12px}
+#whAnswers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:14px 0 26px}
+#whAnswers>div{min-width:0;display:grid;grid-template-rows:1fr auto auto;gap:9px}
+#whAnswers h3{overflow-wrap:anywhere;line-height:1.4;margin:0}
+#whAnswers small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
+#whAnswers article{border:1px solid var(--line);padding:10px;border-radius:9px;min-width:0}
+#whAnswers article.diff{border-color:var(--teal);background:#f4fbf9}
+#whAnswers strong{display:block;color:var(--accent);font-size:14px}
+#whAnswers .ans{display:flex;gap:3px;justify-content:space-between;align-items:center;font-size:14px}
+#whAnswers .ans em{font-style:normal;font-size:12px}
+#whAnswers .peak{height:6px;background:var(--line);border-radius:5px;margin:8px 0 5px;position:relative}
+#whAnswers .peak:after{content:'';position:absolute;left:95%;width:1px;height:10px;top:-2px;background:var(--ink)}
+#whAnswers .peak i{display:block;height:100%;background:var(--sub);border-radius:5px}
+#whAnswers .sent i{background:var(--teal)}
+#whPlot{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;margin-top:13px}
+#whPlot button{padding:3px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:12px;min-height:92px}
+#whPlot i{display:block;background:#b8cad2;min-height:1px;width:75%}
+#whPlot [aria-pressed=true] i{background:var(--teal)}
+#whPermInfo{line-height:1.7}
+#whPanel select{max-width:min(100%,calc(100vw - 96px))}
+@media(max-width:950px){#whAnswers{grid-template-columns:repeat(2,minmax(0,1fr))}#whPlot{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:570px){#whPlot{grid-template-columns:repeat(6,minmax(0,1fr))}#whAnswers{gap:8px}#whAnswers h3{font-size:15px}#whAnswers article{padding:7px}#whAnswers .ans{font-size:13px}#whAnswers .ans i{display:none}#whAnswers small{font-size:11px}}
+@media(max-width:409px){#whAnswers{grid-template-columns:1fr}#whAnswers>div{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}#whAnswers h3{grid-column:1/-1}}
+@media(max-width:355px){#whAnswers>div{grid-template-columns:1fr}#whAnswers .ans i{display:inline-block}}
 #foChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
 #foChoices>div{min-width:0}
 #foChoices b,#foChoices span{display:block}
@@ -512,6 +537,52 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="info" id="phSource"></p>
 </section>
 <section id="four" hidden>
+<div id="whNav" hidden><button id="whMain" aria-pressed="true">위치 전달 비교</button><button id="whMore" aria-pressed="false">개입할 질문 고르기</button></div>
+<div id="whPanel" hidden>
+<div class="group">
+<label>이름 목록<select id="whList"><option value="repeat">기존 어휘로 만든 새 이력</option><option value="new">새 어휘로 만든 새 이력</option></select></label>
+<label>답변 방식<select id="whTask"><option value="fixed">구절 뒤 여덟 색 비교</option><option value="free">직접 생성한 첫 단어</option></select></label>
+<label>판정 줄의 이름<select id="whGroup"><option value="alias">별칭 사용</option><option value="same">질문과 동일</option></select></label>
+</div>
+<div class="box" aria-live="polite">
+<h2>앞에서 찾은 판정 위치를 언제 뒤로 보낼까?</h2>
+<p>Granite 2B에서 네 판정에 준 몫 중 한 곳의 비율이 95%를 넘을 때만 그 위치를 뒤로 보냈습니다. 나머지는 원래 계산을 유지했습니다. 95%는 앞선 48이력에서 고른 기준입니다. 아래의 새 이력에서 다시 맞추지 않았습니다.</p>
+<div id="whTotals" class="cards"></div>
+<p id="whAction"></p>
+<p id="whCost"></p>
+<p id="whCompare" class="info"></p>
+</div>
+<div class="box">
+<h2>실제 질문 여덟 개의 변화</h2>
+<div class="group">
+<label>항상 전달과 비교<select id="whFilter">
+<option value="save">기본에서 맞던 답을 지킴</option><option value="miss">복구 기회를 놓침</option>
+<option value="extra">추가로 복구함</option><option value="hurt">새 손상을 만듦</option>
+<option value="change">성공 여부가 달라짐</option><option value="all" selected>모든 변경</option>
+</select></label>
+<label>이력과 변경한 물건<select id="whItem"></select></label>
+<div class="group"><button id="whPrev">이전</button><button id="whNext">다음</button><button id="whExample">첫 차이 보기</button></div>
+</div>
+<p id="whEmpty" hidden>해당하는 변경이 없습니다. 다른 조건을 선택하거나 ‘모든 변경’을 눌러 보세요.</p>
+<div id="whDetail">
+<div id="whStory" class="storyline"></div>
+<p id="whHelp" class="info">각 칸의 윗줄은 정답입니다. 앞 헤드의 최대 비중은 네 판정 안에서 읽은 상대적인 몫이며 정답 확률과 다릅니다. 판정 위치를 잘못 골라도 정답을 낼 수 있습니다.</p>
+<div id="whAnswers"></div>
+<h3>같은 횟수로 다른 물건에 개입해 보기</h3>
+<p>이력 하나에서 개입할지 여부만 다른 물건에서 가져옵니다. 질문과 선택한 판정 위치는 원래 물건의 것을 그대로 둡니다. 네 물건의 순열을 16개 판정 상태에 똑같이 적용합니다.</p>
+<div class="group"><label>개입 여부를 가져올 물건의 순서<select id="whPerm"></select></label><button id="whSwap">다음 순열</button><button id="whOwn">원래 순서</button></div>
+<div id="whPermInfo" aria-live="polite"></div>
+<div id="whPlot"></div>
+<p id="whNote" class="info"></p>
+</div>
+</div>
+<div class="box">
+<h3>계산의 범위</h3>
+<p>목록마다 48이력, 이력마다 32개 변경을 비교합니다. 방식과 표기를 바꿔도 같은 이력입니다. 기본, 항상 전달과 조건부 전달은 별도로 실행했습니다. 순열별 결과만 기본과 항상 전달에서 저장한 응답을 조합했습니다.</p>
+<p id="whStats" class="info"></p>
+</div>
+</div>
+<div id="whOrigin">
 <div class="group">
 <label>모델<select id="foModel"><option value="g2">Granite 2B</option><option value="q15">Qwen 1.5B</option></select></label>
 <label>답변 방식<select id="foTask"><option value="fixed">구절 뒤 여덟 색 비교</option><option value="free">직접 생성한 첫 단어</option></select></label>
@@ -554,6 +625,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <div class="box"><h3>동일한 48이력을 다시 읽는 방법</h3>
 <p>응답 구절과 별칭만 바꾸더라도 각 물건과 색은 같습니다. ‘모든 변경’을 선택하고 조건을 바꿔 같은 질문에서 차이를 확인해 보세요. 앞에서 뒤로 위치를 보낼 때는 네 판정의 가중치 합과 내용 벡터를 고정했습니다.</p>
 <p class="info">각 상태를 여러 변경에서 공유합니다. 답 3,072개, 네 답 4,608묶음, 여덟 답 1,536변경을 독립 표본 수로 해석하지 않습니다. 자유 생성은 대소문자와 바깥 공백을 무시하고 첫 단어를 채점했습니다.</p>
+</div>
 </div>
 </section>
 <section id="grid" hidden>
@@ -1607,6 +1679,133 @@ function initFour(){
  $f('Demo').click();
 }
 initFour();
+function initWithholding(){
+ const W=D.withhold, f=k=>$('wh'+k);
+ if(!D.four||!W)return;
+ const fmt=n=>n.toLocaleString('ko-KR'),pct=x=>(100*x).toFixed(1)+'%',bits=k=>k.toString(2).padStart(4,'0');
+ const label=k=>k===8?'색 없음':paint(D.four.words[k]);
+ const htmlP=v=>v<.001?'&lt;.001':'= '+v.toFixed(3);
+ let data,stories,pool,permScores,alias,available=[];
+ function examples(){
+   pool=[];permScores=[];
+   stories.forEach(([order,cols,names],s)=>{
+     const trial=Array.from({length:16},(_,v)=>Array.from(bits(v),(b,q)=>{
+       const ix=64*s+v*4+q, expected=+cols[2*q+Number(b)];
+       const [send,rank,share]=data.meta[ix];
+       return {q,send,rank,share,expected,base:+data.by.base[ix],carry:+data.by.carry[ix],selective:+data.by.selective[ix]};
+     }));
+     const good=m=>trial.map(row=>row.every(x=>x[m]===x.expected));
+     const states=['base','carry','selective'].map(good);
+     const rearrange=W.perm.map(p=>trial.map(row=>row.every(
+       x=>(row[p[x.q]].send?x.carry:x.base)===x.expected)));
+     const scores=W.perm.map(()=>0);
+     for(let j=0;j<4;j++)for(let v=0;v<16;v++){
+       const bit=8>>j;
+       if(v&bit)continue;
+       const w=v|bit,[b,h,a]=states.map(x=>x[v]&&x[w]);
+       let kind=h===a?'equal':b?(a?'save':'hurt'):(a?'extra':'miss');
+       const variants=rearrange.map((x,i)=>{
+          const ok=x[v]&&x[w];scores[i]+=+ok;
+          return ok;
+       });
+       pool.push({s,j,v,w,order,names,kind,variants,b,h,a,rows:[trial[v],trial[w]]});
+     }
+     permScores.push(scores);
+   });
+ }
+ function summary(){
+   const scores=data.score;
+   f('Totals').innerHTML=[['base','기본'],['carry','항상 전달'],['selective','조건부 전달']].map(([k,title])=>{
+     const [n,r,t]=scores[k];
+     return '<div><small>'+title+'</small><b>'+fmt(n)+' / 1,536</b><small>'+(k==='base'?'여덟 답 동시 성공':'기본 대비 복구 '+fmt(r)+' · 손상 '+fmt(t))+'</small></div>';
+   }).join('');
+   const a=data.cost;
+   f('Action').textContent='3,072개 질문 중 '+fmt(a.send)+'번 위치를 전달했습니다. '+(a.send?'그중 '+fmt(a.good)+'번('+pct(a.good/a.send)+')은 올바른 위치였습니다. ':'')+'균등하게 나누면 1,536개 변경 중 '+fmt(scores.uniform[0])+'개를 맞혔습니다.';
+   f('Cost').textContent='항상 전달할 때와 비교해 손상 '+fmt(a.prevent)+'개를 막고 '+fmt(a.new_harm)+'개를 새로 잃었습니다. 기존 복구 '+fmt(a.forego)+'개를 놓쳤고 '+fmt(a.extra)+'개를 추가로 복구했습니다.';
+   f('Compare').textContent='아래에서 물건을 바꾸되 개입 횟수를 유지하면 전체 1,536개 중 평균 '+data.expected.toFixed(1)+'개가 맞습니다. 조건부 전달은 '+fmt(scores.selective[0])+'개입니다.';
+   f('Stats').innerHTML='40개 비교를 함께 보정한 양측 검정 결과입니다. 항상 전달 대비 성공률 차이 p '+htmlP(data.tests[0])+', 손상 감소 p '+htmlP(data.tests[1])+', 순열 평균 대비 성공률 차이 p '+htmlP(data.tests[2])+'. 실제 실행과 원래 순서의 조합을 대조할 때 여덟 답 성공 여부가 달랐던 변경은 '+a.differing_edges+'개입니다.';
+ }
+ function filtered(first=false){
+   const keep=f('Item').value,k=f('Filter').value;
+   available=[];
+   pool.forEach((d,i)=>{if(k==='all'||(k==='change'?d.kind!=='equal':d.kind===k))available.push(i);});
+   f('Item').replaceChildren(...available.map(i=>{
+     const d=pool[i];
+     return new Option((d.s+1)+' · '+d.names[d.j]+' · '+bits(d.v)+' → '+bits(d.w),i);
+   }));
+   if(!first&&available.includes(+keep)&&keep!=='')f('Item').value=keep;
+   f('Prev').disabled=f('Next').disabled=available.length<2;
+   f('Item').disabled=f('Detail').hidden=!available.length;
+   f('Empty').hidden=!!available.length;
+   if(available.length)inspect();
+ }
+ function inspect(){
+   const d=pool[+f('Item').value];
+   const result=v=>v?'성공':'실패';
+   f('Story').textContent='이력 '+(d.s+1)+' · '+d.names[d.j]+'만 거절에서 승인으로 변경했습니다. 기본 '+result(d.b)+' · 항상 전달 '+result(d.h)+' · 조건부 전달 '+result(d.a)+'입니다. 숫자 0은 거절, 1은 승인입니다.';
+   f('Answers').innerHTML=d.names.map((name,q)=>{
+      const header='<h3>'+name+'<small>판정 '+(1+d.order.indexOf(String(q)))+' · '+(alias?W.aliases[name]:name)+'</small></h3>';
+      const answers=d.rows.map((row,i)=>{
+        const r=row[q],share=r.share/100000, focus=d.order[r.rank]===String(q);
+        const items=[['base','기본'],['carry','항상'],['selective','조건부']].map(([k,t])=>{
+          const correct=r[k]===r.expected;
+          return '<div class="ans"><em>'+t+'</em><span class="'+(correct?'up':'down')+'">'+label(r[k])+(correct?' ✓':' ×')+'</span></div>';
+        }).join('');
+        const precision=Math.abs(share-95)<.05?5:1;
+        return '<article class="'+(r.selective!==r.carry?'diff':'')+'"><strong>'+(i?'후':'전')+' · '+label(r.expected)+'</strong>'
+        +'<div class="peak '+(r.send?'sent':'')+'"><i style="width:'+share+'%"></i></div><small>'+share.toFixed(precision)+'% · '+(r.send?'전달':'유지')
+        +'</small><small>판정 '+(r.rank+1)+' 선택 · '+(focus?'일치':'다른 물건')+'</small>'+items+'</article>';
+      }).join('');
+      return '<div>'+header+answers+'</div>';
+   }).join('');
+   f('Perm').replaceChildren(...W.perm.map((p,i)=>new Option(i===0?'1 · 원래 순서':(i+1)+' · '+p.map(x=>x+1).join(' → '),i)));
+   f('Perm').value='0';drawPerm();
+ }
+ function drawPerm(again=false){
+   const d=pool[+f('Item').value],i=+f('Perm').value;
+   const seq=W.perm[i],counts=permScores[d.s],n=counts[i],avg=counts.reduce((a,b)=>a+b,0)/24;
+   const nameList=d.names.map((m,j)=>m+' ← '+d.names[seq[j]]).join(' · ');
+   const bits=d.rows.map((r,a)=>(a?'변경 후 ':'변경 전 ')+r.reduce((s,x)=>s+x.send,0)+'회').join(', ');
+   f('PermInfo').innerHTML='<strong>'+nameList+'</strong><p>'+bits+'라는 횟수는 유지합니다. 선택한 변경은 '+(d.variants[i]?'성공':'실패')+'입니다. 이력 하나의 변경 32개 중 이 순열은 '+n+'개, 전체 순열 평균은 '+avg.toFixed(1)+'개를 맞힙니다.</p>';
+   f('Plot').replaceChildren(...counts.map((v,j)=>{
+      const el=document.createElement('button');
+      el.setAttribute('aria-pressed',String(i===j));el.setAttribute('aria-label',(j+1)+'번째 순열 '+v+'개 성공');
+      el.title=(j+1)+'번 순열 · '+v+' / 32';
+      el.innerHTML=String(v)+'<i style="height:'+(v*1.75)+'px"></i>';
+      el.onclick=()=>{f('Perm').value=String(j);drawPerm(true)};
+      return el;
+   }));
+   if(again)f('Plot').children[i].focus({preventScroll:true});
+   f('Note').textContent='왼쪽 위 첫 번째가 원래 순서입니다. 막대를 누르면 다른 배치를 볼 수 있습니다. 위의 개별 답은 실제 실행 결과이고, 순열을 바꿔도 그대로 표시됩니다.';
+ }
+ function refresh(){
+   const k=f('List').value,which=f('Group').value;
+   alias=which==='alias';stories=W.stories[k];data=W.runs[[k,f('Task').value,which].join('_')];
+   examples();summary();filtered();
+ }
+ function panel(v){
+   f('Panel').hidden=!v;f('Origin').hidden=v;
+   f('Main').setAttribute('aria-pressed',String(!v));
+   f('More').setAttribute('aria-pressed',String(v));
+ }
+ function next(direction){
+   let n=f('Item').length;
+   if(!n)return;
+   f('Item').selectedIndex=(f('Item').selectedIndex+n+direction)%n;
+   inspect();
+ }
+ f('Nav').hidden=false;
+ f('Main').onclick=()=>panel(false);f('More').onclick=()=>panel(true);
+ f('List').onchange=f('Task').onchange=f('Group').onchange=refresh;
+ f('Filter').onchange=()=>filtered(true);f('Item').onchange=inspect;
+ f('Prev').onclick=()=>next(-1);f('Next').onclick=()=>next(1);
+ f('Example').onclick=()=>{f('Filter').value=pool.some(x=>x.kind!=='equal')?'change':'all';filtered(true)};
+ f('Perm').onchange=()=>drawPerm();
+ f('Swap').onclick=()=>{f('Perm').selectedIndex=(f('Perm').selectedIndex+1)%24;drawPerm()};
+ f('Own').onclick=()=>{f('Perm').value='0';drawPerm()};
+ refresh();f('Example').click();
+}
+initWithholding();
 function initPhrases(){
  const button=document.querySelector('nav button[data-tab="phrase"]');
  const data=D.forms,paired=D.rewrite,e=k=>$('ph'+k);
@@ -1780,6 +1979,8 @@ initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if(key==='gate'&&D.four&&D.withhold){show('four');$('whMore').click();return;}
+ if(key==='four'&&D.four&&D.withhold){show('four');$('whMain').click();return;}
  if(key==='cross'&&D.rewrite){show('phrase');$('phMore').click();return;}
  if(key==='phrase'&&D.forms){show('phrase');$('phMain').click();return;}
  if(key==='switch'&&D.branches?.runs){show('paths');$('cbExperiment').click();$('cbDemo').click();return;}

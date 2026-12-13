@@ -583,6 +583,62 @@ const { chromium } = require('playwright');
       await page.click('#foNext');
       await page.click('#foBack');
       await page.click('#foDemo');
+      if(await page.evaluate(()=>!!D.withhold)){
+        await page.evaluate(()=>{location.hash='gate'});
+        await page.waitForSelector('#whAnswers article');
+        await page.setViewportSize({width:1150,height:950});
+        await screenshot('skip');
+        let report=await page.evaluate(()=>{
+          const f=k=>document.getElementById('wh'+k),W=D.withhold;
+          const call=(k,v)=>{f(k).value=v;f(k).onchange()};
+          let comparisons=0,combs=0;
+          for(const [key,row] of Object.entries(W.runs)){
+            const [co,task,style]=key.split('_');
+            f('List').value=co;f('Task').value=task;f('Filter').value='all';
+            call('Group',style);
+            if(f('Item').length!==1536)throw Error('Missing four-object edits');
+            const expected=['base','carry','selective'].map(m=>row.score[m][0]);
+            const actual=Array.from(f('Totals').querySelectorAll('b'),b=>+b.textContent.split('/')[0].replaceAll(',',''));
+            if(String(expected)!==String(actual))throw Error('Gate totals '+key);
+            const values={save:'prevent',miss:'forego',extra:'extra',hurt:'new_harm'};
+            for(const [k,label] of Object.entries(values)){
+              call('Filter',k);
+              if(row.cost[label]!==f('Item').length)throw Error(key+' '+label);
+              if(f('Detail').hidden!==!row.cost[label])throw Error('filter empty');
+              comparisons++;
+            }
+            call('Filter','all');
+            let total=0;
+            for(let s=0;s<48;s++){
+              call('Item',String(32*s));
+              if(f('Answers').querySelectorAll('article').length!==8||f('Plot').children.length!==24)throw Error('Gate sample '+key);
+              let values=Array.from(f('Plot').children,x=>Number(x.textContent));
+              if(values.some(v=>v<0||v>32))throw Error('Permutation range');
+              total+=values.reduce((a,b)=>a+b,0);
+              if(s===3)for(let k=0;k<24;k++){
+                call('Perm',String(k));
+                if(f('Plot').children[k].getAttribute('aria-pressed')!=='true')throw Error('Gate button');
+                if(!f('PermInfo').textContent.includes('이 순열은 '+values[k]+'개'))throw Error('Gate detail');
+              }
+              combs+=24;
+            }
+            if(Math.abs(total/24-row.expected)>1.e-7)throw Error('Incorrect expected score '+key);
+          }
+          call('List','repeat');call('Task','fixed');call('Group','alias');f('Example').click();
+          return {comparisons,combs};
+        });
+        console.log('Intervention decisions',report);
+        await page.click('#whSwap');await page.click('#whOwn');
+        for(const width of [1150,860,515,410,390,320]){
+          await page.setViewportSize({width,height:875});
+          const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+          assert.ok(overflow<=1,'intervention view width '+width+' overflow '+overflow);
+          if(width===390)await screenshot('skip-mobile');
+        }
+        await page.setViewportSize({width:1150,height:900});
+        await page.click('#whMain');
+        await page.waitForSelector('#foScene');
+      }
       await page.evaluate(()=>{location.hash='results'});
     }
     await page.click('button[data-tab="results"]');
