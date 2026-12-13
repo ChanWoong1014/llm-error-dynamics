@@ -148,6 +148,8 @@ $py = '.\.venv\Scripts\python.exe'
 
 `scripts/wording_pairs.py`는 세 모델의 `wording`이 모두 끝난 뒤 실행한다. `--inspect q15`는 해당 모델을 점검하고 파일을 만들지 않는다. [하나 또는 두 개의 상수로 가능한 보정](notes/wording_pairs.md)은 정답을 검사하고 고른 최댓값과 블록 하나씩 제외한 결과를 구분한다. `wording_thresholds.csv`의 peak는 네 후보 중 제안 색 점수만 바꿨을 때의 최대, relaxed는 원래 색과 제안 색에 서로 다른 공통 상수를 더했을 때의 최대다. 각각의 문턱을 40이력에서 정해 나머지 8이력에서 적용한 점수는 cv와 pair_cv다. `wording_coupling.csv`에는 질문과 응답 구절을 함께 바꾼 효과와 개별 교체 효과 합의 차이를 보존한다.
 
+`scripts/prompt_choice.py`는 세 모델에서 모두 `wording`을 마친 뒤 [기록을 그대로 둔 문장 선택 대조](notes/prompt_selection.md)를 집계한다. `prompt_choice.csv`는 동일 모델 또는 다른 모델을 이용한 선택 점수, `prompt_folds.csv`는 감춘 블록마다 고른 표현의 번호와 훈련 및 평가 점수를 기록한다. 문장 4종 중 고를 때는 답변 구절을 고정한다. 8종에서는 구절도 바꿀 수 있다.
+
 ## 앞층의 변화가 같은 답을 고치는지 검산
 
 `source`를 실행한 뒤 `scripts/source_stats.py`에서 24개 비교를 계산하고 `scripts/source_cases.py`에서 [양방향 검사](notes/source_cases.md)를 한다. 후자는 표준 라이브러리만 쓴다. `--check`는 파일을 읽지 않고 256가지 정오 패턴과 전체 12개 대응 관계, 여섯 교체 순서를 열거한다. `source_cases.csv`에서 개별 응답의 u와 v는 첫째·둘째 물건의 판정, q는 질문한 물건이다. 묶음에서는 u와 v가 고정한 물건 번호와 그 판정, q가 -1이다. pattern에는 계획에 적은 여덟 조건의 정오가 순서대로 들어간다. `source_overlap.csv`의 n01은 정방향 이식에서 실패하고 복원에서 성공한 개수다. 앞층으로 고친 경우에 ‘복원 검사 통과’는 원래 신호를 되돌리자 다시 틀리는 것을 뜻한다.

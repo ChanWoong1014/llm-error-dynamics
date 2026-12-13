@@ -599,6 +599,25 @@ def carry():
         '위치 전달과 주인 제공의 교집합. 앞 네 열은 기본 실패 중 복구, 다음 네 열은 기본 성공 중 새로 생긴 실패를 센다.',
         '함께는 두 방법에서 모두, 주인과 전달은 그 방법에서만 바뀐 변경 수다. 없음은 계속 실패, 유지는 계속 성공이다. 불일치는 뒤 헤드에 같은 위치를 지정한 다섯 방법 사이의 답 차이 수 / 같은 위치를 지정한 방법 쌍 수다.',True)
 
+def prompt_control():
+    raw=table('prompt_choice')
+    assert len(raw)==36
+    models=['g2','q15','q3']
+    rows=[];transfer=[]
+    for tag in models:
+        def r(n,source,metric='robust'):return only(raw,tag=tag,train=source,n=n,metric=metric)
+        for n in (4,8):
+            v=r(n,tag)
+            rows.append([NAMES[tag] if n==4 else '',n,v['folds'],v['original'],v['oracle'],v['selected'],v['together'],
+                         v['only_selected'],v['only_oracle'],r(n,tag,'free_robust')['selected']])
+        transfer.append([NAMES[tag],v['original']]+[r(n,source)['selected'] for n in (4,8) for source in models])
+    tab('prompt_choice','lrlrrrrrrr',['모델','수','블록별 선택','기본','위치','문장','함께','문장만','위치만','어휘'],rows,
+        '다른 40이력에서 표현을 고르고 남은 8이력에 적용하는 검증을 여섯 번 했다. 각 점수의 분모는 192묶음이다.',
+        '위치는 원래 문장에서 정답 판정 위치를 제공한다. 문장은 선택한 표현의 기본 답, 함께는 선택한 표현에 위치까지 제공한 답이다. 문장만과 위치만은 두 방법 중 해당 방법만 성공한 수다. 어휘는 문장 방법의 전체 어휘 채점이다.',True)
+    tab('prompt_transfer','lrrrrrrr',['평가 모델','원문','Granite','1.5B','3B','Granite','1.5B','3B'],transfer,
+        '표현을 선택한 모델을 바꾸면 어떻게 되는가. 앞 세 열은 네 후보 문장, 뒤 세 열은 여덟 후보 문장 중 고른 결과다.',
+        '각 행에서 모델은 고정한다. 열 이름은 표현을 선택한 모델이다. 표현을 새로 고를 때 평가할 여덟 이력은 다른 모델에서도 제외했다.',True)
+
 def word_pairs():
     t=table('wording_thresholds')
     b=table('wording_coupling')
@@ -1745,6 +1764,7 @@ def main():
                         ('repair_preference_summary.csv',lambda:repairs('preference')),
                         ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
                         ('wording_coupling.csv',word_pairs),
+                        ('prompt_choice.csv',prompt_control),
                         ('carry_joint.csv',carry),
                         ('q3_wording_early_tests.csv',wording),
                         ('rule_geometry.csv',axes),
