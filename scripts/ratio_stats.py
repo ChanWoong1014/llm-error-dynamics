@@ -10,7 +10,7 @@ import argparse,hashlib,json
 import numpy as np
 from common_choice import D,rows,save,key,states,pairs,which
 
-N={'preference':{'pref':160,'lexical':64,'phrasing':64},'free_cal':{'plain':128,'shop':128,'week':128}}
+N={'preference':{'pref':160,'lexical':64,'phrasing':64},'free_cal':{'plain':128,'shop':128,'week':128},'binding':{'binding':128}}
 GRID=tuple(range(-1,9))
 def actions(d):return [-1,4,*[j for j in range(0,9,8//d) if j!=4]]
 def show(idx):return ''.join('B' if x==-1 else str(x) for x in idx)
@@ -80,7 +80,7 @@ def read_values(tag,study,checks):
         if not generated:
             z=np.asarray([r['logit'+str(j)] for j in range(4)],float)
             maximum=max(maximum,float(abs(z-logits[k,v]).max()))
-        if m=='meanq_hard':
+        if m==('query_hard' if study=='binding' else 'meanq_hard'):
             assert k not in changes
             changes[k]=v
         check+=1
@@ -185,7 +185,37 @@ def analyze(tag,study,sp,raw,choice,order,meta,prior,reference):
           [(r['by_word'],r['by_state'],r['needed']) for r in out],flush=True)
     return out,concrete,constant
 
+def crosscheck():
+    """Synthetic stress test against the independent enumeration on old shares."""
+    from common_choice import inspect
+    from collections import defaultdict
+    from io import StringIO
+    from contextlib import redirect_stdout
+    rng=np.random.default_rng(8884)
+    with redirect_stdout(StringIO()):
+     for _ in range(12):
+        n=21
+        ar=rng.integers(2,size=(n,4,2,10)).astype(bool)
+        order=rng.integers(2,size=n)
+        phys=np.asarray([[2*ab[a]+ab[1-a] for ab in states] for a in order])
+        picked=rng.choice([0,4,8],(n,4,2))
+        g=defaultdict(dict);meta={};orders={};feat={}
+        core={-1:'B',0:'S',4:'U',8:'F'}
+        for i,j,h in product(range(n),range(4),range(2)):
+            k='pref',i,j,h
+            orders['pref',i]=int(order[i]);meta['pref',i,h]=('a','x','y','b','u','v',int(order[i]))
+            g[k]={s:bool(ar[i,j,h,v+1]) for v,s in core.items()}
+            g[k]['T']=bool(ar[i,j,h,picked[i,j,h]+1])
+            g[k]['R']=g[k]['F' if order[i]==h else 'S']
+            feat[k]=core[picked[i,j,h]]
+        bounds,_=inspect('test','binding',g,orders,feat,meta,'pref',n)
+        z,detail,ps=analyze('test','preference','pref',ar,picked,phys,meta,{},bounds[-1])
+        assert len(detail)==sum(v['needed_states'] for v in z)
+        assert all(x['needed']>=y['needed'] for x,y in zip(z,z[1:]))
+        assert z[0]['needed']==bounds[-1]['not_shared']
+
 def validate():
+    crosscheck()
     rng=np.random.default_rng(2009)
     for d in [2,4,8]:
         k=len(actions(d))
@@ -221,7 +251,7 @@ def main():
     for tag in ([a.inspect] if a.inspect else ['g2','q15']):
         prior={}
         counters=list(rows(tag+'_grid_checks'))
-        assert len(counters)==480
+        assert len(counters)==608
         seen=set()
         for r in counters:
             study=r['study'];area=r['split'];j=int(r['batch']);u=N[study][area]
@@ -231,14 +261,14 @@ def main():
             seen.add((study,area,j))
             if gen:assert float(r['head'])<.075
             else:assert float(r['duplicate'])<1e-5 and 0<=int(r['different'])<=16
-        assert len(seen)==480
+        assert len(seen)==608
         for study in N:
             for sp,x,y,o,m in read_values(tag,study,summary):
                 r,z,c=analyze(tag,study,sp,x,y,o,m,prior,previous[tag,study,sp])
                 data+=r;detail+=z;fixed+=c
     assert len(detail)==sum(r['needed_states'] for r in data)
     if not a.inspect:
-        assert len(data)==36 and len(fixed)==120 and len(summary)==4
+        assert len(data)==42 and len(fixed)==140 and len(summary)==6
         save('grid_limits',data);save('grid_fixed',fixed);save('grid_matches',summary)
         if detail:save('grid_witness',detail)
     print(summary)

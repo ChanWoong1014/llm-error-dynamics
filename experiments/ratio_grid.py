@@ -23,6 +23,9 @@ def experiment_list():
         batches=list(pr.inputs(pre,area))
         assert len(batches)==n
         yield 'preference',area,batches
+    bind=list(pr.binding())
+    assert len(bind)==128*16
+    yield 'binding','binding',[bind[i:i+16] for i in range(0,len(bind),16)]
     for area in fc.AREAS:
         items=list(fc.dataset(gen,area))
         assert len(items)==1024
@@ -40,15 +43,16 @@ def verify_prompts(items,study):
 
 def forced_choices(m,site,items):
     r=pr.get_tensors(m,items,*site)
-    # Hold even the replay tensor shape fixed at 23 variants. Repeat the
+    # Hold the replay batch shape fixed at 23 or 14 variants. Repeat the
     # grid in reverse order to guard against mistaken batch/column indexing.
-    grid=[*range(9),*reversed(range(9)),0,4,8,4]
+    rep=[8,5,4,0] if items[0][0]['split']=='binding' else [*reversed(range(9)),0,4,8,4]
+    grid=[*range(9),*rep]
     s={i:torch.full_like(r.t,v/DEN) for i,v in enumerate(grid)}
     z=pr.apply(r,s)
-    assert z.shape==(16,23,4)
-    dupe=float((z[:,1:10]-z[:,10:19].flip(1)).abs().max())
+    assert z.shape==(16,len(grid)+1,4)
+    dupe=float((z[:,10:]-z[:,[j+1 for j in rep]]).abs().max())
     assert dupe<1.e-5,dupe
-    assert torch.equal(z[:,19:],z[:,[1,5,9,5]])
+    assert torch.equal(z[:,10:],z[:,[j+1 for j in rep]])
     err=(z[:,0,1]-z[:,0,0])-(r.b.hf[:,1]-r.b.hf[:,0])
     diff=int((z[:,0].argmax(-1)!=r.b.hf.argmax(-1)).sum())
     rows=[]
@@ -83,7 +87,7 @@ def generated(m,site,items,limit=12):
 
 def digest(tag,site):
     h=hashlib.sha256(json.dumps((tag,site,DEN,torch.__version__)).encode())
-    for file in ('ratio_grid.py','preference.py','free_calibration.py','scope_run.py','head_replay.py','engine.py'):
+    for file in ('ratio_grid.py','binding.py','preference.py','free_calibration.py','scope_run.py','head_replay.py','engine.py'):
         h.update(Path(__file__).with_name(file).read_bytes())
     h.update((OUT.parent/f'{tag}_model.json').read_bytes())
     return h
@@ -96,7 +100,7 @@ def run(tag,resume):
     m=Decoder(tag,16)
     sig=digest(tag,site)
     WORK.mkdir(exist_ok=True,parents=True)
-    data={'preference':[],'free_cal':[]}
+    data={'binding':[],'preference':[],'free_cal':[]}
     checks=[]
     for study,sp,batches in experiment_list():
         for i,items in enumerate(batches):
@@ -114,9 +118,9 @@ def run(tag,resume):
             data[study].extend(part['rows']);checks.append(part['stats'])
             if (i+1)%32==0 or i+1==len(batches):
                 print(tag,sp,i+1,'/',len(batches),round(time.time()-start,1),flush=True)
-    assert len(checks)==480
+    assert len(checks)==608
     for study,values in data.items():
-        assert len(values)=={'preference':23040,'free_cal':30720}[study]
+        assert len(values)=={'binding':10240,'preference':23040,'free_cal':30720}[study]
         save(OUT/f'{tag}_grid_{study}.csv',values)
     save(OUT/f'{tag}_grid_checks.csv',checks)
 
@@ -130,7 +134,7 @@ def test():
         for study,sp,batches in experiment_list():
             for batch in batches:verify_prompts(batch,study)
             x=batches[0]
-            if study=='preference':
+            if study!='free_cal':
                 rows,z=forced_choices(m,site,x)
                 assert len(rows)==80 and z['duplicate']==0.
             else:
