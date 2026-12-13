@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
-        'semantic','sites','polarity','corrections','generation','precision','load','wording','early','audit']
+        'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -75,6 +75,8 @@ def commands(tags,phases,small=False):
             elif phase=='corrections':
                 script='corrections';yield selected(phase,tag,min(head,16))
                 script='structured';yield selected(phase,tag,min(6 if tag=='q3' else 16 if tag=='s17' else 24,bs))
+            elif phase=='native' and tag in ('q15','g2'):
+                script='native_holdout';yield selected(phase,tag,bs)
             elif phase=='generation':
                 for script in ('unprompted','generated'):yield selected(phase,tag,bs)
             elif phase=='load':
@@ -83,8 +85,10 @@ def commands(tags,phases,small=False):
                 script='wording';yield selected(phase,tag,bs)
             elif phase=='early' and tag=='q3':
                 yield kind(phase,'experiments/early_path.py','--bs 8')
+            elif phase=='gains' and tag in ('q15','g2'):
+                script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
-        for script in ('stage2_audit','head_audit','flip_audit','study_audit','build_explorer','paper_results','guide'):
+        for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py')
 
 def main():

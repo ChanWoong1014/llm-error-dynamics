@@ -94,7 +94,8 @@ def run(tag,bs):
 
 def summarize(tag):
     rows=read(OUT/f'{tag}_semantic_capture.csv')
-    names=list(rows[0])[7:]
+    names=[k for k in rows[0] if k.startswith(('own_', 'other_'))]
+    assert len(names)==20, names
     result=[]
     for code in ['word','code']:
         chunks=[[r for r in rows if r['split']==f'{code}_{k}'] for k in ('change','keep')]
