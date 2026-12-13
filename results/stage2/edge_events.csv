@@ -1,0 +1,5 @@
+unit,receiver,total,fixed,lost,fix_reproduced,fix_reversed,both_evidence,harm_reversed,no_fix
+quad,head,1280,40,0,10,10,0,0,20
+quad,edge,1280,40,0,6,6,0,0,28
+responses,head,2560,20,0,5,5,0,0,10
+responses,edge,2560,20,0,3,3,0,0,14

@@ -1,0 +1,17 @@
+unit,receiver,metric,n_story,mean,lo,hi
+quad,head,isolated,320,0.0078125,0.0015625,0.015625
+quad,head,conditional,320,0.0078125,0.0015625,0.015625
+quad,head,interaction,320,0.0,-0.009375000000000001,0.009375000000000001
+quad,head,average_marginal,320,0.0078125,0.003125,0.0125
+quad,edge,isolated,320,0.0046875,0.0,0.0109375
+quad,edge,conditional,320,0.0046875,0.0,0.0109375
+quad,edge,interaction,320,0.0,-0.0078125,0.0078125
+quad,edge,average_marginal,320,0.0046875,0.0015625,0.00859375
+responses,head,isolated,320,0.001953125,0.000390625,0.00390625
+responses,head,conditional,320,0.001953125,0.000390625,0.00390625
+responses,head,interaction,320,0.0,-0.0023437500000000003,0.0023437500000000003
+responses,head,average_marginal,320,0.001953125,0.00078125,0.003125
+responses,edge,isolated,320,0.001171875,0.0,0.002734375
+responses,edge,conditional,320,0.001171875,0.0,0.002734375
+responses,edge,interaction,320,0.0,-0.001953125,0.001953125
+responses,edge,average_marginal,320,0.001171875,0.000390625,0.0021484375
