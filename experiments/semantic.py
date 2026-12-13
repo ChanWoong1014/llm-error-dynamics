@@ -14,7 +14,7 @@ from head_test import load_spec
 from head_replay import FrozenPrefix
 from paired import ci
 
-def policy(reverse=False,codes=False,mode='base'):
+def policy(reverse=False,codes=False,mode='base',source=None):
     frame=('code' if codes else 'word')+('_keep' if reverse else '_change')
     yes,no=('A','B') if codes else ('accepted','rejected')
     action,opposite=('original','proposed') if reverse else ('proposed','original')
@@ -24,7 +24,7 @@ def policy(reverse=False,codes=False,mode='base'):
     else:
         intro=f'The request for each item is to use its {action} color.'
         rules=[f'An accepted request selects the {action} color.',f'A rejected request selects the {opposite} color.']
-    for r,p,s,v in colors('semantic',mode):
+    for r,p,s,v in (colors('semantic',mode) if source is None else source):
         order=r['order']
         lines=p.splitlines()
         # Balance order of the two instructions within each policy.

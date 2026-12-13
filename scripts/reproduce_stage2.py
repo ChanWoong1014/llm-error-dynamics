@@ -9,7 +9,7 @@ D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
         'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains',
-        'binding','edge','assignment','audit']
+        'binding','edge','assignment','rules','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -23,7 +23,7 @@ def commands(tags,phases,small=False):
                     'experiments/corrections.py','experiments/structured.py','experiments/load_test.py',
                     'experiments/wording.py','experiments/binding.py','experiments/early_path.py --steps check',
                     'experiments/mechanism_checks.py','experiments/matched_checks.py','experiments/assignment.py',
-                    'experiments/edge.py --steps check']:
+                    'experiments/edge.py --steps check','experiments/rules.py']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -95,11 +95,13 @@ def commands(tags,phases,small=False):
                     yield kind(phase,'experiments/edge.py',f'--bs {8 if small else 16} --steps {steps}')
             elif phase=='assignment':
                 script='assignment';yield selected(phase,tag,16 if tag=='q3' else bs)
+            elif phase=='rules' and tag in ('q15','g2','k21'):
+                script='rules';yield selected(phase,tag,bs)
             elif phase=='gains' and tag in ('q15','g2'):
                 script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
-                       'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats',
+                       'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
                        'build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py')
 
