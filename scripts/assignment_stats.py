@@ -136,12 +136,14 @@ def check(t):
         change=np.subtract(by[d,k,m,metric],by['lexical',k,m,metric])
         base=np.subtract(by[d,k,'base',metric],by['lexical',k,'base',metric])
         stress.append(dict(tag=t,mode=m,metric=metric,**summary(change),relative=(change-base).mean()))
-    return overall,tests,stress,checks
+    by_story=[dict(tag=t,source=d,k=k,mode=m,metric=metric,story=i,mean=value)
+              for (d,k,m,metric),data in by.items() for i,value in enumerate(data)]
+    return overall,tests,stress,checks,by_story
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--tags',nargs='+',default=TAGS,choices=TAGS)
     result=[check(t) for t in p.parse_args().tags]
-    for name,groups in zip(['assignment_summary','assignment_tests','assignment_alias','assignment_replay'],zip(*result)):
+    for name,groups in zip(['assignment_summary','assignment_tests','assignment_alias','assignment_replay','assignment_by_story'],zip(*result)):
         out=sum(groups,[])
         if out:save(name+'.csv',out);print(name,len(out))
