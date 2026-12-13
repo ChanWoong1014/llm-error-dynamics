@@ -691,6 +691,28 @@ def inference():
         r'한 질문을 보정한 두 예. 전후는 두 판정이 받은 몫 안에서 둘째 판정이 차지하는 비율(\%)이다.',
         '마지막 네 열은 제안 색 점수에서 원래 색 점수를 뺀 값이다. 지정은 판정 위치를 알려 줬다. 이력 번호는 0부터 센다.',True)
 
+def form_sensitivity():
+    scores=table('response_forms');changes=table('response_changes')
+    rows=[];moves=[]
+    for tag in ('g2','q15'):
+        for sp,kind in [('plain','색상'),('shop','작업장'),('week','일정')]:
+            if rows:rows.append(None)
+            for m,label in [('base','기본'),('meanq_hard','보정'),('focus','분리')]:
+                z=only(scores,tag=tag,split=sp,mode=m)
+                assert z['n']=='512'
+                rows.append([NAMES[tag] if m=='base' and sp=='plain' else '',kind if m=='base' else '',label]+
+                            [z[k] for k in ('strict','period','leading','unique','anywhere','period_only','multiple','cut')])
+            z=only(changes,tag=tag,split=sp,reference='base',method='meanq_hard')
+            if tag=='q15' and sp=='plain':moves.append(None)
+            moves.append([NAMES[tag] if sp=='plain' else '',kind]+[z[p+'_'+k] for p in ('gain','lost')
+                for k in ('total','word','unique_change','placement','rest')])
+    tab('response_forms','lllrrrrrrrr',['모델','조건','방식','엄격','마침표','첫머리','단일 값','첫 언급','점 추가','복수','미종료'],rows,
+        '채점 규칙에 따른 네 답 성공 수와 응답 형식. 보정은 평균 질의 부호를 사용했다. 분리는 해당 물건만 입력했다.',
+        '엄격부터 첫 언급까지는 512묶음 중 성공 수다. 마지막 세 열은 1,024개 개별 응답 중 대상 단어와 마침표 하나만 쓰고 종료한 수, 서로 다른 대상 단어가 두 개 이상인 수, 12토큰 안에 끝나지 않은 수다. 형식은 정오에 관계없이 센다.',True)
+    tab('response_changes','llrrrrrrrrrr',['모델','조건']+['복구','짧은 답','값 변화','위치','기타']+['손상','짧은 답','값 변화','위치','기타'],moves,
+        '기본과 평균 질의 부호의 첫머리 채점 결과가 달라진 묶음. 점수 차이를 본 뒤 형식으로 세분했다.',
+        '값 변화, 위치, 기타의 합은 각각 복구 또는 손상이다. 짧은 답은 값 변화의 일부로 한 단어에 마침표까지 허용한 답만 전후에 모두 나온 경우다. 위치는 전후 첫머리의 정오가 달라도 단일 값 기준은 양쪽 모두 성공한 경우다.',True)
+
 def sensitivity():
     rows=table('multiplicity_detail');sources=table('multiplicity_by_file')
     def sample(name,tag,method,ref='',sp='',key=''):
@@ -1310,6 +1332,7 @@ def main():
                         ('timing_tests.csv',timing),
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
+                        ('response_forms.csv',form_sensitivity),
                         ('uniform_tests.csv',uniform),
                         ('preference_extra.csv',preference_more),
                         ('repair_preference_summary.csv',lambda:repairs('preference')),
