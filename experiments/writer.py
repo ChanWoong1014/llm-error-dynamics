@@ -8,6 +8,7 @@ import argparse,itertools,random,json,math,time
 from dataclasses import dataclass
 from itertools import product
 from collections import Counter,defaultdict
+from functools import lru_cache
 from types import SimpleNamespace
 import numpy as np
 import torch
@@ -33,6 +34,12 @@ MODES=('base','uniform','meanq','project','perp','amplify','route','all_k','phas
 CHECK=('base','meanq','project')
 
 def exclusions():
+    # Per-process memoization of deterministic earlier inputs. Each study appends
+    # its own exclusions to a private set, never to the shared frozen snapshot.
+    return set(_prior_fingerprints())
+
+@lru_cache(maxsize=1)
+def _prior_fingerprints():
     seen=avoid()
     for _,names,c,_ in frames():
         seen.update(fingerprint(n,c) for n in names)
@@ -47,7 +54,7 @@ def exclusions():
             z=line.rstrip('.').split()
             sub[z[5]][int(z[1]=='proposed')]=z[-1]
         for i,j in itertools.combinations(sub,2):seen.add(fingerprint([i,j],sub[i]+sub[j]))
-    return seen
+    return frozenset(seen)
 
 def layouts():
     seen=exclusions()

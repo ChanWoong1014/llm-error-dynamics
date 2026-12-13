@@ -492,6 +492,74 @@ def axes():
         r'다른 단일 방향과 입력 분리를 포함한 추가 비교. 모두 네 답 성공률(\%)이다.',
         r'분리는 다른 물건의 사실과 판정 문장을 제거했다. 무작위 범위는 24개 대조 방향별 정답률의 최솟값과 최댓값이다.',True)
 
+def decision_mass():
+    summary=table('decision_mass_scores');outcomes=table('decision_mass_joint')
+    tests=table('decision_mass_tests');checks=table('decision_mass_checks')
+    status=table('decision_mass_status')
+    assert [len(z) for z in (summary,outcomes,tests,checks,status)]==[64,16,48,4,256]
+    tabs=[[] for _ in range(7)]
+    fit,scores,t1,t2,changes,where,loss=tabs
+    order=('base','reverse','drop','uniform','mass','meanq','mass_uniform','joint')
+    for tag in ('q15','g2'):
+        if scores:
+            for v in tabs:v.append(None)
+        for kind,kt in [('fixed','구절'),('free','생성')]:
+            rec=only(checks,tag=tag,task=kind)
+            assert int(rec['inputs'])==2048 and int(rec['rows'])==16384
+            assert abs(math.exp(float(rec['beta']))-float(rec['scale']))<1.e-8
+            fit.append([NAMES[tag] if kind=='fixed' else '',kt,fmt(rec['beta'],4,True),fmt(rec['scale'],3),
+                       rec['checked'],fmt(rec['max_native'],5),fmt(rec['max_formula'],8)])
+            for sp,st in [('plain','원문'),('shop','작업장')]:
+                x=[NAMES[tag] if kind=='fixed' and sp=='plain' else '',kt if sp=='plain' else '',st]
+                meta=dict(tag=tag,task=kind,split=sp)
+                def score(m):return only(summary,**meta,method=m)
+                b=score('base');a=score('mass');j=score('joint')
+                for m in order:
+                    r=score(m)
+                    assert int(r['bundles'])-int(b['bundles'])==int(r['added'])-int(r['lost'])
+                    assert int(r['retained'])+int(r['updated'])==int(r['answers'])
+                scores.append([*x,pct(a['before']),pct(a['after']),*[score(m)['bundles'] for m in order]])
+                def effect(idx,show=False):
+                    v=only(tests,**meta,test=idx)
+                    assert int(v['trial_count'])==int(score(v['method'])['bundles'])
+                    assert int(v['ref_count'])==int(score(v['reference'])['bundles'])
+                    s=diff(v['mean'],2)+' ('+pv(v['holm48'])+')'
+                    if show:return [s,interval(v,2)]
+                    return [s]
+                t1.append([*x,*effect(1,True),*effect(2),*effect(3)])
+                t2.append([*x,*effect(4,True),*effect(5),*effect(6)])
+                v=only(outcomes,**meta,unit='bundle')
+                changes.append([*x,*[v[k] for k in ['together','only_mass','only_ratio','neither','only_joint','missed_joint']],
+                                j['added'],j['lost']])
+                assert int(a['added'])==int(v['together'])+int(v['only_mass'])
+                loss.append([*x,*[z[f] for z in (b,a,j) for f in ['retained','updated']],
+                             a['fix'],a['harm'],j['fix'],j['harm']])
+                for m in ('base','mass','meanq','joint'):
+                    specific=[only(status,**meta,method=m,own=u,peer=w) for u,w in [(1,0),(0,1),(0,0),(1,1)]]
+                    assert sum(int(r['correct']) for r in specific)==int(score(m)['answers'])
+                def cells(u,w):
+                    return [only(status,**meta,method=m,own=u,peer=w)['correct'] for m in ('base','mass','meanq','joint')]
+                where.append([*x,*cells(1,0),*cells(0,1)])
+    tab('dm_fit','llrrrrr',['모델','답변','상수','오즈 배율','기본 검산','출력 오차','계산 오차'],fit,
+        '구절 조건에서 구한 상수를 생성에서도 그대로 적용했다. 기본 검산은 개입 코드가 없을 때와 비교한 질문 수다.',
+        '출력 오차는 재구성한 헤드와 원래 출력 간 최대 절대 차이다. 계산 오차는 저장된 합·비율과 별도로 구한 값의 최대 절대 차이다.',True)
+    left=['모델','답','문장']
+    tab('dm_scores','lllrrrrrrrrrr',[*left,'합 전','합 후','기본','반대','제외','균등','합','비율','합균등','결합'],scores,
+        r'512묶음 중 네 답 동시 성공 수. 합 전과 합 후는 1,024답에서 두 판정이 받은 가중치 합의 평균(\%)이다.',
+        '반대는 부호를 반대로 둔 합 보정이다. 제외는 합을 0으로 둔다. 비율은 평균 질의 보정, 합균등은 합을 바꾸고 반씩 배분, 결합은 합과 평균 질의 보정이다.',True)
+    note=r'괄호는 48개 검정의 Holm 보정 후 $p$값이다. 각 행은 같은 16블록에서 계산했고 구간은 첫 비교의 블록 재표집 결과다.'
+    tab('dm_mass','lllrrrr',[*left,'기본 대비',r'95\% 구간','반대 대비','제외 대비'],t1,
+        r'합만 보정했을 때 다른 방법과의 네 답 성공률 차이(\%p).',note,True)
+    tab('dm_comb','lllrrrr',[*left,'비율 대비',r'95\% 구간','합 대비','합균등 대비'],t2,
+        r'합과 비율을 함께 바꿨을 때의 네 답 성공률 차이(\%p).',note,True)
+    tab('dm_status','lllrrrrrrrr',[*left,'기본','합','비율','결합','기본','합','비율','결합'],where,
+        '판정이 다를 때 256답 중 맞힌 수. 왼쪽 네 열은 질문 대상만 승인, 오른쪽 네 열은 질문 대상만 거절이다.','',True)
+    tab('dm_loss','lllrrrrrrrrrr',[*left,'거절','승인','거절','승인','거절','승인','복구','손상','복구','손상'],loss,
+        '거절·승인 각 512답의 정답 수는 기본, 합, 결합 순이다. 복구와 손상은 기본 대비 합, 결합 순이다.','',True)
+    tab('dm_joint','lllrrrrrrrr',[*left,'함께','합만','비율만','둘 다 실패','결합만','놓침','복구','손상'],changes,
+        '합과 비율을 별도로 바꿔 기본의 실패를 복구한 묶음과 함께 바꿨을 때의 차이.',
+        '앞 네 열은 기본에서 틀린 경우를 두 방법의 결과로 분류한다. 결합만은 둘 다 못 고친 경우 중 결합에서 고친 수, 놓침은 하나라도 고쳤는데 결합에서 실패한 수다. 복구와 손상은 결합의 기본 대비 변화다.',True)
+
 def withholding():
     scores=table('withhold_scores');costs=table('withhold_cost');tests=table('withhold_tests')
     search=table('withhold_search');audit=table('withhold_audit')
@@ -1061,7 +1129,7 @@ def sensitivity():
         if key:match['probability']=key
         r=only(rows,**match)
         return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
-    assert len(rows)==557 and len(sources)==23
+    assert len(rows)==605 and len(sources)==24
     tests=[
       ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
       ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
@@ -1079,9 +1147,9 @@ def sensitivity():
       ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
       ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
     tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
-        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 557개 중 본문 해석과 관련된 예를 선택했다.',
-        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 557개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 557배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
-    assert sum(int(k['n']) for k in sources)==557 and sum(r['local']!='' for r in rows)==549
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 605개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 605개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 605배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==605 and sum(r['local']!='' for r in rows)==597
 
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
@@ -1314,7 +1382,7 @@ def sources():
 def populations():
     a=table('population_index')
     b=table('population_overlap')
-    assert len(a)==24 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
+    assert len(a)==25 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
     src=table('leave_one_range')
     def span(x):return interval(x,2,100,'low','high')
     rows=[]
@@ -1960,6 +2028,7 @@ def main():
                         ('rewrite_contrast.csv',rewrite_slices),
                         ('carry_joint.csv',carry),
                         ('withhold_tests.csv',withholding),
+                        ('decision_mass_tests.csv',decision_mass),
                         ('q3_wording_early_tests.csv',wording),
                         ('stem_scores.csv',stem_arithmetic),
                         ('rule_geometry.csv',axes),

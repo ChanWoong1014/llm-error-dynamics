@@ -25,6 +25,7 @@ from load_test import design
 from writer import layouts as writer_layouts
 from source_path import layouts as source_layouts
 from rewrite import layouts as rewrite_layouts
+from decision_mass import layouts as mass_layouts
 
 def setup():
     out=defaultdict(dict)
@@ -43,6 +44,7 @@ def setup():
     for i,n,c,_ in writer_layouts():add('writer',i,n,c)
     for i,n,c,_ in source_layouts():add('source',i,n,c)
     for i,n,c,_ in rewrite_layouts():add('rewrite',i,n,c)
+    for i,n,c,_ in mass_layouts():add('decision_mass',i,n,c)
     for i,paint,week,_ in free_layouts():
         add('free_color',i,*paint)
         add('free_week',i,*week)

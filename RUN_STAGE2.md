@@ -98,6 +98,7 @@ $py = '.\.venv\Scripts\python.exe'
 | precision · precision_format · load · assignment | 수치 형식, 별표 뒤의 응답, 물건 수, 여러 질문의 일대일 배정 | [응답 형식](notes/precision_format.md), [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | rewrite | 질문만 바꾼 두 입력에서 비율, 합, 나머지 출력, 헤드 밖을 교체 | [양방향 전달](notes/rewrite_plan.md), rewrite_tests.csv |
+| decision_mass | 두 판정의 합과 내부 비율을 따로 변경 | [설계](notes/decision_mass_plan.md), decision_mass_tests.csv |
 | withhold | 네 위치 중 한 곳의 상대 비중이 0.95를 넘을 때만 전달 | [설계](notes/withhold_plan.md), withhold_tests.csv |
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
@@ -183,7 +184,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 [문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
 
-[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 22개 표를 구분하고 557개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 23개 표를 구분하고 605개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
 
 ## 두 질문 사이의 내부 계산 교체
 
@@ -201,6 +202,25 @@ $py = '.\.venv\Scripts\python.exe'
 `rewrite_cases.csv`는 질문 변경에 따라 정오가 달라진 개별 답 또는 네 답 묶음이다. pattern의 맨 왼쪽부터 0~15를 센다. 각 번호의 1, 2, 4, 8 비트가 각각 새 질문에서 가져온 판정 비율, 판정 합, 나머지 토큰의 정규화한 기여, 헤드 밖 계산이다. 0과 15는 각 질문의 기본, 7과 8은 헤드 전체의 양방향 교체다. 물건이 A, B일 때 answer의 index는 A승인×4+B승인×2+질문대상(0은 A, 1은 B)이다. bundle의 index는 고정 물건×2+그 승인 여부다. `rewrite_parts.csv`는 모든 24가지 변경 순서에서 평균한 기여다. `rewrite_tests.csv`는 미리 정한 블록 단위 차이 24개다.
 
 `scripts/rewrite_contrast.py`는 구절 뒤 네 후보에서 질문한 물건과 다른 물건의 판정을 나누어 [판정별 사후 분석](notes/rewrite_contrast.md)을 한다. `rewrite_contrast.csv`에는 주의 가중치 합과 상대적 비중, 질문과 일치하는 위치와 일치하지 않는 위치의 전체 가중치, 양방향 교체의 정답 수가 있다. 검정군은 늘리지 않는다.
+
+## 두 판정의 총량을 상수 하나로 보정
+
+[선택한 자료와 검정 계획](notes/decision_mass_plan.md)을 따른다. `rewrite`의 두 모델 구절 실험이 끝난 다음 두 질문의 가중치 합으로 모델당 한 상수를 계산한다. 개발 24이력의 평균 질의는 `writer`와 `free_cal`에서 읽는다. 각 실행은 새로 뽑은 동일한 128이력에서 원문과 작업장 문체를 함께 측정한다. 네 후보 점수와 생성 모두 한 위치에서 한 번만 개입한다.
+
+```powershell
+& $py -X utf8 experiments/decision_mass.py
+& $py -X utf8 scripts/decision_mass_stats.py --check
+& $py -X utf8 experiments/decision_mass.py --fit
+& $py -X utf8 experiments/decision_mass.py --tag q15 --demo --story 0 --case 4 --preview
+& $py -X utf8 experiments/decision_mass.py --tag q15 --demo --story 0 --case 4
+& $py -X utf8 experiments/decision_mass.py --tag q15 --demo --method mass --prompt-file "example.txt"
+& $py -X utf8 scripts/reproduce_stage2.py --phases decision_mass --execute
+& $py -X utf8 scripts/decision_mass_stats.py --decode
+```
+
+`--preview`는 실제 입력만 보여 준다. `--demo`는 최대 12토큰을 직접 생성한다. 파일 입력은 선택 사항이며 위의 단일 질문 예제 형식이다. 두 판정 위치가 한 토큰인 영문 단어에 대응해야 한다. 입력 자체를 결과에 남기지 않는다. 한 가지 방법을 지정하지 않으면 같은 입력에서 방법별로 한 번씩 실행한다. `--method mass`는 두 판정이 받는 양의 합만 바꾸고, `--method joint`는 합과 비율을 함께 바꾼다. `--method drop`은 해당 헤드가 두 판정을 모두 건너뛰게 한다. 별도 사용자 파일로 실행할 때는 모델과 미리 구해 둔 파일만 사용하며, 평가 이력이나 정답은 참조하지 않는다.
+
+부분 실행은 `experiments/decision_mass.py --tag q15 --task fixed --bs 16 --resume`처럼 요청한다. 명시한 배치, 입력, 실행 코드와 상수가 동일한 경우 저장된 계산을 재사용한다. 직접 생성은 `--task free`, Granite는 `--tag g2`로 실행한다. `scripts/decision_mass_stats.py --inspect q15 fixed`는 집계표를 저장하지 않고 한 조건만 확인한다.
 
 ## 문서와 조회 도구
 

@@ -9,7 +9,7 @@ D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
         'semantic','sites','polarity','corrections','native','generation','precision','precision_format','load','wording','early','gains',
-        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','carry','rewrite','withhold','audit']
+        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','carry','rewrite','withhold','decision_mass','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -29,10 +29,13 @@ def commands(tags,phases,small=False):
                     'scripts/share_exchange.py --check','experiments/precision_format.py','scripts/source_cases.py --check','scripts/edit_scope.py --check','scripts/slot_threshold.py --check',
                     'experiments/carry.py','scripts/carry_stats.py --check','scripts/wording_pairs.py --check','scripts/carry_cross.py --check','scripts/prompt_choice.py --check',
                     'experiments/rewrite.py','scripts/rewrite_stats.py --check','scripts/stem_scores.py --check',
-                    'experiments/withhold.py','scripts/withhold_stats.py --check']:
+                    'experiments/withhold.py','scripts/withhold_stats.py --check',
+                    'experiments/decision_mass.py','scripts/decision_mass_stats.py --check']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
+        if phase=='decision_mass' and set(tags).intersection(('g2','q15')):
+            yield kind(phase,'experiments/decision_mass.py','--fit')
         if phase=='precision':
             for tag,bs in [('q15nf4',24),('q3nf4',16),('q7',8)]:
                 if tag.removesuffix('nf4') not in tags:continue
@@ -125,6 +128,9 @@ def commands(tags,phases,small=False):
             elif phase=='rewrite' and tag in ('g2','q15'):
                 for task in ('fixed','free'):
                     yield kind(phase,'experiments/rewrite.py',f'--tag {tag} --task {task}')
+            elif phase=='decision_mass' and tag in ('g2','q15'):
+                for task in ('fixed','free'):
+                    yield kind(phase,'experiments/decision_mass.py',f'--tag {tag} --task {task} --bs {8 if small else 16}')
             elif phase=='withhold' and tag=='g2':
                 for task in ('fixed','free'):
                     yield kind(phase,'experiments/withhold.py',f'--task {task} --bs {8 if small else 16}')
@@ -143,7 +149,7 @@ def commands(tags,phases,small=False):
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','precision_pair','precision_format_stats','pair_lookup','binding_stats','edge_stats','assignment_stats','edit_scope','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','stem_scores','wording_pairs','prompt_choice','free_calibration_stats',
-                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','slot_threshold','carry_stats','carry_cross','rewrite_stats','rewrite_contrast','withhold_stats','multiplicity','joint_geometry','population_audit','build_explorer','review_exact','paper_results','guide'):
+                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','slot_threshold','carry_stats','carry_cross','rewrite_stats','rewrite_contrast','withhold_stats','decision_mass_stats','multiplicity','joint_geometry','population_audit','build_explorer','review_exact','paper_results','guide'):
             flags='--save' if script=='common_choice' else '--cross-check --save' if script=='review_exact' else ''
             yield kind('audit','scripts/'+script+'.py',flags)
 
