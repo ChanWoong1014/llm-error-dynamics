@@ -1419,6 +1419,33 @@ def korean_reference():
         '인원이 같은 조합을 제외한 민감도. 각 칸은 전체 256, 중복 제외 252, 순서를 무시한 중복 제외 240묶음에서 맞힌 수다.',
         '영어는 384입력 색상, 한국어는 192입력 예약 기준의 토큰당 평균이다. 정답은 판정 위치만 제공했다. 각 하위집합에서는 원래 발화와 규격화 조건의 같은 이력을 골랐다.',True)
 
+def resample():
+    x=table('review_exact')
+    assert len(x)==103
+    gap={}
+    for group in ('','block_'):
+        def flag(r,k):return float(r[k+'lo'])>0 or float(r[k+'hi'])<0
+        changed=[r for r in x if flag(r,group)!=flag(r,'sampled_'+group)]
+        gap[group]=max(abs(float(r[group+k])-float(r['sampled_'+group+k])) for r in x for k in ['lo','hi'])
+        assert len(changed)==int(group=='')
+        if changed:
+            m,=changed
+            assert (m['tag'],m['split'],m['method'],m['reference'])==('g2','lexical','paired_hard','meanq_hard')
+    assert gap=={'':.0078125,'block_':.00390625}
+    lines=[]
+    for mode,sp,k,ref,label in [('binding_g2','binding','query_hard','base','질문 대조와 기본'),
+        ('decomp_g2','pref','meanq','base','평균 보정과 기본'),
+        ('post48','pref','meanq','uniform','평균 보정과 균등'),
+        ('validation16','direct','meanq','uniform','새 이력과 균등'),
+        ('validation16','plain','meanq_hard','uniform','생성 보정과 균등'),
+        ('post48','lexical','paired_hard','meanq_hard','어휘 변경과 두 부호')]:
+        a=only(x,family=mode,tag='g2',split=sp,method=k,reference=ref)
+        def bounds(part):return interval(a,2,100,part+'lo',part+'hi')
+        lines.append([label,a['n'],diff(a['mean'],2),bounds('sampled_'),bounds(''),bounds('block_'),pv(a['holm'])])
+    tab('resample','lrrrrrr',['Granite 비교','이력','차이','5천 회','이력 전체','블록 전체','보정 $p$'],lines,
+        r'관측된 표본을 복원 추출할 때의 95\% 구간(\%p). 기존 이력 5천 회와 이력·블록의 모든 추출 가능성을 사용한 계산.',
+        '위에서 차례로 두 질문 부호와 기본, 평균 질의와 기본, 평균 질의와 균등, 별도 기본문의 평균 질의와 균등, 자유 생성의 평균 질의 부호와 균등이다. 마지막은 어휘를 바꾼 문장의 두 질문 부호에서 평균 질의 부호를 뺀 탐색 비교다. 검정은 원래 검정군의 이력 단위 보정값이다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1433,6 +1460,7 @@ def main():
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
                         ('offset_sweep.csv',thresholds),
+                        ('review_exact.csv',resample),
                         ('multiplicity_by_file.csv',sensitivity),
                         ('source_tests.csv',sources),
                         ('order_summary.csv',order_cross),
