@@ -366,6 +366,78 @@ const { chromium } = require('playwright');
       assert.ok(checks[0]===5||checks[0]===45);
       await page.click('#grCart');
     }
+    const switches=await page.locator('#cbExperiment').isVisible() || await page.evaluate(()=>!!document.querySelector('#branchTabs')&&!document.querySelector('#branchTabs').hidden);
+    if(switches){
+      await page.evaluate(()=>{location.hash='switch'});
+      await page.locator('#cbWork').waitFor({state:'visible'});
+      await screenshot('key-value');
+      const audit=await page.evaluate(()=>{
+        const payload=JSON.parse(document.getElementById('payload').textContent).branches;
+        const node=s=>document.getElementById('cb'+s);
+        const change=(s,k)=>{node(s).value=k;node(s).dispatchEvent(new Event('change'))};
+        let filtered=0,buttonStates=0,toggles=0,rows=0;
+        for(const t of ['g2','q15']){
+          change('Model',t);
+          const run=payload.runs[t];
+          if(run.rows.length!==1024)throw Error('branch inputs');
+          for(const [part,b] of Object.entries({K:1,V:2,KV:3,R:4})){
+            change('Part',part);
+            const val=Number(node('Summary').querySelectorAll('strong')[2].innerText.split('/')[0]);
+            if(val!==run.overlap[part])throw Error('aggregate reversal count');
+            for(const filter of [...node('Filter').options].map(o=>o.value)){
+              change('Filter',filter);
+              const sel=node('Index');
+              if(!sel.length)throw Error('empty branch selector');
+              const selected=[...sel.options].map(o=>+o.value);
+              for(const id of selected){
+                const p=run.rows[id].ok;
+                const cond={'all':true,'recover':p[0]==0&&p[7]==1,'lose':p[0]==1&&p[7]==0,'bad':p[0]==0&&p[7]==0,'rescue':p[0]==0&&p[7]==0&&p[b]==1};
+                const expected=(p[0]==0&&p[7]==1)&&filter===(p[b]==1?(p[7-b]==0?'both':'fwd'):(p[7-b]==0?'rev':'none'));
+                if(!(cond[filter]??expected))throw Error('filter mismatch '+filter);
+                filtered++;
+              }
+              if(filter==='all'&&selected.length!==1024)throw Error('missing outcomes');
+              for(const id of new Set([selected[0],selected.at(-1)])){
+                change('Index',String(id));
+                const actual=run.rows[id];
+                const pred=payload.frames[id];
+                const yes=mask=>{
+                  if(node('Answer').innerText.includes('정답')!==(actual.ok[mask]==1))throw Error('bad selection');
+                  if(node('Answer').innerText.indexOf(col[pred[2+Number(actual.pred[mask])]][0])<0)throw Error('bad color');
+                  if(!node('Table').tBodies[0].rows[mask].classList.contains('cbActive'))throw Error('bad row');
+                  const set=[...node('Switch').children].reduce((v,c)=>v+(c.getAttribute('aria-pressed')==='true'?+c.dataset.bit:0),0);
+                  if(set!==mask)throw Error('bad mask');
+                  if(Math.abs(parseFloat(node('Fill').style.width)-actual.share[mask])>.002)throw Error('bad fraction');
+                };
+                for(const k of [0,b,7,7-b]){
+                  const n=node('Four').querySelector('button[data-state="'+k+'"]');
+                  n.click();yes(k);buttonStates++;
+                }
+                let mask=7-b;
+                for(const k of [1,2,1,4,1,2,1,4]){
+                  node('Switch').querySelector('button[data-bit="'+k+'"]').click();mask^=k;yes(mask);toggles++;
+                }
+                if(/undefined|NaN|null/.test(node('Work').innerText))throw Error('missing case data');
+                rows++;
+              }
+            }
+          }
+        }
+        node('Demo').click();return {filtered,buttonStates,toggles,rows};
+      });
+      console.log('Path-specific checks',audit);
+      await page.click('#cbMore summary');
+      await screenshot('key-value-all');
+      for(const width of [780,390,320]){
+        await page.setViewportSize({width,height:900});
+        const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+        assert.ok(spill<=1,'branch overflow '+width+' '+spill);
+        if(width===390)await screenshot('key-value-mobile');
+      }
+      await page.setViewportSize({width:1130,height:900});
+      await page.click('#cbScan');
+      await page.evaluate(()=>{location.hash='paths'});
+    }
     await page.click('button[data-tab="results"]');
     const count=await page.evaluate(()=>{
       let n=0;

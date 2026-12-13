@@ -169,6 +169,31 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #grPolicy{max-width:92ch}
 @media(max-width:660px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}nav button{padding:8px 2px;font-size:14px}}
 @media(max-width:800px){.grControls{grid-template-columns:1fr;gap:4px;margin:16px 0}#grPicks{gap:5px}#grPicks button{padding:5px 7px;min-width:50px}}
+#branchTabs:not([hidden]){display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}#branchTabs button{font-size:14px;font-weight:600}
+#cbSummary{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+#cbSummary>div{padding:12px 15px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+#cbSummary strong{display:block;font-size:22px;margin:2px 0}#cbSummary b{font-weight:400;font-size:14px}
+#cbDesk{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:26px}
+.cbStates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+#cbWork .cbStates button{text-align:left;display:block;padding:12px;line-height:1.5;font-size:13px;border-color:var(--line)}
+#cbWork .cbStates button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);font-weight:400}
+#cbWork .cbStates button strong{font-size:16px;display:block;margin:4px 0}
+#cbScene{margin:12px 0 16px;display:grid;gap:5px}
+#cbScene>div{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#cbScene b{min-width:65px}
+#cbAnswer{font-size:23px;letter-spacing:-.04em;font-weight:700}
+#cbSwitch{display:grid;gap:7px;margin:15px 0 13px;grid-template-columns:repeat(3,1fr)}
+#cbSwitch button{padding:9px 4px;min-height:62px;font-size:14px}
+#cbSwitch small{display:block;color:inherit}
+#cbResult{background:var(--bg);border-radius:9px;padding:12px 16px}
+#cbBars{display:flex;height:13px;margin:8px 0 6px;background:#aabac6;border-radius:5px;overflow:hidden}
+#cbFill{display:block;background:var(--teal)}
+#cbDetail{font-size:14px;margin-top:12px;line-height:1.7}
+#cbMatrix table{min-width:324px}#cbMatrix td,#cbMatrix th{font-size:13px;padding:7px 6px}#cbMatrix .cbActive{background:#e1f3ef}
+#cbExamples{display:flex;flex-wrap:wrap;gap:7px;align-items:end;margin:14px 0}
+#cbIntro{max-width:100%;margin:0 0 14px}
+@media(max-width:790px){#cbDesk{grid-template-columns:1fr;gap:17px}#cbSummary{gap:8px}#cbSummary>div{padding:8px}}
+@media(max-width:555px){#cbSummary{grid-template-columns:1fr}#cbSummary>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#cbSummary b{margin-right:auto}#cbSummary strong{display:inline;font-size:17px}#cbSummary small{width:100%}#cbScene b{min-width:48px}.cbStates{gap:6px}#cbWork .cbStates button{padding:9px 6px}#cbWork .cbStates button strong{font-size:15px}#cbSwitch button{font-size:13px}#cbSwitch small{font-size:12px}#branchTabs button{padding:7px;font-size:13px}}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
@@ -223,6 +248,46 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
  </div>
 </section>
 <section id="paths" hidden>
+<div id="branchTabs" hidden><button id="cbScan" aria-pressed="true" aria-controls="headMap">층과 헤드 지도</button><button id="cbExperiment" aria-pressed="false" aria-controls="cbWork">키와 값 교체</button></div>
+<div id="cbWork" hidden>
+<h2>어느 계산을 바꾸면 같은 오답이 고쳐질까?</h2>
+<p id="cbIntro"></p>
+<div class="group">
+<label>모델<select id="cbModel"></select></label>
+<label>검사할 부분<select id="cbPart"><option value="K">키 · 읽을 위치</option><option value="V">값 · 가져올 내용</option><option value="KV">키와 값</option><option value="R">나머지 계산</option></select></label>
+<label>개별 답 분류<select id="cbFilter"></select></label>
+<button id="cbDemo">첫 사례로</button></div>
+<div id="cbSummary"></div>
+<div id="cbExamples"><label>사례<select id="cbIndex"></select></label><button id="cbPrev">이전</button><button id="cbNext">다음</button><span id="cbId" class="info"></span></div>
+<div class="box">
+<div id="cbDesk">
+<div>
+<h3 id="cbQuestion"></h3>
+<div id="cbScene"></div>
+<div id="cbFour"></div>
+<p class="hint" id="cbInterpret"></p>
+</div>
+<div>
+<h3>원하는 부분만 바꿔 보기</h3>
+<p class="info">버튼을 눌러 원래 계산과 앞층을 조정한 계산 중 하나를 고릅니다. 아래는 각 조합을 실제로 실행해 기록한 결과입니다.</p>
+<div id="cbSwitch"><button data-bit="1" aria-pressed="false"></button><button data-bit="2" aria-pressed="false"></button><button data-bit="4" aria-pressed="false"></button></div>
+<div id="cbResult" aria-live="polite">
+<small id="cbFrom"></small><div id="cbAnswer"></div><div id="cbDelta"></div>
+<div id="cbBars" aria-hidden="true"><span id="cbFill"></span></div><span id="cbShare" class="info"></span>
+</div>
+<div id="cbDetail"></div>
+</div>
+</div>
+<details id="cbMore"><summary>여덟 조합에서 답과 전체 점수 비교</summary>
+<div class="scroll" id="cbMatrix"><table id="cbTable"></table></div>
+<p id="cbNumeric" class="info"></p></details>
+</div>
+<div class="box"><h3>실험에서 바꾼 것</h3>
+<p id="cbTerms">앞층을 조정할 때는 각 판정 단어의 MLP 출력에 그 단어만 뒤집은 문장의 출력을 절반 섞었습니다. 뒤쪽 헤드 하나에서 두 판정의 키나 값을 골라 이식한 후 남은 계산을 다시 실행했습니다. 나머지 계산에는 현재 질문의 질의, 다른 위치의 신호, 다른 헤드와 잔차 등이 함께 들어갑니다.</p>
+<p class="hint">다른 입력을 만든 뒤 내부 값을 주고받는 원인 진단 실험입니다. 한 질문으로 쓰는 보정법과 구분합니다. 두 검사를 모두 통과해도 오답의 원인이 그 부분 하나뿐이라는 뜻은 아닙니다.</p>
+<p class="info">별도 128이력 · 영문 색상 기본문 · 응답 시작 구절 뒤의 네 후보 · source_cases.csv와 각 모델의 source.csv</p></div>
+</div>
+<div id="headMap">
 <div class="group"><label>모델<select id="pathModel"></select></label><label>판정을 바꾼 물건<select id="relation"><option value="0">다른 물건</option><option value="1">질문한 물건</option></select></label><button id="leader">선정한 헤드로 돌아가기</button></div>
 <div class="box"><div class="side"><div>
 <h2>개발 이력 24개로 비교한 모든 헤드</h2>
@@ -235,6 +300,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="info">왼쪽의 탐색 결과로 고른 한 헤드만 분해했습니다. Q·K·V의 세 항은 가능한 여섯 가지 순서로 하나씩 바꿔 계산한 평균 기여입니다. 위치별 단독 교체는 서로 더해서 비중으로 읽을 수 없습니다.</p>
 </div></div></div>
 <div class="box"><h2>헤드를 어떻게 바꿨을까</h2><p>문장 두 개에서 판정 단어 하나만 다르게 만듭니다. 한쪽 모델 계산 중 답 직전 헤드의 출력만 다른 쪽 값으로 바꾸고 뒤의 연산을 다시 실행합니다. 양방향을 거절에서 승인 쪽으로 맞춥니다. 점수가 움직여도 답이 바뀌지 않을 수 있습니다.</p><p id="terms">Q는 현재 위치에서 무엇을 찾는지, K는 앞의 어느 위치를 얼마나 참조하는지에 관여합니다. V는 그 위치에서 가져올 내용입니다. 이식 결과는 시험한 경로의 국소 효과입니다.</p></div>
+</div>
 </section>
 <section id="binding" hidden>
 <div class="box">
@@ -479,7 +545,7 @@ function initPath(){
  heat();
 }
 function heat(){
- if($('paths').hidden)return;
+ if($('paths').hidden||$('headMap').hidden)return;
  const key=$('pathModel').value,H=D.heads[key],n=+$('relation').value;
  let j=Math.min(H.layers-1,Math.max(0,Math.round(+$('layer').value))),h=Math.min(H.h-1,Math.max(0,Math.round(+$('unit').value)));
  $('layer').value=j;$('unit').value=h;const row=H.data[j*H.h+h],c=$('heat'),r=c.getBoundingClientRect();
@@ -1033,6 +1099,108 @@ function initThreshold(){
  $('offZero').onclick=()=>update(0);$('offFit').onclick=()=>update(r.fit);$('offBest').onclick=()=>update(r.best);
  new ResizeObserver(trace).observe(chart);reset();
 }
+function initBranch(){
+ const data=D.branches;
+ if(!data?.runs)return;
+ const e=n=>$('cb'+n), by=n=>e(n).value;
+ const parts={K:1,V:2,KV:3,R:4},pn={K:'키',V:'값',KV:'키와 값',R:'나머지 계산'};
+ const labels=['기본','키 교체','값 교체','키와 값 교체','나머지 교체','값만 복원','키만 복원','앞층 조정'];
+ const switches=['키','값','나머지'];
+ const tag=()=>by('Model'),npart=()=>pn[by('Part')],part=()=>parts[by('Part')];
+ const yn=(r,j)=>r.ok[j]==='1',fix=r=>!yn(r,0)&&yn(r,7);
+ const kinds={both:'복구 · 이식과 복원 모두 통과',fwd:'복구 · 이식만 통과',rev:'복구 · 복원만 통과',none:'복구 · 둘 다 미통과',recover:'앞층 조정으로 복구한 답',lose:'앞층 조정으로 잃은 답',rescue:'이식으로만 고친 오답',bad:'기본과 조정이 모두 오답',all:'모든 답'};
+ const hit=(key,r)=>{
+  const b=yn(r,0),w=yn(r,7),f=yn(r,part()),v=!yn(r,7-part());
+  if(key==='recover')return !b&&w;
+  if(key==='lose')return b&&!w;
+  if(key==='rescue')return !b&&!w&&f;
+  if(key==='bad')return !b&&!w;
+  if(key==='all')return true;
+  return !b&&w&&key===(f?(v?'both':'fwd'):(v?'rev':'none'));
+ };
+ let db,r,ix,obj,keep=0;
+ const arrange=active=>{
+  $('headMap').hidden=active;e('Work').hidden=!active;
+  e('Scan').setAttribute('aria-pressed',String(!active));e('Experiment').setAttribute('aria-pressed',String(active));
+  if(!active)heat();
+ };
+ $('branchTabs').hidden=false;
+ e('Scan').onclick=()=>arrange(false);e('Experiment').onclick=()=>arrange(true);
+ function name(w){return noun[w]||w;}
+ function selection(key){
+  let a={};
+  db.rows.forEach((v,i)=>{if(hit(key,v)){
+   const x=data.frames[i],b=(i>>2)&1,c=(i>>1)&1;
+   a[i]='이력 '+(i>>3)+' · '+name(x[0])+' 질문 · '+label(b)+' / '+label(c);
+  }});
+  return a;
+ }
+ function summary(first=false,prefer){
+  db=data.runs[tag()];
+  const [layer,reader,head]=db.site;
+  e('Intro').textContent='앞쪽 '+layer+'층의 두 판정 신호를 조정하고 '+reader+'층 '+head+'번 헤드에서 어떤 변화가 답에 전달되는지 살펴봅니다. 같은 질문에서 일부만 바꾸거나 원래대로 되돌립니다. 층과 헤드는 0부터 셉니다.';
+  const totals=Object.fromEntries(Object.keys(kinds).map(k=>[k,db.rows.filter(x=>hit(k,x)).length]));
+  const pick=Object.keys(kinds).find(k=>totals[k]);
+  opts('cbFilter',Object.fromEntries(Object.entries(kinds).filter(([k])=>totals[k]).map(([k,v])=>[k,v+' ('+totals[k]+')'])),!first&&totals[by('Filter')]?by('Filter'):pick);
+  const paintStat=(title,n,desc)=>'<div><b>'+title+'</b><strong>'+n+'</strong><small>'+desc+'</small></div>';
+  e('Summary').innerHTML=paintStat('기본 정답',db.correct[0]+' / 1,024','같은 128이력에서 여덟 답씩')+
+   paintStat('앞층 조정 후 정답',db.correct[7]+' / 1,024','오답 '+totals.recover+'개 복구 · 정답 '+totals.lose+'개 손상')+
+   paintStat('복구 중 두 검사 통과',totals.both+' / '+totals.recover,npart()+' 이식 통과 '+(totals.fwd+totals.both)+'개 · 복원 통과 '+(totals.rev+totals.both)+'개');
+  filter(prefer);
+ }
+ function filter(prefer){
+  const values=selection(by('Filter'));
+  opts('cbIndex',values,String(prefer!==undefined&&Object.hasOwn(values,prefer)?prefer:Object.keys(values)[0]));
+  e('Prev').disabled=e('Next').disabled=e('Index').length<2;
+  load();
+ }
+ function card(i,title){
+  return '<button data-state="'+i+'" aria-pressed="false">'+title+'<strong>'+paint(obj[2+Number(r.pred[i])])+'</strong><span class="'+(yn(r,i)?'up':'down')+'">'+(yn(r,i)?'정답':'오답')+'</span> · 점수 차 '+signed(r.margin[i])+'</button>';
+ }
+ function signed(n){return (n>0.00499?'+':'')+fmt(n,2)}
+ function load(){
+  ix=Number(by('Index'));obj=data.frames[ix];r=db.rows[ix];
+  const h=part(),w=7-h,s=Number(obj[7]),q=ix&1;
+  e('Id').textContent=(e('Index').selectedIndex+1)+' / '+e('Index').length+' · 물건 순서로 두 판정을 표시';
+  e('Question').textContent=name(obj[0])+'의 최종 색은?';
+  const line=j=>'<div><b>'+name(obj[j])+'</b>'+paint(obj[2+2*j])+' → '+paint(obj[3+2*j])+'<span class="pill '+(j===1?'change':'')+'">'+label((ix>>((q^j)?1:2))&1)+'</span></div>';
+  const first=Number(obj[6])^q;
+  e('Scene').innerHTML=line(first)+line(1-first)+'<div><b>정답</b>'+paint(obj[2+s])+'<small>실제 판정 줄 순서로 표시</small></div>';
+  e('Four').innerHTML='<div class="cbStates">'+card(0,'기본')+card(h,npart()+' 이식')+'</div><div class="cbStates">'+card(7,'앞층 조정')+card(w,npart()+' 복원')+'</div>';
+  for(const z of e('Four').querySelectorAll('button'))z.onclick=()=>choose(+z.dataset.state);
+  e('Interpret').textContent=fix(r)?'위쪽 두 답에서 '+(yn(r,h)?'이식만으로 오답을 고쳤습니다.':'이식만으로는 고치지 못했습니다.')+' 아래쪽 두 답에서 '+(yn(r,w)?'원래 신호를 되돌려도 맞았습니다.':'원래 신호를 되돌리자 다시 틀렸습니다.'):(yn(r,0)&&!yn(r,7)?'앞층을 조정하면서 원래 정답을 잃은 경우입니다.':(!yn(r,0)?'기본과 앞층 조정에서 모두 틀렸습니다.':'기본과 앞층 조정에서 모두 맞았습니다.'))+' 복구된 사례의 두 검사 집계에는 포함하지 않습니다.';
+  table('cbTable',['조정한 부분','답','점수 차','위치 비중','전체 정답 수'],labels.map((z,i)=>[z,paint(obj[2+Number(r.pred[i])]),signed(r.margin[i]),fmt(r.share[i])+'%',db.correct[i]+' / 1,024']));
+  e('Numeric').textContent='여덟 조합에서 가장 작은 1·2위 점수 차는 '+fmt(r.gap,4)+'입니다. 기본과 앞층 조정, 키 이식의 선택을 일반 실행으로 대조했을 때 '+(r.native?'세 경우 모두 같았습니다.':'일치하지 않는 경우가 있었습니다.')+' 표시한 수치는 반올림했습니다.';
+  choose(h);
+ }
+ function choose(i){
+  keep=i;
+  for(const el of e('Four').querySelectorAll('button'))el.setAttribute('aria-pressed',String(+el.dataset.state===i));
+  for(const [bit,el] of Array.from(e('Switch').children).entries()){
+   const on=Boolean(i&(1<<bit));
+   el.setAttribute('aria-pressed',String(on));
+   el.innerHTML=switches[bit]+'<small>'+(on?'조정 후':'원래대로')+'</small>';
+  }
+  for(const [k,tr] of Array.from(e('Table').tBodies[0].rows).entries())tr.classList.toggle('cbActive',k===i);
+  e('From').textContent=labels[i]+' · '+name(obj[0])+'의 답';
+  e('Answer').innerHTML=paint(obj[2+Number(r.pred[i])])+' <span class="'+(yn(r,i)?'up':'down')+'">'+(yn(r,i)?'정답':'오답')+'</span>';
+  e('Delta').textContent='제안 색 점수 − 원래 색 점수  '+signed(r.margin[i]);
+  e('Fill').style.width=r.share[i]+'%';
+  e('Share').textContent='두 판정 중 질문한 물건의 몫 '+fmt(r.share[i],1)+'%';
+  e('Detail').textContent='전체 가중치 중 두 판정의 몫은 '+fmt(r.mass[i],2)+'%입니다. 막대는 그 안의 배분을 보여 줍니다. 점수 차가 양수면 제안 색을 원래 색보다 선호합니다. 최종 답은 두 물건의 네 색 중 점수가 가장 높은 색입니다.';
+ }
+ function walk(n){let z=e('Index');z.selectedIndex=(z.selectedIndex+n+z.length)%z.length;load();}
+ for(const el of e('Switch').children)el.onclick=()=>choose(keep ^ Number(el.dataset.bit));
+ e('Prev').onclick=()=>walk(-1);e('Next').onclick=()=>walk(1);
+ e('Model').onchange=()=>summary(true);e('Part').onchange=()=>summary(false,ix);
+ e('Filter').onchange=()=>filter();e('Index').onchange=load;
+ opts('cbModel',Object.fromEntries(Object.keys(data.runs).map(t=>[t,D.names[t]])),'g2');
+ e('Demo').onclick=()=>{
+  e('Model').value='g2';e('Part').value='K';e('More').open=false;summary(true);
+ };
+ e('Demo').click();
+}
+initBranch();
 function initGrid(){
  const data=D.grid,button=document.querySelector('nav button[data-tab="grid"]');
  if(!data?.g2?.binding){button.hidden=true;return;}
@@ -1142,6 +1310,7 @@ initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if(key==='switch'&&D.branches?.runs){show('paths');$('cbExperiment').click();$('cbDemo').click();return;}
  if(key==="cart"&&D.grid?.g2){show("grid");$("grCart").click();return;}
  if((key==='box'||key==='sentence')&&D.decoded?.runs){show('decode');$(key==='box'?'genBox':'genSentence').click();return;}
  if(key==='bag'||key==='book'){show('cal');$(key==='bag'?'calBag':'calBook').click();return;}
