@@ -1,0 +1,191 @@
+// Test the generated research supplement in a fresh, offline browser context.
+// Requires a local Playwright installation with Chromium available.
+const fs = require('node:fs');
+const path = require('node:path');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const { chromium } = require('playwright');
+(async()=>{
+  const root = path.resolve(__dirname,'..');
+  const url = pathToFileURL(path.join(root,'output','explorer.html')).href;
+  const browser = await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM||undefined,args:['--disable-gpu','--disable-background-networking']});
+  try{
+    const page = await browser.newPage({offline:true,viewport:{width:1130,height:900},deviceScaleFactor:1});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+    page.on('request',r=>{if(r.url()!==url)errors.push('external request '+r.url())});
+    await page.goto(url);
+    assert.deepEqual(errors,[]);
+    const screenshot=async name=>page.screenshot({path:path.join(root,'runs','explorer-'+name+'.png'),fullPage:true});
+    await screenshot('wide');
+    const read=async q=>page.locator(q).innerText();
+    const prev=await read('#answerTable');
+    await page.locator('#forward').click();
+    const changed=await read('#answerTable');
+    assert.notEqual(prev,changed);
+    await page.locator('#promptDetail summary').click();
+    const prompt0=await read('#prompt');
+    await page.selectOption('#decision','1');
+    const prompt1=await read('#prompt');
+    assert.notEqual(prompt0,prompt1);
+    await page.selectOption('#asked','1');
+    assert.notEqual(prompt1,await read('#prompt'));
+    await page.locator('#promptDetail summary').click();
+    const report=await page.evaluate(()=>{
+      function options(id){return [...document.getElementById(id).options].map(o=>o.value);}
+      function choose(id,v){let el=document.getElementById(id);el.value=v;el.dispatchEvent(new Event('change'));}
+      let groups=0,cases=0,filters=0;
+      for(let v of options('dataset')){
+        choose('dataset',v);
+        for(let t of options('model')){
+          choose('model',t);
+          for(let k of options('method')){
+            choose('method',k);groups++;
+            for(let f of options('filter')){
+              const e=document.getElementById('filter');
+              if([...e.options].find(o=>o.value===f).disabled)continue;
+              filters++;choose('filter',f);
+              const a=options('example');if(f==='all')cases+=a.length;
+              if(!a.length)throw Error('no rows');
+              for(let i of [a[0],a[a.length-1]]){
+                choose('example',i);
+                if(document.querySelectorAll('#answerTable tbody tr').length!==4)throw Error('missing answers');
+                if(/undefined|NaN|null/.test(document.querySelector('#cases').textContent))throw Error('invalid case');
+              }
+            }
+          }
+        }
+      }
+      return {groups,cases,filters};
+    });
+    console.log(report);
+    assert.ok(report.cases>=5*384);
+    await page.click('button[data-tab="moves"]');
+    assert.equal(await page.locator('#mvSource').inputValue(),'blind_compare');
+    assert.equal(await page.locator('#mvModel').inputValue(),'g2');
+    assert.equal(await page.locator('#mvMethod').inputValue(),'one_x0');
+    assert.equal(await read('#mvTable button[data-pair="02"]'),'34');
+    assert.equal(await read('#mvTable button[data-pair="10"]'),'105');
+    assert.ok((await read('#mvNote')).includes('109개') && (await read('#mvNote')).includes('136개'));
+    await screenshot('transitions');
+    await page.locator('#mvTable button[data-pair="02"]').click();
+    const id=await page.locator('#mvItem').inputValue();
+    await page.click('#mvDetail');
+    assert.equal(await page.locator('#example').inputValue(),id);
+    assert.equal(await page.locator('#method').inputValue(),'one_x0');
+    assert.equal(await page.locator('#answerTable tbody .negative').count()>=2,true);
+    await page.click('button[data-tab="moves"]');
+    let cross=await page.evaluate(()=>{
+       const el=k=>document.getElementById(k);
+       let n=0;
+       for(const s of el('mvSource').options){
+        el('mvSource').value=s.value;el('mvSource').onchange();
+        for(const m of el('mvModel').options){
+         el('mvModel').value=m.value;el('mvModel').onchange();
+         for(const a of el('mvMethod').options){
+          el('mvMethod').value=a.value;el('mvMethod').onchange();
+          let sum=0;
+          for(const b of el('mvTable').querySelectorAll('button')){
+           b.click(); n++;sum+=Number(b.textContent);
+           if(el('mvItem').options.length!==Number(b.textContent))throw Error('wrong move bin');
+           if(/undefined|NaN|null/.test(el('moves').textContent))throw Error('invalid movement');
+          }
+          if(sum!==Number(el('mvTable').querySelector('tbody tr:last-child td:last-child').textContent))throw Error('totals');
+         }
+        }
+       }
+       return n;
+    });
+    console.log('Checked transitions in',cross,'nonempty cells');
+    await page.selectOption('#mvSource','blind_compare');
+    await page.selectOption('#mvModel','g2');
+    await page.selectOption('#mvMethod','one_x0');
+    await page.click('button[data-tab="binding"]');
+    await screenshot('binding');
+    await page.evaluate(()=>{
+      let n=0;
+      const el=k=>document.getElementById(k);
+      function change(k,v){el(k).value=v;el(k).onchange();}
+      for(const t of el('bindModel').options){
+        change('bindModel',t.value);
+        el('bindDemo').click();
+        for(const op of el('bindOp').options){
+          change('bindOp',op.value);
+          for(const i of [0,11,127]){
+            change('bindExample',String(i));
+            for(let a of ['0','1'])for(let b of ['0','1']){
+              change('bindA',a);change('bindB',b);n++;
+              if(/undefined|NaN|null/.test(el('binding').textContent))throw Error('invalid binding case');
+              const bars=el('bindCards').querySelectorAll('.track span');
+              if(bars.length!==4||![...bars].every(k=>parseFloat(k.style.width)>=0&&parseFloat(k.style.width)<=100))throw Error('bad distribution');
+            }
+          }
+        }
+      }
+      if(n!==480)throw Error('missing factor');
+      change('bindModel','g2');el('bindDemo').click();
+    });
+    await page.click('button[data-tab="paths"]');
+    await page.selectOption('#pathModel','q15');
+    const tip=await read('#headText');assert.match(tip,/L16H07/);
+    await page.locator('#heat').click({position:{x:60,y:64}});
+    assert.notEqual(tip,await read('#headText'));
+    await page.click('#leader');assert.equal(tip,await read('#headText'));
+    await screenshot('heads');
+    await page.selectOption('#pathModel','g2');
+    await page.selectOption('#relation','1');
+    await page.fill('#layer','39');await page.locator('#layer').press('Tab');
+    assert.match(await read('#headText'),/L39/);
+    await page.click('button[data-tab="cal"]');
+    await screenshot('centering');
+    const cal=await page.evaluate(()=>{
+      let n=0;
+      const el=id=>document.getElementById(id);
+      for(let t of el('calModel').options)for(let op of el('calOp').options)for(let fl of el('calFilter').options){
+        el('calModel').value=t.value;el('calOp').value=op.value;el('calFilter').value=fl.value;el('calFilter').onchange();
+        const ok=el('calCase').options.length;
+        if(!ok){if(!el('calNext').disabled||!el('calMain').hidden)throw Error('empty filter');continue}
+        for(let i of new Set([0,Math.floor(ok/2),ok-1])){
+          el('calCase').selectedIndex=i;el('calCase').onchange();n++;
+          if(/NaN|undefined|null|Infinity/.test(el('calMain').textContent))throw Error('bad score');
+          if(el('calBody').querySelectorAll('.response').length!==2)throw Error('empty result');
+          const results=[...el('calBody').querySelectorAll('.response b')].map(a=>a.textContent);
+          if(fl.value==='fix'&&results.join()!=='오답,정답')throw Error('not fixed');
+          if(fl.value==='loss'&&results.join()!=='정답,오답')throw Error('not lost');
+        }
+        el('calNext').click();if(el('calCase').selectedIndex!==0)throw Error('counter next');
+        el('calPrev').click();if(el('calCase').selectedIndex!==ok-1)throw Error('counter prev');
+      }
+      el('calFilter').value='fix';el('calModel').value='g2';el('calOp').value='meanq';el('calFilter').onchange();
+      return n;
+    });
+    console.log('Validated calibration comparisons',cal);
+    await page.click('button[data-tab="results"]');
+    const count=await page.evaluate(()=>{
+      let n=0;
+      for(let s of document.getElementById('source').options){
+        document.getElementById('source').value=s.value;document.getElementById('source').onchange();
+        for(let k of document.getElementById('domain').options){
+          document.getElementById('domain').value=k.value;document.getElementById('domain').onchange();
+          const table=document.querySelector('#fullTable');n++;
+          if(!table.querySelector('td')||/undefined|NaN|null/.test(table.textContent))throw Error('invalid results for '+s.value);
+        }
+      }return n;
+    });
+    await page.selectOption('#source','dialogue');
+    await page.selectOption('#which','g2');
+    await screenshot('tables');
+    for(let width of [780,390,320]){
+      await page.setViewportSize({width,height:900});
+      for(let tab of ['results','paths','binding','cal','moves','cases']){
+        await page.click('button[data-tab="'+tab+'"]');
+        let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+        assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);
+        if(width===390)await screenshot(tab+'-mobile');
+      }
+    }
+    assert.deepEqual(errors,[]);
+    console.log('Validated',count,'result tables, offline, 320 to 1130 pixels.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

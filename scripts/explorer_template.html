@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>판정 하나가 바뀌면 • 실험 탐색</title>
+<style>
+:root{color-scheme:light;--ink:#132e3f;--sub:#476172;--teal:#006d68;--light:#e1f3ef;--rust:#9d421f;--redbg:#fff0e6;--line:#cddcde;--bg:#f6f8f7;--paper:#fff;--accent:#263f5a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.62 "Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1130px;margin:auto;padding:0 32px}
+header{padding-top:34px}
+.tag{font:600 11px/1.4 system-ui;color:var(--teal);letter-spacing:.15em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,4vw,39px);letter-spacing:-.05em;margin:7px 0 8px;line-height:1.36}
+h2{letter-spacing:-.03em;font-size:21px;margin-bottom:8px}
+h3{letter-spacing:-.02em;font-size:17px;margin-bottom:6px}
+p{color:var(--sub);max-width:80ch}
+nav{margin:21px 0;display:flex;gap:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--ink);background:var(--paper);border-radius:7px;border:1px solid #aabfc2;min-height:40px;padding:6px 10px;max-width:100%}
+button,select,canvas{cursor:pointer}
+button:hover,select:hover{background:var(--light)}
+nav button{padding:9px 16px 12px;border:none;background:transparent;border-radius:0;border-bottom:3px solid transparent;color:var(--sub)}
+nav button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:bold}
+button.selected,button[aria-pressed=true]:not(nav button){border-color:var(--teal);color:var(--teal);background:var(--light)}
+:focus-visible{outline:3px solid #2780ba;outline-offset:3px}
+.group{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--sub);font-weight:600;min-width:0}
+label select,label input{font-weight:400;font-size:15px}
+.muted,small,.info{font-size:13px;color:var(--sub)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:17px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin:19px 0;gap:14px}
+.cards>div{background:var(--paper);padding:14px 16px;border-radius:10px;border:1px solid var(--line)}
+.cards b{font-size:25px;letter-spacing:-.025em;display:block}
+.cards .delta{font-weight:600;font-size:14px;margin-left:6px;display:inline-block}
+.up{color:var(--teal)}.down{color:var(--rust)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.storyline{border-block:1px solid var(--line);padding:14px 0;margin:14px 0}
+.storyline span+span{margin-left:6px}
+.pill{padding:3px 9px;font-weight:600;background:var(--light);border-radius:6px;color:var(--teal);font-size:13px;display:inline-block}
+.change{background:#ecf0fa;color:#324f83}
+.rowhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bubble{border-radius:5px;display:inline-block;vertical-align:middle;width:14px;height:14px;margin-right:5px;border:1px solid #93a6ab}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--sub);font-weight:600}
+td small{display:block}
+tr:last-child td{border-bottom:0}
+td.right,th.right{text-align:right}
+td.positive{background:var(--light);color:var(--teal)}
+td.negative{background:var(--redbg);color:var(--rust)}
+.badge{font-size:12px;border-radius:5px;font-weight:600}
+div.scroll{overflow:auto;margin:5px 0 12px}
+#answerTable{min-width:354px}
+details{margin:16px 0 2px}
+summary{cursor:pointer;font-weight:bold;color:var(--teal)}
+pre{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.62 Consolas,monospace;background:var(--bg);padding:14px;border-radius:6px}
+.hint{color:var(--ink);border-left:3px solid var(--teal);padding:3px 0 3px 12px;font-size:14px;margin:13px 0;max-width:88ch}
+.side{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px;align-items:start}
+.side>*{min-width:0}
+canvas{display:block;width:100%;height:auto;max-width:490px}
+#legend{display:flex;align-items:center;gap:10px;margin:9px 4px;font-size:13px}
+#legend i{display:block;flex:1;height:8px;background:linear-gradient(to right,#af4b24,#edf1f2,#006d68)}
+#tip{min-height:28px;font-size:14px}
+#headText{margin:10px 0;font-size:16px;color:var(--ink)}
+#headText b{font-size:19px;color:var(--teal)}
+#layer,#unit{width:76px}
+#scopeNote{margin:12px 0 2px}
+#terms{margin-top:10px}
+#fullTable{min-width:680px}
+#pattern{min-width:435px}
+footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:780px){.side,.split{grid-template-columns:1fr;gap:12px}.cards{gap:7px}.cards b{font-size:20px}.cards>div{padding:12px}header,main,footer{padding-inline:16px}.box{padding:14px}.group{gap:10px}nav{gap:2px}nav button{padding-inline:10px}}
+@media(max-width:550px){.cards{grid-template-columns:1fr}.cards>div{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2px}.cards b{font-size:19px}.cards small{grid-column:span 2}.group label{max-width:100%}th,td{padding:8px 5px}.storyline span+span{margin:0}#answerTable{min-width:0;font-size:13px}#answerTable td small{font-size:11px}#answerTable .bubble{display:none}.box{padding:12px}.storyline{gap:10px}.group button{min-height:44px}nav button{padding:10px 6px;font-size:14px}}
+.track{height:14px;border-radius:5px;background:#afa4d0;overflow:hidden;margin:5px 0}
+.track span{display:block;height:100%;background:#007972}
+.accent1,.accent2{font-weight:700}
+.accent1{color:#006962}.accent2{color:#57418c}
+.proportions{display:flex;justify-content:space-between;gap:6px;font-size:13px}
+#bindFacts{margin-top:18px}
+.response{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+#bindExample option{color:var(--ink)}
+.bindQ{min-width:0}
+.bindQ h3{font-size:20px}.bindQ p{margin:12px 0}
+.bindQ .track+div{margin-bottom:13px}
+#bindNote,#caseHint{margin-top:13px}
+#calTotals{grid-template-columns:repeat(4,1fr)}
+#calTotals b small{font-size:13px;font-weight:normal;letter-spacing:normal}
+#calBody{margin-block:22px}
+#calBody article{border-top:1px solid var(--line);padding:16px 0 4px}
+#calBody .response{margin-bottom:0}
+#calCaption{margin-top:16px}
+#calNote{margin-top:9px}
+@media(max-width:780px){#calTotals{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){#calTotals>div{display:block}#calTotals b small{font-size:12px}}
+#mvTable{min-width:324px;table-layout:fixed;text-align:center}
+#mvTable th{padding:9px 3px;font-size:12px;text-align:center;word-break:keep-all}
+#mvTable td{padding:4px 3px}
+#mvTable tr th:first-child{width:22%;text-align:left}
+#mvTable button{width:100%;border:1px solid transparent;padding:8px 1px;font-weight:650}
+#mvTable button.neutral{background:#f0f4f7;color:var(--ink)}
+#mvTable button.better{background:var(--light);color:var(--teal)}
+#mvTable button.worse{background:var(--redbg);color:var(--rust)}
+#mvTable button[aria-pressed=true]{background:var(--ink);color:white}
+#mvTable button:not([aria-pressed=true]):hover{border-color:var(--ink)}
+#mvExample td,#mvExample th{padding:8px 6px}
+#mvFacts,#mvNote{margin:12px 0 7px}
+#moves .box,#moves .side{min-width:0}
+#moves label,#moves select{max-width:100%}
+@media(max-width:390px){#mvTable{min-width:260px}#mvTable th{font-size:11px}#mvExample td,#mvExample th{padding:7px 3px}}
+</style></head>
+<body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
+<h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+</header>
+<main>
+<section id="cases">
+<div class="group"><label>평가 자료<select id="dataset"></select></label><label>모델<select id="model"></select></label><label>원래 계산과 비교할 방법<select id="method"></select></label></div>
+<p class="info" id="caseHint"></p>
+<div id="cards" aria-live="polite" class="cards"></div>
+<div class="box"><h2>네 답을 함께 비교하기</h2><div class="group">
+<label>사례 선택<select id="filter"><option value="fixed">개입 후 네 답 모두 정답</option><option value="lost">개입 후 정답 묶음 손상</option><option value="flip">원래 고정 답이 뒤집힘</option><option value="failed">개입 전후 모두 실패</option><option value="all">모든 묶음</option></select></label>
+<label>이력과 고정 대상<select id="example"></select></label><button id="back" aria-label="이전 사례">이전</button><button id="forward" aria-label="다음 사례">다음</button>
+</div>
+<div id="bodycase" aria-live="polite">
+<div class="split storyline" id="facts"></div>
+<div class="scroll"><table id="answerTable" aria-label="두 물건에 대한 네 응답"></table></div>
+<p id="explain" class="hint"></p></div>
+<small>점수는 제안 색의 로짓에서 원래 색의 로짓을 뺀 값입니다. 양수이면 제안 색의 점수가 더 큽니다. 네 후보 중에는 다른 물건의 두 색도 포함됩니다.</small>
+<details id="promptDetail"><summary>실제로 입력한 영어 문장</summary><div class="group" style="margin-top:10px"><label>바뀌는 요청<select id="decision"><option value="0">거절</option><option value="1">승인</option></select></label><label>묻는 대상<select id="asked"><option value="0">고정 대상</option><option value="1">변경 대상</option></select></label></div><pre id="prompt"></pre><small>채팅 템플릿 바깥의 사용자 본문과 답변 접두사입니다. 비교 방법 중 ‘대상 기록만 유지’는 이 본문을 줄입니다. ‘두 입력 평균’은 무관한 판정만 다른 두 입력의 점수를 평균합니다.</small></details>
+</div>
+<div class="box"><h2>어떤 조합에서 틀릴까</h2><p>색상 평가 이력 96개에서 나온 오답 수입니다. 각 칸은 192개 응답입니다. 열의 첫 판정은 질문한 물건, 둘째 판정은 다른 물건에 해당합니다.</p><div class="scroll"><table id="pattern"></table></div><small>원래 평가 자료를 사용한 표입니다. 위에서 고른 추가 확인·독립 검증 자료와 분리됩니다.</small></div>
+</section>
+<section id="moves" hidden>
+ <h2>답이 덜 바뀌면 나아진 걸까?</h2>
+ <p>한 물건의 판정은 고정합니다. 다른 물건만 거절에서 승인으로 바꾸고, 고정한 물건에 대한 두 답을 개입 전후로 비교합니다.</p>
+ <div class="box group">
+   <label>실험<select id="mvSource"></select></label>
+   <label>모델<select id="mvModel"></select></label>
+   <label>개입<select id="mvMethod"></select></label>
+ </div>
+ <div id="mvTotals" class="cards"></div>
+ <div class="side">
+  <article class="box">
+   <h3>고정한 물건의 두 답</h3>
+   <p class="info">각 행은 개입 전, 열은 개입 후입니다. 숫자를 눌러 해당 사례를 볼 수 있습니다.</p>
+   <div class="scroll"><table id="mvTable"></table></div>
+   <p id="mvSummary" class="hint"></p>
+  </article>
+  <article class="box">
+   <h3 id="mvHeading">관측 사례</h3>
+   <div class="group"><label>해당 묶음<select id="mvItem"></select></label><button id="mvDetail">네 답 비교 열기</button></div>
+   <p id="mvFacts"></p>
+   <div class="scroll"><table id="mvExample"></table></div>
+   <p class="info" id="mvBoth"></p>
+  </article>
+ </div>
+ <div class="box">
+  <h3>두 번 다 틀리는 경우까지 세는 이유</h3>
+  <p id="mvNote"></p>
+  <p class="info">전환은 같은 물건의 기존 색과 제안 색 사이에서만 셉니다. 한 번만 맞히고 다른 한 번은 상대 물건의 색을 고르면 ‘그 밖’에 들어갑니다. 두 번 틀리면 두 답이 서로 달라도 ‘둘 다 오답’입니다. 전체 묶음 네 개가 하나의 이력을 공유합니다.</p>
+ </div>
+</section>
+<section id="paths" hidden>
+<div class="group"><label>모델<select id="pathModel"></select></label><label>판정을 바꾼 물건<select id="relation"><option value="0">다른 물건</option><option value="1">질문한 물건</option></select></label><button id="leader">선정한 헤드로 돌아가기</button></div>
+<div class="box"><div class="side"><div>
+<h2>개발 이력 24개로 비교한 모든 헤드</h2>
+<p class="info">세로는 층, 가로는 헤드 번호입니다. 한 칸을 선택하면 그 헤드만 교체했을 때의 응답 점수 변화를 봅니다.</p>
+<canvas id="heat" role="img" aria-label="층과 헤드별 이식 효과"></canvas><div id="legend"><span id="neg"></span><i></i><span id="pos"></span></div>
+<div class="group"><label>층 번호<input id="layer" type="number" min="0"></label><label>헤드 번호<input id="unit" type="number" min="0"></label></div>
+<div id="headText" aria-live="polite"></div><p id="tip"></p>
+</div><div><h2 id="probeTitle">평가 96이력의 경로</h2><p class="info" id="probeNote"></p><div class="scroll"><table id="effects"></table></div>
+<p class="hint" id="interpret"></p>
+<p class="info">왼쪽의 탐색 결과로 고른 한 헤드만 분해했습니다. Q·K·V의 세 항은 가능한 여섯 가지 순서로 하나씩 바꿔 계산한 평균 기여입니다. 위치별 단독 교체는 서로 더해서 비중으로 읽을 수 없습니다.</p>
+</div></div></div>
+<div class="box"><h2>헤드를 어떻게 바꿨을까</h2><p>문장 두 개에서 판정 단어 하나만 다르게 만듭니다. 한쪽 모델 계산 중 답 직전 헤드의 출력만 다른 쪽 값으로 바꾸고 뒤의 연산을 다시 실행합니다. 양방향을 거절에서 승인 쪽으로 맞춥니다. 점수가 움직여도 답이 바뀌지 않을 수 있습니다.</p><p id="terms">Q는 현재 위치에서 무엇을 찾는지, K는 앞의 어느 위치를 얼마나 참조하는지에 관여합니다. V는 그 위치에서 가져올 내용입니다. 이식 결과는 시험한 경로의 국소 효과입니다.</p></div>
+</section>
+<section id="binding" hidden>
+<div class="box">
+<h2>같은 기록에서 두 물건을 따로 물으면</h2>
+<p>문장은 그대로 두고 질문의 물건 이름만 바꿨어요. 모델이 어느 판정을 더 많이 읽었는지, 그 비율을 바꾸면 실제 답도 달라지는지 비교해 보세요.</p>
+<div class="group" style="margin-top:18px">
+<label>모델<select id="bindModel"></select></label>
+<label>이력 번호<select id="bindExample"></select></label>
+<label>개입 방법<select id="bindOp"></select></label>
+<button id="bindDemo">대표 사례</button>
+</div>
+<div class="group" id="bindFacts">
+<label><span id="name1"></span><select id="bindA"><option value="0">거절</option><option value="1">승인</option></select></label>
+<label><span id="name2"></span><select id="bindB"><option value="0">거절</option><option value="1">승인</option></select></label>
+</div>
+<p class="info" id="bindNote"></p>
+</div>
+<div class="split" id="bindCards" aria-live="polite"></div>
+<div class="box"><h2>왜 두 답이 달라질까</h2>
+<p id="bindFoot"></p><p class="info" style="margin-top:12px">막대는 두 판정에 쓰인 주의 가중치만 100%로 맞춰 보여줘요. 나머지 단어에 준 가중치는 보존했어요. 이력은 별도 실험의 128개 조합이고, 답은 응답 시작 구절 뒤에 네 색의 점수를 비교한 결과예요. 정답 위치를 직접 제공한 조건과 가상의 입력이 필요한 조건은 따로 표시했어요.</p></div>
+</section>
+<section id="cal" hidden>
+<div class="group"><label>확인 모델<select id="calModel"></select></label><label>주의 보정 방식<select id="calOp"></select></label><label>답의 변화<select id="calFilter"><option value="fix">오답을 고침</option><option value="loss">정답을 잃음</option><option value="same">답 유지</option><option value="all">전체</option></select></label></div>
+<div id="calTotals" class="cards" aria-live="polite"></div>
+<div class="box">
+<h2>판정의 주인을 찾을 때 생긴 치우침</h2><p class="info" id="calNote"></p>
+<div class="group" style="margin-top:14px"><label>이력과 물건<select id="calCase"></select></label><button id="calPrev">이전</button><button id="calNext">다음</button></div>
+<p class="hint" id="calSkip" hidden>이 조건에 해당하는 답은 없습니다. 다른 결과를 골라 보세요.</p>
+<div id="calMain" aria-live="polite">
+<div class="split" id="calBody"></div>
+<div class="scroll"><table id="calTerms"></table></div>
+<p class="info" id="calCaption"></p>
+</div></div>
+<div class="box"><h2>같은 헤드를 다르게 고치는 두 방법</h2><p>‘키 변화 제거’는 두 주인 배치와 두 질문, 네 판정 조합을 모두 만들어 공통 선호의 한 성분을 지워 봅니다. 모델 안에서 어디가 달라졌는지 확인하는 실험입니다.</p><p>‘평균 질의’는 이전 24개 이력에서 미리 구한 벡터 하나로 새 두 판정에 대한 치우침을 추정합니다. 새 기록에서는 질문 하나와 두 판정의 위치만 씁니다. 두 판정이 어느 물건에 속하는지는 알려 주지 않습니다.</p><p class="info">표의 원래 값과 개입 후 답은 각 방법으로 실제 계산한 결과입니다. 양쪽의 두 비율은 전체 주의 중 두 판정에 준 몫만 100%로 맞췄습니다. 여기서 고친 답의 개수는 개별 응답 기준입니다.</p></div>
+</section>
+<section id="results" hidden>
+<div class="group"><label>실험 종류<select id="source"></select></label><label>과제와 언어<select id="domain"></select></label><label>모델<select id="which"></select></label></div>
+<div class="box"><h2 id="scopeTitle">모델과 방법별 성능</h2><p id="scopeNote"></p>
+<div class="scroll"><table id="fullTable"></table></div><small>표 안의 수치는 %입니다. 개선 구간은 같은 이력을 묶어 5,000번 재추출한 네 답 동시 정답률의 95% 차이 구간입니다. 단위는 %p입니다. 다중 탐색 비교는 각기 따로 해석해야 합니다.</small></div>
+<div class="box"><h2>비교 기준</h2><p>네 답은 바뀌는 물건을 두 번, 유지할 물건을 두 번 물은 결과입니다. ‘고정 전환’은 유지할 물건의 두 후보 사이에서 답이 바뀐 경우만 셉니다. ‘변경 정답’은 변경한 물건을 두 조건에서 모두 맞힌 비율입니다. 응답을 하나로 고정하면 전환은 사라져도 변경을 놓칠 수 있습니다.</p>
+<p class="hint">‘대상 기록만 유지’와 ‘두 입력 평균’은 다른 판정의 영향을 구조적으로 없앱니다. 같은 기준으로 필요한 변경을 처리하는지도 확인해야 합니다. 판정 재배치는 두 판정이 어느 물건에 속하는지와 문장 안의 위치가 필요합니다.</p></div>
+</section>
+</main><footer>개인 연구 작업본 · 2026.12.13 &nbsp; / &nbsp; 고정된 모델과 텍스트 과제의 결과입니다. 로봇 실험과 실제 고객 서비스 로그는 포함하지 않습니다. 원자료는 results/stage2에 있습니다.</footer>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('payload').textContent), $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>Number(Math.abs(x)<.5*10**(-d)?0:x).toFixed(d),pct=x=>fmt(100*x)+'%',pp=x=>(x>0?'+':'')+fmt(100*x)+'%p';
+const col={red:['빨강','#cb4c43'],blue:['파랑','#3067ad'],green:['초록','#158358'],yellow:['노랑','#e5bc31'],white:['흰색','#fff'],black:['검정','#27303c'],gray:['회색','#91979b'],brown:['갈색','#875239']};
+const noun={cup:'컵',plate:'접시',bowl:'그릇',box:'상자',key:'열쇠',ball:'공',bag:'가방',hat:'모자',shoe:'신발',book:'책',cart:'수레',pen:'펜',bike:'자전거',chair:'의자',bed:'침대',drum:'북',lamp:'램프',desk:'책상',coat:'코트',watch:'시계',scarf:'목도리',truck:'트럭',guitar:'기타',boat:'배',door:'문',vase:'꽃병',glove:'장갑',kettle:'주전자',mirror:'거울',rug:'깔개',sofa:'소파',helmet:'헬멧'};
+function opts(id,data,preferred){const e=$(id);const old=preferred??e.value;e.replaceChildren();Object.entries(data).forEach(([k,v])=>e.add(new Option(v,k)));if([...e.options].some(x=>x.value===old))e.value=old;}
+function table(id,head,rows){$(id).innerHTML='<thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody>';}
+function paint(v){return '<i class="bubble" style="background:'+col[v][1]+'"></i>'+col[v][0];}
+const label=x=>Number(x)?'승인':'거절';
+let V,M,F,items,selected;
+function initView(){
+ V=D.views[$('dataset').value];
+ $('caseHint').textContent=({binding:'두 질문 차이는 같은 기록에 대한 두 질문이 필요합니다. 일치와 공통 성분을 분해할 때는 판정 주인을 바꾼 가정도 필요합니다.',native_holdout:'기본 계산부터 전체 모델을 다시 실행했습니다. 배율 학습에는 별도 72이력의 정답을 사용했습니다.',edge:'이름의 V 이식과 복원은 같은 입력에서 고친 실행과 기본 실행을 합친 진단입니다. 두 실행이 모두 필요합니다.',early:'탐색 결과입니다. 별도의 확인 자료와 중복 합산하지 않습니다.',polarity:'개발 이력에서 추정한 한 방향에 재배치 변화량을 투영합니다.',preference:'평균 질의와 단어쌍은 이력마다 한 질문만 사용합니다. 키 또는 질의 성분 제거는 가상 조합을 쓰는 진단입니다.',gates:'정답 학습과 짝 손실에는 별도 72이력의 정답을 사용했습니다.'})[V.stem]||'선택한 자료의 저장된 네 후보 점수를 비교합니다. 원래 계산 자체도 수치 구현과 배치에 따라 달라질 수 있습니다.';
+ opts('model',Object.fromEntries(Object.keys(V.scores).map(k=>[k,D.names[k]])));initModel();
+ if(V.stem==='relay_new')$('caseHint').textContent='L21H06을 고친 실행에서 마지막 토큰으로 들어오는 신호를 이름과 그 뒤의 위치로 나눴습니다. 절편은 별도 320개 이력의 정답과 신구 색 정보를 사용합니다.';
+}
+function initModel(){M=V.scores[$('model').value];F=D.defs[V.defs];opts('method',Object.fromEntries(Object.keys(M).filter(k=>k!=='base').map(k=>[k,D.methods[k]])));measure();}
+function lookup(seq,i,q,h,w,asked,frames=F){
+ const bits=q?[w,h]:[h,w],j=i*8+4*bits[0]+2*bits[1]+asked;
+ const pick=+seq.c[j],correct=bits[asked],d=frames[i],index=pick>1?1-asked:asked;
+ return {pick,correct,ok:pick===correct,score:seq.z[j]/100,answer:d[2+2*index+pick%2],gold:d[2+2*asked+correct]};
+}
+function quad(seq,i,q,h,frames=F){
+ const a=[0,1].flatMap(w=>[q,1-q].map(target=>lookup(seq,i,q,h,w,target,frames)));
+ return {a,ok:a.every(x=>x.ok),both:a[1].ok&&a[3].ok,flip:a[0].pick<2&&a[2].pick<2&&a[0].pick!==a[2].pick};
+}
+function measure(){
+ const k=$('method').value;items=[];
+ F.forEach((d,i)=>{for(let q of [0,1])for(let h of [0,1]){
+ const before=quad(M.base,i,q,h),after=quad(M[k],i,q,h);
+ items.push({i,q,h,before,after,fixed:!before.ok&&after.ok,lost:before.ok&&!after.ok,failed:!before.ok&&!after.ok,flip:before.flip,all:true});
+ }});
+ const defs=[['ok','네 답 모두 정답'],['both','변경 대상 두 답 정답'],['flip','고정 대상 내부 전환']];
+ $('cards').innerHTML=defs.map(([m,name])=>{const n=items.length,a=items.filter(v=>v.before[m]).length,b=items.filter(v=>v.after[m]).length,d=(b-a)/n,s=(m==='flip'?-d:d);
+ return '<div><span>'+name+'</span><b>'+pct(b/n)+'<span class="delta '+(s>0?'up':s<0?'down':'')+'">'+pp(d)+'</span></b><small>원래 '+pct(a/n)+' · '+a+' → '+b+' / '+n+'묶음</small></div>';}).join('');
+ for(const opt of $('filter').options){const n=items.filter(r=>r[opt.value]).length;opt.textContent=opt.textContent.split(' (')[0]+' ('+n+')';opt.disabled=!n;}
+ if($('filter').selectedOptions[0]?.disabled)$('filter').value=items.some(s=>s.fixed)?'fixed':'all';
+ selectCase();
+}
+function selectCase(){
+ const key=$('filter').value,options={};
+ items.forEach((r,j)=>{if(r[key])options[j]='#'+String(r.i).padStart(3,'0')+' · '+noun[F[r.i][r.q]]+' '+label(r.h);});
+ opts('example',options,'');showCase();
+}
+function showCase(){
+ selected=items[+$('example').value];const {i,q,h,before,after}=selected,d=F[i];
+ $('facts').innerHTML=[q,1-q].map((b,k)=>'<div><div class="rowhead"><span class="pill '+(k?'change':'')+'">'+(k?'변경':'고정')+'</span><b>'+noun[d[b]]+' · '+(k?'거절 → 승인':label(h)+' 유지')+'</b></div><div style="margin-top:8px">원래 '+paint(d[2+2*b])+' &nbsp;→&nbsp; 제안 '+paint(d[3+2*b])+'</div></div>').join('');
+ let rows='';
+ for(let k=0;k<4;k++){
+ const x=before.a[k],y=after.a[k],b=k%2?1-q:q;
+ const cell=v=>'<td class="'+(v.ok?'positive':'negative')+'">'+paint(v.answer)+' <span class="badge">'+(v.ok?'정답':'오답')+'</span><small>점수 '+fmt(v.score,2)+'</small></td>';
+ rows+='<tr><td>'+label(k>=2)+'</td><td>'+noun[d[b]]+'</td><td>'+paint(x.gold)+'</td>'+cell(x)+cell(y)+'</tr>';
+ }
+ $('answerTable').innerHTML='<thead><tr><th>'+noun[d[1-q]]+' 판정</th><th>질문</th><th>정답</th><th>원래</th><th>개입 후</th></tr></thead><tbody>'+rows+'</tbody>';
+ const tell=z=>z.ok?'네 답 모두 정답':(z.a.filter(v=>!v.ok).length+'개 오답');
+ $('explain').textContent='원래 '+tell(before)+' → 개입 후 '+tell(after)+'. 고정 대상에 대한 두 답은 원래 '+col[before.a[0].answer][0]+' → '+col[before.a[2].answer][0]+', 개입 후 '+col[after.a[0].answer][0]+' → '+col[after.a[2].answer][0]+'입니다.';
+ $('back').disabled=$('forward').disabled=$('example').options.length<2;showPrompt();
+}
+function showPrompt(){
+ const {i,q,h}=selected,d=F[i],n=d.slice(0,2),order=+d[6],group=+d[7][1],rev=+d[7][3],w=+$('decision').value;
+ const bits=q?[w,h]:[h,w],asked=+$('asked').value?1-q:q,shop=V.domain==='inventory';
+ let p=[shop?'Paint shop log. For each item use the proposed shade only if its request was accepted. Otherwise retain its current shade.':'Each object has its own paint decision. An accepted change uses the proposed color. A rejected change leaves the original color.'];
+ for(let j of (group?[0,2,1,3]:[0,1,2,3])){
+ const v=j^rev*2,a=v%2,b=v>>1,word=d[2+2*a+b];
+ p.push(shop?(b?'Proposed':'Current')+' shade ('+n[a]+') = '+word+'.':'The '+(b?'proposed':'original')+' color of the '+n[a]+(b?' is ':' was ')+word+'.');}
+ for(let j of [order,1-order])p.push((shop?'Review of the '+n[j]+' request: ':'Change for the '+n[j]+': ')+(bits[j]?'accepted.':'rejected.'));
+ p.push(shop?'Which shade will be applied to the '+n[asked]+'? Respond with one color.':'What is the final color of the '+n[asked]+'? Give only the color.');
+ $('prompt').textContent=p.join('\n')+'\n\n'+(shop?'The chosen shade is':'The final color is');
+}
+function initPath(){
+ const key=$('pathModel').value,H=D.heads[key],s=H.stats;
+ $('layer').max=H.layers-1;$('unit').max=H.h-1;$('layer').value=H.top[0];$('unit').value=H.top[1];
+ $('probeTitle').textContent='평가 이력 96개 · '+H.site;
+ $('probeNote').textContent='다른 물건의 승인 방향이 제안 색 선호에 미친 효과입니다. 지도에서 고른 헤드가 바뀌어도 이 표는 개발 자료에서 선정된 헤드를 유지합니다.';
+ const labels=[['other_full','전체 입력의 차이'],['other_one','헤드 출력만 교체'],['own_one','참고 · 자기 판정 교체'],['other_shapley_q','Q 평균 기여'],['other_shapley_k','K 평균 기여'],['other_shapley_v','V 평균 기여'],['other_direct_v','판정 단어의 V만'],['other_last_v','답 직전 위치 V만'],['other_before_v','판정 이전 V 대조']];
+ table('effects',['교체 위치','평균','95% 구간'],labels.map(([k,l])=>[l,fmt(s[k],3),fmt(s[k+'_lo'],3)+' ~ '+fmt(s[k+'_hi'],3)]));
+ $('interpret').textContent='선정 헤드가 다른 물건의 판정에 둔 가중치는 추가 확인 자료에서 평균 '+fmt(s.other_mass*100,2)+'%입니다. 원래 평가에서는 판정만 바꿔 고정 답이 두 색 사이를 오간 묶음이 '+H.flips+'개였습니다.';
+ heat();
+}
+function heat(){
+ if($('paths').hidden)return;
+ const key=$('pathModel').value,H=D.heads[key],n=+$('relation').value;
+ let j=Math.min(H.layers-1,Math.max(0,Math.round(+$('layer').value))),h=Math.min(H.h-1,Math.max(0,Math.round(+$('unit').value)));
+ $('layer').value=j;$('unit').value=h;const row=H.data[j*H.h+h],c=$('heat'),r=c.getBoundingClientRect();
+ const width=Math.max(r.width,220),ox=30,oy=26,dx=(width-ox-3)/H.h,dy=Math.min(20,Math.max(10,(width*1.08-oy)/H.layers)),height=oy+H.layers*dy+8;
+ const dpr=window.devicePixelRatio||1;c.width=Math.round(width*dpr);c.height=Math.round(height*dpr);c.style.height=height+'px';
+ const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.font='12px system-ui';ctx.fillStyle='#476172';
+ const lim=Math.max(...H.data.map(v=>Math.abs(v[n])));ctx.textAlign='center';
+ const step=Math.max(1,Math.ceil(21/dx));
+ for(let k=0;k<H.h;k+=step)ctx.fillText(k,ox+(k+.5)*dx,17);
+ ctx.textAlign='right';for(let l=0;l<H.layers;l+=(dy>16?1:2))ctx.fillText(l,ox-5,oy+(l+.5)*dy+4);
+ H.data.forEach((v,i)=>{
+   const k=i%H.h,l=Math.floor(i/H.h),a=v[n],f=Math.min(1,Math.abs(a)/lim);
+   const rgb=a<0?[175,75,36]:[0,109,104];
+   ctx.fillStyle='rgb('+[237,241,242].map((z,t)=>Math.round(z+(rgb[t]-z)*f)).join(',')+')';
+   ctx.fillRect(ox+k*dx,oy+l*dy,dx-.65,dy-.65);
+ });
+ ctx.strokeStyle='#122838';ctx.lineWidth=2.2;ctx.strokeRect(ox+h*dx-.3,oy+j*dy-.3,dx+.1,dy+.1);
+ $('neg').textContent='원래 색 쪽 −'+fmt(lim,2);$('pos').textContent='+'+fmt(lim,2)+' 제안 색 쪽';
+ const name='L'+String(j).padStart(2,'0')+'H'+String(h).padStart(2,'0');
+ $('headText').innerHTML='<b>'+name+'</b> &nbsp; 타인 '+fmt(row[0],3)+' · 자기 '+fmt(row[1],3);
+ $('tip').textContent=(n?'자기':'타인')+' 판정의 양의 효과 순위 '+row[n+2]+' / '+H.data.length+'개';
+ c.setAttribute('aria-label',D.names[key]+'의 헤드별 전달 효과. 현재 '+name+'. '+$('tip').textContent);
+ c.onclick=e=>{let rect=c.getBoundingClientRect(),k=Math.floor((e.clientX-rect.left-ox)/dx),l=Math.floor((e.clientY-rect.top-oy)/dy);if(k>=0&&l>=0&&k<H.h&&l<H.layers){$('layer').value=l;$('unit').value=k;heat();}};
+}
+const srcname={space_behavior:'한영 예약·배송',dialogue:'공개 발화로 구성한 예약',retrieval:'한국어 대화의 인원 확인',corrections:'공개 확인·정정 대화',corrections_route:'확인·정정 · 내부 개입',generate:'응답 접두사 없는 생성',transfer:'선정 헤드의 과제 전이',hybrid:'판정과 인원 읽기 분리',gates:'학습한 게이트',precision:'4비트 정밀도 비교',sites:'헤드 선정 방법'};
+const tasks={color:'색상',inventory:'새 물건',booking:'예약',shipping:'배송',wos_retrieval:'숙소·식당',dialogue_booking:'재구성 예약',sgd_correction:'정정 발화'};
+const note={space_behavior:'답변 접두사 뒤에 공백을 넣고 네 후보의 다음 토큰 점수를 비교합니다. 언어별 문장은 기초 자료를 공유합니다.',dialogue:'공개된 식당 예약 발화 두 건에 기존 인원과 승인 여부를 추가했습니다. 발화에는 날짜와 시각도 들어갈 수 있습니다.',retrieval:'KLUE-WoS의 숙소와 식당 인원수를 한 자리씩 바꿨습니다. 승인 판정이 없는 숫자 확인 과제입니다. 내부 전환율을 승인 과제와 비교할 수 없습니다.',corrections:'SGD 테스트의 공연·식당 대화에서 예약 수량을 정정한 원래 발화와 별도의 동의 발화를 대조한 소규모 탐색입니다.',corrections_route:'거절과 승인 단어를 특정하지 않고 고객의 발화 전체에 걸린 가중치를 편집했습니다. 원래 과제와 입력의 단위가 다릅니다.',generate:'답변 시작 문구 없이 최대 12토큰을 생성했습니다. 앞 공백을 제외하고 한 자리 숫자로 시작해야 하며, 해석할 수 없는 응답도 오답으로 셉니다.',transfer:'색상 개발 자료에서 정한 헤드를 그대로 적용했습니다. 다른 물건의 판정 위치와 질문한 물건의 판정 위치가 필요합니다.',hybrid:'후보 8개 또는 전체 어휘를 사용합니다. 판정 규칙과 발화 추출은 거절이면 기존 인원, 승인이면 발화에서 모델이 읽은 인원을 사용합니다.',gates:'모델 본체를 고정한 뒤 마지막 토큰의 헤드별 배율만 조정했습니다. 색상 72이력 학습 후 새로운 이력에 적용합니다.',precision:'NF4 압축을 사용한 탐색입니다. 더 작은 모델도 같은 정밀도로 실행해 크기와 압축에 따른 차이를 확인합니다.',sites:'개발 이력에서 고른 헤드의 판정 간 가중치를 옮겼습니다. 정답 손실 기준은 개발 정답을 사용합니다.'};
+Object.assign(srcname,{native_holdout:'일반 추론 재검증',binding:'두 질문과 주인',edge:'질문 이름의 경로',edge_text:'질문 이름 · 자유 생성',preference:'공통 선호의 원인',rules:'규칙과 단어 교체',unprompted:'답변 시작 구절 없는 색상'});
+Object.assign(note,{native_holdout:'160이력에 대한 전체 순전파입니다. 짝 손실과 정답 학습에는 별도로 576개의 정답을 썼습니다.',binding:'주인과 질문을 교차한 진단입니다. 주인 제공, 가상 배치, 두 질문의 비용이 서로 다릅니다.',edge:'저장한 기본 실행과 조정한 실행에서 한 헤드 전체나 한 위치의 V만 맞바꿨습니다.',edge_text:'최대 12토큰을 탐욕 생성해 첫 색을 읽었습니다. 한 단어 완결 기준은 원고에 별도로 제시합니다.',preference:'원래 문장 160이력과 그중 앞 64개를 재사용한 두 표현 변형입니다.',rules:'같은 승인 단어가 무엇을 뜻하는지 바꾼 조건을 구별합니다. 이력과 후보는 고정합니다.',unprompted:'각 모드에서 답변 시작 구절 없이 생성했습니다. 형식과 판정의 오류가 함께 영향을 줍니다.'});
+const subtype={blind:'추가 160이력',transfer:'전이',digit8:'1~8 중 선택',vocabulary:'전체 어휘',bridge:'탐색',binding:'교차',edge:'경로 검증',pref:'원래 문장',lexical:'동의어',phrasing:'새 표현',word_change:'변경 승인',word_keep:'유지 승인',syn_change:'동의어 변경',syn_keep:'동의어 유지',code_change:'기호 변경',code_keep:'기호 유지'};
+Object.assign(tasks,{wos_pair:'두 식당 예약',policy:'신청 규칙',weekday:'요일 변경'});
+Object.assign(subtype,{direct:'기본 판정어',synonym:'새 판정어',quote:'원문 요청',short:'규격화 요청',plain:'원래 색상',shop:'작업장',week:'일정',relay_new:'새 640이력',break:'줄바꿈',bang:'느낌표',confirm:'별도 확인'});
+Object.assign(srcname,{writer:'키에 남은 판정 신호',korean:'한국어 발화 · 판정의 비중',free_cal:'한 질문 보정 · 직접 생성',gate_text:'배율 학습 · 직접 생성',relay_new:'조정 신호의 전달',edge_variants:'구분 기호 바꾸기'});
+Object.assign(note,{writer:'첫째와 둘째 단어의 키에 남은 차이를 분리했습니다. 일반 순전파와 캐시를 모두 포함합니다. 표의 구간은 캐시 기본 대비입니다.',korean:'64쌍의 실제 발화를 조합해 판정과 기존 인원을 만들었습니다. 하한은 두 판정이 해당 헤드에서 적어도 25%를 받는 조건입니다. 전체 어휘의 최빈 첫 토큰으로 평가했습니다.',free_cal:'두 곳의 판정 위치만으로 보정했습니다. 주인 제공과 기록 분리에는 어느 물건의 판정인지도 줍니다. 같은 128개 배치를 사용했습니다.',gate_text:'답변 시작 구절을 주지 않고 선택된 배율로 생성했습니다.',relay_new:'최종 입력 위치로 들어오는 키와 값을 원래 실행과 조정한 실행에서 가져옵니다. 일부 경로를 나누는 진단입니다.',edge_variants:'기존 320이력 중 96개에서 구분 기호만 바꿨습니다. 새 물건은 이와 다른 이력입니다.'});
+const domainId=r=>r.slice(1,4).join('.'),domainText=r=>(tasks[r[1]]||r[1])+' · '+(r[2]==='ko'?'한국어':'영어')+(subtype[r[3]]?' · '+subtype[r[3]]:r[3]!=='test'?' · '+r[3]:'');
+function scope(){
+ let src=$('source').value,A=D.tables[src];$('scopeNote').textContent=note[src];
+ opts('domain',Object.fromEntries(A.map(r=>[domainId(r),domainText(r)])));domain();
+}
+function domain(){
+ let A=D.tables[$('source').value].filter(r=>domainId(r)===$('domain').value);
+ opts('which',{all:'모든 모델',...Object.fromEntries(A.map(r=>[r[0],D.names[r[0]]]))});allresults();
+}
+function allresults(){
+ let source=$('source').value,A=D.tables[source].filter(r=>domainId(r)===$('domain').value&&($('which').value==='all'||$('which').value===r[0]));
+ $('scopeTitle').textContent=domainText(A[0])+' · 이력 '+A[0][5]+'개';
+ let T=A.map(r=>{const m=r[6],v=k=>m[k]&&m[k][0]!==null?fmt(m[k][0]*100):'—',d=m.delta_robust;
+ return [D.names[r[0]],source==='rules'&&r[4]==='residual'?'두 방향 평면 밖의 성분':D.methods[r[4]],v('acc'),v('both'),v('local'),'<b>'+v('robust')+'</b>',d?fmt(100*d[1])+' ~ '+fmt(100*d[2]):'기준'];});
+ table('fullTable',['모델','방법','개별 정답','변경 정답','고정 전환','네 답 정답','개선 구간'],T);
+}
+function show(id){for(let el of document.querySelectorAll('nav button')){el.setAttribute('aria-pressed',String(el.dataset.tab===id));$(el.dataset.tab).hidden=el.dataset.tab!==id;}if(id==='paths')heat();}
+function walk(step){const sel=$('example');sel.selectedIndex=(sel.selectedIndex+step+sel.options.length)%sel.options.length;showCase();}
+for(let el of document.querySelectorAll('nav button'))el.onclick=()=>show(el.dataset.tab);
+$('back').onclick=()=>walk(-1);$('forward').onclick=()=>walk(1);$('leader').onclick=initPath;
+for(let [id,f] of Object.entries({dataset:initView,model:initModel,method:measure,filter:selectCase,example:showCase,decision:showPrompt,asked:showPrompt,pathModel:initPath,relation:heat,layer:heat,unit:heat,source:scope,domain:domain,which:allresults}))$(id).onchange=f;
+opts('dataset',Object.fromEntries(Object.keys(D.views).map(k=>[k,k])));
+opts('pathModel',Object.fromEntries(Object.keys(D.heads).map(k=>[k,D.names[k]])));
+opts('source',Object.fromEntries(Object.keys(D.tables).map(k=>[k,srcname[k]])));
+table('pattern',['모델','거절·거절','거절·승인','승인·거절','승인·승인'],Object.entries(D.heads).map(([k,v])=>[D.names[k],...['00','01','10','11'].map(x=>v.err[x][0]+'개')]));
+const prefData=Object.values(D.views).find(v=>v.stem==='preference');
+const calMethods={meanq:'평균 질의로 첫째와 둘째 사이를 연속적으로 나눕니다.',drop_k:'공통 선호에서 판정 단어에 따른 키 변화만 제거합니다. 진단용입니다.',drop_q:'공통 선호에서 판정 단어에 따른 질의 변화만 제거합니다. 진단용입니다.',all_p:'두 주인의 배치를 교차해 구한 공통항 전체를 제거합니다. 진단용입니다.',constant:'개발 자료의 원래 로그 비율 평균 한 수를 뺍니다.',lexicon:'판정 단어 두 개가 어떤 순서인지에 따라 개발 자료에서 구한 평균을 뺍니다.',paired:'두 실제 질문의 로그 비율 차이를 절반으로 나누어 사용합니다.',uniform:'두 판정의 비율을 반반으로 고정합니다.',meanq_hard:'평균 질의 보정 후 비율이 더 큰 곳에 전부 줍니다.',meanq_reverse:'평균 질의에서 얻은 보정량을 반대 방향으로 더합니다.',route:'소유자를 알려 주고 대상 판정에 전부 줍니다.'};
+function calInit(){
+ const t=$('calModel').value,m=$('calOp').value,c=prefData.scores[t],filter=$('calFilter').value,n=D.pref[t].length;
+ let items={},a=0,b=0,f=0,l=0;
+ for(let i=0;i<n;i++){
+  const h=i>>3,q=i%2,own=q?(i>>1)&1:(i>>2)&1,d=D.defs.pref[h],p=+c.base.c[i],r=+c[m].c[i];
+  a+=p===own;b+=r===own;f+=p!==own&&r===own;l+=p===own&&r!==own;
+  if(filter==='fix'&&!(p!==own&&r===own)||filter==='loss'&&!(p===own&&r!==own)||filter==='same'&&p!==r)continue;
+  items[i]='#'+String(h).padStart(3,'0')+' · '+noun[d[q]]+' 질문 · '+label((i>>2)&1)+' / '+label((i>>1)&1);
+ }
+ $('calNote').textContent=D.names[t]+'의 '+D.heads[t].site+'에서 '+calMethods[m];
+ $('calTotals').innerHTML=[['기본 정답',a],['보정 정답',b],['고친 답',f],['잃은 답',l]].map(([key,v])=>'<div class="card"><small>'+key+'</small><b>'+v+'<small> / '+n+'</small></b></div>').join('');
+ opts('calCase',items);
+ let none=!Object.keys(items).length;
+ for(let id of ['calCase','calPrev','calNext'])$(id).disabled=none;
+ $('calMain').hidden=none;$('calSkip').hidden=!none;
+ if(!none)calRender();
+}
+function calRender(){
+ const tag=$('calModel').value,m=$('calOp').value,j=+$('calCase').value,q=j%2,
+  d=D.defs.pref[j>>3],o=+d[6],s=D.pref[tag][j],bits=[(j>>2)&1,(j>>1)&1],sc=prefData.scores[tag];
+ const sigmoid=u=>1/(1+Math.exp(-u)),us=s.logodds;
+ const delta=m==='meanq_hard'?s.meanq:m==='meanq_reverse'?-s.meanq:m==='uniform'?us:m==='route'?0:s[m];
+ const prop=m==='meanq_hard'?(Math.sign(us-delta)+1)/2:m==='route'?+(q===o):sigmoid(us-delta);
+ const label0=a=>noun[d[a]]+' '+label(bits[a]);
+ let view=(k,title,share)=>{
+    const c=+sc[k].c[j],v=d[2+2*(c<2?q:1-q)+c%2];
+    return '<article class="bindQ"><h3>'+title+'</h3><p>'+noun[d[q]]+'의 정답은 '+paint(d[2+2*q+bits[q]])+'</p><div class="track" aria-hidden="true"><span style="width:'+100*share+'%"></span></div><div class="proportions"><span class="accent1">'+label0(o)+' '+pct(share)+'</span><span class="accent2">'+label0(1-o)+' '+pct(1-share)+'</span></div><p class="response">모델 답 &nbsp;'+paint(v)+' <b class="'+(c===bits[q]?'up':'down')+'">'+(c===bits[q]?'정답':'오답')+'</b></p></article>';
+ };
+ $('calBody').innerHTML=view('base','원래 계산',sigmoid(us))+view(m,D.methods[m],prop);
+ table('calTerms',['공통항의 구성','상수','질의 변화','키 변화','교호','합계'],[['로그 비율',...['fixed','drop_q','drop_k','mix','all_p'].map(k=>fmt(s[k],3))]]);
+ $('calCaption').textContent='위 표는 판정 두 줄에 대한 공통 선호만 분해한 진단입니다. '+
+    (m==='route'?'소유자를 이용하면 점수와 관계없이 질문한 물건에 몰아 줍니다.':'선택한 방법에서는 원래 로그 비율 '+fmt(us,3)+'에서 '+fmt(delta,3)+'을 빼면 '+fmt(us-delta,3)+'입니다. 양수는 첫째, 음수는 둘째에 유리합니다.');
+}
+opts('calModel',Object.fromEntries(Object.keys(D.pref).map(t=>[t,D.names[t]])),'g2');
+opts('calOp',Object.fromEntries(Object.keys(calMethods).map(m=>[m,D.methods[m]])),'meanq');
+for(let k of ['calFilter','calOp','calModel'])$(k).onchange=calInit;
+$('calCase').onchange=calRender;
+for(let [id,dir] of [['calNext',1],['calPrev',-1]])$(id).onclick=()=>{
+ const s=$('calCase');s.selectedIndex=(s.selectedIndex+dir+s.length)%s.length;calRender();
+};
+calInit();
+const bindData=Object.values(D.views).find(v=>v.stem==='binding');
+const bindText={
+ query_hard:'두 질문이 각자 더 선호하는 정도를 비교해서 첫째 또는 둘째 중 한 군데만 남깁니다. 누구의 판정인지 알려 주지 않습니다.',
+ query_soft:'두 질문의 로그 비율 차이를 절반으로 나눈 뒤 두 판정에 나눠 줍니다. 두 질문이 있어야 합니다.',
+ hard_raw:'원래 더 높은 쪽에 모두 줍니다. 다른 질문을 보지 않습니다.',
+ uniform:'두 판정에 똑같이 절반씩 줍니다.',
+ route:'어느 줄이 누구 것인지 제공한 대조입니다. 해당 물건의 판정에만 줍니다.',
+ erase_p:'주인의 배치를 바꾼 가상 기록을 포함해 공통 선호 P를 추정한 뒤 뺍니다. 진단용입니다.',
+ only_m:'가상 기록을 포함해 추정한 일치 성분만 보존합니다. 진단용입니다.',
+ erase_m:'가상 기록을 포함해 추정한 일치 성분을 뺍니다. 진단용입니다.'};
+function bindRender(){
+ const tag=$('bindModel').value,i=+$('bindExample').value,m=$('bindOp').value,
+       d=D.defs.binding[i],o=+d[6],mats=bindData.scores[tag],bits=[+$('bindA').value,+$('bindB').value],
+       names=d.slice(0,2).map(v=>noun[v]),j=8*i+4*bits[0]+2*bits[1],pair=D.trace[tag].seq.slice(j,j+2);
+ for(let k of [0,1])$('name'+(k+1)).textContent=names[k]+' · '+col[d[2+2*k]][0]+' → '+col[d[3+2*k]][0];
+ const first=names[o]+' '+label(bits[o]),second=names[1-o]+' '+label(bits[1-o]);
+ $('bindNote').textContent=bindText[m];
+ const sig=v=>1/(1+Math.exp(-v));
+ const bar=(title,a)=>'<div class="proportions"><b>'+title+'</b></div><div class="track" aria-hidden="true"><span style="width:'+(100*a)+'%"></span></div><div class="proportions"><span class="accent1">'+first+' '+pct(a)+'</span><span class="accent2">'+second+' '+pct(1-a)+'</span></div>';
+ const shown=(k,q)=>{
+   const choice=+mats[k].c[j+q],owner=choice>1?1-q:q;
+   return paint(d[2+2*owner+choice%2])+' <span class="'+(choice===bits[q]?'up':'down')+'">'+(choice===bits[q]?'정답':'오답')+'</span>';
+ };
+ $('bindCards').innerHTML=pair.map(([a,b,t,p,mxy,hard,raw],q)=>{
+   const ratio=({query_hard:hard,query_soft:sig((t-pair[1-q][2])/2),hard_raw:raw,uniform:.5,route:+(o===q),
+           erase_p:sig(t-p),only_m:sig(mxy),erase_m:sig(t-mxy)})[m];
+   return '<article class="box bindQ"><h3>'+names[q]+'의 최종 색은?</h3><p>정답은 '+paint(d[2+2*q+bits[q]])+'입니다.</p>'
+     +bar('원래 비율',a/(a+b))+bar('개입 후 비율',ratio)
+     +'<p class="info">이 헤드가 두 판정에 쓴 전체 가중치는 '+fmt(100*(a+b),3)+'%예요. 두 판정의 로그 비율은 '+fmt(t,2)+'예요.</p>'
+     +'<div class="response">원래 답 &nbsp;'+shown('base',q)+'<br>바꾼 뒤 &nbsp;'+shown(m,q)+'</div></article>';
+ }).join('');
+ const p=pair[0][3],Mcoef=(o?-1:1)*pair[0][4],same=pair[0][6]===pair[1][6];
+ $('bindFoot').textContent=D.names[tag]+'의 '+D.heads[tag].site+'을 봅니다. '+(same?'두 질문 모두 같은 줄에 더 큰 비율을 뒀어요.':'두 질문에서 더 높은 쪽이 서로 달라요.')+
+  ' 주인과 질문을 교차한 네 입력의 공통 선호 P는 '+fmt(p,2)+'로 '+(p>0?'첫째':'둘째')+' 쪽입니다. 질문과 주인의 일치 성분 M은 '+fmt(Mcoef,2)+'입니다. 다른 단어의 영향도 남아 있기 때문에 올바른 줄의 비율이 커져도 답이 그대로일 수 있어요.';
+}
+function bindDemo(){
+ const [i,a,b]=D.trace[$('bindModel').value].demo;
+ $('bindExample').value=String(i);$('bindA').value=String(a);$('bindB').value=String(b);
+ $('bindOp').value='query_hard';bindRender();
+}
+opts('bindModel',Object.fromEntries(Object.keys(D.trace).map(k=>[k,D.names[k]])),'g2');
+opts('bindOp',Object.fromEntries(Object.keys(bindText).map(k=>[k,D.methods[k]])));
+opts('bindExample',Object.fromEntries(D.defs.binding.map((v,i)=>[i,'#'+String(i).padStart(3,'0')+' · '+noun[v[0]]+' / '+noun[v[1]]])));
+for(const id of ['bindExample','bindA','bindB','bindOp'])$(id).onchange=bindRender;
+$('bindModel').onchange=bindRender;$('bindDemo').onclick=bindDemo;bindDemo();
+const movementNames=['둘 다 정답','전환','둘 다 오답','그 밖'];
+const mvOptions={
+ blind_compare:['헤드 한 개의 역할 · 160이력',['one_x0','one_route','one_match','one_anti-route','one_ortho','one_mask']],
+ preference:['한 질문 보정 · 160이력',['meanq','uniform','drop_k','drop_q','lexicon','meanq_hard','route']],
+ native_holdout:['일반 순전파 · 160이력',['one_route','ce','pair','shuffle','focus','one_anti-route']],
+ edge:['질문 속 이름 · 320이력',['delimiter','only_head','block_head','anti']],
+ relay_new:['이름 이후의 경로 · 640이력',['delimiter','cut03','cut12','center','contrast','constant_vec','base_threshold']],
+ writer:['키 방향 · 128이력',['project','amplify','perp','meanq','all_k','phase','body','winner']]
+};
+const mvSource=Object.fromEntries(Object.entries(mvOptions).filter(([k,x])=>Object.values(D.views).some(v=>v.stem===k)));
+let movementView,movementSet,movementRows,movementBins;
+function mvInit(){
+ const source=$('mvSource').value;
+ movementView=Object.entries(D.views).find(([key,v])=>v.stem===source);
+ const candidates=Object.entries(movementView[1].scores).filter(([tag,seq])=>mvSource[source][1].some(k=>seq[k]));
+ opts('mvModel',Object.fromEntries(candidates.map(([tag])=>[tag,D.names[tag]])));
+ mvModelChange();
+}
+function mvModelChange(){
+ movementSet=movementView[1].scores[$('mvModel').value];
+ opts('mvMethod',Object.fromEntries(mvSource[$('mvSource').value][1].filter(k=>movementSet[k]).map(k=>[k,D.methods[k]])));
+ mvDraw();
+}
+function moveClass(r){
+ const n=Number(r.a[0].ok)+Number(r.a[2].ok);
+ return n===2?0:r.flip?1:n===0?2:3;
+}
+function mvDraw(){
+ const f=D.defs[movementView[1].defs], op=$('mvMethod').value;
+ movementRows=[];movementBins=Array.from({length:4},()=>Array.from({length:4},()=>[]));
+ f.forEach((d,i)=>{for(let q of [0,1])for(let h of [0,1]){
+  let pre=quad(movementSet.base,i,q,h,f),post=quad(movementSet[op],i,q,h,f);
+  const a=moveClass(pre),b=moveClass(post);
+  const id=movementRows.length;
+  movementRows.push({i,q,h,d,pre,post,a,b});movementBins[a][b].push(id);
+ }});
+ let n=movementRows.length;
+ const card=(name,x,y,m,dir)=>'<div><span>'+name+'</span><b>'+pct(y/m)+'<span class="delta '+(dir*(y-x)>0?'up':dir*(y-x)<0?'down':'')+'">'+pp((y-x)/m)+'</span></b><small>'+x+' → '+y+' / '+m+'</small></div>';
+ const count=(step,fn)=>movementRows.reduce((a,r)=>a+Number(fn(r[step])),0);
+ const score=r=>Number(r.a[0].ok)+Number(r.a[2].ok);
+ $('mvTotals').innerHTML=card('개별 정답',count('pre',score),count('post',score),2*n,1)+
+    card('네 답 모두 정답',count('pre',r=>r.ok),count('post',r=>r.ok),n,1)+
+    card('고정 대상 두 번 다 오답',count('pre',r=>moveClass(r)===2),count('post',r=>moveClass(r)===2),n,-1);
+ const nClass=movementRows.some(r=>r.a===3||r.b===3)?4:3;
+ const present=movementNames.slice(0,nClass), grade=[2,1,0,1];
+ const cell=(a,b)=>{
+    let c=movementBins[a][b].length,dir=grade[b]-grade[a];
+    if(!c)return '<span aria-label="0건">0</span>';
+    return '<button class="'+(dir>0?'better':dir<0?'worse':'neutral')+'" aria-pressed="false" data-pair="'+a+b+'" aria-label="'+movementNames[a]+'에서 '+movementNames[b]+'으로 '+c+'건">'+c+'</button>';
+ };
+ table('mvTable',['전 ↓ / 후 →',...present,'합계'],present.map((s,i)=>[s,...present.map((_,j)=>cell(i,j)),movementBins[i].flat().length]).concat([['합계',...present.map((_,i)=>movementBins.reduce((a,v)=>a+v[i].length,0)),n]]));
+ const b=movementBins;
+ $('mvSummary').textContent='전환하던 '+b[1].flat().length+'묶음 중 '+b[1][0].length+'묶음에서 두 답이 모두 맞게 됐습니다. 원래 두 번 다 맞다가 두 번 다 틀린 경우는 '+b[0][2].length+'묶음입니다.';
+ const fixes=movementRows.reduce((v,r)=>v+[0,2].filter(j=>!r.pre.a[j].ok&&r.post.a[j].ok).length,0);
+ const losses=movementRows.reduce((v,r)=>v+[0,2].filter(j=>r.pre.a[j].ok&&!r.post.a[j].ok).length,0);
+ $('mvNote').textContent='개별 답 '+(2*n)+'개 중 '+fixes+'개를 고쳤고, '+losses+'개는 맞다가 틀렸습니다. 답 하나가 두 묶음에 들어가므로 네 답 성공 수와 개별 복구 수는 다릅니다.';
+ const buttons=[...$('mvTable').querySelectorAll('button')];
+ buttons.forEach(el=>el.onclick=()=>mvPick(el.dataset.pair));
+ const def=['02','10','01','12','20','21'].find(k=>b[+k[0]][+k[1]].length);
+ mvPick(def||buttons[0].dataset.pair);
+}
+function mvPick(pair){
+ let a=+pair[0],b=+pair[1],list=movementBins[a][b];
+ $('mvTable').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.pair===pair)));
+ $('mvHeading').textContent=movementNames[a]+' → '+movementNames[b]+' · '+list.length+'묶음';
+ opts('mvItem',Object.fromEntries(list.map(j=>{const r=movementRows[j];return [j,'#'+String(r.i).padStart(3,'0')+' · '+noun[r.d[r.q]]+' '+label(r.h)];})),String(list[0]));mvItemChange();
+}
+function mvItemChange(){
+ const r=movementRows[+$('mvItem').value],other=noun[r.d[1-r.q]];
+ $('mvFacts').innerHTML='<strong>'+noun[r.d[r.q]]+' '+label(r.h)+' 유지</strong> · 정답은 '+paint(r.pre.a[0].gold);
+ table('mvExample',[other+' 판정','개입 전','개입 후'],[0,2].map(k=>[label(k===2),...[r.pre.a[k],r.post.a[k]].map(v=>paint(v.answer)+' <small class="'+(v.ok?'up':'down')+'">'+(v.ok?'정답':'오답')+'</small>')]));
+ const tell=v=>v.both?'성공':'실패';
+ $('mvBoth').textContent=other+'의 두 답이 모두 맞는지도 확인합니다. 개입 전 '+tell(r.pre)+', 개입 후 '+tell(r.post)+'입니다.';
+}
+$('mvDetail').onclick=()=>{
+ $('dataset').value=movementView[0];initView();
+ $('model').value=$('mvModel').value;initModel();$('method').value=$('mvMethod').value;measure();
+ $('filter').value='all';selectCase();$('example').value=$('mvItem').value;showCase();show('cases');
+ $('example').focus();
+};
+$('mvSource').onchange=mvInit;$('mvModel').onchange=mvModelChange;$('mvMethod').onchange=mvDraw;$('mvItem').onchange=mvItemChange;
+opts('mvSource',Object.fromEntries(Object.entries(mvSource).map(([k,v])=>[k,v[0]])),'blind_compare');
+mvInit();
+window.addEventListener('resize',heat);initView();initPath();scope();
+</script></body></html>
