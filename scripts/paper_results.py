@@ -665,6 +665,28 @@ def carry():
         '위치 전달과 주인 제공의 교집합. 앞 네 열은 기본 실패 중 복구, 다음 네 열은 기본 성공 중 새로 생긴 실패를 센다.',
         '함께는 두 방법에서 모두, 주인과 전달은 그 방법에서만 바뀐 변경 수다. 없음은 계속 실패, 유지는 계속 성공이다. 불일치는 뒤 헤드에 같은 위치를 지정한 다섯 방법 사이의 답 차이 수 / 같은 위치를 지정한 방법 쌍 수다.',True)
 
+def rewrite_slices():
+    data=table('rewrite_contrast');w=[];scores=[]
+    assert len(data)==160
+    for tag in ('g2','q15'):
+        if w:w.append(None);scores.append(None)
+        for i,(own,other) in enumerate([('1','0'),('0','1'),('1','1'),('0','0')]):
+            label=[NAMES[tag] if i==0 else '','승인' if own=='1' else '거절','승인' if other=='1' else '거절']
+            def get(sp,m):return only(data,tag=tag,split=sp,own=own,other=other,mode=m)
+            a,b=[get(sp,'base') for sp in ('old','new')]
+            assert int(a['n'])==int(b['n'])==256
+            w.append([*label,*[pct(t[k],1) for k in ['mass','share','target','distractor'] for t in (a,b)],
+                      a['greater_mass']])
+            scores.append([*label,a['correct'],*[get('old',m)['correct'] for m in
+                          ('ratio','mass','pair','rest','head','meanq')],b['correct'],
+                          get('new','mass')['correct'],get('new','head')['correct']])
+    tab('rw_weight','lllrrrrrrrrr',['모델','질문','다른','합 A','합 B','안 A','안 B','대상 A','대상 B','다른 A','다른 B','감소'],w,
+        r'판정별 256답에서 선택한 헤드의 평균 주의 가중치(\%). 감소는 A보다 B에서 판정 합이 작은 답의 수다.',
+        '질문과 다른 열은 두 물건의 판정이다. 안은 합 안에서 질문한 물건의 몫, 대상과 다른은 전체에서 각각 두 판정에 직접 준 양이다. 각 답에서 계산한 뒤 평균했다.',True)
+    tab('rw_cond','lllrrrrrrrrrr',['모델','질문','다른','A','비율','합','둘 다','나머지','전체','보정','B','합 복원','전체 복원'],scores,
+        '두 물건의 판정이 같거나 다를 때 256답 중 정답 수. 개별 답을 세므로 네 답 동시 성공과 단위가 다르다.',
+        '비율부터 전체까지는 A에서 해당 부분을 B의 것으로 바꾼다. 보정은 A의 평균 질의 보정이다. 끝 두 열은 반대로 B에서 합 또는 헤드 전체를 A로 되돌린다.',True)
+
 def rewrites():
     tests=table('rewrite_tests')
     s=table('rewrite_scores')
@@ -1935,6 +1957,7 @@ def main():
                         ('wording_coupling.csv',word_pairs),
                         ('prompt_choice.csv',prompt_control),
                         ('rewrite_tests.csv',rewrites),
+                        ('rewrite_contrast.csv',rewrite_slices),
                         ('carry_joint.csv',carry),
                         ('withhold_tests.csv',withholding),
                         ('q3_wording_early_tests.csv',wording),

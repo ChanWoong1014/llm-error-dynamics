@@ -200,6 +200,8 @@ $py = '.\.venv\Scripts\python.exe'
 
 `rewrite_cases.csv`는 질문 변경에 따라 정오가 달라진 개별 답 또는 네 답 묶음이다. pattern의 맨 왼쪽부터 0~15를 센다. 각 번호의 1, 2, 4, 8 비트가 각각 새 질문에서 가져온 판정 비율, 판정 합, 나머지 토큰의 정규화한 기여, 헤드 밖 계산이다. 0과 15는 각 질문의 기본, 7과 8은 헤드 전체의 양방향 교체다. 물건이 A, B일 때 answer의 index는 A승인×4+B승인×2+질문대상(0은 A, 1은 B)이다. bundle의 index는 고정 물건×2+그 승인 여부다. `rewrite_parts.csv`는 모든 24가지 변경 순서에서 평균한 기여다. `rewrite_tests.csv`는 미리 정한 블록 단위 차이 24개다.
 
+`scripts/rewrite_contrast.py`는 구절 뒤 네 후보에서 질문한 물건과 다른 물건의 판정을 나누어 [판정별 사후 분석](notes/rewrite_contrast.md)을 한다. `rewrite_contrast.csv`에는 주의 가중치 합과 상대적 비중, 질문과 일치하는 위치와 일치하지 않는 위치의 전체 가중치, 양방향 교체의 정답 수가 있다. 검정군은 늘리지 않는다.
+
 ## 문서와 조회 도구
 
 ```powershell
