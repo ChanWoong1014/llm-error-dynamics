@@ -1,0 +1,6 @@
+metric,n_pairs,mean_abs,max_abs,changed
+weight_own,12288,0.0,0.0,0
+weight_other,12288,0.0,0.0,0
+shift_norm,12288,0.0,0.0,0
+replay_vs_native_choice,24576,0.0010172526041666667,2.0,18
+replay_vs_native_margin,24576,0.0159118347413217,0.33263206481933594,24575

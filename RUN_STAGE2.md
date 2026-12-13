@@ -149,6 +149,8 @@ $py = '.\.venv\Scripts\python.exe'
 
 `scripts/wording_pairs.py`는 세 모델의 `wording`이 모두 끝난 뒤 실행한다. `--inspect q15`는 해당 모델을 점검하고 파일을 만들지 않는다. [하나 또는 두 개의 상수로 가능한 보정](notes/wording_pairs.md)은 정답을 검사하고 고른 최댓값과 블록 하나씩 제외한 결과를 구분한다. `wording_thresholds.csv`의 peak는 네 후보 중 제안 색 점수만 바꿨을 때의 최대, relaxed는 원래 색과 제안 색에 서로 다른 공통 상수를 더했을 때의 최대다. 각각의 문턱을 40이력에서 정해 나머지 8이력에서 적용한 점수는 cv와 pair_cv다. `wording_coupling.csv`에는 질문과 응답 구절을 함께 바꾼 효과와 개별 교체 효과 합의 차이를 보존한다.
 
+`scripts/stem_scores.py`는 [응답 시작 구절의 사후 계산](notes/stem_scores.md)을 수행한다. Qwen 3B의 질문과 판정 등 나머지 조건이 같은 두 응답 구절을 묶어, 네 후보의 기본 점수와 조정에 따른 점수 변화를 서로 바꿔 계산한다. `stem_scores.csv`에서 AB와 BA는 응답을 새로 생성한 값이 아니다. `stem_drift.csv`와 `stem_gaps.csv`에는 짝별 점수 이동과 동점 근처의 민감도를 저장한다.
+
 `scripts/prompt_choice.py`는 세 모델에서 모두 `wording`을 마친 뒤 [기록을 그대로 둔 문장 선택 대조](notes/prompt_selection.md)를 집계한다. `prompt_choice.csv`는 동일 모델 또는 다른 모델을 이용한 선택 점수, `prompt_folds.csv`는 감춘 블록마다 고른 표현의 번호와 훈련 및 평가 점수를 기록한다. 문장 4종 중 고를 때는 답변 구절을 고정한다. 8종에서는 구절도 바꿀 수 있다.
 
 ## 앞층의 변화가 같은 답을 고치는지 검산
