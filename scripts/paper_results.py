@@ -657,6 +657,40 @@ def repairs(stem):
             r'생성 실험의 다섯 차이에 대한 양측 무작위화 $p$. 별도 30개 비교 안에서 Holm 보정했다.',
             '부호를 뒤집는 단위는 이력이다. 앞의 네 후보 결과를 본 뒤 추가한 분석으로, 원래 36개 생성 비교에 포함하지 않았다.',True)
 
+def inference():
+    examples=[]
+    for t in ('g2','q15'):
+        def idx(r):return tuple(int(r[k]) for k in ['story','a','b','q'])
+        tr={idx(r):r for r in table(t+'_preference_trace') if r['split']=='pref' and r['score']=='1'}
+        ans=defaultdict(dict)
+        methods=('base','uniform','meanq','route')
+        for r in table(t+'_preference'):
+            if r['split']=='pref' and r['mode'] in methods:ans[idx(r)][r['mode']]=r
+        assert len(ans)==len(tr)==1280
+        ok=[]
+        for k,z in sorted(ans.items()):
+            r=tr[k]
+            own=(k[1],k[2])[k[3]]
+            sign=1 if int(r['order'])==k[-1] else -1
+            x=float(r['logodds']);y=float(r['meanq'])
+            right={m:int(z[m]['choice'])==own for m in methods}
+            if sign*x>=0 or sign*(x-y)<=0 or right['base'] or right['uniform']:continue
+            if t=='g2' and not right['meanq']:continue
+            if t=='q15' and (right['meanq'] or right['route']):continue
+            ok.append(k)
+        k=ok[0]
+        assert (len(ok),k)==((21,(3,0,1,1)) if t=='g2' else (57,(2,0,0,1)))
+        ref=tr[k];cell=ans[k]
+        assert int(ref['order'])==0
+        x=float(ref['logodds']);y=float(ref['meanq'])
+        examples.append([NAMES[t],str(k[0]),cell['base']['obj'],fmt(x,3),fmt(y,3),fmt(x-y,3),
+                         pct(1/(1+math.exp(x))),pct(1/(1+math.exp(x-y)))] +
+                         [fmt(cell[m]['margin'],2) for m in methods])
+    tab('inference','lrlrrrrrrrrr',
+        ['모델','번호','질문','$T$',r'$T_{\mu}$','잔차','전','후','기본','균등','보정','지정'],examples,
+        r'한 질문을 보정한 두 예. 전후는 두 판정이 받은 몫 안에서 둘째 판정이 차지하는 비율(\%)이다.',
+        '마지막 네 열은 제안 색 점수에서 원래 색 점수를 뺀 값이다. 지정은 판정 위치를 알려 줬다. 이력 번호는 0부터 센다.',True)
+
 def sensitivity():
     rows=table('multiplicity_detail');sources=table('multiplicity_by_file')
     def sample(name,tag,method,ref='',sp='',key=''):
@@ -1286,6 +1320,7 @@ def main():
                         ('edge_corrected.csv',corrected),
                         ('rule_tests.csv',rules),
                         ('preference_tests.csv',preference),
+                        ('preference_tests.csv',inference),
                         ('edge_tests.csv',receiver),
                         ('edge_text_checked.csv',edge_variants),
                         ('binding_tests.csv',binding)]:

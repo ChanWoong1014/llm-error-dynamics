@@ -139,6 +139,13 @@ const { chromium } = require('playwright');
     assert.match(await read('#headText'),/L39/);
     await page.click('button[data-tab="cal"]');
     await screenshot('centering');
+    for(let [button,number,obj,before,after] of [['calBag','27','가방','20.2%','74.1%'],['calBook','17','책','24.6%','60.4%']]){
+      await page.click('#'+button);
+      assert.equal(await page.inputValue('#calCase'),number);
+      const body=await page.textContent('#calBody');
+      assert.ok([obj,before,after].every(s=>body.includes(s)),body);
+      await screenshot(button);
+    }
     const cal=await page.evaluate(()=>{
       let n=0;
       const el=id=>document.getElementById(id);

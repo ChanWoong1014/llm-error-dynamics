@@ -223,6 +223,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <div class="box">
 <h2>판정 위치를 고를 때 생긴 치우침</h2><p class="info" id="calNote"></p>
 <div class="group" style="margin-top:14px"><label>이력과 물건<select id="calCase"></select></label><button id="calPrev">이전</button><button id="calNext">다음</button></div>
+<div class="rowhead" style="margin:14px 0 0"><span class="info">원고의 두 예시</span><button id="calBag">가방 · 답도 고침</button><button id="calBook">책 · 위치만 맞음</button></div>
 <p class="hint" id="calSkip" hidden>이 조건에 해당하는 답은 없습니다. 다른 결과를 골라 보세요.</p>
 <div id="calMain" aria-live="polite">
 <div class="split" id="calBody"></div>
@@ -508,6 +509,10 @@ opts('calModel',Object.fromEntries(Object.keys(D.pref).map(t=>[t,D.names[t]])),'
 opts('calOp',Object.fromEntries(Object.keys(calMethods).map(m=>[m,D.methods[m]])),'meanq');
 for(let k of ['calFilter','calOp','calModel'])$(k).onchange=calInit;
 $('calCase').onchange=calRender;
+for(const [key,tag,filter,j] of [['calBag','g2','fix',27],['calBook','q15','rank',17]])$(key).onclick=()=>{
+ $('calModel').value=tag;$('calOp').value='meanq';$('calFilter').value=filter;calInit();
+ $('calCase').value=String(j);calRender();
+};
 for(let [id,dir] of [['calNext',1],['calPrev',-1]])$(id).onclick=()=>{
  const s=$('calCase');s.selectedIndex=(s.selectedIndex+dir+s.length)%s.length;calRender();
 };
@@ -896,6 +901,7 @@ initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if(key==='bag'||key==='book'){show('cal');$(key==='bag'?'calBag':'calBook').click();return;}
  const active=Array.from(document.querySelectorAll('nav button')).find(x=>x.dataset.tab===key&&!x.hidden);
  if(active)show(key);
 }
