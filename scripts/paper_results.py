@@ -492,6 +492,119 @@ def axes():
         r'다른 단일 방향과 입력 분리를 포함한 추가 비교. 모두 네 답 성공률(\%)이다.',
         r'분리는 다른 물건의 사실과 판정 문장을 제거했다. 무작위 범위는 24개 대조 방향별 정답률의 최솟값과 최댓값이다.',True)
 
+def carry():
+    detail=table('carry_summary');where=table('carry_lookup')
+    tests=table('carry_tests');impact=table('carry_projection');audit=table('carry_audit')
+    assert len(detail)==128 and len(where)==8 and len(tests)==48 and len(impact)==16
+    title={'same':'동일','alias':'별칭','fixed':'구절','free':'생성'}
+    rows=[];point=[];paired=[];forms=[];errors=[]
+    cols=['base','uniform','late','meanq','here','carry','roll','route']
+    for tag in ('g2','q15'):
+        for task in ('fixed','free'):
+            for group in ('same','alias'):
+                label=[NAMES[tag] if task=='fixed' and group=='same' else '',
+                       title[task] if group=='same' else '',title[group]]
+                filt=dict(tag=tag,group=group,task=task)
+                def v(m,f='choice'):return only(detail,method=m,metric=f,**filt)
+                info=only(where,**filt)
+                assert int(info['n'])==3072
+                ref=v('carry')
+                point.append([*label,*[pct(float(info[k])/3072) for k in ['e_hits','l_hits','c_hits']],
+                              *[pct(info[k],3) for k in ['massE','massL']],
+                              '/'.join(info[k+'_ties'] for k in ('e','l','c'))])
+                rows.append([*label,*[v(m)['all_edits'] for m in cols]])
+                def test(m):return only(tests,tag=tag,split=task+'_'+group,reference=m)
+                r=test('base')
+                assert int(r['net'])==int(ref['added'])-int(ref['lost'])
+                def item(m):
+                    z=test(m)
+                    if m in ('base','uniform'):return diff(z['mean'],1)+' ('+pv(z['holm48'])+')'
+                    return diff(z['mean'],1)+(r'$^{*}$' if float(z['holm48'])<.05 else '')
+                paired.append([*label,item('base'),interval(r,1),
+                               '/'.join(r[k] for k in ('up','tie','down')),item('uniform'),item('late'),
+                               item('meanq'),item('here'),item('roll')])
+                errors.append([*label,ref['correct'],ref['foreign'],ref['opposite'],ref['missing'],
+                               ref['fix'],ref['harm'],ref['bad_location_harm'],ref['good_location_wrong'],
+                               ref['added'],ref['lost']])
+                if task=='free':
+                    for m,mo in [('base','기본'),('carry','전달')]:
+                        s=v(m)
+                        forms.append([NAMES[tag] if m=='base' and group=='same' else '',
+                                      title[group] if m=='base' else '',mo,s['correct'],s['states'],s['pairs'],
+                                      *[v(m,f)['all_edits'] for f in ('choice','first','strict')],s['perfect']])
+        if tag=='g2':
+            for ar in (rows,point,paired,forms,errors):ar.append(None)
+    tab('carry_where','lllrrrrrr',['모델','입력','이름','앞','뒤','뒤 보정','앞 총량','뒤 총량','공동 최대'],point,
+        r'판정 위치를 맞힌 비율과 네 판정에 둔 가중치 합의 평균(\%). 한 행은 질문 3,072개다.',
+        '공동 최대는 앞, 뒤, 뒤 보정의 최댓값에 동점이 있었던 질문 수다. 이때 문장에 먼저 나온 판정을 골랐다. 두 가지 입력의 응답 준비 위치는 다르다.',True)
+    tab('carry_main','lllrrrrrrrr',['모델','입력','이름','기본','균등','뒤','뒤 보정','앞 자체','전달','순환','주인'],rows,
+        '한 판정을 바꾼 전후의 여덟 답이 모두 맞은 변경 수. 각 칸의 분모는 1,536개다.',
+        '구절은 여덟 색 점수를 비교하고 생성은 직접 쓴 답의 첫 단어를 본다. 동일과 별칭은 같은 이력에서 판정 줄의 물건 이름만 다르다.',True)
+    tab('carry_test','lllrrrrrrrr',['모델','입력','이름','대 기본','구간','호/동/악','대 균등','대 뒤','대 뒤 보정','대 앞 자체','대 순환'],paired,
+        r'전달의 여덟 답 성공률에서 각 대조를 뺀 값(\%p). 괄호는 48개 비교에 걸친 Holm 보정 확률이다.',
+        r'구간은 기본 대비 차이의 95\% 이력 재표집 구간, 호/동/악은 기본 대비 성공 수가 늘거나 같거나 줄어든 이력 수다. 비교별 구간은 원자료에 모두 기록했다.',True)
+    tab('carry_errors','lllrrrrrrrrrr',['모델','입력','이름','정답','타인','자기','없음','복구','손상','오지정','잔여','획득','상실'],errors,
+        '위치 전달 시 개별 답과 변경의 손익. 마지막 두 열은 1,536개 변경, 나머지 수는 3,072개 질문을 센다.',
+        '타인은 다른 물건의 색, 자기는 자기 물건의 틀린 색, 없음은 색으로 시작하지 않은 답이다. 오지정은 손상 중 앞 헤드가 위치를 틀린 수, 잔여는 위치를 맞히고도 틀린 답 수다.',True)
+    tab('carry_free','lllrrrrrrr',['모델','이름','방법','답','상태','네 답','첫 단어','첫 색','한 단어','완전 이력'],forms,
+        '자유 생성의 채점 단위. 답은 3,072개, 상태는 768개, 네 답은 4,608묶음 기준이다.',
+        '첫 단어, 첫 색과 한 단어는 여덟 답이 맞은 변경 수다. 완전 이력은 64답이 전부 맞은 이력 수다. 다른 단위는 모두 첫 단어 기준이다.',True)
+    norms=[];impact_rows=[];num=[]
+    for tag in ('g2','q15'):
+        for group in ('same','alias'):
+            for subset in ('all','opposite'):
+                q=dict(tag=tag,group=group,subset=subset)
+                r=only(impact,distances='any',**q)
+                s=only(impact,distances='matched',**q)
+                assert r['within']==s['n']
+                label=[NAMES[tag] if group=='same' and subset=='all' else '',
+                       title[group] if subset=='all' else '','전체' if subset=='all' else '반대']
+                def two(x,name,k=3,tally=False,scale=1):
+                    def cell(ly):return x[name+ly] if tally else fmt(scale*float(x[name+ly]),k)
+                    return cell('E')+' / '+cell('L')
+                norms.append([*label,r['n'],two(r,'moved',3,scale=100),two(r,'full',4),two(r,'match',4),r['zero'],s['n']])
+                impact_rows.append([*label,two(r,'full_absolute',4),two(r,'match_absolute',4),
+                                    two(r,'match_flips',tally=True),two(s,'match_absolute',4),
+                                    two(s,'match_flips',tally=True)])
+        if tag=='g2':norms.append(None);impact_rows.append(None)
+        for m,mo in [('base','기본'),('here','앞 자체'),('carry','전달')]:
+            v=only(audit,tag=tag,task='fixed',mode=m)
+            num.append([NAMES[tag] if m=='base' else '',mo,v['n'],fmt(v['mean_diff'],4),
+                        fmt(v['max_diff'],4),v['changed']])
+    tab('carry_norm','lllrrrrrr',['모델','이름','질문','수','이동 비중','원래 거리','맞춘 거리','영 거리','허용'],norms,
+        r'앞 / 뒤 헤드의 평균. 이동은 원래 분포에서 앞 헤드가 지정한 곳에 몰아줄 때 옮긴 몫(\%p)이다.',
+        r'거리는 두 끝점을 출력 행렬로 투영한 간격이다. 반대는 위치를 맞히고 다음 판정이 다른 경우, 영 거리는 맞춘 뒤 한쪽 이상 길이가 0인 질문, 허용은 길이가 둘 다 양수이고 큰 길이가 작은 길이의 1.10배 이하인 질문이다.',True)
+    tab('carry_impact','lllrrrrr',['모델','이름','질문','원래 변화','맞춘 변화','전환','허용 변화','허용 전환'],impact_rows,
+        '앞 / 뒤 순서로 두 끝점에서의 점수 변화와 선택한 색의 전환 수를 표시했다.',
+        '변화는 자기 물건의 정답과 오답 점수 차가 얼마나 움직였는지 절댓값을 평균했다. 허용은 거리 차이가 기준 안인 질문만 본다. 반대는 전체의 부분집합이다.',True)
+    tab('carry_audit','llrrrr',['모델','방법','검사한 답','평균 차이','최대 차이','선택 불일치'],num,
+        '고정 구절에서 여덟 색 점수를 캐시로 다시 계산하고 일반 순전파와 비교했다.',
+        '절대 차이와 가장 높은 색이 다른 질문 수를 집계했다. 둘 다 같은 체크포인트를 사용했다. 자유 생성 점수는 모두 일반 생성 실행에서 산출했다.',True)
+
+def word_pairs():
+    t=table('wording_thresholds')
+    b=table('wording_coupling')
+    assert len(t)==384 and len(b)==42
+    cells=[];effects=[]
+    for tag in ['q15','g2','q3']:
+        for mask,name in [(0,'원래'),(16,'질문'),(32,'시작'),(48,'둘 다')]:
+            r=only(t,tag=tag,mask=mask,mode='base')
+            cells.append([NAMES[tag] if not mask else '',name,r['correct0'],r['correct1'],
+                         int(r['foreign0'])+int(r['foreign1']),r['blocked'],r['original'],r['cv'],r['peak'],
+                         r['pair_cv'],r['relaxed']])
+        if tag!='q3':cells.append(None)
+        for mode,label in [('base','기본'),('one_route','주인')]:
+            def v(f):return only(b,tag=tag,mode=mode,field=f)
+            effects.append([NAMES[tag] if mode=='base' else '',label,
+                            *[diff(v(f)['effect']) for f in ('original','cv','peak','pair_cv','relaxed')],
+                            v('original')['positive'],v('original')['negative']])
+    tab('w_pair','llrrrrrrrrr',['모델','교체','거절','승인','다른 색','차단','기본','검증1','최대1','검증2','최대2'],cells,
+        r'나머지 네 부분을 원래 문구로 고정한 결과. 거절과 승인은 각각 192개 답 중 정답 수다. 다른 색은 384답 중 다른 물건의 색을 고른 횟수다. 오른쪽 여섯 열은 192묶음 기준이다.',
+        '차단은 거절된 물건의 원래 색이 이미 다른 물건의 색보다 낮은 답이 있는 묶음이다. 1과 2는 각각 공통 상수 한 개와 두 개를 쓴다. 최대는 전체 정답을 쓴 점수, 검증은 블록을 번갈아 감춘 점수다.',True)
+    tab('w_couple','llrrrrrrr',['모델','판정 배분','원점수','검증1','최대1','검증2','최대2','양수','음수'],effects,
+        r'16가지 배경에서 평균한 질문과 응답 구절의 교호작용(\%p). 양수와 음수는 원점수 차이의 부호별 배경 수다.',
+        r'교호작용은 둘 다 교체한 점수와 원래 점수의 합에서 한쪽만 교체한 두 점수를 뺀 값이다. 주인은 해당 판정에만 몫을 주었다.',True)
+
 def wording():
     labels={'nouns':'물건 이름','guide':'규칙','facts':'색상 기록','review':'판정 문장',
             'question':'질문','prefix':'답변 시작'}
@@ -1613,6 +1726,8 @@ def main():
                         ('preference_extra.csv',preference_more),
                         ('repair_preference_summary.csv',lambda:repairs('preference')),
                         ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
+                        ('wording_coupling.csv',word_pairs),
+                        ('carry_tests.csv',carry),
                         ('q3_wording_early_tests.csv',wording),
                         ('rule_geometry.csv',axes),
                         ('relay_new_tests.csv',relay),

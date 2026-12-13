@@ -438,6 +438,76 @@ const { chromium } = require('playwright');
       await page.click('#cbScan');
       await page.evaluate(()=>{location.hash='paths'});
     }
+    const four=await page.locator('button[data-tab="four"]').isVisible();
+    if(four){
+      await page.evaluate(()=>{location.hash='four'});
+      await page.waitForSelector('#foScene');
+      await screenshot('four');
+      const checks=await page.evaluate(()=>{
+        const f=k=>document.getElementById('fo'+k);
+        let cases=0,picks=0,filters=0;
+        const F=D.four;
+        const call=(k,v)=>{f(k).value=v;f(k).onchange()};
+        for(let [key,r] of Object.entries(F.runs)){
+          let [a,b,c]=key.split('_');
+          f('Model').value=a;f('Task').value=b;f('Group').value=c;
+          f('Filter').value='all';
+          for(let m of ['carry','here','uniform','late','roll','meanq','route']){
+            call('Method',m);
+            if(f('Trial').options.length!==1536)throw Error('missing histories');
+            const [cnt,pair,total,fix,loss]=r.count[m];
+            const values=Array.from(f('Totals').querySelectorAll('b'),x=>+x.textContent.split('→')[1].replaceAll(',',''));
+            if(String(values)!==String([cnt,pair,total]))throw Error('wrong scores');
+            let checks=0;
+            for(let i of [0,887,1535]){
+              let option=f('Trial').options[i],n=+option.value;
+              let s=Math.floor(n/64),v=n%16,j=Math.floor(n/16)%4;
+              const [frame,order,cols,names]=F.stories[s];
+              call('Trial',option.value);
+              let btns=Array.from(f('Choices').querySelectorAll('button'));
+              if(btns.length!==8)throw Error('missing buttons');
+              for(let btn of btns){
+                let q=+btn.dataset.focus%4,t=Math.floor(+btn.dataset.focus/4);
+                const fresh=t?v|(8>>j):v;
+                const truth=+cols[2*q+((fresh>>(3-q))&1)];
+                const ix=s*64+fresh*4+q,ans=+r.answers[m][ix];
+                const ncolor=k=>k===8?'색 없음':col[F.words[k]][0];
+                btn.click();
+                if(btn.getAttribute('aria-pressed')!=='true'||!f('Question').textContent.includes(names[q]))throw Error('question number');
+                if(f('Words').textContent!=='정답 '+ncolor(truth)+' · 기본 '+ncolor(+r.answers.base[ix])+' · 선택 방법 '+ncolor(ans))throw Error('different answer');
+                const text=f('Input').textContent;
+                if(!text.includes('What is the final color of the '+names[q]+'?')||text.split('Change for the ').length!==5)throw Error('prompt');
+                let inOrder=Array.from(order,k=>'Change for the '+(c==='same'?names[k]:F.lex[names[k]])+': '+(((fresh>>(3-Number(k)))&1)?'accepted':'rejected')+'.').join('\n');
+                if(!text.includes(inOrder))throw Error('wrong line');
+                if(b==='free'&&!text.endsWith(JSON.stringify(F.text[r.reply[m][ix]])))throw Error('reply');
+                if(f('Lines').querySelectorAll('[data-mark]').length!==3)throw Error('missing marks');
+                picks++;
+              }
+              if(/undefined|NaN|null/.test(f('Live').innerText))throw Error('missing trial');
+              cases++;
+            }
+            for(let [type,expected] of Object.entries({fix,loss,hold:total-fix,fail:1536-total-loss})){
+              call('Filter',type);
+              if(f('Trial').options.length!==expected||f('Live').hidden!==!expected)throw Error('wrong filter '+type+' '+m);
+              checks+=expected;filters++;
+            }
+            if(checks!==1536)throw Error('unclassified');
+            f('Filter').value='all';
+          }
+        }
+        f('Demo').click();return {cases,picks,filters};
+      });
+      console.log('Four-object trials',checks);
+      await page.selectOption('#foFilter','all');
+      await page.selectOption('#foGroup','alias');
+      await page.selectOption('#foTask','free');
+      await page.click('#foReview summary');
+      await screenshot('four-alias');
+      await page.click('#foNext');
+      await page.click('#foBack');
+      await page.click('#foDemo');
+      await page.evaluate(()=>{location.hash='results'});
+    }
     await page.click('button[data-tab="results"]');
     const count=await page.evaluate(()=>{
       let n=0;
@@ -455,7 +525,7 @@ const { chromium } = require('playwright');
     await screenshot('tables');
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
-      for(let tab of ['results',...(generated?['decode']:[]),...(grid?['grid']:[]),'paths','binding','cal','offset','moves','cases']){
+      for(let tab of ['results',...(generated?['decode']:[]),...(grid?['grid']:[]),...(four?['four']:[]),'paths','binding','cal','offset','moves','cases']){
         await page.click('button[data-tab="'+tab+'"]');
         let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
         assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);
