@@ -79,7 +79,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 단계별 재현과 검증
 
-처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`, `ratio_grid.py`, `carry.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
+처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`, `ratio_grid.py`, `carry.py`, `rewrite.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
 
 | 단계 | 확인할 차이 | 설계 및 대표적인 산출물 |
 |---|---|---|
@@ -97,6 +97,7 @@ $py = '.\.venv\Scripts\python.exe'
 | ratio_grid | 두 질문에 같은 몫을 줄 때 가능한 최대와 서로 다른 몫이 필요한 경우 | [저장 결과의 범위](notes/common_choice.md) · [추가 배분 계산](notes/ratio_grid.md), grid_limits.csv |
 | precision · precision_format · load · assignment | 수치 형식, 별표 뒤의 응답, 물건 수, 여러 질문의 일대일 배정 | [응답 형식](notes/precision_format.md), [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
+| rewrite | 질문만 바꾼 두 입력에서 비율, 합, 나머지 출력, 헤드 밖을 교체 | [양방향 전달](notes/rewrite_plan.md), rewrite_tests.csv |
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
@@ -164,7 +165,22 @@ $py = '.\.venv\Scripts\python.exe'
 
 [문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
 
-[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 20개 표를 구분하고 493개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 21개 표를 구분하고 517개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+
+## 두 질문 사이의 내부 계산 교체
+
+[질문 교체 계획](notes/rewrite_plan.md)에 따라 별도 128이력의 규칙, 두 물건 기록과 판정을 고정한다. 두 질문은 앞서 점검한 w00, w16이다. 두 모델 모두 기존 헤드와 평균 질의를 다시 맞추지 않고 쓴다. `writer`, `free_cal` 결과가 있어야 한다.
+
+```powershell
+& $py -X utf8 experiments/rewrite.py
+& $py -X utf8 scripts/rewrite_stats.py --check
+& $py -X utf8 scripts/reproduce_stage2.py --phases rewrite --execute
+& $py -X utf8 scripts/rewrite_stats.py --decode
+```
+
+개별 실행에서는 `experiments/rewrite.py --tag g2 --task fixed --resume`처럼 모델(g2, q15)과 방식(fixed, free)을 지정한다. 각 이력 파일에 입력과 설정, 관련 코드의 해시가 같은 경우에만 이어서 실행한다. `scripts/rewrite_stats.py --inspect g2 fixed`는 파일을 쓰지 않고 한 조건에서 점검할 수 있다. `--decode`는 생성 토큰으로 다시 읽은 문자열을 해시, 첫 단어, 엄격한 일치와 문장 내 첫 색에 대조한다.
+
+`rewrite_cases.csv`는 질문 변경에 따라 정오가 달라진 개별 답 또는 네 답 묶음이다. pattern의 맨 왼쪽부터 0~15를 센다. 각 번호의 1, 2, 4, 8 비트가 각각 새 질문에서 가져온 판정 비율, 판정 합, 나머지 토큰의 정규화한 기여, 헤드 밖 계산이다. 0과 15는 각 질문의 기본, 7과 8은 헤드 전체의 양방향 교체다. 물건이 A, B일 때 answer의 index는 A승인×4+B승인×2+질문대상(0은 A, 1은 B)이다. bundle의 index는 고정 물건×2+그 승인 여부다. `rewrite_parts.csv`는 모든 24가지 변경 순서에서 평균한 기여다. `rewrite_tests.csv`는 미리 정한 블록 단위 차이 24개다.
 
 ## 문서와 조회 도구
 

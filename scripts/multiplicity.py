@@ -33,6 +33,7 @@ SPECS=[
  ('assignment_tests','exact_p','holm_p',60,'tag family',6),
  ('q3_wording_early_tests','p','holm7',7,'',7),
  ('carry_tests','p','holm48',48,'',48),
+ ('rewrite_tests','p','holm24',24,'',24),
 ]
 def correction(vals):
     count=Counter(vals)
@@ -64,9 +65,9 @@ def included(f,key,adj,n,by,size):
             assert not x[key] and not x[adj]
             continue
         local=Decimal(x[adj]) if adj else ''
-        fields=('tag','source','area','split','family','k','method','reference','mode','metric','piece','test','comparison','score','contrast')
+        fields=('tag','source','area','split','task','family','k','method','reference','mode','metric','piece','test','comparison','score','contrast')
         meta={z:x[z] for z in fields if z in x}
-        row=dict(file=f,probability=key,row=ix,tag=x.get('tag',''),split=x.get('split',x.get('area','')),
+        row=dict(file=f,probability=key,row=ix,tag=x.get('tag',''),split=x.get('split',x.get('area',x.get('task',''))),
                  method=x.get('method',x.get('comparison',x.get('test',x.get('piece',x.get('mode',''))))),
                  reference=x.get('reference',''),parameters=json.dumps(meta,separators=(',',':')),
                  effect=x.get('mean',''),raw=Decimal(x[key]),family_size=size,local=local)
@@ -86,7 +87,7 @@ def main():
     p.add_argument('--partial',action='store_true',help='test available files only without pooling')
     a=p.parse_args()
     assert [int(x*1000) for x in correction([Decimal(v)/1000 for v in (11,2,2,500,900)])]==[33,10,10,1000,1000]
-    assert sum(q[3] for q in SPECS)==493
+    assert sum(q[3] for q in SPECS)==517
     data={};rows=[]
     for spec in SPECS:
         f,key=spec[:2]
@@ -98,7 +99,7 @@ def main():
         print('Checked',len(rows),'raw comparisons and',sum(r['local']!='' for r in rows),
               'local adjustments. Missing sources intentionally not pooled.')
         return
-    assert len(rows)==493
+    assert len(rows)==517
     for r,pval in zip(rows,correction([v['raw'] for v in rows])):
         r['wide']=pval
         r['bonferroni']=min(ONE,len(rows)*r['raw'])
@@ -110,7 +111,7 @@ def main():
         for v in ('raw','local','wide','bonferroni'):
             line[v]=sum(z[v]<THRESHOLD for z in rs) if rs[0][v]!='' else ''
         report.append(line)
-    assert len(report)==21
+    assert len(report)==22
     save('multiplicity_detail',rows);save('multiplicity_by_file',report)
     print('Audited',len(rows),'p-value records, including',sum(r['local']!='' for r in rows),
           'local adjustments. Joint Holm and Bonferroni sensitivity computed.')
