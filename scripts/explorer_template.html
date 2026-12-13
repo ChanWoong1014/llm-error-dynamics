@@ -130,6 +130,32 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #offCards small{width:100%}#offCards b{font-size:19px}#offset .group label{width:100%}
 #offGrid article{padding:13px}#offValue{font-size:17px}
 #offAxis{font-size:11px}#offset .thresholdRow>span:last-child{width:100%;margin-left:0}}
+.answersPanel{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+#genSetScore{font-weight:700;white-space:pre-wrap;margin:14px 0 5px}
+#genSet td,#genSet th{white-space:normal;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+#genSet td:nth-child(n+4),#genSet th:nth-child(n+4){width:29%}
+#genSet td b{display:block;font-size:13px;margin-bottom:5px}
+#genSet td span{white-space:pre-wrap}
+#genSet button{color:var(--teal);font-weight:600;text-decoration:underline;background:transparent;padding:0;min-height:28px;border:none}
+#genSet tr.active{background:var(--light)}
+#genLocks{margin:12px 0}#genLocks button,#genBox,#genSentence{font-size:14px}
+@media(max-width:620px){
+ #genSet thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #genSet tr{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:10px 7px;border-top:1px solid var(--line)}
+ #genSet td:nth-child(n){padding:3px 5px;width:auto;border:none}
+ #genSet td:nth-child(3){grid-column:1/-1}
+ #genSet td:nth-child(3):before{content:'정답  ';font-weight:600}
+ #genSet td:nth-child(4) b:before{content:'기본 · '}
+ #genSet td:nth-child(5) b:before{content:'비교 · '}
+ #genSet td:first-child:before{content:attr(data-header) ' '}
+ #genSet td:nth-child(2):before{content:'질문  '}
+ #genSet td:first-child{padding-top:7px}
+ #genGroup thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #genGroup tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 3px;gap:3px;border-top:1px solid var(--line)}
+ #genGroup tr>*:nth-child(n){width:auto;border:0;padding:3px 1px;text-align:center;white-space:nowrap;font-size:clamp(11px,3vw,14px)}
+ #genGroup tr>td:first-child{grid-column:1/-1;text-align:left;font-size:14px;font-weight:600}
+ #genGroup td:not(:first-child):before{content:attr(data-header);display:block;color:var(--muted);font-size:11px}
+}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
@@ -283,6 +309,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <div class="box">
 <h2 id="genTitle">실제로 생성된 답</h2>
 <p id="genHow" class="info"></p>
+<div class="group" style="margin-top:12px"><button id="genBox">의자 판정에 흔들린 상자</button><button id="genSentence">문장 뒤에 쓴 정답</button></div>
 <div class="group" style="margin-top:15px">
 <label>개별 답 기준<select id="genFilter"><option value="all">전체 보기</option><option value="fix">오답이 정답으로</option><option value="loss">정답이 오답으로</option><option value="miss">두 번 다 오답</option><option value="keep">두 번 다 정답</option><option value="form">기본 답은 뒤늦게 정답 언급</option></select></label>
 <label>이력과 질문<select id="genIndex"></select></label>
@@ -295,6 +322,14 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p id="genHelp" class="info"></p>
 <div class="group" style="margin-top:12px"><button id="genOther">다른 대상의 판정만 바꾸기</button><button id="genAsk">다른 대상 묻기</button><button id="genHold">내 판정만 바꾸기</button></div>
 <div class="scroll"><table id="genScores"></table></div>
+<div class="answersPanel">
+<h3>이 답을 포함한 네 질문</h3>
+<p class="info">선택한 판정은 그대로 두고 다른 판정만 바꿔 두 대상에 관해 각각 질문합니다. 지금 보는 답은 두 묶음에 한 번씩 포함됩니다.</p>
+<div id="genLocks" class="group" aria-label="유지할 판정"><button id="genLockA"></button><button id="genLockB"></button></div>
+<p id="genSetScore"></p>
+<div class="scroll"><table id="genSet"></table></div>
+<p class="info">강조한 줄이 위에서 선택한 답입니다. 질문을 누르면 해당 줄의 원문과 계산을 위에서 확인할 수 있습니다. 이 표는 개별 답 필터와 관계없이 네 질문을 모두 보여 줍니다.</p>
+</div>
 <p class="info">버튼을 누르면 현재 질문의 대상 또는 판정 하나만 바꾸고 전체 사례로 돌아갑니다. 응답은 최대 12토큰까지 저장한 실제 생성 결과입니다. 색이나 요일이 여러 번 언급되면 처음 등장한 값과 최종 결론이 다를 수 있습니다.</p>
 </div></div>
 <div class="box"><h2>같은 128이력에서 각각의 방법으로 얻은 결과</h2>
@@ -654,6 +689,7 @@ function initGenerated(){
   early_d:'시작 전 · 정확한 위치',late_d:'is 직후 · 정확한 위치',late_a:'is 직후 · 다른 판정',
   late_u:'is 직후 · 반씩 배분',late_s:'is 직후 · 비율 조정',early_h:'시작 전 · 한쪽 선택',
   late_h:'is 직후 · 한쪽 선택',old_h:'is 직후 · 시작 전 기준',after_d:'한 토큰 뒤 · 정확한 위치'};
+ let lock=1;
  const val=k=>$('gen'+k).value;
  const getter=i=>D.decoded.text[i];
  const spans=[[0,1,2,3],[4,5,6,7],[0,1,4,5],[2,3,6,7]];
@@ -695,7 +731,9 @@ function initGenerated(){
      rows.push([method[key],pct(count(y)/1024),pct(count(h)/512),key==='base'?'—':pp((plus-minus)/512),key==='base'?'—':plus,key==='base'?'—':minus]);
    });
    table('genGroup',['계산 방식','개별','네 답','기본 대비','복구','손상'],rows);
-   $('genGroup').tBodies[0].rows[sel].classList.add('active');
+   const grp=$('genGroup');
+   grp.tBodies[0].rows[sel].classList.add('active');
+   for(let row of grp.tBodies[0].rows)for(let cell of row.cells)cell.dataset.header=grp.tHead.rows[0].cells[cell.cellIndex].textContent;
    $('genTitle').textContent=method[m]+' · '+$('genScore').selectedOptions[0].text;
    $('genHow').textContent=hint(m)+' '+(isLate()?'시점 실험은 응답 속 첫 “ is” 토큰이 실제로 나왔을 때만 뒤늦은 조작이 가능합니다. ':'분리 조건 외에는 답변의 첫 토큰을 쓰기 직전에만 개입합니다. ')+(score==='4'?'이 기준은 완화 채점입니다.':'');
    filter();
@@ -749,8 +787,46 @@ function initGenerated(){
      el.append(top,msg,stop,when,pos);$('genSplit').append(el);
      return y;
    });
-   $('genHelp').textContent=(isLate()?'노란색 부분은 개입 전 이미 쓴 글입니다. 기본에서 is 직후에 관찰하고, 비교 방법에서는 선택한 시점에 관찰합니다. ':'')+'판정 합은 이 헤드에서 두 판정에 간 주의 가중치입니다. 질문 대상의 몫이 높아도 모델이 정답을 쓸 확률을 뜻하지 않습니다.';
+   $('genHelp').textContent=(isLate()?'노란색 부분은 개입 전 이미 쓴 글입니다. 기본에서 is 직후에 관찰하고, 비교 방법에서는 선택한 시점에 관찰합니다. ':'')+'판정 합은 이 헤드가 두 판정에 준 주의 가중치의 합입니다. 대상의 몫은 두 판정을 읽은 비율을 나타냅니다. 실제로 답을 맞혔는지 아래에서 따로 확인하세요.';
    table('genScores',['정답 기준','기본','비교'],[[1,'정답으로 시작'],[2,'한 단어만 쓰고 종료'],[4,'문장 속 첫 색·요일']].map(([bit,k])=>[(+val('Score')===bit?'● ':'')+k,...values.map(y=>tag(check(y,bit)))]));
+   renderFour(i);
+ }
+ function renderFour(i){
+   const d=story(i),st=bits(i),seq=getSet(),m=val('Method');
+   const ref=lock,flip=1-ref;
+   for(const [k,btn] of [$('genLockA'),$('genLockB')].entries()){
+     btn.textContent=d[k][0]+' '+label(st[k])+' 유지';
+     btn.setAttribute('aria-pressed',String(k===ref));
+   }
+   const indices=[];
+   for(let v of [0,1])for(let q of [0,1]){
+     const b=st.slice();b[flip]=v;
+     indices.push((i>>3)*8+b[0]*4+b[1]*2+q);
+   }
+   const good=(key,j)=>check(seq[key][j],+val('Score'));
+   const total=key=>indices.filter(j=>good(key,j)).length;
+   const pair=[total('base'),total(m)];
+   const msg=x=>x===4?'성공 (4/4)':'실패 ('+x+'/4)';
+   $('genSetScore').textContent='기본 '+msg(pair[0])+'   →   비교 '+msg(pair[1]);
+   const rows=indices.map(j=>[label(bits(j)[flip]),'','','','']);
+   table('genSet',[d[flip][0]+' 판정','질문','정답','기본','비교'],rows);
+   indices.forEach((j,k)=>{
+     const r=$('genSet').tBodies[0].rows[k],q=j%2;
+     r.classList.toggle('active',i===j);
+     r.cells[0].dataset.header=d[flip][0];
+     const btn=document.createElement('button');
+     btn.textContent=d[q][0];btn.setAttribute('aria-label',d[flip][0]+' '+label(bits(j)[flip])+'일 때 '+d[q][0]+' 질문 열기');
+     btn.onclick=()=>{$('genFilter').value='all';filter(String(j));$('genIndex').focus();$('genStory').scrollIntoView({block:'center'});};
+     r.cells[1].append(btn);
+     r.cells[2].textContent=d[q][1+bits(j)[q]];
+     for(let [p,key] of ['base',m].entries()){
+       const td=r.cells[p+3],ok=good(key,j),mark=document.createElement('b');
+       mark.className=ok?'up':'down';mark.textContent=ok?'맞음':'틀림';
+       const span=document.createElement('span');span.lang='en';
+       span.textContent=getter(seq[key][j][0])||'(빈 응답)';
+       td.append(mark,span);
+     }
+   });
  }
  function walk(d){
    const e=$('genIndex');e.selectedIndex=(e.selectedIndex+d+e.length)%e.length;one();
@@ -767,6 +843,15 @@ function initGenerated(){
  $('genOther').onclick=()=>change(+val('Index')%2?4:2);
  $('genHold').onclick=()=>change(+val('Index')%2?2:4);
  $('genAsk').onclick=()=>change(1);
+ $('genLockA').onclick=()=>{lock=0;one();};
+ $('genLockB').onclick=()=>{lock=1;one();};
+ function preset(id){
+   $('genRun').value=id?'g2_free_cal':'q15_free_cal';
+   $('genArea').value='plain';$('genFilter').value='all';$('genScore').value='1';
+   lock=id?1:0;options();filter(String(id));
+ }
+ $('genBox').onclick=()=>preset(11);
+ $('genSentence').onclick=()=>preset(0);
  options();
 }
 function initThreshold(){
@@ -901,6 +986,7 @@ initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if((key==='box'||key==='sentence')&&D.decoded?.runs){show('decode');$(key==='box'?'genBox':'genSentence').click();return;}
  if(key==='bag'||key==='book'){show('cal');$(key==='bag'?'calBag':'calBook').click();return;}
  const active=Array.from(document.querySelectorAll('nav button')).find(x=>x.dataset.tab===key&&!x.hidden);
  if(active)show(key);
