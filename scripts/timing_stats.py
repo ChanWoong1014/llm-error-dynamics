@@ -128,6 +128,44 @@ def comparisons(trials):
     for r,p in zip(tests,holm([z['p'] for z in tests]),strict=True):r['holm_18']=p
     return tests
 
+def overlap(source,tok):
+    """Post hoc split by a baseline property, with no deployment/oracle rule."""
+    hist={cell(r):r for r in source}
+    seen={};suffix={}
+    matched=[]
+    for area in AREAS:
+        by_trigger={k:[] for k in (0,1)}
+        for i,a,b,q in itertools.product(range(128),range(2),range(2),range(2)):
+            k=(area,i,a,b,q)
+            base=hist[(*k,'base')]
+            step=int(base['marker'])
+            observed=int(step>0)
+            by_trigger[observed].append(k)
+            ids=tuple(map(int,base['ids'].split()))[:int(base['length'])]
+            after=''
+            if observed:
+                if ids not in seen:seen[ids]=tok.decode(list(ids[step:]),skip_special_tokens=True,clean_up_tokenization_spaces=False).strip().lower()
+                after=seen[ids]
+            if area=='week' and observed:
+                assert re.fullmatch(r'(scheduled for|scheduled on|on) ('+'|'.join(DAYS)+r')\.?',after.replace('**','')),after
+            suffix[k]=after
+        assert sum(map(len,by_trigger.values()))==1024
+        for method,reference in PAIRS:
+            for observed,keys in by_trigger.items():
+                if not keys:continue
+                n=len(keys)
+                cs=Counter((hist[(*k,reference)]['first_any']==hist[(*k,reference)]['own'],
+                            hist[(*k,method)]['first_any']==hist[(*k,method)]['own']) for k in keys)
+                prefix=[suffix[k] for k in keys]
+                gain,loss=cs[False,True],cs[True,False]
+                assert gain-loss==sum(int(hist[(*k,m)]['first_any']==hist[(*k,m)]['own'])*(1 if m==method else -1)
+                                      for k in keys for m in [method,reference])
+                matched.append(dict(area=area,method=method,reference=reference,observed=observed,n=n,
+                                    scheduled_for=sum(w.startswith('scheduled for ') for w in prefix),
+                                    scheduled_on=sum(w.startswith('scheduled on ') for w in prefix),
+                                    on=sum(w.startswith('on ') for w in prefix),gain=gain,loss=loss,net=gain-loss))
+    return matched
+
 def main():
     src=read('q15_timing.csv')
     fit=json.loads((D/'q15_timing_fit.json').read_bytes())
@@ -139,7 +177,7 @@ def main():
     assert max(float(r['check_t']) for r in src)<.0002
     print('Unique decoded strings',text_checks('q15',src))
     results,matched,trials=align('q15',src,read('q15_free_cal.csv'),tok,fit['marker'])
-    for k,z in [('text',original()),('summary',results),('repeated',matched),('tests',comparisons(trials))]:
+    for k,z in [('text',original()),('summary',results),('overlap',overlap(src,tok)),('repeated',matched),('tests',comparisons(trials))]:
         save('timing_'+k+'.csv',z);print(k,len(z))
     print('Matched reply tokens',sum(r['identical'] for r in matched),'/',sum(r['n'] for r in matched))
 if __name__=='__main__':main()
