@@ -1,0 +1,11 @@
+unit,path,n,fixed,lost,only_path,only_rest,either,need_both,made,undone,isolated_lost,rest_lost
+answer,name,2560,20,0,12,0,4,4,16,16,0,0
+answer,name_k,2560,20,0,0,10,5,5,5,5,0,0
+answer,name_v,2560,20,0,4,0,9,7,13,11,0,0
+answer,question,2560,20,0,0,16,2,2,2,2,0,0
+answer,format,2560,20,0,0,15,2,3,2,3,0,0
+quad,name,1280,40,0,24,0,8,8,32,32,0,0
+quad,name_k,1280,40,0,0,20,10,10,10,10,0,0
+quad,name_v,1280,40,0,8,0,18,14,26,22,0,0
+quad,question,1280,40,0,0,32,4,4,4,4,0,0
+quad,format,1280,40,0,0,30,4,6,4,6,0,0
