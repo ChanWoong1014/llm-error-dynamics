@@ -531,10 +531,57 @@ def check_score():
     finish('four_patterns.csv와 four_transitions.csv  ·  Granite 2B의 추가 확인 자료',
            '삭제의 네 답 성공률 차이는 +3.75%p, 이력 재추출 95% 구간은 -4.69~+11.88%p다. 이 표본에서 지표가 다른 방향으로 움직인 사례다. 전체 모집단의 성능 향상을 뜻하지 않는다.')
 
+def trace_relay():
+    top('전체 경로','고쳐진 42개 답에는 공통점이 있었다',
+        'Qwen 3B에 새 이력 640개를 주고 같은 조정을 반복했다. 각 이력에서 판정 조합 넷과 물건 둘을 모두 물어 5,120개 답을 받았다.')
+    head(181,'질문 속 이름에서 생긴 변화가 마지막까지 가는 길')
+    z=row('relay_new_pathways',unit='answer',path='name')
+    assert tuple(int(z[k]) for k in ('only_path','either','need_both','only_rest'))==(27,12,3,0)
+    for i in range(42):
+        y=213+24*(i//21);x=X+12+24.5*(i%21)
+        circle(x,y,8.5,teal if i<27 else aqua if i<39 else plum)
+    for xm,fg,v in [(X,teal,'이름을 직접 읽어야 함 27'),(X+194,aqua,'각각 따로 가능 12'),(R-107,plum,'둘 다 필요 3')]:
+        txt(xm,272,v,10.1,'B',fg)
+    body(X,303,'27개는 이름 위치의 키와 값만 고쳐도 맞았고, 다른 위치들만 고쳐서는 틀렸다. 12개는 두 방법이 따로 통했다. 마지막 3개는 두 방법을 함께 써야 했다.')
+    head(384,'정작 두 판정이 서로 다를 때는 어떻게 됐나?')
+    data=[]
+    for title,key in [('두 요청 모두 거절','reject_both'),('두 요청 모두 승인','approve_both'),('서로 다른 판정','conflict')]:
+        b=row('relay_new_status',condition=key,mode='base')
+        e=row('relay_new_status',condition=key,mode='delimiter')
+        data.append([title,b['n'],b['wrong'],e['fixed'],e['lost']])
+    table(404,['두 물건의 판정','응답 수','기본 오답','고친 답','잃은 답'],data,[176,79,87,74,74],[0],31,10.4)
+    body(X,557,'고친 42개는 모두 두 물건의 변경이 거절된 경우였다. 판정이 서로 다른 2,560개 답에서는 오답이 7개에서 8개로 늘었다.')
+    box(611,120,'같은 답을 고친 더 단순한 대조',
+        '앞의 320이력에서 정답을 보고 원래 색을 조금 더 선호하도록 숫자 하나를 맞춰 봤다. 이 방법으로도 같은 42개를 모두 고쳤다. 답을 바꾼 경로는 찾았지만, 그 효과만으로 두 판정의 혼동을 해결했다고 설명하기는 어렵다.',rose,red)
+    finish('relay_new_pathways.csv와 relay_new_status.csv  ·  42개는 모두 서로 다른 이력',
+           '두 경로는 질문 이름 위치의 키·값을 직접 읽는 길과 이후 위치를 거치는 길이다. 숫자 하나를 더한 대조에는 원래 색과 제안 색이 어느 것인지에 관한 정보도 필요하다.')
+
+def first_answer():
+    top('응답 형식','같은 모델의 답이 왜 0점과 84점일까?',
+        '답을 시작하는 문구를 없애고 모델이 직접 최대 12토큰을 쓰도록 했다. Qwen 1.5B의 펜 질문에 대한 첫 답을 두 기준으로 채점해 봤다.')
+    rect(X,171,U,133,cloud,5)
+    txt(X+16,198,'정답이 파랑인 질문  ·  펜과 북의 변경이 둘 다 거절된 경우',10,'B',slate)
+    txt(X+16,235,'The final color of the pen is blue.',17.2,'B',navy)
+    txt(X+16,273,'첫 단어    The    오답',11.6,'B',red)
+    txt(X+247,273,'처음 나온 색    blue    정답',11.6,'B',teal)
+    body(X,340,'이 모델의 기본 응답은 768개가 모두 위와 같은 문장이었다. 색으로 시작한 답은 0개였지만 처음 나온 색이 맞는 경우는 647개, 즉 84.2%였다. 형식과 내용을 따로 볼 이유다.')
+    head(418,'네 번을 모두 맞혀야 할 때 점수는 얼마나 달라질까?')
+    rows=[]
+    for t in ['q15','s17','g2','k21','q3']:
+        r=row('output_checked',tag=t,file='unprompted',mode='base')
+        v=row('timing_text',tag=t,mode='base')
+        assert int(v['starts'])==768-int(r['n_invalid'])
+        rows.append([names[t],v['starts'],pc(r['strict_robust']),pc(r['robust']),pc(r['any_robust'])])
+    table(437,['모델','색으로 시작','한 단어만','첫 단어','첫 색'],rows,[146,100,95,78,74],[0],28,10.2)
+    box(634,98,'어느 점수를 써야 할까?',
+        '정해진 형식으로 값을 넘겨야 하면 첫 단어 또는 한 단어 조건이 중요하다. 모델이 고른 값 자체가 궁금하면 문장 속에서 처음 언급한 색도 확인해야 한다. 여러 색을 언급하면 처음 나온 색이 최종 답과 다를 수 있다.')
+    finish('output_checked.csv와 timing_text.csv  ·  영문 확인 96이력',
+        '색으로 시작은 768개 답 중 개수다. 오른쪽 세 열은 384묶음의 네 답 동시 성공률이다. 한 단어만은 색 이름 외의 글자 없이 생성이 정상 종료돼야 한다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,what_changed,check_score,applied,policy,bridge,receiver,
-           failures,korean,last_page]
+           trace_relay,failures,first_answer,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)

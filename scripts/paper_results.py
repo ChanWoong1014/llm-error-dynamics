@@ -646,6 +646,104 @@ def repairs(stem):
             r'생성 실험의 다섯 차이에 대한 양측 무작위화 $p$. 별도 30개 비교 안에서 Holm 보정했다.',
             '부호를 뒤집는 단위는 이력이다. 앞의 네 후보 결과를 본 뒤 추가한 분석으로, 원래 36개 생성 비교에 포함하지 않았다.',True)
 
+def order_cross():
+    cells=table('order_cells')
+    effects=table('order_effects')
+    totals=table('order_summary')
+    repeat=table('order_verification')
+    expected=['reused','plain','shop']
+    areas=dict(reused='앞선',plain='색상',shop='작업장')
+    rows=[];test=[]
+    for area in expected:
+        if rows:rows.append(None)
+        for i,(f,o) in enumerate([(0,0),(0,1),(1,0),(1,1)]):
+            def row(m):return only(cells,area=area,fact=f,order=o,mode=m)
+            z=row('base')
+            rows.append([areas[area] if i==0 else '',str(f+1),str(o+1),z['n'],z['wrong'],
+                         row('delimiter')['wrong'],row('anti')['wrong'],row('bias')['wrong'],
+                         fmt(z['gap'],2),pct(z['own_weight'],2),pct(z['other_weight'],2),
+                         fmt(z['value_distance'],2),fmt(z['movement'],2)])
+    tab('ord_cells','lrrrrrrrrrrrr',
+        ['자료','사실','판정','분모','기본','대상','반대','절편','격차','대상 몫','다른 몫','V 거리','변화량'],rows,
+        '두 판정 모두 거절인 경우의 개별 오답 수와 이름에서 구한 신호. 사실과 판정은 질문 대상이 등장한 순서다.',
+        r'기본부터 절편까지가 오답 수다. 격차는 기본의 정답 색 로짓에서 제안 색 로짓을 뺀 값이다. 두 몫은 전체 주의에서 차지하는 비율(\%). V 거리와 변화량은 두 구분 기호의 값 벡터 차이와 대상 쪽으로 이동한 헤드 출력 변화의 유클리드 길이다.',True)
+    for ix,area in enumerate(expected):
+        if ix==0:continue
+        if test:test.append(None)
+        for i,(key,label) in enumerate([('O_late_minus_early','판정 순서'),('F_late_minus_early','사실 순서'),
+                ('interaction','두 순서의 교호'),('own_late_edit','둘째에서 이동'),('edit_vs_base','기본 대비'),
+                ('edit_vs_first','첫째 고정 대비'),('edit_vs_last','둘째 고정 대비'),('edit_vs_bias','절편 대비')]):
+            r=only(effects,area=area,comparison=key)
+            test.append([areas[area] if not i else '',label,diff(r['mean'],2),interval(r,2),
+                            interval(r,2,100,'block_lo','block_hi'),pv(r['holm_16'])])
+    tab('ord_tests','llrrrr',['형식','비교','차이',r'이력 95\% 구간',r'블록 95\% 구간','보정 $p$'],test,
+        r'별도 128이력의 16개 비교. 단위는 \%p이며 Holm 보정을 적용했다.',
+        '각 형식의 위 네 행은 두 판정 모두 거절일 때의 개별 오답률 차이다. 아래 네 행은 판정을 선택하는 전체 조건에서 대상 쪽 이동과 해당 대조의 네 답 성공률 차이다.',True)
+    rows=[]
+    for m,name in [('base','기본'),('delimiter','대상'),('anti','반대'),('first','첫째 고정'),('last','둘째 고정'),('bias','절편')]:
+        def pack(area):
+            r=only(totals,area=area,mode=m)
+            return [r['correct'],pct(r['acc']),pct(r['both']),pct(r['local']),pct(r['robust'],2)]
+        rows.append([name,*pack('plain'),*pack('shop')])
+    tab('ord_all','lrrrrrrrrrr',['방식']+['성공','개별','갱신','전환','네 답']*2,rows,
+        '모든 판정 조합에서 비교한 색상 기본문(왼쪽 다섯 열)과 작업장 문장(오른쪽 다섯 열).',
+        r'성공은 2,048묶음에서 모두 맞힌 수, 나머지는 \%다. 128이력에 순서 배치가 4가지이고 배치마다 4묶음이다. 첫째와 둘째 고정은 질문의 대상과 관계없이 같은 줄의 구분 기호를 선택한다.',True)
+    assert sum(int(r['n']) for r in repeat)==3840
+    b,d=[only(repeat,mode=k) for k in ('base','delimiter')]
+    tex('ord_repeat',f"기존 배치의 1,280응답에서 앞선 실행과 선택 색이 다른 경우는 기본 {b['diff']}개, 대상 이동 {d['diff']}개였다. "+
+        '네 점수의 최대 절대 차이는 각각 '+fmt(b['max_abs'],4)+', '+fmt(d['max_abs'],4)+'였다.')
+
+def timing():
+    text=table('timing_text')
+    checks=table('timing_repeated')
+    z=table('timing_summary')
+    tests=table('timing_tests')
+    f=json.loads((D/'q15_timing_fit.json').read_bytes())
+    assert len(checks)==9 and len(z)==30 and len(tests)==18
+    items=[]
+    for t in T:
+        a,b,c=[only(text,tag=t,mode=m) for m in ('base','one_route','one_anti')]
+        items.append([NAMES[t],a['starts'],a['sentence_match'],a['contents']]+[pct(d['robust'],2) for d in (a,b,c)])
+    tab('tm_form','lrrrrrr',['모델','색 시작','일치 문장','색 정답','기본','위치 이동','반대 이동'],items,
+        r'앞선 확인 96이력에서 출력 형식과 처음 언급한 색으로 측정한 네 답 성공률(\%).',
+        '앞 세 수는 기본 768응답에서 색으로 시작한 수, 지정 문장과 해시가 일치한 수, 답변에 나온 첫 색이 맞은 수다. 이동 시점은 답변을 시작하기 직전이다.',True)
+    areas=[('plain','색상'),('shop','작업장'),('week','일정')]
+    modes=[('base','기본'),('early_d','시작 위치'),('early_h','시작 부호'),('late_d','이후 위치'),
+           ('late_a','이후 반대'),('late_u','이후 균등'),('late_s','이후 연속'),('late_h','이후 부호'),
+           ('old_h','이전 평균'),('after_d','한 토큰 뒤')]
+    body=[];meaning=[];comparisons=[]
+    def cell(a,m):return only(z,area=a,mode=m)
+    for i,(a,l) in enumerate(areas):
+        b=cell(a,'base')
+        d=cell(a,'late_h')
+        meaning.append([l,b['observed'],b['first_before'],b['next_value'],b['found'],b['other_name'],
+                        fmt(b['avg_step'],2) if b['avg_step'] else '--',
+                        pct(b['mass'],2) if b['mass'] else '--',
+                        pct(d['position'],2) if d['position'] else '--'])
+        if comparisons:comparisons.append(None)
+        for j,(m,ref,desc) in enumerate([('late_d','early_d','위치 대 시작'),('late_d','late_a','위치 대 반대'),
+                    ('late_d','after_d','위치 대 한 토큰 뒤'),('late_h','base','부호 대 기본'),
+                    ('late_h','early_h','부호 대 시작'),('late_h','old_h','부호 대 이전 평균')]):
+            r=only(tests,area=a,method=m,reference=ref)
+            comparisons.append([l if not j else '',desc,r['gain'],r['loss'],diff(r['mean'],2),interval(r,2),
+                                interval(r,2,100,'block_lo','block_hi'),pv(r['holm_18'])])
+    for m,name in modes:
+        body.append([name]+[pct(cell(a,m)[k],1) for a,_ in areas for k in ('robust','only','lead','strict')])
+    tab('tm_when','lrrrrrrrr',['형식','발화','값 이전','바로 다음','값 존재','타 이름','평균 시점','총 몫','위치 적중'],meaning,
+        r'기본 생성에서 시점 신호로 쓴 \textsf{is}와 첫 값의 선후 관계. 표현별 1,024응답이다.',
+        r'발화는 예측 기회가 남은 첫 \textsf{is}, 값 이전은 그때까지 색·요일이 없는 경우, 바로 다음은 다음 한 토큰으로 값이 확인된 경우다. 타 이름은 다른 물건 이름을 언급한 수다. 마지막 세 수는 발화한 응답에서 시점, 판정의 총 몫(\%), 이후 부호의 위치 적중률(\%)이다.',True)
+    tab('tm_effects','lrrrrrrrrrrrr',['조건']+['내용','한 값','첫째','엄격']*3,body,
+        r'Qwen 1.5B의 네 답 성공률(\%). 왼쪽부터 네 열씩 색상, 작업장, 일정이다.',
+        '내용은 처음 언급된 값, 한 값은 값이 한 번만 나오고 정상 종료, 첫째는 첫 단어, 엄격은 그 한 단어만 출력하고 정상 종료한 조건이다. 위치는 대상 정보를 제공한다. 부호는 평균 질의로 보정해 한쪽에 몰아준다.',True)
+    tab('tm_tests','llrrrrrr',['형식','이후 개입 비교','복구','손상','차이',r'이력 95\% 구간',r'블록 95\% 구간','보정 $p$'],
+        comparisons,r'처음 언급한 값의 네 답 성공률 차이(\%p). 18개 양측 비교에 Holm 보정을 적용했다.',
+        '시작은 같은 방법을 답변을 시작하기 직전에 적용한 대조다. 이전 평균은 시점은 맞추고 시작 위치에서 구한 평균만 그대로 옮겼다.',True)
+    n=sum(int(r['n']) for r in checks)
+    n1=sum(int(r['identical']) for r in checks)
+    n2=sum(int(r['same_value']) for r in checks)
+    tex('tm_check',f"개발 질문 384개 중 {f['used']}개에서 시점 신호가 나타나 회전 전 질의를 얻었다. "+
+        f"기본·시작 위치 제공·시작 부호의 {n:,}개 응답을 앞선 생성과 대조했을 때 생성 토큰이 같은 응답은 {n1:,}개, 첫 값의 채점 코드가 같은 응답은 {n2:,}개였다.")
+
 def populations():
     a=table('population_index')
     b=table('population_overlap')
@@ -999,6 +1097,8 @@ def main():
                         ('precision_checked.csv',quantization),
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
+                        ('order_summary.csv',order_cross),
+                        ('timing_tests.csv',timing),
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
                         ('preference_extra.csv',preference_more),
