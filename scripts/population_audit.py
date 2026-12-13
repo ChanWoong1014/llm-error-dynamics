@@ -22,6 +22,7 @@ from preference import layouts as pref_layouts
 from relay import tests as relay_inputs
 from free_calibration import layouts as free_layouts
 from load_test import design
+from writer import layouts as writer_layouts
 
 def setup():
     out=defaultdict(dict)
@@ -37,6 +38,7 @@ def setup():
     for i,pairs,c,layout in frames():
         for k,pair in enumerate(pairs):add('wording_'+str(k),i,pair,c)
     for i,n,c,_ in pref_layouts():add('pref',i,n,c)
+    for i,n,c,_ in writer_layouts():add('writer',i,n,c)
     for i,paint,week,_ in free_layouts():
         add('free_color',i,*paint)
         add('free_week',i,*week)
@@ -81,6 +83,8 @@ SPECS=[
  ('preference','color','pref','pref','meanq','base',['g2','q15']),
  ('preference','color','pref','pref','meanq','uniform',['g2','q15']),
  ('preference','color','pref','pref','drop_k','drop_q',['g2','q15']),
+ ('writer','color','direct','writer','project','base',['g2','q15']),
+ ('writer','color','synonym','writer','project','base',['g2','q15']),
  ('relay_new','color','relay_new','relay_new','delimiter','base',['q3']),
  ('free_cal','color','plain','free_color','meanq_hard','base',['g2','q15']),
  ('free_cal','color','shop','free_color','meanq_hard','base',['g2','q15']),

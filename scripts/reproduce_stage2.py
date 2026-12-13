@@ -9,7 +9,7 @@ D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
         'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains',
-        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','audit']
+        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','writer','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -25,7 +25,7 @@ def commands(tags,phases,small=False):
                     'experiments/mechanism_checks.py','experiments/matched_checks.py','experiments/assignment.py',
                     'experiments/edge.py --steps check','experiments/rules.py','experiments/preference.py',
                     'experiments/relay.py --steps check','experiments/wording_early.py','experiments/free_calibration.py',
-                    'experiments/korean.py']:
+                    'experiments/korean.py','experiments/writer.py']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -109,13 +109,15 @@ def commands(tags,phases,small=False):
                 yield kind(phase,'experiments/free_calibration.py',f'--tag {tag} --bs {8 if small else 16}')
             elif phase=='korean' and tag in ('g2','q15','k21'):
                 script='korean';yield selected(phase,tag,min(16,bs))
+            elif phase=='writer' and tag in ('g2','q15'):
+                yield kind(phase,'experiments/writer.py',f'--tag {tag}')
             elif phase=='gains' and tag in ('q15','g2'):
                 script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','free_calibration_stats',
-                       'korean_stats','population_audit','build_explorer','paper_results','guide'):
+                       'korean_stats','writer_stats','population_audit','build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py')
 
 def main():

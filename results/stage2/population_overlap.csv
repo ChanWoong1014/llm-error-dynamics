@@ -16,6 +16,7 @@ dev,relay_new,0,20,13,28
 dev,wording_0,0,8,1,1
 dev,wording_1,0,0,1,0
 dev,pref,0,9,5,18
+dev,writer,0,9,2,12
 dev,free_color,0,12,2,12
 dev,free_week,0,0,0,0
 dev,load_first2,0,3,5,8
@@ -35,6 +36,7 @@ test,relay_new,0,68,52,135
 test,wording_0,0,24,6,20
 test,wording_1,0,0,6,0
 test,pref,0,27,21,45
+test,writer,0,27,16,35
 test,free_color,0,50,15,45
 test,free_week,0,0,0,0
 test,load_first2,0,22,5,18
@@ -53,6 +55,7 @@ confirm,relay_new,0,68,45,117
 confirm,wording_0,0,20,3,13
 confirm,wording_1,0,0,3,0
 confirm,pref,0,26,16,49
+confirm,writer,0,27,9,37
 confirm,free_color,0,51,16,43
 confirm,free_week,0,0,0,0
 confirm,load_first2,0,22,6,15
@@ -70,6 +73,7 @@ semantic,relay_new,0,44,35,87
 semantic,wording_0,0,13,4,13
 semantic,wording_1,0,0,4,0
 semantic,pref,0,15,12,38
+semantic,writer,0,17,14,29
 semantic,free_color,0,30,5,34
 semantic,free_week,0,0,0,0
 semantic,load_first2,0,11,2,10
@@ -86,6 +90,7 @@ fit,relay_new,0,42,26,68
 fit,wording_0,0,14,3,11
 fit,wording_1,0,0,3,0
 fit,pref,0,18,9,34
+fit,writer,0,19,5,19
 fit,free_color,0,24,11,25
 fit,free_week,0,0,0,0
 fit,load_first2,0,8,3,9
@@ -101,6 +106,7 @@ blind,relay_new,0,85,74,182
 blind,wording_0,0,29,12,19
 blind,wording_1,0,0,12,0
 blind,pref,0,36,30,78
+blind,writer,0,39,16,53
 blind,free_color,0,54,23,73
 blind,free_week,0,0,0,0
 blind,load_first2,0,27,11,29
@@ -115,6 +121,7 @@ transfer,relay_new,0,64,50,142
 transfer,wording_0,0,24,5,14
 transfer,wording_1,0,0,5,0
 transfer,pref,0,31,18,55
+transfer,writer,0,31,13,43
 transfer,free_color,0,39,21,45
 transfer,free_week,0,0,0,0
 transfer,load_first2,0,19,4,18
@@ -128,6 +135,7 @@ signal,relay_new,0,67,62,128
 signal,wording_0,0,22,1,22
 signal,wording_1,0,0,1,0
 signal,pref,0,27,18,42
+signal,writer,0,25,9,30
 signal,free_color,0,48,14,51
 signal,free_week,0,0,0,0
 signal,load_first2,0,24,7,21
@@ -140,6 +148,7 @@ inventory,relay_new,0,0,50,0
 inventory,wording_0,0,0,5,0
 inventory,wording_1,0,30,5,13
 inventory,pref,0,0,18,0
+inventory,writer,0,0,13,0
 inventory,free_color,0,0,21,0
 inventory,free_week,0,0,0,0
 inventory,load_first2,0,0,4,0
@@ -151,6 +160,7 @@ address,relay_new,0,37,35,88
 address,wording_0,0,15,3,14
 address,wording_1,0,0,3,0
 address,pref,0,34,11,41
+address,writer,0,34,6,40
 address,free_color,0,24,5,20
 address,free_week,0,0,0,0
 address,load_first2,0,14,1,12
@@ -161,6 +171,7 @@ bridge,relay_new,0,92,77,210
 bridge,wording_0,0,36,4,29
 bridge,wording_1,0,0,4,0
 bridge,pref,0,41,24,71
+bridge,writer,0,39,27,64
 bridge,free_color,0,59,19,65
 bridge,free_week,0,0,0,0
 bridge,load_first2,0,31,10,27
@@ -170,6 +181,7 @@ binding,relay_new,0,52,71,144
 binding,wording_0,0,22,4,20
 binding,wording_1,0,0,4,0
 binding,pref,0,47,21,72
+binding,writer,0,47,17,67
 binding,free_color,0,29,22,50
 binding,free_week,0,0,0,0
 binding,load_first2,0,19,4,21
@@ -178,6 +190,7 @@ edge,relay_new,0,114,138,330
 edge,wording_0,0,41,13,43
 edge,wording_1,0,0,13,0
 edge,pref,0,45,47,126
+edge,writer,0,45,34,108
 edge,free_color,0,76,40,108
 edge,free_week,0,0,0,0
 edge,load_first2,0,35,16,47
@@ -185,27 +198,35 @@ rules,relay_new,0,66,50,123
 rules,wording_0,0,25,4,16
 rules,wording_1,0,0,4,0
 rules,pref,0,22,12,51
+rules,writer,0,24,10,40
 rules,free_color,0,46,11,48
 rules,free_week,0,0,0,0
 rules,load_first2,0,17,3,20
 relay_new,wording_0,0,43,21,65
 relay_new,wording_1,0,0,21,0
 relay_new,pref,0,50,70,186
+relay_new,writer,0,50,60,158
 relay_new,free_color,0,80,60,166
 relay_new,free_week,0,0,0,0
 relay_new,load_first2,0,38,31,70
 wording_0,wording_1,0,0,45,0
 wording_0,pref,0,22,5,20
+wording_0,writer,0,22,7,24
 wording_0,free_color,0,30,7,12
 wording_0,free_week,0,0,0,0
 wording_0,load_first2,0,15,1,10
 wording_1,pref,0,0,5,0
+wording_1,writer,0,0,7,0
 wording_1,free_color,0,0,7,0
 wording_1,free_week,0,0,0,0
 wording_1,load_first2,0,0,1,0
+pref,writer,0,45,20,81
 pref,free_color,0,31,21,68
 pref,free_week,0,0,0,0
 pref,load_first2,0,17,3,20
+writer,free_color,0,28,11,51
+writer,free_week,0,0,0,0
+writer,load_first2,0,18,6,28
 free_color,free_week,0,0,0,0
 free_color,load_first2,0,28,4,26
 free_week,load_first2,0,0,0,0
