@@ -49,16 +49,26 @@ def text_checks(tag,data):
         assert int(r['exact'])==(code(txt) if has_stop and txt in opts else 5)
     return len(decoded)
 
+def batch_audit(audit):
+    # The runner records the index of the first STORY but the batch length and
+    # the clean-run sampling interval count PROMPTS (eight per story).
+    sizes={int(r['n']) for r in audit}
+    assert len(sizes)==1
+    bs=sizes.pop()
+    assert bs>0 and bs%8==0 and (N*8)%bs==0
+    expected={(sp,i//8,bs,m,int(i%128==0))
+              for sp in AREAS for i in range(0,N*8,bs) for m in MODES if m!='focus'}
+    actual={(r['split'],int(r['start']),int(r['n']),r['mode'],int(r['checked'])) for r in audit}
+    assert len(actual)==len(audit) and actual==expected
+    assert max(float(r['max_error']) for r in audit)<.075
+    assert sum(int(r['n']) for r in audit)==N*8*len(AREAS)*(len(MODES)-1)
+
 def check_routes(tag,data):
     traces=rows(tag,'free_cal_trace')
     lookup={cell(r):r for r in traces}
     assert len(lookup)==len(traces)==N*8*3*9
     audit=rows(tag,'free_cal_checks')
-    assert sum(int(r['n']) for r in audit)==len(traces)
-    assert max(float(r['max_error']) for r in audit)<.075
-    assert len({(r['split'],r['start'],r['mode']) for r in audit})==len(audit)
-    expected={(sp,str(i)) for sp in AREAS for i in range(0,N*8,128)}
-    assert expected=={(r['split'],r['start']) for r in audit if int(r['checked'])}
+    batch_audit(audit)
     info=json.loads((D/f'{tag}_free_cal_fit.json').read_bytes())
     assert (info['tag'],info['n'],info['seed'])==(tag,384,1507321)
     assert (info['layer'],info['head'])=={'g2':(20,18),'q15':(16,7)}[tag]
