@@ -723,6 +723,28 @@ def word_pairs():
         r'16가지 배경에서 평균한 질문과 응답 구절의 교호작용(\%p). 양수와 음수는 원점수 차이의 부호별 배경 수다.',
         r'교호작용은 둘 다 교체한 점수와 원래 점수의 합에서 한쪽만 교체한 두 점수를 뺀 값이다. 주인은 해당 판정에만 몫을 주었다.',True)
 
+def stem_arithmetic():
+    s=table('stem_scores');gaps=table('stem_gaps');d=table('stem_drift')
+    assert len(s)==34*4 and len(gaps)==6 and len(d)==3
+    rows=[];moments=[]
+    for kind,kind_label in [('bundle','묶음'),('answer','답')]:
+        if rows:rows.append(None)
+        for key,label in [('0','원문'),('16','질문 교체'),('equal','동일 비중'),('orders','순서 평균'),('safe','근접 제외')]:
+            r=only(s,background='orders' if key=='safe' else key,unit=kind+('_stable' if key=='safe' else ''))
+            assert abs(float(r['start'])+float(r['movement'])-float(r['total_change']))<1.e-9
+            rows.append([kind_label if key=='0' else '',label,*[diff(r[k],2) for k in
+                         ('aa','ab','ba','bb','total_change','start','movement')]])
+    tab('stem_scores','llrrrrrrr',['단위','다른 부분','AA','AB','BA','BB','차이','기본 몫','이동 몫'],rows,
+        r'Qwen 3B의 조정 효과(\%p). 앞 글자는 기본 점수의 출처, 뒤는 이동량의 출처다.',
+        r'원문과 질문 교체는 나머지 다섯 부분의 배치 한 가지다. 동일 비중은 32배치 평균, 순서 평균은 720순서 평균이다. 근접 제외는 순서 평균에서 점수 차가 작은 경우를 뺀 값이다.',True)
+    for key,label in [('all','전체'),('reject','거절'),('accept','승인')]:
+        r=only(d,verdict=key)
+        moments.append([label,r['n'],*[fmt(r[k],3) for k in
+                        ('mean_a','mean_b','mean_abs_a','mean_abs_b','abs_change','correlation')],r['opposite']])
+    tab('stem_shift','lrrrrrrrr',['판정','쌍','A 평균','B 평균','A 크기','B 크기','차의 크기','상관','부호 반대'],moments,
+        '제안 색과 원래 색의 점수 차이의 이동. 크기는 절댓값 평균이며 상관은 두 이동량의 피어슨 상관이다.',
+        '같은 질문의 A와 B를 한 쌍으로 삼는다. 상관은 응답 단위의 기술량이며 쌍의 수는 독립적인 표본 크기가 아니다.',True)
+
 def wording():
     labels={'nouns':'물건 이름','guide':'규칙','facts':'색상 기록','review':'판정 문장',
             'question':'질문','prefix':'답변 시작'}
@@ -1849,6 +1871,7 @@ def main():
                         ('rewrite_tests.csv',rewrites),
                         ('carry_joint.csv',carry),
                         ('q3_wording_early_tests.csv',wording),
+                        ('stem_scores.csv',stem_arithmetic),
                         ('rule_geometry.csv',axes),
                         ('relay_new_tests.csv',relay),
                         ('edge_corrected.csv',corrected),
@@ -1859,6 +1882,10 @@ def main():
                         ('edge_text_checked.csv',edge_variants),
                         ('binding_tests.csv',binding)]:
         if a.partial and not (D/marker).exists():continue
+        if a.partial and func is populations:
+            # A partial population audit writes exclusions before the two source studies exist.
+            if not (D/'leave_one_range.csv').exists():continue
+            if {r['tag'] for r in table('leave_one_range') if r['file']=='source'}!={'g2','q15'}:continue
         func()
     print('Manuscript tables and notes',len(written),', '.join(written))
 if __name__=='__main__':main()
