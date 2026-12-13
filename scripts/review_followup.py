@@ -1,0 +1,163 @@
+"""Recalculate the 16 comparisons with equal allocation in Python 3.10+.
+
+No external imports, model, pre-aggregated scores, or saved significance figures
+are needed. Fraction arithmetic is exact. History and block are two alternative
+units, not two independent tests of the same hypothesis.
+"""
+from collections import Counter,defaultdict
+from fractions import Fraction
+from itertools import product
+from pathlib import Path
+from math import isfinite,isclose
+import argparse,csv,hashlib,re
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/'results'/'stage2'
+PALETTE='gray white black red blue yellow brown green'.split()
+DAYS='monday tuesday wednesday thursday friday saturday sunday'.split()
+CASES=list(product([0,1],repeat=3))
+BASE=('base','uniform','meanq')
+MODE={'writer':BASE,'free_cal':BASE+('meanq_hard',)}
+ORDER={'writer':['direct','synonym'],'free_cal':['plain','shop','week']}
+
+def read(name):
+    with (DATA/(name+'.csv')).open(encoding='utf-8-sig',newline='') as stream:
+        yield from csv.DictReader(stream)
+
+def signed_test(d):
+    # Number of random sign assignments attaining each sum, including ties.
+    observed=abs(sum(d))
+    if not observed:return Fraction(1)
+    dist=Counter({0:1})
+    for shift,n in Counter(abs(y) for y in d if y).items():
+        from math import comb
+        changes={shift*(2*j-n):comb(n,j) for j in range(n+1)}
+        counts=Counter()
+        for a,k in dist.items():
+            for b,v in changes.items():counts[a+b]+=k*v
+        dist=counts
+    assert sum(dist.values())==2**sum(y!=0 for y in d)
+    return Fraction(sum(k for a,k in dist.items() if abs(a)>=observed),sum(dist.values()))
+
+def adjust(rows,key,save):
+    assert len(rows)==16
+    for r in rows:
+        # Max over unique p levels up to ours, including the full ties at a level.
+        r[save]=min(Fraction(1),max(z[key]*sum(x[key]>=z[key] for x in rows)
+                    for z in rows if z[key]<=r[key]))
+
+def first_word(r):
+    choices=DAYS if r['split']=='week' else PALETTE
+    if 'response' not in r:
+        # In a full checkout the tokenizer + hash check is run separately.
+        w=r['lead']
+    else:
+        answer=r['response']
+        assert hashlib.sha256(answer.encode()).hexdigest()[:16]==r['sha']
+        match=re.match(r'('+'|'.join(choices)+r')\b',answer.strip().lower())
+        w=match[1] if match else ''
+        assert w==r['lead']
+    assert not w or w in choices
+    return w
+
+def parse(tag,stem):
+    match={};right=defaultdict(dict)
+    for r in read(tag+'_'+stem):
+        m=r['mode'];split=r['split']
+        if m not in MODE[stem]:continue
+        assert split in ORDER[stem] and r['tag']==tag
+        i,a,b,q=(int(r[k]) for k in ('story','a','b','q'))
+        assert 0<=i<128 and (a,b,q) in CASES
+        values=[r[k] for k in ('old','new','other_old','other_new')]
+        assert len(set(values))==4
+        identity=(r['obj'],r['second'],*values,int(r['order']))
+        assert identity==match.setdefault((split,i,q),identity)
+        own=(a,b)[q]
+        assert own==int(r['own'])
+        if stem=='writer':
+            logits=[float(r['logit'+str(j)]) for j in range(4)]
+            assert all(isfinite(x) for x in logits)
+            c=max(range(4),key=logits.__getitem__)
+        else:
+            w=first_word(r)
+            c=values.index(w) if w in values else 4 if w else 5
+        assert int(r['choice'])==c
+        cell=right[split,m]
+        assert (i,a,b,q) not in cell
+        cell[i,a,b,q]=c==own
+    for (split,i,q),r in match.items():
+        assert match[split,i,1-q]==(r[1],r[0],*r[4:6],*r[2:4],r[6])
+    results=[]
+    for split in ORDER[stem]:
+        good={}
+        for m in MODE[stem]:
+            hits=right[split,m]
+            assert len(hits)==1024
+            # Fix either verdict and vary the other, asking both questions.
+            good[m]=[[all(hits[i,a,b,q] for a,b,q in CASES if (a,b)[fixed]==val)
+                      for fixed,val in product([0,1],repeat=2)] for i in range(128)]
+        def count(m):return sum(map(sum,good[m]))
+        u=good['uniform']
+        for trial in MODE[stem][2:]:
+            v=good[trial]
+            d=[sum(ys)-sum(xs) for xs,ys in zip(u,v)]
+            repair=sum((not x) and y for xs,ys in zip(u,v) for x,y in zip(xs,ys))
+            lost=repair-sum(d)
+            assert count(trial)-count('uniform')==repair-lost
+            blocks=list(map(sum,zip(*[iter(d)]*8)))
+            assert len(blocks)==16 and sum(blocks)==sum(d)
+            results.append(dict(tag=tag,source=stem,split=split,method=trial,
+                       base=count('base'),ref_count=count('uniform'),trial_count=count(trial),
+                       ref_answers=sum(right[split,'uniform'].values()),trial_answers=sum(right[split,trial].values()),
+                       fixed=repair,lost=lost,mean=Fraction(sum(d),512),
+                       p=signed_test(d),p_block=signed_test(blocks)))
+    return results
+
+def compare(rows):
+    # Optional cross-check. This is never used to compute the effects.
+    idx=('tag','source','split','method')
+    reference={tuple(x[k] for k in idx):x for x in read('uniform_tests')}
+    assert len(reference)==16
+    for r in rows:
+        x=reference.pop(tuple(r[k] for k in idx))
+        for k,val in r.items():
+            if k not in idx and k!='base':
+                assert isclose(float(val),float(x[k]),rel_tol=1e-10),(k,val,x[k])
+    assert not reference
+
+def selftest():
+    assert signed_test([0,0,0])==1
+    assert signed_test([-4]*128)==Fraction(1,2**127)
+    for sample in product(range(-2,3),repeat=4):
+        hits=sum(abs(sum(a*b for a,b in zip(sample,signs)))>=abs(sum(sample))
+                 for signs in product([1,-1],repeat=len(sample)))
+        assert signed_test(sample)==Fraction(hits,16)
+    rows=[dict(x=Fraction(v,1000)) for v in [1,2,2,10]+[1000]*12]
+    adjust(rows,'x','y')
+    assert [r['y']*1000 for r in rows]==[16,30,30,130]+[1000]*12
+
+def main():
+    if not __debug__:raise RuntimeError('Enable assertions when replicating this paper.')
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--writer-only',action='store_true')
+    parser.add_argument('--cross-check',action='store_true',help='also compare to the aggregate CSV in the full checkout')
+    a=parser.parse_args()
+    selftest()
+    if a.writer_only:assert not a.cross_check
+    out=[]
+    for stem in (['writer'] if a.writer_only else list(MODE)):
+        for tag in ['g2','q15']:out.extend(parse(tag,stem))
+    if not a.writer_only:
+        adjust(out,'p','holm16')
+        adjust(out,'p_block','holm16_block')
+        if a.cross_check:compare(out)
+    print('Net percentage points vs uniform. Counts out of 512.')
+    print('model split method base uniform active fixed lost difference',
+          '' if a.writer_only else 'Holm16_history Holm16_block')
+    for r in out:
+        p='' if a.writer_only else ' '.join(f'{float(r[k]):.6g}' for k in ('holm16','holm16_block'))
+        print(*(r[k] for k in ['tag','split','method','base','ref_count','trial_count','fixed','lost']),
+              f"{100*float(r['mean']):+.4f}",p)
+    assert tuple(out[0][k] for k in ('base','ref_count','trial_count','fixed','lost'))==(309,399,439,40,0)
+    print('PASS: paired history and block calculations.',len(out),'comparisons.')
+if __name__=='__main__':main()
