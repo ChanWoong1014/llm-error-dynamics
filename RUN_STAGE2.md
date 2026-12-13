@@ -79,7 +79,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 단계별 재현과 검증
 
-처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. relay.py와 free_calibration.py를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
+처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
 
 | 단계 | 확인할 차이 | 설계 및 대표적인 산출물 |
 |---|---|---|
@@ -88,9 +88,11 @@ $py = '.\.venv\Scripts\python.exe'
 | polarity · rules | 승인과 거절의 부호, 적용 규칙이 바뀔 때의 반응 | [판정 방향](notes/polarity_plan.md), [규칙 교차](notes/rule_plan.md), rule_geometry.csv |
 | binding · preference · writer | 질문 차이, 두 판정 중 선호, 키의 내용과 위치 회전 | [질문 대조](notes/binding_plan.md), [편향 제거](notes/preference_plan.md), [키 분해](notes/writer_plan.md) |
 | path · early · edge · relay | 마지막 토큰, 앞선 질문 위치, 교정된 답의 전달 | [경로](notes/path_extension.md), [질문 이름](notes/early_path.md), [판정 위치](notes/edge_plan.md), [전달 검증](notes/relay_plan.md) |
+| order_cross | 두 사실의 순서와 판정의 순서를 독립적으로 바꾸는 교차 검증 | [순서 대조](notes/order_plan.md), order_summary.csv |
 | public · transfer · corrections · korean | 대화 발췌 및 편집, 한국어 판정 구간 | [전이](notes/stage2_extension.md), [예약 변경](notes/korean_plan.md) |
 | blind · native · generation · gains | 학습 계수, 새 문장과 응답 시작 구절을 없앤 생성 | [학습법](notes/gate_recipe.md), [재학습](notes/gate_checks.md) |
-| free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), [교정할 수 있었던 답](notes/repair_plan.md), free_cal_tests.csv |
+| free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), [교정할 수 있었던 답](notes/repair_plan.md), [균등 배분과 직접 비교](notes/uniform_plan.md), free_cal_tests.csv |
+| timing | 첫 토큰과 실제 답 단어 직전의 개입 비교 | [생성 시점](notes/timing_plan.md), timing_tests.csv |
 | precision · load · assignment | 수치 형식, 물건 수, 여러 질문의 일대일 배정 | [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
