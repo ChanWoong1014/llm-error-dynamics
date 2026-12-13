@@ -904,10 +904,49 @@ def seven():
     finish('precision_pairs.csv  ·  q7_precision.csv의 색상 60번 이력  ·  Qwen2.5 Instruct',
         '7B는 반정밀도 결과가 없다. 이 비교에는 4비트로 압축한 가중치를 썼다. 답변 시작 구절 뒤의 네 후보를 비교했다.')
 
+def four_items():
+    top('물건 네 개의 변경과 유지','가방을 고쳤는데 책 색깔이 바뀌었다',
+        '책을 갈색에서 흰색으로 바꾸는 요청은 계속 승인 상태다. 가방의 변경만 새로 승인했다. 네 물건을 하나씩 물으면 무엇이 달라질까?')
+    head(176,'모델의 답을 여덟 개 모두 확인한다')
+    colors8='red blue green yellow black white brown gray'.split()
+    data={(r['status'],int(r['q']),r['mode']):int(r['choice']) for r in read('g2_assignment')
+          if r['k']=='4' and r['source']=='load' and r['story']=='2'}
+    rows=[]
+    for i,label in enumerate(['컵','가방','모자','책']):
+        old,after,repair=[data[x,i,m] for x,m in [('0001','base'),('0101','base'),('0101','loc')]]
+        assert old==[0,7,1,5][i] and after==[0,4,1,6][i] and repair==[0,4,1,5][i]
+        rows.append([label,['거절 유지','거절 → 승인','거절 유지','승인 유지'][i],old,after,repair])
+    w=[60,133,105,105,U-403]
+    for i,(name,col) in enumerate(zip(['물건','변경 판정','변경 전','변경 후','교정 후'],w)):
+        x=X+sum(w[:i]);rect(x,191,col,27,navy)
+        txt(x+12,209,name,10,'B',white,limit=col-15)
+    for i,(label,cond,*answers) in enumerate(rows):
+        y=218+29*i
+        rect(X,y,U,29,rose if i==3 else mint if i==1 else cloud if i==2 else white)
+        txt(X+12,y+19,label,10.5,'B',navy)
+        txt(X+72,y+19,cond,10.5,'B' if i==1 else 'R',teal if i==1 else ink)
+        for j,v in enumerate(answers):shade(X+sum(w[:j+2])+12,y+19,colors8[v])
+    body(X,355,'가방과 컵, 가방과 모자만 보면 두 묶음 모두 성공이다. 하지만 책은 원래 색으로 돌아갔다. 이때 전후 여덟 답이 모두 맞았는지 보면 실패를 잡아낼 수 있다.',z=10.25,dy=16)
+    head(413,'판정의 위치와 그 위치를 읽는 곳을 나눠 봤다')
+    body(X,436,'같은 기록에서 질문을 네 번 바꿔 각 판정을 물건 하나씩에 배정했다. 앞쪽 헤드가 고른 배정은 3,072개 모두 맞았다. 같은 배정을 어디에 적용하느냐에 따라 효과가 달라졌다.',z=10.25,dy=16)
+    for i,(mode,label) in enumerate([('base','그대로'),('loc_here','앞에서 적용'),('perm','뒤에서 찾아 뒤에 적용'),('loc','앞에서 찾아 뒤에 적용')]):
+        r=row('edit_scope',kind='assignment',k=4,mode=mode,tag='g2')
+        n=int(r['edit_ok']);w=298
+        y=483+32*i
+        txt(X+3,y+16,label,10.2,'B',navy,limit=135)
+        rect(X+145,y+4,w,14,cloud,2)
+        rect(X+145,y+4,w*n/1536,14,teal if i==3 else aqua if i==2 else slate,2)
+        txt(R-1,y+16,f'{n:,}개',11,'B',teal if i==3 else ink,'right',58)
+    body(X,628,'48이력에서 총 1,536개 변경을 검사했다. 각 막대는 여덟 답을 모두 맞힌 변경 수다.',z=9.8,dy=15,col=slate)
+    box(650,85,'이 실험만으로는 설명하기 어려운 점',
+        '앞쪽은 이미 맞는 곳에 집중했다. 배정을 바꿔도 움직인 가중치는 평균 0.041%p였다. 뒤쪽은 19.87%p였다. 앞쪽에서 효과가 작았다는 이유로 그 계산이 중요하지 않다고 할 수 없다.')
+    finish('g2_assignment.csv의 2번 이력  ·  assignment_summary.csv  ·  edit_scope.csv  ·  Granite 2B',
+        '교정 후에는 변경된 입력에서 앞 헤드의 배정을 뒤에만 적용했다. 배정 계산에 같은 기록의 질문 네 개를 함께 썼다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)

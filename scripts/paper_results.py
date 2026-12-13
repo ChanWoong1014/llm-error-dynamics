@@ -720,7 +720,7 @@ def sensitivity():
         if key:match['probability']=key
         r=only(rows,**match)
         return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
-    assert len(rows)==445 and len(sources)==20
+    assert len(rows)==493 and len(sources)==21
     tests=[
       ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
       ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
@@ -738,9 +738,9 @@ def sensitivity():
       ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
       ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
     tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
-        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 445개 중 본문 해석과 관련된 예를 선택했다.',
-        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 445개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 445배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
-    assert sum(int(k['n']) for k in sources)==445 and sum(r['local']!='' for r in rows)==437
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 493개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 493개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 493배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==493 and sum(r['local']!='' for r in rows)==485
 
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
@@ -1099,7 +1099,7 @@ def assignment():
         r'방법 간 네 답과 위치 차이(\%p). 괄호는 각 모델에서 가설군별 여섯 비교의 Holm 보정 $p$다.',
         r'앞 세 비교는 기존 헤드의 일대일 배정 대 각 방법이다. 뒤 세 비교는 앞 헤드의 배정을 이식한 조건 대 기존 배정의 위치 점수, 네 답, 그리고 앞 자체와의 네 답 차이다.',True)
     tab('aliases','lrrrrrr',['모델','기본','배정 위치','이식 위치','기존 배정','이식','주인'],stress,
-        r'질문에 같은 이름을 쓰거나 별칭을 썼을 때의 결과(\%). 각 칸은 같은 이름 / 별칭 순이다.',
+        r'판정 줄에 같은 이름을 쓰거나 별칭을 썼을 때의 결과(\%). 각 칸은 같은 이름 / 별칭 순이다.',
         '세 물건 48이력에서 두 위치 열은 위치 점수다. 나머지는 네 답 성공률이다. 앞 실험과 다른 이름 목록을 사용한다.',True)
 
 def freecal():
@@ -1520,6 +1520,28 @@ def edit_scope():
     tab('edit_agree','llrrrrrrrr',['모델','방법','승인 0','1','2','3','거절 0','1','2','3'],rows,
         r'네 물건에서 질문한 물건의 판정과 같은 다른 판정 수에 따른 개별 정답률(\%).',
         '승인 0은 질문한 물건만 승인, 거절 0은 질문한 물건만 거절이다. 각 판정 안에서 0과 3은 각각 192답, 1과 2는 각각 576답이다. 주인은 올바른 판정 위치를 제공했다.',True)
+    matched=[]
+    for t in T:
+        obs={(int(z['story']),int(z['q']),z['status']):z for z in read(t+'_load.csv') if z['k']=='4' and z['mode']=='base'}
+        assert len(obs)==3072
+        line=[NAMES[t]]
+        for b in '10':
+            hits=defaultdict(int)
+            for (s,j,bits),u in obs.items():
+                if bits!=b*4:continue
+                alt=''.join(b if i==j else '01'[1-int(b)] for i in range(4))
+                v=obs[s,j,alt]
+                assert all(u[k]==v[k] for k in ('new','old','own','order'))
+                g=u['new' if b=='1' else 'old']
+                hits[u['choice']==g,v['choice']==g]+=1
+            assert sum(hits.values())==192
+            for n,count_ in [(3,hits[1,1]+hits[1,0]),(0,hits[1,1]+hits[0,1])]:
+                assert int(only(y,tag=t,kind='load',k=4,mode='base',own=b,agree=n)['right'])==count_
+            line.extend(hits[a,c] for a,c in [(1,1),(1,0),(0,1),(0,0)])
+        matched.append(line)
+    tab('edit_matched','lrrrrrrrr',['모델','승인 유지','손상','복구','계속 오류','거절 유지','손상','복구','계속 오류'],matched,
+        r'질문한 물건의 판정을 고정하고 나머지 셋을 모두 반대로 바꾼 192쌍씩의 기본 결과.',
+        '유지는 두 상태 모두 정답, 손상은 정답에서 오답, 복구는 오답에서 정답이다. 나머지 셋은 모두 자기와 같은 판정이었다가 모두 다른 판정이 된다.',True)
     data=[]
     for t in T:
         for m,label in [('base','기본'),('perm','배정'),('loc','앞층'),('route','주인')]:
