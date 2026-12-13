@@ -1,0 +1,112 @@
+"""Serial, offline reproduction launcher for Stage 2. Default: print the plan.
+The acquisition scripts are separate. No other command here retrieves data.
+"""
+from pathlib import Path
+from argparse import ArgumentParser
+import os,sys,subprocess,time,json
+ROOT=Path(__file__).resolve().parents[1]
+D=ROOT/'results'/'stage2'
+TAGS=['q15','g2','k21','s17','q3']
+PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
+        'semantic','sites','polarity','corrections','generation','precision','load','wording','early','audit']
+
+def commands(tags,phases,small=False):
+    def kind(p,script,extra=''):
+        return p,[script,*extra.split()]
+    def selected(phase,model,bs=16):
+        batch=min(bs,8) if small else bs
+        return kind(phase,'experiments/'+script+'.py',f'--tag {model} --bs {batch}'+extra)
+    if 'input' in phases:
+        for cmd in ['scripts/check_inputs.py','experiments/scope_data.py','experiments/scope_stats.py --self-test',
+                    'experiments/dialogue.py --task check','experiments/transfer.py --kind validate',
+                    'experiments/corrections.py','experiments/structured.py','experiments/load_test.py',
+                    'experiments/wording.py','experiments/early_path.py --steps check','experiments/mechanism_checks.py']:
+            yield 'input',cmd.split()
+    for phase in PHASES[1:-1]:
+        if phase not in phases:continue
+        if phase=='precision':
+            for tag,bs in [('q15nf4',24),('q3nf4',16),('q7',8)]:
+                if tag.removesuffix('nf4') not in tags:continue
+                yield kind(phase,'experiments/quant_scope.py',f'--tag {tag} --bs {min(8,bs) if small else bs}')
+            continue
+        for tag in TAGS:
+            if tag not in tags:continue
+            scan=dict(q15=32,s17=16).get(tag,8)
+            head=dict(q15=24,s17=16).get(tag,8)
+            bs=dict(q15=24,s17=24,q3=8).get(tag,16)
+            extra=''
+            if phase=='behavior':
+                for flag in ('original','space'):
+                    yield kind(phase,'experiments/scope_run.py',f'{tag} --prefix {flag} --bs {8 if small else bs}')
+            elif phase=='heads':
+                script='head_scan';yield selected(phase,tag,scan)
+                script='head_test';yield selected(phase,tag,head)
+            elif phase=='confirm':
+                script='route_eval'
+                extra=' --kind fast --split confirm';yield selected(phase,tag,head)
+                if tag=='q15':
+                    extra=' --kind fast --split test';yield selected(phase,tag,24)
+                    extra=' --kind native --split confirm';yield selected(phase,tag,24)
+                if tag=='g2':
+                    extra=' --kind core --split confirm';yield selected(phase,tag,16)
+            elif phase=='public':
+                script='dialogue'
+                extra=' --task dialogue';yield selected(phase,tag,bs)
+                # Shorter batches avoid paging on long, byte-tokenized WoS records.
+                extra=' --task retrieval';yield selected(phase,tag,dict(q15=12,s17=2,q3=4,g2=6,k21=12)[tag])
+            elif phase=='path' and tag=='q3':
+                script='path_trace';yield selected(phase,tag,8)
+                yield kind(phase,'experiments/path_segments.py','--bs 8')
+            elif phase=='transfer':
+                script='transfer';yield selected(phase,tag,bs)
+            elif phase=='blind' and tag in ['q15','g2']:
+                script='route_eval';extra=' --kind compare --split blind';yield selected(phase,tag,bs)
+                script='gates';extra=' --train-bs '+str(24 if tag=='q15' and not small else 8)
+                yield selected(phase,tag,bs)
+            elif phase=='address':
+                # Requires two verdict orders with all eight responses in one batch.
+                yield kind(phase,'experiments/address.py',f'--tag {tag} --bs 16')
+            elif phase=='semantic':
+                script='semantic';yield selected(phase,tag,bs)
+            elif phase=='sites':
+                script='select_sites';yield selected(phase,tag,min(head,16))
+            elif phase=='polarity':
+                script='polarity';yield selected(phase,tag,8 if tag=='s17' else bs)
+            elif phase=='corrections':
+                script='corrections';yield selected(phase,tag,min(head,16))
+                script='structured';yield selected(phase,tag,min(6 if tag=='q3' else 16 if tag=='s17' else 24,bs))
+            elif phase=='generation':
+                for script in ('unprompted','generated'):yield selected(phase,tag,bs)
+            elif phase=='load':
+                script='load_test';yield selected(phase,tag,min(16 if tag=='s17' else 24,bs))
+            elif phase=='wording' and tag in ['q15','g2','q3']:
+                script='wording';yield selected(phase,tag,bs)
+            elif phase=='early' and tag=='q3':
+                yield kind(phase,'experiments/early_path.py','--bs 8')
+    if 'audit' in phases:
+        for script in ('stage2_audit','head_audit','flip_audit','study_audit','build_explorer','paper_results','guide'):
+            yield kind('audit','scripts/'+script+'.py')
+
+def main():
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('--models',nargs='+',choices=TAGS+['q7'],default=TAGS+['q7'])
+    p.add_argument('--phases',nargs='+',choices=PHASES,default=PHASES)
+    p.add_argument('--small',action='store_true',help='smaller compatible batches, same test size')
+    p.add_argument('--execute',action='store_true',help='write over the selected phase results in this checkout')
+    args=p.parse_args()
+    plan=list(commands(args.models,args.phases,args.small))
+    if args.execute:
+        assert __debug__,'Assertions must be enabled for the audit'
+        assert (ROOT/'cache'/'arc_easy_advice.json').is_file() or 'blind' not in args.phases
+        assert all((ROOT/cmd[0]).is_file() for _,cmd in plan)
+    env=dict(os.environ,HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',TOKENIZERS_PARALLELISM='false')
+    for i,(stage,cmd) in enumerate(plan,1):
+        print(f'{i:03d}/{len(plan)} {stage:12}',*cmd,flush=True)
+        if not args.execute:continue
+        t=time.monotonic()
+        r=subprocess.run([sys.executable,'-X','utf8','-u',*cmd],cwd=ROOT,env=env)
+        (ROOT/'runs').mkdir(exist_ok=True)
+        with (ROOT/'runs'/'reproduce.jsonl').open('a',encoding='utf8') as f:
+            print(json.dumps(dict(phase=stage,cmd=cmd,seconds=round(time.monotonic()-t,1),exit_code=r.returncode)),file=f)
+        r.check_returncode()
+if __name__=='__main__':main()
