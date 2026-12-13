@@ -574,18 +574,29 @@ def generation():
                      interval(only(table(t+'_unprompted_stats'),mode='one_route',metric='delta_robust'))])
     tab('no_prefix','lrrrrrrrrr',['모델','이탈','개별','기본','엄격','완화','이동','엄격','반대','이동 차이 구간'],rows,
         r'응답 시작 구절이 없는 영문 색상 확인 96이력의 생성 결과(\%). 이탈은 768개 중 첫머리에 색이 나오지 않은 응답 수다.',
-        r'개별은 기본 응답의 첫 색 정답률이다. 뒤의 성공률은 모두 네 답 기준이다. 엄격은 한 단어로 정상 종료, 완화는 답변 중 맨 먼저 등장하는 색을 기준으로 삼았다. 구간은 이동과 기본의 차이(\%p)다.',True)
+        r'개별은 기본 응답이 정답 색으로 시작한 비율이다. 뒤의 성공률은 모두 네 답 기준이다. 엄격은 한 단어로 정상 종료, 완화는 답변 중 맨 먼저 등장하는 색을 기준으로 삼았다. 구간은 이동과 기본의 차이(\%p)다.',True)
     rows=[]
     for t in T:
         y=[NAMES[t]]
         for dom,lang in [('booking','ko'),('booking','en'),('shipping','ko'),('shipping','en'),
                          ('dialogue_booking','ko'),('dialogue_booking','en'),('sgd_correction','en')]:
             rs=[scores(t,'generate',name,dom,lang) for name in ['base','focus']]
-            y.append('/'.join(pct(r['robust'],0) for r in rs))
+            y.append('/'.join(pct(r['robust'],1) for r in rs))
         rows.append(y)
     tab('generated_tasks','lrrrrrrr',['모델','예약 한','예약 영','배송 한','배송 영','발화 한','발화 영','정정 영'],rows,
         r'접두사 없는 수량 생성의 기본 / 분리 네 답 성공률(\%). 한은 한국어, 영은 영어다.',
-        '예약과 배송은 각 48이력, 발화는 각 언어의 공개 요청을 짝지은 28이력, 정정은 영어 예매·식당 24이력이다. 1~8 중 한 숫자로 시작해야 하며 뒤의 다른 숫자와 이어지면 제외한다.')
+        '예약과 배송은 각 48이력, 발화는 각 언어의 공개 요청을 짝지은 28이력, 정정은 영어 예매·식당 24이력이다. 1부터 8 중 한 숫자로 시작해야 하며 뒤의 다른 숫자와 이어지면 제외한다.',True)
+    numbers=[]
+    for t in T:
+        if numbers:numbers.append(None)
+        for i,(d,name) in enumerate([('booking','예약'),('shipping','배송'),('dialogue_booking','발화')]):
+            a,b=[scores(t,'generate',m,d=d,l='ko') for m in ('base','focus')]
+            numbers.append([NAMES[t] if not i else '',name,a['n']]+
+                    [r[k] for k in ('n_invalid','correct') for r in (a,b)]+
+                    [pct(r[k]) for k in ('any_robust','strict_robust') for r in (a,b)])
+    tab('num_ko','llrrrrrrrrr',['모델','과제','분모','이탈','분리','정답','분리','완화','분리','엄격','분리'],numbers,
+        r'한국어 첫머리 숫자 조건에서의 이탈·정답 수와 별도 기준의 네 답 성공률(\%).',
+        '각 지표의 왼쪽은 전체 입력, 오른쪽은 요청을 분리한 입력이다. 이탈은 유효한 숫자로 시작하지 않은 수, 정답은 올바른 숫자로 시작한 수다. 완화는 처음 등장한 한 자리 유효 숫자, 엄격은 숫자 하나로 정상 종료한 조건이다.',True)
     rows=[];pruning=[]
     for t in BOTH:
         for domain,split,label in [('color','blind','확인'),('inventory','transfer','전이')]:
@@ -744,6 +755,39 @@ def timing():
     tex('tm_check',f"개발 질문 384개 중 {f['used']}개에서 시점 신호가 나타나 회전 전 질의를 얻었다. "+
         f"기본·시작 위치 제공·시작 부호의 {n:,}개 응답을 앞선 생성과 대조했을 때 생성 토큰이 같은 응답은 {n1:,}개, 첫 값의 채점 코드가 같은 응답은 {n2:,}개였다.")
 
+def uniform():
+    z=table('uniform_tests')
+    assert len(z)==16
+    rows=[]
+    for t in ('g2','q15'):
+        for sp,label in [('direct','기본문'),('synonym','동의어'),('plain','색상'),('shop','작업장'),('week','요일')]:
+            for m in (['meanq'] if sp in ('direct','synonym') else ['meanq','meanq_hard']):
+                v=only(z,tag=t,split=sp,method=m)
+                assert int(v['trial_count'])-int(v['ref_count'])==int(v['fixed'])-int(v['lost'])
+                rows.append([NAMES[t] if sp=='direct' else '',label if m=='meanq' else '',
+                    '연속' if m=='meanq' else '부호',pct(v['ref_rate']),pct(v['trial_rate']),
+                    v['fixed'],v['lost'],diff(v['mean'],2),interval(v,2),pv(v['holm16']),pv(v['holm16_block'])])
+            if sp=='synonym':rows.append(None)
+        if t=='g2':rows.append(None)
+    tab('equal','lllrrrrrrrr',['모델','영역','방법','균등','보정','복구','손상','차이','95\\% 구간','이력','블록'],rows,
+        r'균등 대비 보정의 네 답 성공률(\%)과 차이(\%p). 복구와 손상은 512묶음 중 각각 성공으로, 실패로 바뀐 수다.',
+        r'기본문과 동의어는 네 후보 점수, 나머지는 자유 생성 첫 단어다. 구간은 이력 재표집이다. 마지막 두 열은 128이력 또는 16블록 각각에서 16개 비교를 보정한 $p$다.',True)
+
+def models():
+    rows=[]
+    for t in T+['q7']:
+        checkpoint=json.loads((D.parent/f'{t}_model.json').read_bytes())
+        code,rev=checkpoint['repo'],checkpoint['rev']
+        assert re.fullmatch(r'\w[\w.-]*/[\w.-]+',code) and re.fullmatch('[0-9a-f]{40}',rev)
+        head='--'
+        if t!='q7':
+            layer,h=json.loads((D/f'{t}_selected.json').read_bytes())['other_top1'][0]
+            head=f'L{layer}H{h:02d}'
+        rows.append([NAMES[t],r'\texttt{'+code+'}',r'\texttt{'+rev[:12]+'}',head])
+    tab('models','lllr',['약칭','가중치 저장소','리비전 앞 12자','개발 선택'],rows,
+        '고정한 지시 모델과 응답 준비 위치에서 선정한 헤드. 7B는 양자화 대조에만 사용했다.',
+        r'전체 리비전과 개별 파일의 SHA-256은 \texttt{results/} 안의 각 모델 \texttt{\_model.json} 파일에 있다.')
+
 def populations():
     a=table('population_index')
     b=table('population_overlap')
@@ -798,10 +842,11 @@ def multi():
         '모든 조건에서 공통 여덟 색을 채점했다. 이력당 물건이 2, 3, 4개일 때 묶음 수는 각각 4, 24, 96개다. 각 행의 추론 단위는 같은 48이력이다.',True)
     rows=[]
     for t in T:
-        def score(r):return pct(only(table(t+'_load_summary'),k=4,mode='base',metric='agree'+str(r))['mean'])
-        rows.append([NAMES[t]]+[score(j) for j in range(4)])
-    tab('agreement','lrrrr',['모델','0개 일치','1개 일치','2개 일치','3개 일치'],rows,
-        r'물건이 네 개일 때 자기 판정과 같은 다른 판정의 수에 따른 기본 개별 정답률(\%).')
+        def score(r,metric):return pct(only(table(t+'_load_summary'),k=4,mode='base',metric=metric+str(r))['mean'])
+        rows.append([NAMES[t]]+[score(j,g) for g in ('agree','rank') for j in range(4)])
+    tab('agreement','lrrrrrrrr',['모델','일치 0','일치 1','일치 2','일치 3','첫째','둘째','셋째','넷째'],rows,
+        r'네 물건의 기본 개별 정답률(\%). 왼쪽은 자기와 같은 다른 판정의 개수, 오른쪽은 자기 판정의 순서다.',
+        '일치 0과 3은 각 384개, 일치 1과 2는 각 1,152개, 순서별로는 각 768개 응답이다. 같은 3,072개를 두 기준으로 나누었다.')
 
 def quantization():
     checked=table('precision_checked')
@@ -1088,7 +1133,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
     a=p.parse_args()
-    core();public()
+    core();public();models()
     for marker,func in [('native_planned.csv',native),
                         ('four_patterns.csv',geometry),
                         ('g2_gate_text_stats.csv',generation),
@@ -1101,6 +1146,7 @@ def main():
                         ('timing_tests.csv',timing),
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
+                        ('uniform_tests.csv',uniform),
                         ('preference_extra.csv',preference_more),
                         ('repair_preference_summary.csv',lambda:repairs('preference')),
                         ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
