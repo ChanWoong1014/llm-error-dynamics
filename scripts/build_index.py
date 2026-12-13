@@ -1,4 +1,4 @@
-"""Generate a self-contained Korean research index from four local UTF-8 CSVs."""
+"""Generate a self-contained Korean research index from local UTF-8 CSVs."""
 import argparse
 from collections import Counter
 import csv
@@ -15,6 +15,7 @@ FIELDS = ["id", "year", "title", "url", "scope", "evidence", "limit", "depth"]
 GROUPS = {
     "S": ("state", "상태 추적과 지시 변경"),
     "M": ("mechanism", "내부 표현과 답 선택"),
+    "I": ("interventions", "판정 간섭과 개입 대조"),
     "C": ("context", "조언과 지식 충돌"),
     "V": ("vla", "VLA와 행동 신뢰성"),
 }

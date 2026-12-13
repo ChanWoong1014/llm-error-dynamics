@@ -1,0 +1,46 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+ const root=path.resolve(__dirname,'..');
+ const url=pathToFileURL(path.join(root,'literature','index.html')).href;
+ const browser=await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM||undefined,args:['--disable-gpu','--disable-background-networking']});
+ try {
+  const page=await browser.newPage({offline:true,viewport:{width:1150,height:850}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.url()!==url)errors.push('external request '+r.url())});
+  await page.goto(url);
+  const visible=async()=>page.locator('article:not([hidden])').count();
+  const all=await visible();
+  assert.equal(all,119);
+  await page.locator('button[data-topic="I"]').click();
+  assert.equal(await visible(),27);
+  await page.fill('#query','calibration content');
+  assert.equal(await visible(),1);
+  await page.check('#I14 input');
+  await page.click('#reset');
+  await page.check('#V21 input');
+  await page.click('#selected');
+  assert.equal(await visible(),2);
+  assert.equal(await page.locator('#I14').isVisible(),true);
+  assert.equal(await page.locator('#V21').isVisible(),true);
+  await page.evaluate(()=>scrollTo(0,0));
+  await page.screenshot({path:path.join(root,'runs/literature-index.png')});
+  for(let width of [1150,840,390,320]){
+    await page.setViewportSize({width,height:855});
+    const over=await page.evaluate(()=>document.body.scrollWidth-window.innerWidth);
+    assert.ok(over<=1,'width '+width+' overflow '+over);
+  }
+  await page.click('#clear-picks');
+  await page.fill('#query','ZZZ_no_possible_result');
+  assert.equal(await visible(),0);
+  await page.click('#again');
+  assert.equal(await visible(),119);
+  await page.selectOption('#level','body');assert.equal(await visible(),55);
+  await page.selectOption('#level','abstract');assert.equal(await visible(),64);
+  assert.deepEqual(errors,[]);
+  console.log('Literature',all,'entries offline, filters, selection, reset and 320–1150 widths passed.');
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
