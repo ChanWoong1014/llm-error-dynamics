@@ -1506,6 +1506,32 @@ def source_overlap():
         '두 부분을 고정하고 나머지 하나를 바꿨을 때 얻은 묶음 / 잃은 묶음 수.',
         r'K는 키, V는 값, R은 나머지다. 0은 기본, 1은 앞층을 바꾼 계산에서 가져온 상태다. 고정한 부분이 VR이면 10은 값만 바뀐 조건에서 키를 바꾼 경우다.')
 
+def edit_scope():
+    x=table('edit_scope')
+    y=table('edit_agreement')
+    rows=[]
+    for t in T:
+        for k,name in [('base','기본'),('route','주인')]:
+            def cnt(own,n):
+                v=only(y,tag=t,kind='load',k=4,mode=k,own=own,agree=n)
+                assert int(v['n'])==(192 if n in (0,3) else 576)
+                return pct(v['acc'])
+            rows.append([NAMES[t] if k=='base' else '',name]+[cnt(own,n) for own in (1,0) for n in range(4)])
+    tab('edit_agree','llrrrrrrrr',['모델','방법','승인 0','1','2','3','거절 0','1','2','3'],rows,
+        r'네 물건에서 질문한 물건의 판정과 같은 다른 판정 수에 따른 개별 정답률(\%).',
+        '승인 0은 질문한 물건만 승인, 거절 0은 질문한 물건만 거절이다. 각 판정 안에서 0과 3은 각각 192답, 1과 2는 각각 576답이다. 주인은 올바른 판정 위치를 제공했다.',True)
+    data=[]
+    for t in T:
+        for m,label in [('base','기본'),('perm','배정'),('loc','앞층'),('route','주인')]:
+            r=only(x,tag=t,kind='assignment',mode=m,k=4)
+            assert int(r['edits'])==1536 and int(r['pairs'])==4608
+            data.append([NAMES[t] if m=='base' else '',label,r['pair_ok'],r['partial_pairs'],r['updated'],
+                         r['edit_ok'],pct(int(r['edit_ok'])/1536),r['new_loss'],r['perfect']])
+        if t!=T[-1]:data.append(None)
+    tab('edit_all','llrrrrrrr',['모델','방법','묶음','부분','갱신','전체','전체율','손상','완전 이력'],data,
+        r'한 번에 네 물건을 모두 지키는 경우. 배정 실험의 4,608묶음과 1,536변경, 48이력. 전체율만 \%다.',
+        '부분은 전체에 실패하면서도 얻은 묶음 수다. 손상은 변경 전 네 물건을 맞히고 변경도 수행했지만 다른 답을 잃은 변경 수다. 각 행의 변경 전 성공 수가 다르다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1520,6 +1546,7 @@ def main():
                         ('precision_pairs.csv',quant_case),
                         ('precision_format_stats.csv',quant_format),
                         ('assignment_tests.csv',assignment),
+                        ('edit_scope.csv',edit_scope),
                         ('writer_tests.csv',writers),
                         ('offset_sweep.csv',thresholds),
                         ('review_exact.csv',resample),

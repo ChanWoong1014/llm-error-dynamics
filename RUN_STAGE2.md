@@ -115,6 +115,10 @@ $py = '.\.venv\Scripts\python.exe'
 
 [한국어 후속 대조](notes/korean_reference.md)는 `korean`과 `scripts/korean_stats.py` 다음에 `korean_reference`를 실행하고 `scripts/kref_stats.py`로 집계한다. 이 분석은 별도 모델 학습을 하지 않는다. `scripts/kref_stats.py --baseline g2 q15 k21`은 새 기준을 계산하지 않고 원래 한국어 결과만으로 토큰 수 정규화와 질문 대조를 확인한다. 점수표는 덮어쓰지 않는다.
 
+## 네 물건의 전체 성공과 부분 성공
+
+`scripts/edit_scope.py`는 `load`, `assignment`와 `scripts/assignment_stats.py`를 실행한 뒤 읽는다. [다중 대상의 모든 답 판정](notes/edit_scope.md)을 적용한다. `--inspect g2`는 다중 대상 기본 실행만으로 Granite를 보고 저장하지 않는다. `--check`는 가능한 모든 위치에 오답 하나를 두고 성공한 묶음과 변경 수를 세어 검증한다. 상태, 묶음, 변경, 완전 이력의 분모가 서로 다르다. 배정과 기본 실행 사이에 수치 차이가 있으면 같은 실행에서의 비교를 사용한다.
+
 ## 앞층의 변화가 같은 답을 고치는지 검산
 
 `source`를 실행한 뒤 `scripts/source_stats.py`에서 24개 비교를 계산하고 `scripts/source_cases.py`에서 [양방향 검사](notes/source_cases.md)를 한다. 후자는 표준 라이브러리만 쓴다. `--check`는 파일을 읽지 않고 256가지 정오 패턴과 전체 12개 대응 관계, 여섯 교체 순서를 열거한다. `source_cases.csv`에서 개별 응답의 u와 v는 첫째·둘째 물건의 판정, q는 질문한 물건이다. 묶음에서는 u와 v가 고정한 물건 번호와 그 판정, q가 -1이다. pattern에는 계획에 적은 여덟 조건의 정오가 순서대로 들어간다. `source_overlap.csv`의 n01은 정방향 이식에서 실패하고 복원에서 성공한 개수다. 앞층으로 고친 경우에 ‘복원 검사 통과’는 원래 신호를 되돌리자 다시 틀리는 것을 뜻한다.
