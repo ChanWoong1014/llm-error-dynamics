@@ -1,0 +1,15 @@
+tag,study,split,actions,story,a,b,order,name_a,name_b,target_a,target_b,F,S,U,B
+g2,binding,binding,FSU,32,0,1,0,cart,box,F,S,10,01,10,10
+g2,binding,binding,FSUB,32,0,1,0,cart,box,F,S,10,01,10,10
+q15,binding,binding,FSU,11,1,0,1,cart,bed,S,F,01,10,00,00
+q15,binding,binding,FSUB,11,1,0,1,cart,bed,S,F,01,10,00,00
+s17,binding,binding,FSU,15,0,1,1,book,cart,S,F,01,10,01,10
+s17,binding,binding,FSU,76,0,1,1,box,bag,S,F,01,10,01,10
+s17,binding,binding,FSU,109,0,1,1,bag,ball,S,F,01,10,01,10
+s17,binding,binding,FSU,117,0,1,1,pen,hat,S,F,01,10,00,10
+s17,binding,binding,FSUB,15,0,1,1,book,cart,S,F,01,10,01,10
+s17,binding,binding,FSUB,76,0,1,1,box,bag,S,F,01,10,01,10
+s17,binding,binding,FSUB,109,0,1,1,bag,ball,S,F,01,10,01,10
+s17,binding,binding,FSUB,117,0,1,1,pen,hat,S,F,01,10,00,10
+q15,free_cal,shop,FSU,37,0,0,1,book,pen,S,F,01,10,01,01
+q15,free_cal,shop,FSUB,37,0,0,1,book,pen,S,F,01,10,01,01
