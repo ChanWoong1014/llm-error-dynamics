@@ -124,7 +124,7 @@ def commands(tags,phases,small=False):
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','free_calibration_stats',
-                       'korean_stats','writer_stats','source_stats','uniform_stats','order_stats','timing_stats','repair_stats','joint_geometry','population_audit','build_explorer','paper_results','guide'):
+                       'korean_stats','writer_stats','offset_stats','source_stats','uniform_stats','order_stats','timing_stats','repair_stats','joint_geometry','population_audit','build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py')
 
 def main():

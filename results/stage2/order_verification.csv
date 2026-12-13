@@ -1,0 +1,4 @@
+mode,n,diff,mean_abs,max_abs
+base,1280,0,0.0,0.0
+delimiter,1280,0,0.0,0.0
+bias,1280,0,0.0,0.0

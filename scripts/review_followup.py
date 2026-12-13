@@ -60,8 +60,34 @@ def first_word(r):
     assert not w or w in choices
     return w
 
+def global_limit(tag,split,bank):
+    # Assess every possible threshold by following the 1,024 individual predictions.
+    # Distinct from the manuscript's interval overlap computation.
+    changes=defaultdict(list)
+    for (i,a,b,q),d in bank.items():changes[d].append((i,a,b,q))
+    assert sum(map(len,changes.values()))==1024
+    # Initially all predictions are the proposed color. Each edge has four
+    # questions and contains a rejected update, so none succeeds at -infinity.
+    correct=Counter()
+    for i,a,b,q in product(range(128),[0,1],[0,1],[0,1]):
+        for role,fixed in enumerate([a,b]):
+            correct[i,role,fixed]+=(a,b)[q]
+    assert len(correct)==512 and max(correct.values())==3
+    now=best=0
+    for same in sorted(changes):
+        for i,a,b,q in changes[same]:
+            for role,fixed in enumerate([a,b]):
+                k=i,role,fixed
+                now-=correct[k]==4
+                correct[k]+=1-2*(a,b)[q]
+                now+=correct[k]==4
+        best=max(now,best)
+    assert now==0
+    assert best=={('g2','direct'):409,('g2','synonym'):392,('q15','direct'):328,('q15','synonym'):300}[tag,split]
+    print(tag,split,'most bundles achievable by a single threshold on uniform',best)
+
 def parse(tag,stem):
-    match={};right=defaultdict(dict)
+    match={};right=defaultdict(dict);bank=defaultdict(dict)
     for r in read(tag+'_'+stem):
         m=r['mode'];split=r['split']
         if m not in MODE[stem]:continue
@@ -78,6 +104,9 @@ def parse(tag,stem):
             logits=[float(r['logit'+str(j)]) for j in range(4)]
             assert all(isfinite(x) for x in logits)
             c=max(range(4),key=logits.__getitem__)
+            if m=='uniform':
+                assert c<2
+                bank[split][i,a,b,q]=logits[1]-logits[0]
         else:
             w=first_word(r)
             c=values.index(w) if w in values else 4 if w else 5
@@ -89,6 +118,7 @@ def parse(tag,stem):
         assert match[split,i,1-q]==(r[1],r[0],*r[4:6],*r[2:4],r[6])
     results=[]
     for split in ORDER[stem]:
+        if stem=='writer':global_limit(tag,split,bank[split])
         good={}
         for m in MODE[stem]:
             hits=right[split,m]

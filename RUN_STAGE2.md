@@ -106,6 +106,10 @@ $py = '.\.venv\Scripts\python.exe'
 
 마지막 단계는 앞의 예시 두 개만 실행한 빈 프로젝트에서는 동작하지 않는다. 다른 실험에서 보관된 결과도 읽는다. 일부 검증은 토크나이저, 원본 데이터, 실험 스크립트가 필요하다. 분석만 처음 살펴볼 때에는 위의 ‘점수 검산’ 예제를 사용한다. 표본 번호는 실험마다 다시 0부터 시작하므로, 실험명과 분할을 먼저 확인한다. 실험 간 정보 공유와 단어 제외 검증은 [표본 감사 코드](scripts/population_audit.py), 네 응답 지표에 대한 산술 검증은 [전수 열거 코드](scripts/joint_geometry.py)를 사용한다.
 
+## 새 입력의 답을 상수 하나로도 보정할 수 있는가
+
+[문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
+
 ## 문서와 조회 도구
 
 ```powershell
@@ -114,7 +118,11 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -X utf8 scripts/paper_results.py
 tectonic -C --untrusted --keep-logs --outdir output/pdf paper/main.tex
 & $py -X utf8 scripts/package_paper.py --extract
+& $py -X utf8 scripts/review_followup.py --cross-check
+& $py -X utf8 scripts/package_review.py
 ```
+
+검산 압축본은 [실행 안내](notes/review_readme.md), 익명 Word와 PDF, 검산에 필요한 합성 자료만 담는다. 생성할 때 별도 폴더에 풀어 외부 라이브러리 없이 검산하고, 시험용 사본의 측정 파일을 일부 바꿨을 때 해시 검사가 실패함을 확인한다.
 
 조회 화면은 자체 포함 HTML이다. 브라우저에서 파일을 직접 열면 된다. 설명 자료는 ReportLab과 Windows 한글 글꼴을, 장문은 XeLaTeX과 한글 글꼴을 쓴다. Tectonic은 로컬에 TeX 캐시가 준비된 상태로 실행했다. 압축본 생성 코드는 인용 누락, 불필요한 참조, 문자 깨짐과 절대 경로가 의심되는 항목을 검사하고 .tex 원고와 조판 안내만 묶는다. 실제 온라인 프로젝트로 보내는 기능은 없다.
 

@@ -654,10 +654,79 @@ def uniform_followup():
     finish('writer_scores.csv  ·  네 후보 채점, 같은 128이력의 판정 단어 두 조건',
         '이전 160이력의 사후 분석과 분리해 계산했다. 기존 판정어 대신 동의어를 쓸 때는 규칙에 있는 단어도 바꿨다.')
 
+def threshold():
+    top('다른 설명','그냥 새 색을 더 자주 고르면 되지 않을까?',
+        'Granite에서 반반 배분 대신 평균 질의 보정을 쓰자 개별 답 20개가 바뀌었다. 18개는 원래 색에서 제안 색으로 바뀌었다. 이 결과를 보고 제안 색의 점수에 같은 수를 더해 봤다.')
+    head(181,'같은 질문  /  침대는 최종적으로 무슨 색인가?')
+    values=[]
+    for j,(i,a,b,who) in enumerate([(47,1,0,'침대 거절  ·  책 승인'),(61,0,1,'열쇠 거절  ·  침대 승인')]):
+        meta=dict(split='direct',story=i,q=1,a=a,b=b)
+        u,v=[row('g2_writer',mode=m,**meta) for m in ('uniform','meanq')]
+        assert u['obj']=='bed' and u['order']==str(a) and int(v['choice'])==b
+        assert u['choice']!=v['choice']
+        values.append([float(s['margin']) for s in (u,v)])
+        x=X+j*(U+16)/2
+        rect(x,201,(U-16)/2,104,cloud,6)
+        txt(x+13,225,who,11.8,'B',navy)
+        shade(x+14,252,u['old'])
+        arrow(x+66,248,x+97)
+        shade(x+112,252,u['new'])
+        txt(x+13,283,'정답     '+ko[u['new' if b else 'old']],11,'B',teal)
+    body(X,332,'아래 점수는 제안 색의 점수에서 원래 색의 점수를 뺀 값이다. 0보다 크면 제안 색을 고른다. 두 기록 모두 첫 줄은 거절, 둘째 줄은 승인이다.')
+    for j,(title,cond) in enumerate([('반반 배분',0),('평균 보정',1)]):
+        y=420+72*j
+        x0=X+108;step=(R-31-x0)/14
+        zero=x0+11*step
+        txt(X,y+4,title,11,'B',navy)
+        stroke(x0,y,R-16,y,slate)
+        stroke(zero,y-13,zero,y+13,slate)
+        txt(zero,y+25,'0',9,'B',slate,'center')
+        for k,(name,col) in enumerate([('거절',plum),('승인',aqua)]):
+            d=values[k][cond];x=zero+d*step
+            circle(x,y,4,col)
+            txt(x,y-17 if not k else y+25,name+f' {d:+.2f}',9.6,'B',col,'center')
+    body(X,554,'반반 배분에서 침대 승인을 맞히려면 제안 색에 9.89가 넘는 점수를 더해야 한다. 그러면 거절 기록까지 새 색인 갈색을 고른다. 평균 보정은 이 두 질문에서 점수를 서로 반대 방향으로 움직여 두 답을 모두 맞혔다.')
+    u,v=[row('offset_sweep',tag='g2',split='direct',mode=m) for m in ('uniform','meanq')]
+    box(631,100,'512묶음 전체에 하나의 수를 더했을 때',
+        f"정답까지 보고 가장 잘 맞는 수를 찾아 더해도 반반 배분은 {u['peak_count']}묶음이 최대다. 평균 보정은 {v['original']}묶음을 맞혔다. 제안 색에 매번 같은 점수를 더하는 방법으로는 이 차이를 설명할 수 없다.")
+    finish('g2_writer.csv  ·  47번과 61번, offset_sweep.csv  ·  확인 원문',
+        '두 이력은 색의 조합과 사실을 제시한 순서가 다르다. 문턱 하나로 함께 맞힐 수 없다는 점을 설명하기 위해 고른 사례다.')
+
+def crossed_order():
+    top('판정 줄과 사실 줄','둘째 줄을 읽어서 좋아진 걸까?',
+        'Qwen 3B가 고친 42개는 질문한 물건이 모두 판정의 둘째 줄에 있었다. 물건을 처음 소개하는 순서와 판정 순서를 따로 바꿨다. 아래에서는 두 요청을 모두 거절했다.')
+    head(177,'사실과 판정에 등장한 순서별 오답 수')
+    for j,(area,name) in enumerate([('plain','기본 문장'),('shop','작업장 문장')]):
+        x=X+j*(U+19)/2
+        w=(U-19)/2
+        rect(x,196,w,192,cloud,6)
+        txt(x+13,219,name,11.6,'B',navy)
+        for k in range(2):
+            desc=('첫째','둘째')[k]
+            txt(x+113+87*k,245,'판정 '+desc,9.7,'B',slate,'center')
+            txt(x+10,283+60*k,'사실 '+desc,9.7,'B',slate)
+            for f in range(2):
+                r=row('order_cells',area=area,mode='base',fact=k,order=f)
+                n=int(r['wrong']);assert int(r['n'])==256
+                a=x+73+87*f;b=255+60*k
+                rect(a,b,80,52,white if not n else rose if n>=30 else sky,5)
+                txt(a+40,b+33,n,18,'B',red if n>=30 else ink,'center')
+    body(X,414,'한 칸은 256개 답이다. 기본 문장에서는 사실과 판정에서 모두 둘째인 경우에 오답이 53개였다. 같은 물건과 색을 작업장 문장으로 적으니 사실은 둘째, 판정은 첫째인 칸에서 103개가 틀렸다.')
+    head(490,'승인까지 넣어 네 답을 함께 채점하면')
+    data=[]
+    for key,label in [('base','원래 계산'),('delimiter','질문에 맞는 줄 선택'),('last','무조건 둘째 줄 선택')]:
+        v=[int(row('order_summary',area=p,mode=key)['correct']) for p in ('plain','shop')]
+        data.append([label,*[f'{n:,} / 2,048' for n in v]])
+    table(510,['계산 방법','기본 문장','작업장 문장'],data,[179,165,165],[2],27,10.2)
+    box(639,93,'줄을 골라서 답을 바꿀 수는 있다',
+        '기본 문장에서 대상을 구별해 얻은 추가 성공은 둘째 줄만 골랐을 때보다 2묶음 많았다. 작업장 문장에서는 오히려 50묶음 적었다. 이 결과로는 정확한 판정 주인을 찾는 일이 개선에 꼭 필요했다고 말하기 어렵다.')
+    finish('order_cells.csv, order_summary.csv  ·  같은 128이력에 두 순서를 서로 독립적으로 바꾼 비교',
+        '색은 옅은 파랑이 1~29개, 살구색이 30개 이상인 칸이다. 위는 두 거절에 대한 개별 오답, 아래는 전체 조건의 네 답 성공 수다.')
+
 def main():
     global c
-    pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,failures,first_answer,compare_formats,korean,last_page]
+    pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
+           trace_relay,crossed_order,failures,first_answer,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)

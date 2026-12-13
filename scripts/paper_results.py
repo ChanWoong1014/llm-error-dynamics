@@ -657,6 +657,64 @@ def repairs(stem):
             r'생성 실험의 다섯 차이에 대한 양측 무작위화 $p$. 별도 30개 비교 안에서 Holm 보정했다.',
             '부호를 뒤집는 단위는 이력이다. 앞의 네 후보 결과를 본 뒤 추가한 분석으로, 원래 36개 생성 비교에 포함하지 않았다.',True)
 
+def thresholds():
+    data=table('offset_sweep');reach=table('offset_reach')
+    scores=table('offset_sensitivity')
+    out=[]
+    for t in ('g2','q15'):
+        for sp,kind in [('pref','발견'),('direct','확인'),('synonym','동의어')]:
+            if out:out.append(None)
+            for k,(m,label) in enumerate([('base','기본'),('uniform','균등'),('meanq','평균 질의')]):
+                r=only(data,tag=t,split=sp,mode=m)
+                assert r['other']==r['tied']=='0' and r['original']==r['pair_zero']
+                for v in ('peak_count','possible'):
+                    assert int(r['original'])<=int(r[v])<=int(r['n'])
+                out.append([NAMES[t] if sp=='pref' and not k else '',kind if not k else '',
+                       label,r['n'],r['original'],fmt(r['trained_threshold'],2),r['trained_count'],
+                       r['peak_count'],r['possible'],r['all_eight']+'/'+r['n_story']])
+    tab('offset','lllrrrrrrr',['모델','조건','점수','묶음','원래','$t$','적용','상한','개별','여덟 답'],out,
+        '점수 문턱에 따른 네 답 성공 수. 발견과 확인은 별도 이력이고 동의어는 확인과 같은 이력이다.',
+        r'원래는 0을 적용한 결과다. $t$는 발견에서 고른 문턱을 두 자리로 표시하고 적용은 반올림하기 전의 문턱으로 채점했다. 상한은 해당 행에서 정답을 보고 하나를 다시 골랐다. 개별은 묶음마다, 여덟 답은 이력의 여덟 응답에 하나씩 문턱을 허용한 경우다.',True)
+    rows=[]
+    for t in ('g2','q15'):
+        if rows:rows.append(None)
+        for sp,kind in [('pref','발견'),('direct','확인'),('synonym','동의어')]:
+            z=only(reach,tag=t,split=sp,reference='uniform',method='meanq')
+            rows.append([NAMES[t] if sp=='pref' else '',kind]+[z[k] for k in
+              ['fixed','lost','impossible_to_hit','impossible_to_possible','possible_to_impossible',
+               'trial_success','max_covered','min_not_covered']])
+    tab('offset_overlap','llrrrrrrrr',['모델','조건','복구','손상','불가','가능해짐','불가능해짐','성공','동시','미포함'],rows,
+        '균등에서 평균 질의로 바꿀 때의 변화. 성공은 평균 질의 보정으로 맞힌 묶음 수다.',
+        '불가는 복구 중 균등에서 개별 문턱으로도 풀 수 없는 수다. 가능해짐과 불가능해짐은 개별 문턱 존재 여부의 전환이다. 동시는 평균 질의의 성공 묶음 중 균등에 공통 문턱 하나로 함께 맞힐 수 있는 최대 수다. 미포함은 그 차이다.',True)
+    rows=[]
+    for t in ('g2','q15'):
+        if rows:rows.append(None)
+        for e in (.01,.05,.10,.25):
+            r=only(scores,tag=t,split='direct',eps=e,reference='uniform')
+            rows.append([NAMES[t] if e==.01 else '',fmt(e,2),r['ref_lo'],r['ref_hi'],
+                         r['meanq_lo'],r['meanq_hi'],diff(r['delta_lo'],2),diff(r['delta_hi'],2)])
+    tab('offset_bound','lrrrrrrr',['모델','허용량','균등 하한','상한','보정 하한','상한','차이 하한','상한'],rows,
+        r'확인 이력에서 로짓을 흔든 경우. 성공 수의 분모는 512, 두 방식의 차이는 \%p다.',
+        r'상한과 하한은 임의의 오차를 허용한 산술 범위이며 신뢰구간이 아니다. 각 응답의 네 로짓은 서로 다른 방향으로 움직여도 된다.',True)
+    responses=table('g2_writer')
+    tr=table('g2_writer_trace')
+    rows=[]
+    for i,a,b in [(47,1,0),(61,0,1)]:
+        k=dict(story=i,a=a,b=b,q=1,split='direct')
+        u,m,h=[only(responses,mode=key,**k) for key in ('uniform','meanq','native_meanq')]
+        assert u['obj']=='bed' and int(u['order'])==a and u['own']==str(b)
+        assert u['choice']==str(1-b) and m['choice']==h['choice']==str(b)
+        z=only(tr,score=1,**k)
+        assert z['order']==u['order']
+        share=float(z['logodds'])-float(z['meanq'])
+        assert (share>0)==(i==47)
+        rows.append([str(i),u['old'],u['new'],'승인' if b else '거절',fmt(u['margin'],3),
+                     fmt(z['logodds'],2),fmt(z['meanq'],2),fmt(share,2),fmt(m['margin'],3),
+                     fmt(h['margin'],3)])
+    tab('offset_case','rllrrrrrrr',['번호','원래','제안','침대','균등 $D$','$T$','빼는 값','남은 값','보정 $D$','일반 $D$'],rows,
+        '두 기록의 질문은 모두 침대의 최종 색이다. 두 판정은 거절, 승인 순서다. 예시는 결과 확인 후 선택했다.',
+        r'번호는 0부터 센 이력 번호다. $T$는 첫 판정의 가중치를 둘째 것으로 나눈 값의 로그다. 남은 값의 부호가 양수면 첫째, 음수면 둘째 몫이 더 크다. 마지막 열은 캐시를 재사용하지 않은 전체 실행이다.',True)
+
 def order_cross():
     cells=table('order_cells')
     effects=table('order_effects')
@@ -1182,6 +1240,7 @@ def main():
                         ('precision_checked.csv',quantization),
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
+                        ('offset_sweep.csv',thresholds),
                         ('source_tests.csv',sources),
                         ('order_summary.csv',order_cross),
                         ('timing_tests.csv',timing),
