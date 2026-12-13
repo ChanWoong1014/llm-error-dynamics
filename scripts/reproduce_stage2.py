@@ -9,7 +9,7 @@ D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
         'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains',
-        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','writer','source','order_cross','timing','ratio_grid','audit']
+        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -25,7 +25,7 @@ def commands(tags,phases,small=False):
                     'experiments/mechanism_checks.py','experiments/matched_checks.py','experiments/assignment.py',
                     'experiments/edge.py --steps check','experiments/rules.py','experiments/preference.py',
                     'experiments/relay.py --steps check','experiments/wording_early.py','experiments/free_calibration.py',
-                    'experiments/korean.py','experiments/writer.py','experiments/source_path.py','experiments/query_demo.py --check','experiments/order_cross.py','experiments/timing.py','experiments/ratio_grid.py','scripts/ratio_stats.py --check',
+                    'experiments/korean.py','experiments/korean_reference.py','experiments/writer.py','experiments/source_path.py','experiments/query_demo.py --check','experiments/order_cross.py','experiments/timing.py','experiments/ratio_grid.py','scripts/ratio_stats.py --check',
                     'scripts/share_exchange.py --check']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
@@ -107,10 +107,12 @@ def commands(tags,phases,small=False):
             elif phase=='wording_early' and tag=='q3':
                 yield kind(phase,'experiments/wording_early.py',f'--bs {8 if small else 16} --execute')
             elif phase=='free_cal' and tag in ('g2','q15'):
-                yield kind(phase,'experiments/free_calibration.py',f'--tag {tag} --bs {8 if small else 16}')
+                yield kind(phase,'experiments/free_calibration.py',f'--tag {tag} --bs 16')
                 yield kind(phase,'experiments/query_demo.py',f'--tag {tag} --verify')
             elif phase=='korean' and tag in ('g2','q15','k21'):
-                script='korean';yield selected(phase,tag,min(16,bs))
+                yield kind(phase,'experiments/korean.py',f'--tag {tag} --bs 16')
+            elif phase=='korean_reference' and tag in ('g2','q15','k21'):
+                yield kind(phase,'experiments/korean_reference.py',f'--tag {tag}')
             elif phase=='writer' and tag in ('g2','q15'):
                 yield kind(phase,'experiments/writer.py',f'--tag {tag}')
             elif phase=='ratio_grid' and tag in ('g2','q15'):
@@ -120,14 +122,14 @@ def commands(tags,phases,small=False):
             elif phase=='order_cross' and tag=='q3':
                 yield kind(phase,'experiments/order_cross.py',f'--bs {8 if small else 16} --execute')
             elif phase=='timing' and tag=='q15':
-                yield kind(phase,'experiments/timing.py',f'--bs {8 if small else 16} --execute')
+                yield kind(phase,'experiments/timing.py','--bs 16 --execute')
             elif phase=='gains' and tag in ('q15','g2'):
                 script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','pair_lookup','binding_stats','edge_stats','assignment_stats','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','free_calibration_stats',
-                       'korean_stats','writer_stats','offset_stats','source_stats','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','multiplicity','joint_geometry','population_audit','build_explorer','paper_results','guide'):
+                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','multiplicity','joint_geometry','population_audit','build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py','--save' if script=='common_choice' else '')
 
 def main():
