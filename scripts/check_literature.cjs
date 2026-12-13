@@ -10,7 +10,7 @@ const path=require('node:path');
   const page=await browser.newPage({offline:true,viewport:{width:1150,height:850}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>{if(r.url()!==url)errors.push('external request '+r.url())});
+  page.on('request',r=>{if(r.url().split('#')[0]!==url)errors.push('external request '+r.url())});
   await page.goto(url);
   const visible=async()=>page.locator('article:not([hidden])').count();
   const all=await visible();
@@ -38,8 +38,20 @@ const path=require('node:path');
   assert.equal(await visible(),0);
   await page.click('#again');
   assert.equal(await visible(),122);
-  await page.selectOption('#level','body');assert.equal(await visible(),58);
-  await page.selectOption('#level','abstract');assert.equal(await visible(),64);
+  assert.equal(await page.locator('article[data-level="body"]').count(),all);
+  for(const [key,n] of Object.entries({state:6,path:8,score:9,order:6,decoding:7,robot:4})){
+    await page.selectOption('#level',key);
+    assert.equal(await visible(),n);
+    assert.equal(await page.locator('#hint').isVisible(),true);
+  }
+  await page.click('#reset');
+  assert.equal(await visible(),all);
+  await page.goto(url+'#score');
+  await page.reload();
+  assert.equal(await visible(),9);
+  assert.ok(await page.locator('#I17').isVisible());
+  await page.setViewportSize({width:320,height:775});
+  assert.ok(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth+1));
   assert.deepEqual(errors,[]);
   console.log('Literature',all,'entries offline, filters, selection, reset and 320–1150 widths passed.');
  } finally {await browser.close();}

@@ -27,6 +27,23 @@ HOSTS = {
 }
 
 
+# Each short list addresses a different objection to the paper.
+READING = {
+    "state": ("상태 간섭", "S01 S08 S11 S13 C08 C19",
+              "기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다."),
+    "path": ("경로 검증", "S02 S12 M15 M24 M26 I02 I09 I10",
+             "한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자."),
+    "score": ("점수 보정", "I03 I06 I11 I12 I14 I16 I17 I18 I19",
+              "평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자."),
+    "order": ("문장과 순서", "S15 S18 S24 S25 M21 I07",
+              "새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자."),
+    "decoding": ("답을 읽는 방법", "M12 M13 M17 M20 M22 S18 S19",
+                 "한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자."),
+    "robot": ("로봇 확장", "S21 S22 S23 V21",
+              "같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?"),
+}
+
+
 def load_rows():
     rows, seen = [], {}
     for key, (name, group) in GROUPS.items():
@@ -67,12 +84,17 @@ def load_rows():
                 rows.append(r)
     if {r["key"] for r in rows} != set(GROUPS):
         raise ValueError("Missing group")
+    known = {r["id"] for r in rows}
+    for k, (_, ids, _) in READING.items():
+        if len(set(ids.split())) != len(ids.split()) or set(ids.split()) - known:
+            raise ValueError("Invalid comparison list " + k)
     return rows
 
 
 def entry(row):
     r = {k: escape(v, quote=True) for k, v in row.items()}
-    return f"""<article id="{r['id']}" data-topic="{r['key']}" data-year="{r['year']}" data-level="{r['level']}">
+    topics = " ".join(k for k, (_, ids, _) in READING.items() if row["id"] in ids.split())
+    return f"""<article data-lists="{topics}" id="{r['id']}" data-topic="{r['key']}" data-year="{r['year']}" data-level="{r['level']}">
   <div class="meta">
     <span class="code">{r['id']}</span><span class="topic">{r['group']}</span>
     <span>{r['year']}</span><span class="depth">{r['depth']}</span>
@@ -118,6 +140,7 @@ button span{font-size:.92em;font-variant-numeric:tabular-nums;margin-left:6px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 145px 165px auto;gap:12px;align-items:end}
 .grid label{display:grid;gap:4px;color:var(--muted);font-size:13px;font-weight:600}
 .grid input,.grid select,.grid button{height:43px;width:100%;color:var(--ink);font-size:15px;font-weight:400}
+#hint{margin:12px 0 0;padding:12px 15px;border-left:3px solid #0a7066;background:#ebf7f4;line-height:1.65;font-size:15px}
 .help{font-size:13px;color:var(--muted);margin:12px 0 0}
 .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
 #status{margin-right:auto;font-variant-numeric:tabular-nums;font-weight:700}
@@ -164,7 +187,7 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
 <header><div>
 <div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
 <h1>모델의 판단과 행동은 언제 달라지는가?</h1>
-<p><strong>전체 {{TOTAL}}편</strong> &nbsp; · &nbsp; 본문 확인 {{BODY}}편 &nbsp; · &nbsp; 초록 검토 {{ABSTRACT}}편</p>
+<p><strong>전체 {{TOTAL}}편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 {{BODY}}편 &nbsp; · &nbsp; 비교 주제 {{ROUTES}}개</p>
 </div></header>
 <main>
 <noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
@@ -173,9 +196,10 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <div class="grid">
     <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
     <label>연도<select id="year"><option value="">전체 연도</option>{{YEARS}}</select></label>
-    <label>검토 범위<select id="level"><option value="">전체 범위</option><option value="body">본문 확인</option><option value="abstract">초록 검토</option></select></label>
+    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option>{{READING}}</select></label>
     <button id="reset" type="button">필터 초기화</button>
   </div>
+  <p id="hint" role="status" hidden></p>
   <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
 </section>
 <div class="bar">
@@ -201,10 +225,13 @@ const papers=[...document.querySelectorAll("article")].map(el=>({
 let topic="",only=false;
 function display(){
   const terms=norm(query.value).split(/\s+/u);
+  const hint=byId("hint");
+  hint.hidden=!level.value;
+  hint.textContent=level.selectedOptions[0].dataset.guide||"";
   let count=0,picked=0;
   for(const {el,check,data,text} of papers){
     const show=(!only||check.checked)&&(!topic||data.topic===topic)
-      &&(!year.value||data.year===year.value)&&(!level.value||data.level===level.value)
+      &&(!year.value||data.year===year.value)&&(!level.value||data.lists.split(" ").includes(level.value))
       &&terms.every(term=>text.includes(term));
     el.hidden=!show;
     el.classList.toggle("chosen",check.checked);
@@ -229,6 +256,8 @@ for(const p of papers) p.check.addEventListener("change",()=>{
 });
 query.addEventListener("input",display);
 year.addEventListener("change",display);
+const routeKey=location.hash.slice(1);
+if([...level.options].some(o=>o.value===routeKey))level.value=routeKey;
 level.addEventListener("change",display);
 selected.addEventListener("click",()=>{
   if(!only){query.value="";year.value="";level.value="";topic=""}
@@ -256,7 +285,9 @@ def build(rows):
         topics.append(f'<button type="button" data-topic="{key}" aria-pressed="false">{label}<span>{counts[key]}</span></button>')
     years = sorted({r["year"] for r in rows}, reverse=True)
     replacements = {
-        "TOTAL": str(len(rows)), "BODY": str(bodies), "ABSTRACT": str(len(rows)-bodies),
+        "TOTAL": str(len(rows)), "BODY": str(bodies), "ROUTES": str(len(READING)),
+        "READING": "".join(f'<option value="{k}" data-guide="{escape(guide, quote=True)}">{title} ({len(ids.split())})</option>'
+                           for k, (title, ids, guide) in READING.items()),
         "TOPICS": "\n".join(topics),
         "YEARS": "".join(f'<option value="{y}">{y}년</option>' for y in years),
         "ROWS": "\n".join(entry(r) for r in rows),
