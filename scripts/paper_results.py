@@ -1367,6 +1367,25 @@ def grid_ceiling():
         'Granite의 교차 이력 32번. 해당 물건의 정답 로짓에서 같은 물건의 오답 로짓을 뺀 값.',
         '같은 열의 두 수가 모두 양수면 두 질문을 공통 명령으로 맞힐 수 있다. 이 사례에서는 다른 물건의 색이 1등인 경우가 없었다.',True)
 
+def share_exchange():
+    x=table('share_exchange')
+    assert len(x)==17
+    body=[]
+    for tag,label in [('g2','G'),('q15','Q'),('k21','K'),('q3','Q3'),('s17','S')]:
+        if tag in ('q15','k21'):body.append(None)
+        for sp,title in [('binding','교차'),('pref','한 질문'),('lexical','어휘'),('phrasing','문장'),
+                         ('plain','색 생성'),('shop','작업장'),('week','요일')]:
+            if tag not in BOTH and sp!='binding':continue
+            a=only(x,tag=tag,split=sp)
+            assert int(a['target_states'])==sum(int(a[k]) for k in ['both_still','one_breaks','two_break'])
+            assert int(a['two_break'])==sum(int(a[k]) for k in ['other_common_saves','common_fails'])
+            body.append([label+' '+title,*[a[k] for k in ('total','different','target','swap')],
+                         fmt(a['random_expectation'],2),*[a[k] for k in ('both_still','one_breaks','two_break',
+                                                                          'reverse_saves','common_fails')]])
+    tab('share_exchange','lrrrrrrrrrr',['과제','전체','다름','보정','교환','무작위','유지','하나','둘','역개선','불가'],body,
+        '명령을 받은 질문만 바꾸어 재채점했다. 보정, 교환, 무작위는 네 답 묶음 수다. 다름과 뒤 다섯 열은 판정 상태 수다.',
+        'K는 Kanana 2.1B, Q3는 Qwen 3B, S는 SmolLM2 1.7B다. 다름은 두 질문이 서로 다른 명령을 받은 상태다. 유지는 교환해도 두 정답을 지킨 상태, 하나와 둘은 교환으로 이 중 몇 답을 잃었는지, 역개선은 교환해야 두 답을 함께 맞힌 상태다. 불가는 보정으로 두 답을 맞혔으나 다른 공통 명령으로는 불가능한 상태다. G와 Q는 10개, 나머지는 4개 명령을 쓴다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1387,6 +1406,7 @@ def main():
                         ('timing_tests.csv',timing),
                         ('common_choice.csv',shared_actions),
                         ('grid_limits.csv',grid_ceiling),
+                        ('share_exchange.csv',share_exchange),
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
                         ('response_forms.csv',form_sensitivity),
