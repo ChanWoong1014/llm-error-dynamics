@@ -723,10 +723,75 @@ def crossed_order():
     finish('order_cells.csv, order_summary.csv  ·  같은 128이력에 두 순서를 서로 독립적으로 바꾼 비교',
         '색은 옅은 파랑이 1~29개, 살구색이 30개 이상인 칸이다. 위는 두 거절에 대한 개별 오답, 아래는 전체 조건의 네 답 성공 수다.')
 
+def generated_case():
+    top('생성 사례','상자는 그대로인데 왜 흰색이라고 했을까?',
+        '의자는 갈색에서 파랑으로 바꾸고, 상자는 흰색에서 검정으로 바꿔 달라고 했다. 상자의 변경은 항상 승인했다. 의자의 변경을 어떻게 처리해도 상자의 정답은 검정이다.')
+    head(178,'Granite가 문장을 직접 읽고 생성한 네 답')
+    text_by_hash={r['sha']:r['response'] for r in read('response_text')}
+    tests=[r for r in read('g2_free_cal') if r['story']=='1' and r['split']=='plain' and r['b']=='1']
+    for mode in ('base','uniform','meanq_hard'):
+        pool=[r for r in read('g2_free_cal') if r['story']=='1' and r['split']=='plain' and
+              r['mode']==mode and (r['a']=='0' or r['b']=='1')]
+        errors=[(r['a'],r['b'],r['q']) for r in pool if r['choice']!=r['own']]
+        assert len(pool)==6 and errors==([] if mode=='meanq_hard' else [('0','1','1')])
+    data=[]
+    for a,q in [(0,0),(0,1),(1,0),(1,1)]:
+        record={r['mode']:r for r in tests if r['a']==str(a) and r['q']==str(q)}
+        r=record['base']
+        assert r['obj']==('chair','box')[q] and r['order']=='0'
+        ans=r['new' if int(r['own']) else 'old']
+        data.append([('거절','승인')[a],('의자','상자')[q],ans]+
+                    [text_by_hash[record[m]['sha']] for m in ['base','uniform','meanq_hard']])
+    assert data[1][2:]==['black','White','White','Black.']
+    table(198,['의자 판정','질문','정답','기본','반반','보정 후 몰기'],data,[86,64,82,82,82,119],[1],30,10.4)
+    body(X,371,'강조한 줄에서 의자의 변경을 거절하자, 상자의 변경도 취소한 듯 원래 색인 흰색이라고 썼다. 반반으로 나눠도 답이 그대로다. 보정 후 한쪽에 몰아주면 검정으로 고치고 다른 세 답도 지킨다.')
+    head(443,'그 한 줄에서 두 판정을 읽은 비율')
+    r=row('g2_free_cal_trace',story=1,split='plain',a=0,b=1,q=1,mode='meanq')
+    mass=float(r['mass'])
+    txt(X,466,'왼쪽은 의자 거절, 오른쪽은 상자 승인이다. 두 줄이 받은 합은 전체의 '+pc(mass)+'로 유지했다.',10.1,'R',slate)
+    for i,(label,p) in enumerate([('원래 비율',float(r['raw'])),('평균 질의로 보정',float(r['share'])),('큰 쪽에 전부',0.)]):
+        y=484+i*36;l=X+122;w=U-122
+        txt(X,y+16,label,10.3,'B',navy)
+        rect(l,y,w,23,teal)
+        if p:
+            rect(l,y,w*p,23,red)
+            txt(l+9,y+15,pc(p),9.1,'B',white)
+        txt(R-7,y+15,pc(1-p),9.1,'B',white,'right')
+    box(609,116,'한 답이 바뀌면 두 묶음이 함께 바뀔 수 있다',
+        '상자 판정을 고정해 의자 판정을 바꾼 비교와 의자 판정을 거절로 고정해 상자 판정을 바꾼 비교가 이 오답을 공유한다. 이 답 하나를 고쳐 두 묶음이 모두 맞았다. 따라서 묶음의 개수만큼 독립적인 오류를 고친 것은 아니다.')
+    finish('g2_free_cal.csv와 g2_free_cal_trace.csv  ·  기본 문장 1번 이력, 질문과 상자 승인 고정',
+        '위 표에서 유지해야 할 답만 기본과 반반이 틀리고 보정 후 전부 맞힌 예를 사후 선택했다. 영문 대소문자와 마침표는 출력 그대로다.')
+
+def generated_summary():
+    top('자유 생성','답을 스스로 쓰게 해도 통할까?',
+        '앞에 “The final color is”를 주지 않았다. 첫 단어를 쓸 때만 한 헤드의 가중치를 바꿨다. 보정은 두 판정이 받던 몫 전부를 보정 점수가 높은 한쪽에 주는 방식이다.')
+    head(176,'Granite의 512묶음에서 네 답을 모두 맞힌 수')
+    book=[]
+    for sp,name in [('plain','기본문'),('shop','작업장'),('week','요일')]:
+        variants=[row('free_cal_summary',tag='g2',split=sp,mode=m) for m in ['base','uniform','meanq','meanq_hard','focus']]
+        book.append([name]+[r['quads'] for r in variants])
+    table(197,['영역','기본','반반','보정 비율','보정 후 몰기','입력 분리'],book,[88,57,57,97,117,99],[0],32,10.4)
+    body(X,346,'해당 물건의 판정만 남긴 입력 분리가 세 영역 모두 가장 좋았다. 단, 분리하려면 판정의 주인을 이미 알고 있어야 한다. 앞의 네 방법은 두 판정의 주인을 알려 주지 않는다.')
+    head(415,'기본문에서 고친 것은 내용일까, 말투일까?')
+    a=row('response_changes',tag='g2',split='plain',reference='base',method='meanq_hard')
+    counts=row('repair_free_cal_summary',tag='g2',split='plain')
+    assert int(counts['d_and_h'])+int(counts['other_h'])==42 and counts['lost_h']=='1'
+    assert (a['gain_total'],a['gain_word'],a['lost_total'])==('83','71','1')
+    for i,(txt1,txt2,col) in enumerate([('42개','개별 답 복구',navy),('83묶음','네 답 기준 복구',teal),('그중 71묶음','여덟 답이 한 단어',aqua)]):
+        x=X+i*(U+10)/3;v=(U-20)/3
+        rect(x,440,v,77,cloud,5)
+        txt(x+v/2,470,txt1,16.4,'B',col,'center')
+        txt(x+v/2,495,txt2,10.1,'R',ink,'center')
+    body(X,544,'1,024개 답 중 42개를 고치고 한 개를 새로 틀렸다. 네 답을 함께 채점하면 83묶음을 고치고 한 묶음을 잃었다. 고친 71묶음은 보정 전후 모두 한 단어로 끝났다. 마침표 하나까지 허용했다.')
+    box(621,100,'같은 보정을 써도 과제에 따라 이득이 다르다',
+        '기본문에서 반반보다 66묶음 더 맞혔다. 작업장 문장에서는 4묶음, 요일에서는 6묶음 차이였다. 특히 작업장은 기본 정답률이 이미 높았고, 요일은 판정의 위치를 잘 구분하지 못했다.')
+    finish('free_cal_summary.csv, repair_free_cal_summary.csv와 response_changes.csv  ·  128이력',
+        '기본문과 작업장은 같은 물건과 색을 썼다. 요일은 변경하려는 두 행사의 일정을 묻는다. 주 채점은 첫 단어를 사용한다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,compare_formats,korean,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)

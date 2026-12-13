@@ -141,11 +141,11 @@ def write_body(doc):
     assert results[0][1:]==['59.4','83.4','77.9','84.8','91.8']
     assert pct(t['mean'],2)=='25.39' and float(t['holm_p'])<.001
     assert round(float(test('base','erase_m')['holm_p']),4)==.0625
-    abstract=('두 물건의 변경 요청 중 한 건의 판정만 달라져도 소형 언어 모델은 나머지 물건의 답까지 바꾸곤 한다. '
+    abstract=('소형 언어 모델은 서로 독립인 변경 요청 중 한쪽의 판정만 달라져도 다른 물건의 답까지 바꾼다. '
               '질문한 물건과 첫째 판정을 받은 물건을 교차하여, 특정 어텐션 헤드에서 두 물건의 일치 신호와 질문에 공통인 선호를 분리했다. '
-              '다섯 모델 모두 일치 신호를 보였다. 별도 128개 이력에서 두 질문의 가중치 비율을 대조하자 '
+              '다섯 모델에서 모두 일치 신호가 나타났다. 두 질문의 가중치 비율을 대조하자 '
               'Granite 2B의 네 응답 동시 정답률은 59.4%에서 84.8%로 높아졌다. '
-              '새 이력 160개에서 평균 질의로 한 질문만 보정해도 25.0%p 향상됐다. Qwen 1.5B에서는 위치 적중률이 높아져도 동시 정답률이 오르지 않았다.')
+              '별도 128개 이력에서 한 질문만 평균 질의로 보정해도 균등 배분보다 7.81%p 높았다. Qwen 1.5B에서는 위치 적중률이 올라도 정답률은 개선되지 않았다.')
     for idx,text in [(0,K_TITLE),(2,'익명'),(4,E_TITLE),(6,'Anonymous'),(8,abstract)]:
         cell=rows[idx].find(W+'tc')
         pp=cell.findall(W+'p')
@@ -173,7 +173,7 @@ def write_body(doc):
     text('Qwen2.5 1.5B와 3B, Granite 3.3 2B, Kanana 1.5 2.1B, SmolLM2 1.7B의 지시 학습 모델을 단일 RTX 5060에서 실행했다. 초기 평가 이력 96개에서 다섯 모델의 3,840개 응답 중 다른 물건의 색을 선택한 사례는 없었다. 반면 바꾼 물건에 두 번 모두 맞게 답하면서 고정한 물건의 답까지 바꾼 경우는 Granite에서 384묶음 중 65개였다. 65개 모두 거절을 승인으로 바꾸는 방향에서 오답이 정답이 된 사례다. 따라서 답의 전환을 곧바로 손상으로 간주해서는 안 된다.')
     head('질문 대상과 판정 대상의 교차')
     text('개발 이력 24개에서 마지막 입력 위치의 헤드 출력을 하나씩 교체했다. 교체에는 질문하지 않은 물건의 판정만 바꾼 입력을 썼다. 출력 투영 직전의 헤드 벡터 하나를 교체하고 이후 층을 다시 계산했다. 제안 색과 원래 색의 점수 차가 바뀐 판정 쪽으로 가장 많이 움직인 헤드를 모델별로 고정했다. Granite에서는 0부터 센 20층 18번 헤드가 선택되었다.')
-    text('두 판정 단어는 고정하고 어느 물건을 질문하는지와 첫째 판정이 어느 물건에 속하는지만 바꿨다. 각 요인을 +1과 −1로 부호화하여 x, y로 표시한다. 두 판정의 주의 가중치를 a₁, a₂라 하면 네 입력의 로그 비율 T는 다음과 같이 정확히 분해된다.',True)
+    text('두 판정 단어를 고정하고 질문 대상과 첫째 판정의 주인을 바꿨다. 각 요인을 +1과 −1로 부호화하여 x, y로 표시한다. 두 판정의 주의 가중치를 a₁, a₂라 하면 네 입력의 로그 비율 T는 다음과 같이 정확히 분해된다.',True)
     f=make_par(ps[2],'T = log(a₁/a₂) = P + xJ + yK + xyM',keep=True)
     pr=f.find(W+'pPr')
     pr.insert(len(pr)-1,elem('jc',val='center'))
@@ -204,7 +204,7 @@ def write_body(doc):
     assert round(contribution('g2','drop_q'),3)==.071 and round(contribution('g2','mix'),3)==.039
     assert float(contrast('g2','drop_k','drop_q')['holm_p'])<.001
     text('Granite에서 첫째 판정을 거절에서 승인으로 바꿨을 때 P의 평균 변화는 −2.679였다. 키 변화가 −2.788, 질의 변화가 +0.071, 교호가 +0.039였다. 키 성분을 제거하면 질의 성분을 제거했을 때보다 네 답 동시 정답률이 19.38%p 높았다. 모델별 일곱 비교에 Holm 보정한 p는 0.001 미만이었다.')
-    text('위 분해는 여러 가상 입력을 요구한다. 한 질문만 주어졌을 때도 선호를 추정할 수 있을까? 질의 보정에도 입력의 내용이 영향을 줄 수 있으므로[5], 앞의 128개 중 처음 24개 이력에서 위치 회전 전 질의를 평균했다. 새 입력에서는 평균 질의를 해당 위치에 맞게 회전해 두 키의 차이와 내적했다. 여기에 c를 곱해 T에서 빼고 다시 두 위치의 비율로 변환했다. 정답 색이나 대상 위치는 쓰지 않았다.',True)
+    text('위 분해는 여러 가상 입력이 필요하다. 검색의 질의 보정[5]과 캐시 압축의 평균 질의[6]를 참고해 앞의 128개 중 처음 24개 이력에서 위치 회전 전 질의 384개를 평균했다. 새 입력에서는 평균 질의를 해당 위치에 맞게 회전해 두 키의 차이와 내적했다. 여기에 c를 곱해 T에서 빼고 다시 두 위치의 비율로 변환했다. 두 판정의 위치만 주고 정답 색이나 판정의 주인은 알려 주지 않았다.',True)
     tbl('표 4. 별도 이력의 네 답 동시 정답률(%)',['방법','G 원문','Q 원문','G 어휘','G 문장'],
         [a_line(*p) for p in [('기본','base'),('키 제거','drop_k'),('질의 제거','drop_q'),('평균 질의','meanq'),('두 질문','paired')]],[1070,920,920,945,945])
     text('G는 Granite 2B, Q는 Qwen 1.5B다. 키와 질의 제거는 각각 P의 해당 변화 성분만 지웠다. 표 4의 두 질문은 표 3의 대조와 달리 비율 차이의 크기도 이용해 두 판정에 연속적으로 배분했다. 어휘와 문장은 첫 64개 이력에서 규칙과 판정에 쓰인 승인·거절 단어를 함께 바꾸거나 판정 단어와 이름을 유지한 채 주변 표현을 바꿨다.')
@@ -217,16 +217,35 @@ def write_body(doc):
     assert all(tuple(int(z[k]) for k in ('errors','fix_d','d_and_h','d_and_s','lost_s'))==e
                for z,e in [(a,(145,110,98,86,6)),(b1,(183,20,16,2,7))])
     text('어느 단계에서 차이가 생겼는지 개별 오답을 다시 확인했다. 두 판정의 몫을 정확한 위치에 모두 주면 Granite는 145개 중 110개, Qwen 1.5B는 183개 중 20개를 고쳤다. 보정 후 선호한 한쪽에 몰아줘도 이 중 각각 98개와 16개를 고쳤지만, 비율대로 나누면 86개와 2개였다. 비율 배분으로 새로 틀린 6개와 7개는 별도로 셌다.')
+    head('새 이력과 자유 생성에서의 검증')
+    def uniform_test(stem,sp,m):
+        return find(read('uniform_tests'),tag='g2',source=stem,split=sp,method=m)
+    u=uniform_test('writer','direct','meanq')
+    assert [int(u[k]) for k in ('ref_count','trial_count','fixed','lost')]==[399,439,40,0]
+    assert float(u['holm16'])<.001 and pct(u['mean'],2)=='7.81'
+    best=find(read('offset_sweep'),tag='g2',split='direct',mode='uniform')
+    assert (best['peak_count'],best['original'])==('409','399')
+    text('앞의 사후 비교를 본 뒤 균등 대비 16개 비교를 정했다. 별도 128이력에서 Granite의 네 답 성공은 기본 309개, 균등 399개, 평균 질의 439개였다. 균등보다 7.81%p 높았다(95% 구간 ['+pct(u['lo'],2)+', '+pct(u['hi'],2)+']%p, Holm 보정 p<0.001). 사후에 평가 정답으로 균등의 제안 색 점수에 더할 상수를 최적화해도 최대 409개였다.')
+    g=uniform_test('free_cal','plain','meanq_hard')
+    assert (g['ref_count'],g['trial_count'])==('355','421') and float(g['holm16'])<.001
+    z=find(read('response_changes'),tag='g2',split='plain',reference='base',method='meanq_hard')
+    assert z['gain_total']=='83' and z['gain_word']=='71' and z['lost_total']=='1'
+    def check(sp,m):
+        r=find(read('free_cal_summary'),tag='g2',split=sp,mode=m)
+        return int(r['quads'])
+    assert [check(s,m) for s in ['plain','shop'] for m in ['base','meanq_hard','focus']]==[339,421,512,459,463,512]
+    text('또 다른 128이력에서는 응답 구절 없이 최대 12토큰을 탐욕 생성했다. 첫 단어가 맞아야 정답이다. 같은 24이력에서 구절 없이 평균을 다시 구하고 보정 후 한쪽에 몰아줬다. Granite의 512묶음 중 기본 339개, 균등 355개, 보정 421개가 맞았다(균등 대비 보정 p<0.001). 복구한 83개 중 71개는 전후 모두 한 단어와 선택적 마침표만 썼다. 같은 이력을 작업장 표현으로 바꾸면 459개에서 463개로 늘었다. 질문한 물건의 줄만 남기면 두 표현 모두 512개가 맞았다.')
     head('결론 및 한계')
     text('Granite에서는 판정 단어가 키를 통해 읽을 위치까지 바꾸는 효과가 컸다. 평균 질의로 그 영향을 줄이자 실제 정답이 늘었다. Qwen에서는 위치만 정확히 지정해 고칠 수 있는 답이 적었고, 두 위치에 나눠 주는 강도에 따라서도 결과가 달라졌다.')
-    text('문장 구조와 어휘를 공유하는 합성 과제다. 평균 질의 보정은 한 입력에서 적용할 수 있지만 두 판정의 위치를 알아야 한다. 후보 점수의 개선이 자유 문장 생성과 다른 과제에서도 유지되는지는 별도 검증이 필요하다. 문법과 판정 규칙이 주어지면 규칙만으로도 풀 수 있다.')
+    text('두 판정 위치를 아는 합성 과제다. 학습된 헤드 배율이나 입력 분리가 더 유리할 수 있다. 문법과 판정 규칙이 주어지면 직접 풀 수도 있다. 다른 문장과 과제로 일반화되는지는 불확실하다.')
     text('연구 지원 도구로 생성형 AI를 실험 코드 작성, 분석 및 원고 초안 작성에 활용했다.')
     insert(make_par(ps[21],'참고문헌',keep=True))
     refs=['Z. Tang et al., “Do Language Models Track Entities Across State Changes?” ICML, 2026.',
           'J. Guo et al., “When Context Changes: Understanding Update Failures in LLMs,” arXiv 2609.38866, 2026.',
           'K. Shu, “Shared relations, specific choices: conditional sensitivity and competing pathways in language models,” arXiv 2611.01809, 2026.',
           'Q. Zhang et al., “Tell Your Model Where to Attend: Post-hoc Attention Steering for LLMs,” arXiv 2311.02262, 2023.',
-          'P. Karypis et al., “How Calibration Content Shapes Attention-Based Reranking,” arXiv 2609.17764, 2026.']
+          'P. Karypis et al., “How Calibration Content Shapes Attention-Based Reranking,” arXiv 2609.17764, 2026.',
+          'W. Mao et al., “TriAttention: Efficient Long Reasoning with Trigonometric KV Compression,” arXiv 2604.04921, 2026.']
     for i,ref in enumerate(refs,1):insert(make_par(ps[22],f'[{i}] '+ref))
     assert len(doc.findall('.//'+W+'sectPr'))==2
     clean=''.join(doc.itertext())
