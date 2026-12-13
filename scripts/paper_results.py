@@ -605,6 +605,47 @@ def generation():
         r'학습한 배율 중 1에서 멀리 있는 소수만 남겼을 때의 네 답 성공률(\%).',
         r'한 곳 복원은 다른 판정의 전이 효과로 선정한 헤드만 배율 1로 되돌린 경우다. 학습 시드 30071을 사용했다.',True)
 
+def repairs(stem):
+    fresh=stem=='free_cal'
+    source=table('repair_'+stem+'_summary')
+    cmp=table('repair_'+stem+'_diff')
+    root='rp_free' if fresh else 'rp_pref'
+    parts=([('plain','색'),('shop','작업장'),('week','요일')] if fresh else
+           [('pref','기본문'),('lexical','동의어'),('phrasing','표현')])
+    cuts=[('route','base'),('meanq_hard','route'),('meanq','meanq_hard'),('switch','base'),('switch','meanq_hard')]
+    rows=[];amounts=[];ps=[]
+    for tag in ('g2','q15'):
+        for i,(split,name) in enumerate(parts):
+            r=only(source,tag=tag,split=split)
+            who=NAMES[tag] if not i else ''
+            if i==0 and tag=='q15':rows.append(None);amounts.append(None);ps.append(None)
+            freq=pct(r['rate_d']) if r['rate_d'] else '---'
+            ci=interval(r,1,100,'rate_lo','rate_hi') if r['rate_d'] else '---'
+            rows.append([who,name,r['errors'],r['fix_d'],freq,ci,r['d_and_h'],r['d_and_s'],
+                         r['other_h'],r['other_s'],r['lost_d'],r['lost_h'],r['lost_s']])
+            deltas=[only(cmp,tag=tag,split=split,method=m,reference=b) for m,b in cuts]
+            assert abs(sum(float(d['mean']) for d in deltas[:3])-float(r['meanq'])+float(r['base']))<1.e-6
+            if fresh or i==0:
+                head=[who,name] if fresh else [NAMES[tag]]
+                amounts.append(head+[diff(v['mean'],2) for v in deltas[:3]]+
+                               [pct(r['share']),pct(r['switch']),diff(deltas[3]['mean'],2),
+                                diff(deltas[4]['mean'],2),interval(deltas[4],2)])
+                if fresh:ps.append([who,name]+[pv(v['holm_30']) for v in deltas])
+    tab(root+'_reach','llrrrrrrrrrrr',
+        ['모델','표현','오답','$D$','비율',r'95\% 구간','$D,H$','$D,S$','$H$만','$S$만','손실 $D$','$H$','$S$'],rows,
+        '기본 오답에서 고친 개별 응답 수와 기본 정답에서 잃은 수. '+
+        ('시작 문구 없이 128이력씩 생성했다.' if fresh else '기본문 160이력과 그중 64이력의 변형 둘이다.'),
+        r'$D$는 위치 제공, $H$는 보정 뒤 한쪽에 몰기, $S$는 연속 보정이다. 비율(\%)과 구간은 원래 오답 중 $D$가 고친 몫이다. 쉼표는 교집합, ‘만’은 $D$로 고치지 못한 오답 중 해당 방식이 고친 수다. 마지막 세 칸은 손실이다.',True)
+    headers=['모델']+(['표현'] if fresh else [])
+    tab(root+'_steps','l'*len(headers)+'r'*8,
+        headers+['$D-B$','$H-D$','$S-H$','선택률','$C$','$C-B$','$C-H$',r'마지막 차이의 95\% 구간'],amounts,
+        r'네 답 성공률 변화의 세 항과 순위가 바뀔 때만 조정한 결과. '+('' if fresh else '기본문 160이력을 썼다.'),
+        r'선택률은 $C$가 전체 질문 중 한쪽에 몰기를 적용한 비율, $C$는 그 방식의 네 답 성공률이다(\%). 차이와 구간의 단위는 \%p다. 첫 세 항의 합은 반올림 전 $S-B$와 같다.',True)
+    if fresh:
+        tab(root+'_p','llrrrrr',['모델','표현','$D-B$','$H-D$','$S-H$','$C-B$','$C-H$'],ps,
+            r'생성 실험의 다섯 차이에 대한 양측 무작위화 $p$. 별도 30개 비교 안에서 Holm 보정했다.',
+            '부호를 뒤집는 단위는 이력이다. 앞의 네 후보 결과를 본 뒤 추가한 분석으로, 원래 36개 생성 비교에 포함하지 않았다.',True)
+
 def populations():
     a=table('population_index')
     b=table('population_overlap')
@@ -961,6 +1002,8 @@ def main():
                         ('korean_tests.csv',korean),
                         ('free_cal_tests.csv',freecal),
                         ('preference_extra.csv',preference_more),
+                        ('repair_preference_summary.csv',lambda:repairs('preference')),
+                        ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
                         ('q3_wording_early_tests.csv',wording),
                         ('rule_geometry.csv',axes),
                         ('relay_new_tests.csv',relay),

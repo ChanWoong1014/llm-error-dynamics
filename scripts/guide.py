@@ -209,7 +209,7 @@ def inside():
     box(623,102,'두 실험의 숫자는 보는 방향이 다르다',
         '시도 1은 바꾼 다른 판정 쪽으로, 시도 2는 주인을 바꾼 뒤의 정답 쪽으로 움직이면 양수다. 값의 단위는 확률로 바꾸기 전 점수인 로짓이다. 헤드 하나를 바꾼 뒤 나머지 층은 다시 계산했다.')
     finish('head_profiles.csv  ·  소유자 교환 실험 64이력  ·  원고의 경로 분해 표',
-           '영문 개발 24이력에서 모델별로 고른 헤드를 사용했다. 헤드 번호와 층 번호는 0부터 센다.')
+           '펜과 북은 방법을 설명하기 위한 예다. 오른쪽 숫자는 각 실험의 여러 이력에서 구한 평균이다. 층과 헤드 번호는 0부터 센다.')
 
 def contrast():
     top('04    질문 대조','물건을 바꿔 물었을 때 비율이 움직였다',
@@ -473,9 +473,67 @@ def policy():
     finish('rule_summary.csv와 rule_tests.csv  ·  원래 평가와 겹치지 않는 새 96이력',
         '표는 네 답 성공률이다. 유지 신청은 승인되면 원래 색을 쓰고 거절되면 제안 색을 쓴다. 첫 두 문장은 조건 설명을 위해 만든 예시다.')
 
+def what_changed():
+    top('교정할 수 있는 범위','정확한 위치를 알려 주면 몇 개를 고칠까?',
+        '처음부터 틀린 답만 모았다. 두 판정에 가던 몫을 전부 질문 대상의 판정으로 보내고 나머지는 그대로 뒀다. 두 모델에 같은 종류의 개입을 적용했다.')
+    head(186,'원래 틀린 답 중 위치를 지정하자 맞힌 비율')
+    rows=[]
+    for i,t in enumerate(('g2','q15')):
+        z=row('repair_preference_summary',tag=t,split='pref')
+        y=211+i*69
+        txt(X,y,names[t],11.3,'B',navy)
+        txt(R,y,f"{z['errors']}개 중 {z['fix_d']}개     {pc(z['rate_d'])}",11.3,'B',teal,'right')
+        rect(X,y+11,U,17,cloud,3)
+        rect(X,y+11,float(z['rate_d'])*U,17,teal,3)
+        lo,hi=[X+float(z[a])*U for a in ['rate_lo','rate_hi']]
+        stroke(lo,y+19,hi,y+19,navy,1.8)
+        for x in (lo,hi):stroke(x,y+15,x,y+23,navy,1.3)
+        rows.append([names[t],z['fix_d'],z['d_and_h'],z['d_and_s'],z['lost_s']])
+        assert z['other_s']==z['other_h']=='0'
+    body(X,346,'막대 전체는 각 모델의 원래 오답이다. 가로선은 160개 이력을 다시 뽑아 계산한 95% 구간이다. 이 방식으로 원래 맞던 답도 Granite는 1개, Qwen은 2개 잃었다.',z=9.5,dy=15,col=slate)
+    head(417,'고칠 수 있었던 답을 직접 찾아서 고친 수')
+    table(436,['모델','위치 지정','한쪽 선택','비율 배분','배분 시 손실'],rows,[115,91,90,93,100],[0],34,10.1)
+    body(X,565,'위치를 지정해 고친 답 가운데, 보정한 점수로 한쪽에 전부 보내거나 비율대로 나눠도 맞힌 수다. 마지막 열은 원래 맞았지만 비율대로 나누자 틀린 수다.',z=10,dy=16.5)
+    box(618,113,'Qwen은 어디서 막혔을까?',
+        '보정한 뒤 올바른 판정 쪽을 더 강하게 본 비율은 92.4%였다. 그래도 고칠 수 있던 20개 중 비율대로 나눠 고친 것은 2개다. 새로 틀린 7개 중 6개는 여전히 올바른 쪽을 더 봤다. 두 판정의 순위만 채점했다면 이 문제를 놓쳤을 것이다.',rose,red)
+    finish('repair_preference_summary.csv와 repair_preference_groups.csv  ·  모델당 1,280개 답',
+           '같은 헤드에서 같은 총량을 유지한 결과다. 다른 헤드나 다른 방식으로 고칠 수 있는 답의 수는 여기서 알 수 없다. 이 분석은 앞 결과를 본 뒤 추가했다.')
+
+def check_score():
+    top('채점의 함정','네 답 성공률만 보면 놓치는 손실',
+        '같은 Granite에서 선택한 헤드의 마지막 출력을 지웠다. 두 물건의 네 답을 함께 맞힌 비율은 올라갔지만, 정답 수를 하나씩 합치면 오히려 27개 줄었다.')
+    def r(mode):return row('four_patterns',file='blind_compare',tag='g2',mode=mode)
+    before=r('base');after=r('one_x0')
+    head(182,'같은 160이력을 여러 기준으로 확인했다')
+    rows=[]
+    for title,k,n in [('네 답 모두 정답','robust',640),('바뀐 물건의 갱신 성공','both',640),
+                      ('고정 대상의 답이 둘 다 틀림','never',640),('개별 질문 정답','acc',1280)]:
+        a,b=[round(float(v[k])*n) for v in (before,after)]
+        rows.append([title,str(n),str(a),str(b),f'{b-a:+}'])
+    table(199,['기준','분모','기본','제거 후','차이'],rows,[218,70,70,77,61],[0],32,10.2)
+    head(399,'고정해야 하는 두 답이 어떻게 달라졌나?')
+    z=row('four_transitions',tag='g2',file='blind_compare',mode='one_x0',before='correct',after='wrong')
+    assert int(z['count'])==34 and int(z['stories'])==26
+    width0=(U-104)/2
+    for i,(bg,fg,title,labels) in enumerate([(mint,teal,'원래 모델',['정답','정답']),(rose,red,'헤드 제거 후',['오답','오답'])]):
+        x=X+i*(width0+104)
+        rect(x,419,width0,90,bg,5)
+        txt(x+width0/2,443,title,10.7,'B',fg,'center')
+        for j,v in enumerate(labels):
+            u=x+width0*(.28+.44*j)
+            txt(u,468,['다른 쪽 거절','다른 쪽 승인'][j],9.4,'R',slate,'center')
+            txt(u,493,v,13,'B',fg,'center')
+    arrow(X+width0+12,473,R-width0-12,red)
+    txt(W/2,459,'34묶음',12,'B',red,'center')
+    body(X,540,'26개 이력에서 이런 묶음이 나왔다. 두 답을 일관되게 틀리면 답이 바뀌지 않는다는 지표는 좋아 보인다. 동시에 원래 틀리던 다른 묶음 일부는 완전히 맞히게 됐다.')
+    box(606,114,'실험 결과를 판단하는 순서',
+        '네 답을 모두 맞혔는지 보고, 개별 정답과 필요한 갱신이 줄지 않았는지 확인한다. 마지막으로 원래 맞던 답을 잃은 사례를 본다. 이 표본에서 헤드 삭제는 109개를 고쳤지만 136개를 새로 틀렸다. 평균 질의 보정은 별도 표본에서 86개를 고치고 6개를 잃었다.')
+    finish('four_patterns.csv와 four_transitions.csv  ·  Granite 2B의 추가 확인 자료',
+           '삭제의 네 답 성공률 차이는 +3.75%p, 이력 재추출 95% 구간은 -4.69~+11.88%p다. 이 표본에서 지표가 다른 방향으로 움직인 사례다. 전체 모집단의 성능 향상을 뜻하지 않는다.')
+
 def main():
     global c
-    pages=[intro,pairing,inside,contrast,binding,calibrate,applied,policy,bridge,receiver,
+    pages=[intro,pairing,inside,contrast,binding,calibrate,what_changed,check_score,applied,policy,bridge,receiver,
            failures,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')

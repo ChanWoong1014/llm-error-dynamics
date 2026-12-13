@@ -18,7 +18,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ### 실제 생성에서 한 질문만 사용하는 보정
 
-두 위치만 보정하는 [실행 예제](experiments/query_demo.py)는 위의 재배치와 다르다. 질문 대상이 첫째 판정인지 둘째 판정인지 알려주지 않는다. 두 판정의 위치는 ‘콜론, 공백, accepted 또는 rejected, 마침표, 줄바꿈’으로 찾는다. 개발 질문에서 저장한 평균 질의 벡터 하나를 사용한다. 추론 시점에는 다른 질문을 만들지 않는다. 기본, 절반씩 배분, 연속 보정, 한쪽 선택의 네 답을 비교하므로 데모 실행에는 별도 생성이 네 번 필요하다. 한 방법만 사용하면 한 번이면 된다.
+두 위치만 보정하는 [실행 예제](experiments/query_demo.py)는 위의 재배치와 다르다. 질문 대상이 첫째 판정인지 둘째 판정인지 알려주지 않는다. 두 판정의 위치는 ‘콜론, 공백, accepted 또는 rejected, 마침표, 줄바꿈’으로 찾는다. 개발 질문에서 저장한 평균 질의 벡터 하나를 사용한다. 추론 시점에는 다른 질문을 만들지 않는다. 기본, 절반씩 배분, 연속 보정, 한쪽 선택, 순위가 뒤집힐 때만 한쪽 선택의 다섯 답을 비교하므로 데모 실행에는 별도 생성이 다섯 번 필요하다. 한 방법만 사용하면 한 번이면 된다.
 
 ```powershell
 & $py -X utf8 experiments/query_demo.py --area plain --story 0 --case 5 --preview
@@ -29,7 +29,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 이력 번호는 0부터 127까지다. 사례 번호는 ‘첫 물건 승인 여부 × 4 + 둘째 물건 승인 여부 × 2 + 질문 대상 번호’다. 거절과 첫째 물건은 0, 승인과 둘째 물건은 1이다. 입력의 첫째 판정 줄에는 둘째 물건이 올 수도 있다. 각 답에 표시하는 몫은 두 판정에 간 가중치만 합쳐 100%로 정규화한 값이다. 출력이 정답일 확률로 해석할 수 없다.
 
-별도 파일은 선택 사항이다. 미리보기와 동일한 8행 구조의 영문 질문 하나를 UTF-8로 저장한 뒤 마지막 명령으로 확인한다. 프로그램은 이 파일을 읽기만 하며 입력 내용과 응답을 기록하지 않는다. 정해진 형식 이외의 문장이나 실제 고객 자료에 적용한 성능은 검증하지 않았다. 평균 벡터는 해당 모델의 `*_free_cal_fit.json`에서 읽는다. 응답 시작 구절을 포함해 만든 `*_writer_fit.json`과 바꿔 쓰지 않는다. `--verify`는 고정된 세 영역의 첫 이력 24질문과 네 모드만 한 질문씩 다시 계산해 일괄 처리의 생성 토큰과 대조한다.
+별도 파일은 선택 사항이다. 미리보기와 동일한 8행 구조의 영문 질문 하나를 UTF-8로 저장한 뒤 마지막 명령으로 확인한다. 프로그램은 이 파일을 읽기만 하며 입력 내용과 응답을 기록하지 않는다. 정해진 형식 이외의 문장이나 실제 고객 자료에 적용한 성능은 검증하지 않았다. 평균 벡터는 해당 모델의 `*_free_cal_fit.json`에서 읽는다. 응답 시작 구절을 포함해 만든 `*_writer_fit.json`과 바꿔 쓰지 않는다. `--verify`는 고정된 세 영역의 첫 이력 24질문과 다섯 모드만 한 질문씩 다시 계산해 일괄 처리의 생성 토큰과 대조한다.
 
 ## 점수 검산
 
@@ -90,7 +90,7 @@ $py = '.\.venv\Scripts\python.exe'
 | path · early · edge · relay | 마지막 토큰, 앞선 질문 위치, 교정된 답의 전달 | [경로](notes/path_extension.md), [질문 이름](notes/early_path.md), [판정 위치](notes/edge_plan.md), [전달 검증](notes/relay_plan.md) |
 | public · transfer · corrections · korean | 대화 발췌 및 편집, 한국어 판정 구간 | [전이](notes/stage2_extension.md), [예약 변경](notes/korean_plan.md) |
 | blind · native · generation · gains | 학습 계수, 새 문장과 응답 시작 구절을 없앤 생성 | [학습법](notes/gate_recipe.md), [재학습](notes/gate_checks.md) |
-| free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), free_cal_tests.csv |
+| free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), [교정할 수 있었던 답](notes/repair_plan.md), free_cal_tests.csv |
 | precision · load · assignment | 수치 형식, 물건 수, 여러 질문의 일대일 배정 | [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |

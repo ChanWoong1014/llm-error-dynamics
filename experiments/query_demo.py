@@ -18,7 +18,17 @@ from free_calibration import (AREAS,Decoder,Fit,FreeCalibrator,OUT,decode,genera
                               load_spec,tokenize,layouts,dataset,fit_reference,save)
 
 MODES=('base','uniform','meanq','meanq_hard')
-LABELS=dict(base='원래 모델',uniform='반씩 배분',meanq='평균 질의 보정',meanq_hard='보정 후 한쪽 선택')
+LABELS=dict(base='원래 모델',uniform='반씩 배분',meanq='평균 질의 보정',meanq_hard='보정 후 한쪽 선택',switch='순위가 바뀔 때만')
+
+class RankSwitch(FreeCalibrator):
+    """Only switch all mass to a single verdict when the preferred side changes."""
+    def read(self,mod,args,kw):
+        if self.called:return
+        super().read(mod,args,kw)
+        assert self.mode=='meanq_hard'
+        self.use=(self.t>0)&(self.t<self.subtract)|(self.t<0)&(self.t>self.subtract)
+        self.shift=torch.where(self.use[:,None],self.shift,0.)
+        self.share=torch.where(self.use,self.share,self.raw)
 
 def read_prompt(text):
     s=text.strip().replace('\r\n','\n')
@@ -43,8 +53,9 @@ def infer(m,site,fit,text,limit=12,verify=False):
     x,pos=tokenize(m,[read_prompt(text)])
     if x['input_ids'].shape[1]>1024:raise ValueError('이 데모는 채팅 서식 포함 1,024토큰까지 받습니다.')
     report={}
-    for mode in MODES:
-        h=FreeCalibrator(m,site,x,pos,mode,fit if mode.startswith('meanq') else None)
+    for mode in MODES+('switch',):
+        h=(RankSwitch(m,site,x,pos,'meanq_hard',fit) if mode=='switch' else
+           FreeCalibrator(m,site,x,pos,mode,fit if mode.startswith('meanq') else None))
         words=decode(m,x,cfg,h)[0]
         if mode=='base' and verify:assert words==decode(m,x,cfg)[0]
         end=next((k for k,w in enumerate(words) if w in eos),len(words))
@@ -56,6 +67,11 @@ def infer(m,site,fit,text,limit=12,verify=False):
     assert report['meanq_hard']['share']==report['meanq']['share'] or (
         report['meanq_hard']['share'] in (0.,1.) and
         (report['meanq_hard']['share']>.5)==(report['meanq']['t']>report['meanq']['bias']))
+    z=report['meanq']
+    source='meanq_hard' if z['t']*(z['t']-z['bias'])<0 else 'base'
+    assert report['switch']['share']==report[source]['share']
+    if verify:assert report['switch']['ids']==report[source]['ids']
+    report['switch']['source']=source
     return report
 
 def display(report):
@@ -86,7 +102,7 @@ def check():
             site=(2,1)
             f=fit_reference(m,site,2)
             for area in AREAS:
-                text=sample(area,0,5)
+                text=list(dataset([population[0]],area))[5][1]
                 d=infer(m,site,f,text,2,True)
                 assert d['uniform']['share']==.5 and d['base']['raw']==d['base']['share']
                 for _,other,_,_ in dataset([population[127]],area):read_prompt(other)
@@ -106,11 +122,16 @@ def verify(m,site,fit):
         for val,(_,p,_,_) in enumerate(dataset([first],area)):
             report=infer(m,site,fit,p,verify=True)
             for k,r in report.items():
-                i=(area,val,k);o=base[i];t=trace[i]
-                rows.append(dict(tag=m.tag,split=area,story=0,case=val,mode=k,ids=r['ids'],
+                src=k
+                if k=='switch':
+                    z=trace[area,val,'meanq_hard']
+                    p0=float(z['log_ratio'])
+                    src='meanq_hard' if p0*(p0-float(z['shift']))<0 else 'base'
+                i=(area,val,src);o=base[i];t=trace[i]
+                rows.append(dict(tag=m.tag,split=area,story=0,case=val,mode=k,source=src,ids=r['ids'],
                                  same=int(o['ids']==r['ids']),abs_log_ratio=abs(float(t['log_ratio'])-r['t']),
                                  abs_share=abs(float(t['share'])-r['share']),error=r['error']))
-    assert len(rows)==len(base)
+    assert len(rows)==len(base)+len(AREAS)*8
     save(OUT/f'{m.tag}_demo_check.csv',rows)
     print(m.tag,'single and batched runs, matching reply IDs:',sum(r['same'] for r in rows),'/',len(rows),
           'largest log ratio difference',max(r['abs_log_ratio'] for r in rows),
