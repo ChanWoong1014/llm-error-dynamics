@@ -1446,6 +1446,33 @@ def resample():
         r'관측된 표본을 복원 추출할 때의 95\% 구간(\%p). 기존 이력 5천 회와 이력·블록의 모든 추출 가능성을 사용한 계산.',
         '위에서 차례로 두 질문 부호와 기본, 평균 질의와 기본, 평균 질의와 균등, 별도 기본문의 평균 질의와 균등, 자유 생성의 평균 질의 부호와 균등이다. 마지막은 어휘를 바꾼 문장의 두 질문 부호에서 평균 질의 부호를 뺀 탐색 비교다. 검정은 원래 검정군의 이력 단위 보정값이다.',True)
 
+def quant_case():
+    raw=table('q7_precision')
+    data=[]
+    labels={'book':'책','plate':'접시','red':'빨강','blue':'파랑','gray':'회색','yellow':'노랑'}
+    for a in (0,1):
+        for q in (0,1):
+            def getr(m):return only(raw,story=60,domain='color',mode=m,q=q,a=a,b=0)
+            r=getr('base')
+            def word(p,field):return labels[p[['old','new','other_old','other_new'][int(p[field])]]]
+            x=getr('focus')
+            assert r['free_ok']==str(int(q==0 or a==1)) and x['free_ok']=='1' and x['choice']==x['own']
+            data.append([['거절','승인'][a],'거절',labels[r['obj']],word(r,'own'),word(r,'choice'),
+                        fmt(r['margin'],2,True),word(x,'choice')])
+    tab('quant_case','lllllrr',['책 변경','접시 변경','질문','정답','기본','제안 점수 $-$ 원래 점수','분리'],data,
+        r'7B NF4의 색상 이력 60번. 기본 조건의 단어 점수 차가 양수이면 제안 색을 더 선호한다.',
+        '분리는 질문한 물건과 관련된 정보만 남겼을 때의 답이다.')
+
+def quant_format():
+    data=[]
+    for r in table('precision_format_stats'):
+        if r['method']=='alone':continue
+        m=dict(choice='네 후보',initial='전체 어휘 첫 토큰',batch='처음 등장한 색')[r['method']]
+        data.append([m,r['right'],r['success'],r['correct'],r['new_right'],r['lost_right'],r['recovered']])
+    tab('quant_format','lrrrrrr',['채점','정답','동시 성공','별표 중 정답','얻은 답','잃은 답','복구한 묶음'],data,
+        '1.5B NF4에서 같은 시작 구절 다음의 채점 기준에 따른 정답 수(768응답, 384묶음).',
+        '얻거나 잃은 개별 답은 네 후보 기준과 비교했다. 복구는 전체 어휘 첫 토큰 기준에서 실패한 묶음 중 새로 성공한 수다.')
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1457,6 +1484,8 @@ def main():
                         ('load_exclusions.csv',populations),
                         ('load_checked.csv',multi),
                         ('precision_checked.csv',quantization),
+                        ('precision_pairs.csv',quant_case),
+                        ('precision_format_stats.csv',quant_format),
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
                         ('offset_sweep.csv',thresholds),

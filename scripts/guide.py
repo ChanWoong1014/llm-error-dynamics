@@ -873,10 +873,41 @@ def korean_budget():
     finish('korean_metrics.csv와 korean_trace.csv  ·  KLUE WoS 고객 메시지, 실험에서 만든 예약 판정',
         '예약 기록에서 메시지를 규격화하려면 인원수를 이미 알아야 한다. 문장의 길이와 부가 정보가 함께 바뀐다.')
 
+def seven():
+    top('모델 크기와 수치 정밀도','7B에서는 간섭이 사라질까?',
+        'Qwen2.5 7B는 색상 768개 중 767개를 맞혔다. 하나 남은 오답이 언제 바뀌는지, 같은 크기의 모델에서 다른 문제를 주면 어떨지 확인했다.')
+    head(176,'접시는 계속 거절하고 책 판정만 바꾼다')
+    for j,(obj,u,v) in enumerate([('책','blue','red'),('접시','yellow','gray')]):
+        x=X+j*(U+12)/2
+        rect(x,191,(U-12)/2,50,cloud,5)
+        txt(x+13,221,obj,12,'B',navy)
+        for i,h in enumerate([u,v]):
+            circle(x+70+95*i,216,7,colors[h],rule)
+            txt(x+83+95*i,220,ko[h],11,'B')
+        arrow(x+116,216,x+145)
+    shown=[]
+    for a in [0,1]:
+        def r(q,m='base'):return row('q7_precision',story=60,domain='color',mode=m,q=q,a=a,b=0)
+        def name(h,k='choice'):return ko[h[['old','new','other_old','other_new'][int(h[k])]]]
+        shown.append([['거절','승인'][a],'거절',name(r(0)),name(r(1)),name(r(1),'own'),name(r(1,'focus'))])
+    table(258,['책 변경','접시 변경','책 답변','접시 답변','접시 정답','접시만 제시'],shown,[78,85,82,85,85,99],[1],28,10)
+    body(X,366,'책이 거절되면 접시를 회색으로, 승인되면 노랑으로 답했다. 책과 접시의 색은 겹치지 않는다. 책 색을 잘못 따라 쓰지 않고도 책 판정에 따라 접시 답이 바뀔 수 있다.')
+    head(426,'예약 문제에서는 점수 차이가 얼마나 클까?')
+    rows=[]
+    for d,l,label in [('color','en','색상'),('booking','ko','한국어 예약'),('booking','en','영어 예약'),('dialogue_booking','en','영어 발화 재구성')]:
+        def n(t,m='base'):return row('precision_pairs',tag=t,domain=d,lang=l,mode=m)
+        rows.append([label,n('q7')['total'],n('q3nf4')['success'],n('q7')['success'],n('q7','focus')['success']])
+    table(444,['과제','전체 묶음','3B','7B','7B 대상만 제시'],rows,[148,85,76,76,130],[1],27.5,10)
+    body(X,606,'모두 4비트 NF4다. 표에는 네 답을 모두 맞힌 묶음 수를 썼다. 대상만 남기려면 관련 기록을 알아야 한다.',z=9.7,dy=15.2,col=slate)
+    box(646,88,'크기만으로 성능을 예측하기 어려운 이유',
+        '영어 발화를 넣은 예약에서는 3B와 7B의 차이가 한 묶음이었다. 7B에서도 질문한 예약만 남기자 49개가 109개로 늘었다. 모델마다 어떤 계산이 바뀌었는지는 따로 검증해야 한다.')
+    finish('precision_pairs.csv  ·  q7_precision.csv의 색상 60번 이력  ·  Qwen2.5 Instruct',
+        '7B는 반정밀도 결과가 없다. 이 비교에는 4비트로 압축한 가중치를 썼다. 답변 시작 구절 뒤의 네 후보를 비교했다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
