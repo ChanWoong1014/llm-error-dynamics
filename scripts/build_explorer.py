@@ -61,6 +61,27 @@ def slice_cases(tag,stem,domain,split,modes,case_defs):
         out[mode]={'c':''.join(choices[mode][i] for i in range(n)),'z':[margins[mode][i] for i in range(n)]}
     return out
 
+def offset_view():
+    if not (D/'offset_sweep.csv').is_file():return {}
+    from offset_stats import groups,GRID,PARTS
+    rows=list(read('offset_sweep.csv'));data={}
+    for t in ('g2','q15'):
+        batches=groups(t)
+        for sp,n in PARTS.items():
+            options={}
+            for mode in ('base','uniform','meanq'):
+                r,=[r for r in rows if r['tag']==t and r['split']==sp and r['mode']==mode]
+                assert r['other']=='0'
+                order=[batches[sp,mode][(i,*k)] for i in range(n) for k in GRID]
+                vals=[x[0] for x in order]
+                assert all((v>0)==c for v,c,_ in order)
+                # Convert D > t to D + b > 0 for the reader's additive control.
+                options[mode]=dict(scores=vals,original=int(r['original']),peak=int(r['peak_count']),
+                            transfer=int(r['trained_count']),fit=-float(r['trained_threshold']),
+                            best=-float(r['peak_threshold']),possible=int(r['possible']))
+            data[t+'_'+sp]=options
+    return data
+
 def generate():
     defs={};views={}
     for label,stem,d,s,methods in [
@@ -172,7 +193,7 @@ def generate():
         assert all(seq) and all(abs((seq[k]['logodds']+seq[k+1]['logodds'])/2-seq[k]['paired'])<.0001 for k in range(0,len(seq),2))
         pref[tag]=seq
         assert all(len(s['c'])==len(seq) for s in view['scores'][tag].values())
-    return dict(trace=traces,pref=pref,decoded=pack(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
+    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
                 methods=METHODS,defs=defs,views=views,heads=prof,tables=tables)
 if __name__=='__main__':
     data=generate()

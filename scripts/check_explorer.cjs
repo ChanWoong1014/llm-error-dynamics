@@ -168,6 +168,46 @@ const { chromium } = require('playwright');
       return n;
     });
     console.log('Validated calibration comparisons',cal);
+    await page.click('button[data-tab="offset"]');
+    await page.waitForFunction(()=>document.querySelector('#offCanvas').clientWidth>960);
+    await screenshot('offset');
+    assert.equal(await page.textContent('#offNow'),'399');
+    assert.equal(await page.textContent('#offTop'),'409');
+    assert.equal(await page.textContent('#offBase'),'439');
+    await page.focus('#offKnob');await page.keyboard.press('ArrowRight');
+    assert.equal(await page.textContent('#offValue'),'+0.100');
+    await page.click('#offCanvas');
+    const control=await page.evaluate(()=>{
+      let tests=0;
+      for(let tag of ['g2','q15'])for(let sp of ['direct','synonym','pref'])for(let m of ['base','uniform','meanq']){
+        for(let [k,z] of Object.entries({offTag:tag,offPart:sp,offMethod:m})){
+          $(k).value=z;$(k).onchange();
+        }
+        let row=D.offset[tag+'_'+sp][m];
+        for(let [key,v] of Object.entries({offZero:row.original,offBest:row.peak,offFit:row.transfer})){
+          $(key).click();
+          if(+$('offNow').textContent!==v)throw Error('bad threshold preset '+key);
+          tests++;
+        }
+        for(let b of [-99,-9.9,-1.46,-.46,0,1.46,9.90,99]){
+          $('offKnob').value=String(b);$('offKnob').oninput();
+          let y=+$('offKnob').value,total=0;
+          let ok=row.scores.map((v,i)=>(v+y>0)===Boolean((i>>(i%2?1:2))&1));
+          for(let i=0;i<ok.length;i+=8){
+            let p=[0,2,4,6].map(k=>ok[i+k]&&ok[i+k+1]);
+            total+=Number(p[0]&&p[1])+Number(p[0]&&p[2])+Number(p[1]&&p[3])+Number(p[2]&&p[3]);
+          }
+          if(total!==+$('offNow').textContent)throw Error('independent threshold');
+          if(sp==='direct'&&tag==='g2'&&m==='uniform'&&$('offGrid').querySelectorAll('.up').length===2)throw Error('incompatible answer');
+          if(/undefined|NaN/.test($('offset').textContent))throw Error('invalid rendering');
+          tests++;
+        }
+      }
+      return tests;
+    });
+    console.log('Validated',control,'threshold sliders, predictions and score presets.');
+    for(let [k,z] of Object.entries({offTag:'g2',offPart:'direct',offMethod:'uniform'}))await page.selectOption('#'+k,z);
+    await page.click('#offZero');
     const generated=await page.locator('button[data-tab="decode"]').isVisible();
     if(generated){
       await page.click('button[data-tab="decode"]');
@@ -258,7 +298,7 @@ const { chromium } = require('playwright');
     await screenshot('tables');
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
-      for(let tab of ['results',...(generated?['decode']:[]),'paths','binding','cal','moves','cases']){
+      for(let tab of ['results',...(generated?['decode']:[]),'paths','binding','cal','offset','moves','cases']){
         await page.click('button[data-tab="'+tab+'"]');
         let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
         assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);

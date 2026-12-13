@@ -108,10 +108,32 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #moves label,#moves select{max-width:100%}
 @media(max-width:390px){#mvTable{min-width:260px}#mvTable th{font-size:11px}#mvExample td,#mvExample th{padding:7px 3px}}
 .generatedReply{padding:15px 16px;background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:7px;min-width:0}.generatedReply+div{border-top-color:var(--teal)}.generatedReply p{overflow-wrap:anywhere}.genText{white-space:pre-wrap;min-height:56px;font:600 18px/1.55 "Malgun Gothic",sans-serif;padding:10px 0;overflow-wrap:anywhere;word-break:normal}.genText mark{color:inherit;background:#ffdfaa;border-bottom:2px solid #b55a18}.genText span{color:var(--teal)}#genHelp{margin-top:12px}#genScores{margin-block:12px}#genScores td:not(:first-child){white-space:nowrap}#genGroup tr.active{background:var(--light)}#genStory strong{color:var(--teal)}#genHow{max-width:100ch}#genSplit{gap:14px}#genStory{overflow-wrap:anywhere}
+#offset .group{gap:10px 16px}
+#offset .tip{margin:10px 0 5px;max-width:none}
+#offCanvas{display:block;width:100%;max-width:none;height:216px;touch-action:pan-y;cursor:crosshair}
+#offKnob{width:calc(100% - 42px);margin-inline:30px 12px;padding:0;accent-color:var(--teal);cursor:pointer;min-height:28px}
+#offValue{font-size:22px;color:var(--teal);min-width:6ch}
+#offSummary{max-width:100ch}
+#offGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#offGrid article{background:var(--bg);border-radius:10px;padding:16px}
+#offGrid article p{margin-top:5px}
+#offGrid strong{display:inline-block}
+#offset .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#offset .tools>button{font-size:14px}
+#offset .thresholdRow{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#offset .thresholdRow>span:last-child{margin-left:auto}
+#offGrid .margin{font-size:14px;margin:7px 0;color:var(--sub)}
+#offCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+#offAxis{margin-inline:14px 0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;font-size:12px;gap:5px;color:var(--sub)}
+#offAxis small{font-size:12px;text-align:center}#offAxis>span:last-child{text-align:right}
+@media(max-width:640px){#offGrid,#offCards{grid-template-columns:1fr}#offCards>div{display:flex;gap:4px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#offCards small{width:100%}#offCards b{font-size:19px}#offset .group label{width:100%}
+#offGrid article{padding:13px}#offValue{font-size:17px}
+#offAxis{font-size:11px}#offset .thresholdRow>span:last-child{width:100%;margin-left:0}}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
-<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
 </header>
 <main>
 <section id="cases">
@@ -212,6 +234,42 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="info">질문 대상의 몫은 두 판정에 간 가중치의 합을 100%로 놓고 계산합니다. 맨 아래는 원래 계산과 한쪽을 고른 계산 중 하나를 순위 변화에 따라 선택했습니다. 이 비교표는 위의 방식 선택과 관계없이 같은 다섯 줄을 보여 줍니다.</p>
 </div></div>
 <div class="box"><h2>같은 헤드를 다르게 고치는 두 방법</h2><p>‘키 변화 제거’는 판정 대상의 두 배치와 두 질문, 네 판정 조합을 모두 만들어 공통 선호의 한 성분을 지워 봅니다. 모델 안에서 어디가 달라졌는지 확인하는 실험입니다.</p><p>‘평균 질의’는 이전 24개 이력에서 미리 구한 벡터 하나로 새 두 판정에 대한 치우침을 추정합니다. 새 기록에서는 질문 하나와 두 판정의 위치만 씁니다. 두 판정이 어느 물건에 속하는지는 알려 주지 않습니다.</p><p class="info">표의 원래 값과 개입 후 답은 각 방법으로 실제 계산한 결과입니다. 양쪽의 두 비율은 전체 주의 중 두 판정에 준 몫만 100%로 맞췄습니다. 여기서 고친 답의 개수는 개별 응답 기준입니다.</p></div>
+</section>
+<section id="offset" hidden>
+<div class="group">
+<label>모델<select id="offTag"><option value="g2">Granite 2B</option><option value="q15">Qwen 1.5B</option></select></label>
+<label>비교 이력<select id="offPart"><option value="direct">확인 128 · 기존 판정어</option><option value="synonym">확인 128 · 동의어</option><option value="pref">발견 160 · 기존 판정어</option></select></label>
+<label>조정할 점수<select id="offMethod"><option value="uniform">두 판정에 반반 배분</option><option value="base">원래 계산</option><option value="meanq">평균 질의 보정</option></select></label>
+</div>
+<div id="offCards" class="cards"></div>
+<div class="box">
+<h2>제안 색을 더 선호하게 만들면 어떻게 될까?</h2>
+<p class="tip">모든 질문에서 제안 색에만 같은 점수를 더합니다. 점수가 오르면 거절한 변경도 받아들일 수 있습니다. 그래프를 누르거나 아래 손잡이를 움직여 네 답을 모두 맞히는 묶음 수가 어떻게 변하는지 확인하세요.</p>
+<canvas id="offCanvas" role="img" aria-label="추가 점수별 네 답 성공 수" aria-describedby="offSummary"></canvas>
+<div class="thresholdRow"><label for="offKnob">제안 색에 더한 점수</label><output id="offValue" for="offKnob"></output><span class="info">양수일 때 제안 색을 더 자주 고릅니다.</span></div>
+<input id="offKnob" type="range" min="-20" max="20" step="any" value="0" aria-describedby="offAxis">
+<div id="offAxis"><span>원래 색 선호</span><small>0 · 변경 없음</small><span>제안 색 선호</span></div>
+<div class="tools" style="margin:15px 0">
+<button id="offZero">0으로 초기화</button>
+<button id="offFit">160이력에서 고른 값</button>
+<button id="offBest">이 자료의 최고점</button>
+</div>
+<p aria-live="polite" id="offSummary"></p>
+</div>
+<div id="offDemo" class="box">
+<h2>“침대는 무슨 색인가?”라는 두 질문에 적용하기</h2>
+<p class="tip">둘 다 거절과 승인 순서로 판정합니다. 47번에서는 침대를 거절하고 61번에서는 승인했습니다. 전체 결과를 본 뒤 고른 두 사례입니다.</p>
+<div id="offGrid"></div>
+<p id="offReason" class="tip"></p>
+</div>
+<div class="box"><h2>한 가지 수가 충분한지 판단하는 기준</h2>
+<div class="scroll"><table id="offCompare"></table></div>
+<p class="info" id="offCaveat"></p>
+<details><summary>무엇을 계산했나요?</summary>
+<p class="tip">한 질문의 점수 차는 제안 색의 로짓에서 원래 색의 로짓을 뺀 값입니다. 여기에 손잡이로 고른 수를 더해 양수면 제안 색을, 나머지는 원래 색을 고릅니다. 어떤 색이 원래 값이고 어느 색이 제안 값인지 아는 조건입니다. 이 자료에서 처음 선택한 답은 모두 두 색 중 하나였습니다.</p>
+<p class="tip">한 묶음에서 승인한 답은 모두 제안 색, 거절한 답은 모두 원래 색이어야 합니다. 그러려면 가장 낮은 승인 점수가 가장 높은 거절 점수보다 커야 합니다. 마지막 열은 각 묶음에 서로 다른 수까지 허용했을 때 이 조건을 만족하는 묶음 수입니다. 같은 답이 여러 묶음에 나타나므로 한꺼번에 달성할 수 있는 성능으로 해석할 수 없습니다.</p>
+<p class="info">저장한 네 후보 로짓으로 계산한 사후 분석입니다. 화면 표시만 반올림합니다. 모델을 다시 실행하지 않습니다. 근거 파일은 offset_sweep.csv와 각 모델의 writer.csv, preference.csv입니다.</p>
+</details></div>
 </section>
 <section id="decode" hidden>
 <div class="group">
@@ -706,6 +764,140 @@ function initGenerated(){
  $('genAsk').onclick=()=>change(1);
  options();
 }
+function initThreshold(){
+ const data=D.offset, panel=document.querySelector('nav button[data-tab="offset"]');
+ if(!data||!Object.keys(data).length){panel.hidden=true;return;}
+ const val=k=>$('off'+k).value, knob=$('offKnob'), chart=$('offCanvas');
+ const names={uniform:'반반 배분',base:'원래 계산',meanq:'평균 질의 보정'};
+ const sign=(x,n=2)=>(x>=.5*10**(-n)?'+':'')+fmt(x,n);
+ const current=()=>data[val('Tag')+'_'+val('Part')];
+ const edges=[[0,1,2,3],[4,5,6,7],[0,1,4,5],[2,3,6,7]];
+ const shifts=[0,0,0,1,1,0,1,1];
+ let r,n,limit,pairs,path,location,baseCount;
+ function count(b){let ok=0;for(let [lo,hi] of pairs)ok+=Number(lo<b&&b<=hi);return ok;}
+ function reset(){
+  r=current()[val('Method')];n=r.scores.length/2;pairs=[];
+  for(let i=0;i<r.scores.length;i+=8){
+   for(let ks of edges){
+    const lo=Math.max(...ks.filter(k=>shifts[k]).map(k=>-r.scores[i+k]));
+    const hi=Math.min(...ks.filter(k=>!shifts[k]).map(k=>-r.scores[i+k]));
+    pairs.push([lo,hi]);
+   }
+  }
+  if(pairs.length!==n||count(0)!==r.original||count(r.best)!==r.peak||count(r.fit)!==r.transfer||
+     pairs.filter(([l,h])=>l<h).length!==r.possible)throw Error('Threshold disagreement');
+  limit=Math.ceil(Math.max(...r.scores.map(Math.abs),Math.abs(r.fit),1)/2)*2+2;
+  knob.min=-limit;knob.max=limit;
+  let delta=new Map();
+  for(let [a,b] of pairs)if(a<b){
+    delta.set(a,(delta.get(a)||0)+1);delta.set(b,(delta.get(b)||0)-1);
+  }
+  path=[[-limit,0]];
+  let y=0;
+  for(let x of Array.from(delta.keys()).sort((a,b)=>a-b)) {
+    path.push([x,y]);y+=delta.get(x);path.push([x,y]);
+  }
+  path.push([limit,0]);
+  if(y!==0||Math.max(...path.map(p=>p[1]))!==r.peak)throw Error('Threshold curve');
+  table('offCompare',['점수','추가 없음','160이력에서 선택','여기서 최대','묶음별 최대'],Object.entries(names).map(([key,name])=>{
+    const s=current()[key];return [name,s.original,s.transfer,s.peak,s.possible];
+  }));
+  baseCount=current().meanq.original;
+  $('offDemo').hidden=val('Part')!=='direct';
+  $('offCaveat').textContent='표의 단위는 묶음입니다. '+(val('Part')==='pref'?
+     '발견 160이력에서는 고른 자료와 평가한 자료가 같습니다. ':
+     '160이력에서 고른 하나의 값을 확인 이력에 그대로 적용했습니다. 확인 이력의 두 표현은 같은 물건과 색을 씁니다. ')+
+     '‘여기서 최대’와 ‘묶음별 최대’는 지금 보는 자료의 모든 정답을 쓴 상한입니다. 새 질문의 기대 성능으로 해석할 수 없습니다.';
+  update(0);
+ }
+ function trace(){
+  if($('offset').hidden||!r)return;
+  const w=chart.clientWidth,h=chart.clientHeight;
+  if(w<90)return;
+  const px=window.devicePixelRatio||1;
+  chart.width=Math.round(w*px);chart.height=Math.round(h*px);
+  const ctx=chart.getContext('2d');ctx.scale(px,px);
+  const l=38,b=h-33,high=20,d=w-58;
+  const x=v=>l+(v+limit)/(2*limit)*d, y=t=>b-t/n*(b-high);
+  const stroke=(a,u,p,v,color,size=1)=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=size;ctx.moveTo(a,u);ctx.lineTo(p,v);ctx.stroke();};
+  const label=(t,a,u,align='right')=>{ctx.textAlign=align;ctx.fillStyle='#435e72';ctx.font='12px "Malgun Gothic", sans-serif';ctx.fillText(String(t),a,u);};
+  for(let v of [0,n/4,n/2,3*n/4,n]){
+   label(v,l-8,y(v)+4);stroke(l,y(v),w-20,y(v),'#dae3e6');
+  }
+  const marks=w<430?[-limit,0,limit]:[-limit,-limit/2,0,limit/2,limit];
+  for(let a of marks)label(sign(a,0),x(a),b+23,'center');
+  stroke(x(0),high,x(0),b,'#9dabb4');
+  ctx.beginPath();ctx.moveTo(x(-limit),b);
+  for(let [v,k] of path)ctx.lineTo(x(v),y(k));
+  ctx.lineTo(x(limit),b);ctx.closePath();ctx.fillStyle='#dcefe9';ctx.fill();
+  ctx.strokeStyle='#006d68';ctx.lineWidth=2;ctx.stroke();
+  ctx.setLineDash([4,4]);stroke(l,y(baseCount),w-20,y(baseCount),'#74568b',1.5);ctx.setLineDash([]);
+  const X=x(location),Y=y(count(location));
+  stroke(X,high,X,b,'#a74d23',1.6);
+  ctx.fillStyle='#a74d23';ctx.beginPath();ctx.arc(X,Y,5,0,2*Math.PI);ctx.fill();
+ }
+ function selected(b){
+  const s=r.scores;
+  const ks=[47*8+5,61*8+3];
+  let cards='';
+  for(let j of [0,1]){
+   const v=ks[j],k=s[v],picked=Number(k+b>0);
+   const colors=[['black','brown'],['blue','red']][j];
+   const verdict=['47번 · 침대 거절, 책 승인','61번 · 열쇠 거절, 침대 승인'][j];
+   const correct=j===picked;
+   const cond=j===0?'이하':'초과';
+   cards+='<article><h3>'+verdict+'</h3><p>원래 '+paint(colors[0])+'　→　제안 '+paint(colors[1])+'</p>'+
+          '<div class="margin">점수 차 '+sign(k,3)+'　→　'+sign(k+b,3)+'</div>'+
+          '<div class="thresholdRow">지금 답　'+paint(colors[picked])+
+          '<strong class="'+(correct?'up':'down')+'">'+(correct?'정답':'오답')+'</strong></div>'+
+          '<p>맞히는 조건은 추가 점수 약 '+sign(-k,3)+' '+cond+'</p></article>';
+  }
+  $('offGrid').innerHTML=cards;
+  $('offReason').textContent=(s[ks[0]]>=s[ks[1]]?
+     '두 조건이 겹치지 않습니다. 아무리 손잡이를 움직여도 이 두 답을 함께 맞힐 수 없습니다.':
+     '두 조건이 겹칩니다. 같은 점수를 더해도 이 두 답을 함께 맞힐 수 있는 구간이 있습니다.')+
+     ' 이 예시의 물건은 같지만 원래 색과 제안 색, 사실을 제시한 순서가 다릅니다.';
+ }
+ function update(b){
+  location=Math.min(limit,Math.max(-limit,b));knob.value=String(location);b=location;
+  const hit=count(b),name=names[val('Method')];
+  const delta=r.peak-baseCount;
+  $('offValue').textContent=sign(b,3);knob.setAttribute('aria-valuetext',sign(b,3)+'점');
+  const card=(header,total,id,sub)=>'<div>'+header+'<b><span id="'+id+'">'+total+'</span> / '+n+'</b><small>'+sub+'</small></div>';
+  $('offCards').innerHTML=card('현재 네 답 성공 수',hit,'offNow',pct(hit/n)+' · 조정 전보다 '+sign(hit-r.original,0)+'묶음')+
+         card(name+'의 최고점',r.peak,'offTop','모든 정답을 보고 고른 값 '+sign(r.best,3))+
+         card('평균 질의 보정',baseCount,'offBase','점수 추가 없음 · 그래프의 보라색 점선');
+  $('offSummary').textContent='초록 곡선은 '+name+'으로 시작해 점수를 바꿨을 때 네 답을 모두 맞힌 묶음 수입니다. 지금은 '+hit+'묶음입니다. '+
+      (val('Method')==='meanq'?'평균 보정 후 점수를 추가로 조정하고 있습니다.':
+       delta<0?'같은 점수를 아무리 더해도 평균 질의 보정보다 최소 '+(-delta)+'묶음 적습니다.':
+       delta>0?'최대 성공 수는 평균 질의 보정보다 '+delta+'묶음 많습니다. 이때는 평가 정답을 모두 사용했습니다.':
+       '최대 성공 수는 평균 질의 보정과 같습니다. 성공한 사례가 다를 수 있습니다.');
+  if(!$('offDemo').hidden)selected(b);
+  trace();
+ }
+ for(let k of ['Tag','Part','Method'])$('off'+k).onchange=reset;
+ knob.oninput=()=>update(Number(knob.value));
+ knob.onkeydown=evt=>{
+  const single={ArrowRight:1,ArrowLeft:-1,ArrowUp:1,ArrowDown:-1};
+  if(!Object.hasOwn(single,evt.key))return;
+  evt.preventDefault();update(location+single[evt.key]*(evt.shiftKey?1:.1));
+ };
+ function select(e){
+  const f=(e.clientX-chart.getBoundingClientRect().left-38)/(chart.clientWidth-58);
+  update(Math.round((f*2-1)*limit*100)/100);
+ }
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);select(e);};
+ chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))select(e);};
+ $('offZero').onclick=()=>update(0);$('offFit').onclick=()=>update(r.fit);$('offBest').onclick=()=>update(r.best);
+ new ResizeObserver(trace).observe(chart);reset();
+}
+initThreshold();
 initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
+function entry(){
+ const key=window.location.hash.slice(1);
+ const active=Array.from(document.querySelectorAll('nav button')).find(x=>x.dataset.tab===key&&!x.hidden);
+ if(active)show(key);
+}
+window.addEventListener('hashchange',entry);entry();
 </script></body></html>
