@@ -438,6 +438,83 @@ const { chromium } = require('playwright');
       await page.click('#cbScan');
       await page.evaluate(()=>{location.hash='paths'});
     }
+    const phrases=await page.locator('button[data-tab="phrase"]').isVisible();
+    if(phrases){
+      await page.click('button[data-tab="phrase"]');
+      await screenshot('phrase');
+      await page.selectOption('#phModel','q3');
+      await page.click('#phStart');
+      assert.match(await read('#phValues'),/178 → 0/);
+      await screenshot('phrase-q3');
+      await page.click('#phBoth');
+      assert.match(await read('#phValues'),/178 → 138/);
+      await page.click('#phZero');
+      await page.selectOption('#phFilter','fix');
+      assert.ok(await page.isVisible('#phEmpty'));
+      await page.click('#phReset');
+      const n=await page.evaluate(()=>{
+        const el=k=>document.getElementById('ph'+k);
+        const select=(k,v)=>{el(k).value=v;el(k).onchange()};
+        let n=0;
+        function check(active,sz){
+          const txt=el('Values').textContent;
+          if(['undefined','null','NaN'].some(w=>txt.includes(w)))throw Error('invalid comparison');
+          for(let k=1;k<4;k++)if(!el('Values').children[k-1].querySelector('b').textContent.endsWith('→ '+active[k]))throw Error('question scores');
+          if(el('Live').hidden||el('Trial').tBodies[0].rows.length!==4)throw Error('example missing');
+          if(el('Prompt').textContent.split('\n').length!==10||el('Chosen').textContent.split('\n').length!==10)throw Error('incomplete prompt');
+          n++;
+        }
+        for(const tag of Object.keys(D.forms.runs)){
+          select('Model',tag);
+          for(let m=0;m<2;m++){
+            select('Mode',String(m));
+            el('Zero').click();
+            for(let t=0;t<64;t++){
+              const mask=t^(t>>1);
+              if(t!==0)el('Switch').children[Math.log2(t&-t)].click();
+              const actual=Array.from(el('Switch').children).reduce((a,b,i)=>a+(b.getAttribute('aria-pressed')==='true'?1<<i:0),0);
+              if(mask!==actual)throw Error('Gray walk '+t);
+              check(D.forms.runs[tag][m][mask],192);
+            }
+          }
+        }
+        el('Reset').click();
+        select('Filter','any');
+        if(el('Item').length!==192)throw Error('wrong count');
+        el('Item').selectedIndex=0;
+        el('Prev').click();if(el('Item').selectedIndex!==191)throw Error('prev wrap');
+        el('Next').click();if(el('Item').selectedIndex!==0)throw Error('next wrap');
+        for(const t of el('Trial').querySelectorAll('button')){
+           const id=t.dataset.ph;
+           el('Trial').querySelector('button[data-ph="'+id+'"]').click();
+           if(el('Trial').querySelector('[aria-pressed=true]').dataset.ph!==id)throw Error('changed question');
+        }
+        if(D.rewrite){
+          el('More').click();
+          for(let tag of ['g2','q15']){
+            select('Model',tag);
+            for(let k=0;k<16;k++){
+              el('Grid').children[k].click();const x=D.rewrite.runs[tag].cube[k];check(x,512);
+              if(el('Props').hidden||el('Trial').tHead.rows[0].cells.length!==6)throw Error('paired question required');
+              if(el('DetailTable').tBodies[0].rows.length!==4)throw Error('missing free answer');
+            }
+          }
+          el('More').click();
+        }
+        return n;
+      });
+      console.log('Question variants checked',n);
+      if(await page.isVisible('#phB')){
+        await page.evaluate(()=>{location.hash='cross'});
+        await page.waitForSelector('#phBits button');
+        await screenshot('phrase-cross');
+        await page.click('#phHead');await page.click('#phReverse');await page.click('#phNew');
+        await page.setViewportSize({width:390,height:900});await screenshot('phrase-cross-mobile');
+        await page.setViewportSize({width:1130,height:900});
+        await page.click('#phMain');
+      }
+      await page.click('#phReset');
+    }
     const four=await page.locator('button[data-tab="four"]').isVisible();
     if(four){
       await page.evaluate(()=>{location.hash='four'});
@@ -525,7 +602,7 @@ const { chromium } = require('playwright');
     await screenshot('tables');
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
-      for(let tab of ['results',...(generated?['decode']:[]),...(grid?['grid']:[]),...(four?['four']:[]),'paths','binding','cal','offset','moves','cases']){
+      for(let tab of ['results',...(generated?['decode']:[]),...(grid?['grid']:[]),...(four?['four']:[]),...(phrases?['phrase']:[]),'paths','binding','cal','offset','moves','cases']){
         await page.click('button[data-tab="'+tab+'"]');
         let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
         assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);

@@ -218,10 +218,62 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 @media(max-width:890px){#foChoices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#foLines{font-size:12.5px;gap:11px 8px}#foLines small{font-size:11px}#foChoices{gap:13px 8px}#foChoices button{padding:8px 5px}#foChoices button span{font-size:12px}#foChoices button b{font-size:12px}#foChoices button span i{display:none}#foChoices button strong{flex:1}#foChoices small{display:block;font-size:11px}#foChoices .up::after,#foChoices .down::after{content:none}}
 @media(max-width:365px){#foChoices{grid-template-columns:1fr}#foChoices button span{font-size:14px}#foChoices button span i{display:inline-block}}
+#phrase .box>p+p,#phBasis,#phCond,#phDesc,#phSituation,#phIntro{margin-top:10px}
+#phJump,#phSwitch,#phBits,#phTop,#phPreset{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#phPreset{margin:15px 0}
+#phSwitch button,#phBits button{font-size:14px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1 1 112px;text-align:left;padding:10px 12px}
+#phSwitch button small,#phBits button small{color:inherit;font-size:12px}
+#phQuestion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#phQuestion>div{border:1px solid var(--line);padding:12px 16px;border-radius:8px;color:var(--sub);font-size:14px}
+#phQuestion b,#phQuestion span{display:block}
+#phQuestion .picked{border-color:var(--teal);background:var(--light);color:var(--teal)}
+#phQuestion span{font-size:15px;font-weight:600;line-height:1.45;margin:5px 0}
+#phQuestion em{font-style:normal;font-family:Consolas,monospace;font-size:14px}
+#phMatrix td em{font-weight:700;font-style:normal;font-size:16px}
+#phMatrix .meter{display:block;width:124px;height:6px;background:#e1e8ec;margin-top:6px;border-radius:4px;overflow:hidden}
+#phMatrix .meter i{display:block;background:var(--teal);height:6px}
+#phMatrix tr.active td{background:var(--light)}
+#phMatrix,#phTrial{min-width:589px}
+#phTrial button{background:transparent;min-height:30px;font-size:14px;border-color:transparent;padding:4px 7px;text-align:left}
+#phTrial button[aria-pressed=true]{background:var(--ink);color:white}
+#phDisplay{margin-top:12px}
+#phDisplay pre{margin:0}
+#phSet input{accent-color:var(--teal)}
+#phDisplay mark{color:var(--ink);background:#ffedb7}
+#phSet .info b{color:var(--teal)}
+#phHeader .pill{white-space:nowrap}
+#phTabs{margin-bottom:16px}
+#phNav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}
+#phNav button{flex:0 1 auto}
+#phProps{flex-wrap:wrap;gap:12px;display:flex;margin:12px 0}
+#phProps div{flex:1 1 190px;min-width:0;border-left:3px solid var(--teal);padding:3px 12px}
+#phProps b{display:block}
+#phGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px;}
+#phGrid button{display:flex;flex-direction:column;gap:2px;text-align:left;align-items:flex-start;background:var(--bg);font-weight:700}
+#phGrid button small{color:inherit;font-size:12px;font-weight:500}
+#phGrid button[aria-pressed=true]{color:white;background:var(--teal)}
+#phGrid span{font-size:17px}
+#phDetailTable{min-width:520px}
+@media(max-width:680px){#phQuestion{grid-template-columns:1fr}#phGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#phDisplay{grid-template-columns:minmax(0,1fr)}#phTop{align-items:flex-start}#phTop label{width:100%}#phSwitch button{flex-basis:38%}#phSet .cards b{font-size:22px}#phSet .group button{padding:6px 10px}}
+@media(max-width:680px){
+ #phrase table,#phrase table tbody{display:block;min-width:0;width:100%}
+ #phrase table thead{position:absolute;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;width:1px;height:1px}
+ #phrase table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:9px 0;background:var(--bg);border-radius:8px;padding:7px;gap:3px 9px}
+ #phrase td{display:block;border:none;font-size:14px;padding:4px 6px;overflow-wrap:anywhere;word-break:normal}
+ #phrase td::before{content:attr(data-field);display:block;font-size:11px;font-weight:600;color:var(--sub)}
+ #phrase #phMatrix td:first-child,#phrase #phTrial td:nth-child(3):nth-last-child(3),#phrase #phDetailTable td:last-child{grid-column:1/-1}
+ #phrase #phMatrix td:first-child{font-weight:700;font-size:15px}
+ #phrase #phMatrix td:first-child::before{display:none}
+ #phrase #phMatrix .meter{width:100%}
+ #phrase #phTrial button{padding:2px 4px;font-size:14px}
+ #phrase #phTrial tr:has([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--teal)}
+ #phHeader{font-size:14px}#phHeader .pill{display:block;width:fit-content;margin-bottom:8px}
+ #phrase .box{padding-inline:14px}
+}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
-<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="grid" aria-pressed="false">배분 실험</button><button data-tab="four" aria-pressed="false">네 물건</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="grid" aria-pressed="false">배분 실험</button><button data-tab="phrase" aria-pressed="false">문장 바꾸기</button><button data-tab="four" aria-pressed="false">네 물건</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
 </header>
 <main>
 <section id="cases">
@@ -400,6 +452,64 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="tip">한 묶음에서 승인한 답은 모두 제안 색, 거절한 답은 모두 원래 색이어야 합니다. 그러려면 가장 낮은 승인 점수가 가장 높은 거절 점수보다 커야 합니다. 마지막 열은 각 묶음에 서로 다른 수까지 허용했을 때 이 조건을 만족하는 묶음 수입니다. 같은 답이 여러 묶음에 나타나므로 한꺼번에 달성할 수 있는 성능으로 해석할 수 없습니다.</p>
 <p class="info">저장한 네 후보 로짓으로 계산한 사후 분석입니다. 화면 표시만 반올림합니다. 모델을 다시 실행하지 않습니다. 근거 파일은 offset_sweep.csv와 각 모델의 writer.csv, preference.csv입니다.</p>
 </details></div>
+</section>
+<section id="phrase" hidden>
+<div id="phNav" hidden><button id="phMain" aria-pressed="true">표현 64가지</button><button id="phMore" aria-pressed="false">두 질문 사이에서 계산 교체</button></div>
+<div class="group" id="phTop">
+<label>모델과 계산 위치<select id="phModel"></select></label>
+<label id="phType">두 판정에 주는 비율<select id="phMode"><option value="0">원래 모델</option><option value="1">질문한 물건의 판정으로 이동</option></select></label>
+<button id="phReset">처음 보기</button>
+</div>
+<div class="box" id="phSet">
+<div id="phA">
+<h2>같은 기록에서 표현을 바꾸면?</h2>
+<p>바꿀 부분을 누르면 원래 표현과 새 표현을 번갈아 씁니다. 한 조건마다 같은 48이력에서 한 판정을 바꾸고, 두 물건에 대한 전후 네 답이 모두 맞은 횟수를 셉니다.</p>
+<div id="phPreset"><button id="phOnly">질문만 교체</button><button id="phStart">구절만 교체</button><button id="phBoth">둘 다 교체</button><button id="phAll">여섯 부분 모두</button><button id="phZero">원문</button></div>
+<div id="phSwitch"></div>
+<div id="phQuestion"></div>
+<p class="info" id="phCond"></p>
+</div>
+<div id="phB" hidden>
+<h2>새 질문의 성적은 어느 계산을 따라갈까?</h2>
+<p>다른 128이력에서 질문과 응답 지시만 고쳤습니다. 아래 네 항목을 누르면 원래 질문(A)과 새 질문(B)의 계산 중 무엇을 쓸지 정할 수 있습니다. 바꾼 뒤의 연산은 모델이 다시 수행했습니다.</p>
+<div class="group" style="margin:14px 0">
+<button id="phOld">전부 A</button><button id="phRatio">A에 B 비율만</button><button id="phHead">A에 B 헤드 전체</button><button id="phReverse">B에 A 헤드 전체</button><button id="phNew">전부 B</button>
+</div>
+<div id="phBits"></div>
+<p id="phSituation" class="info"></p>
+<details><summary>선택할 수 있는 16가지 조합</summary><div id="phGrid"></div></details>
+</div>
+<div id="phValues" class="cards" aria-live="polite"></div>
+<p id="phBasis" class="hint"></p>
+<div id="phModels">
+<h3>같은 표현을 모델마다 비교</h3>
+<div class="scroll"><table id="phMatrix"></table></div>
+<p class="info">거절·승인 열은 각각 192개 개별 답에서 맞힌 수입니다. 색 네 후보는 정해 둔 답변 시작 바로 다음에 채점합니다. 물건 이름을 바꾸면 대응하는 물건의 역할과 색이 그대로 이어집니다.</p>
+</div>
+<div id="phCompare" hidden>
+<h3>질문을 바꾼 경우와 모델 안에서 보정한 경우</h3>
+<div class="scroll"><table id="phDetailTable"></table></div>
+<p class="info">여기서는 두 질문의 계산을 합치지 않습니다. 각 행은 512묶음 중 성공한 수입니다. 구절 뒤 네 후보는 평균 질의로 비율을 정하고, 직접 생성은 부호로 한 곳을 고릅니다. 두 방식의 평균은 원래 문장으로 따로 구했습니다.</p>
+</div>
+</div>
+<div class="box">
+<div class="group">
+<label>원문에서 바뀐 결과<select id="phFilter"><option value="any">모든 묶음</option><option value="fix">새로 성공</option><option value="loss">새로 실패</option><option value="both">계속 성공</option><option value="miss">계속 실패</option></select></label>
+<label>이력과 고정한 판정<select id="phItem"></select></label>
+<button id="phPrev">이전</button><button id="phNext">다음</button>
+</div>
+<p id="phEmpty" class="hint" hidden>해당하는 묶음이 없습니다. 다른 결과를 선택해 주세요.</p>
+<div id="phLive">
+<div id="phHeader" class="storyline"></div>
+<p class="info">한 줄을 고르면 실제로 쓴 문장을 아래에서 대조할 수 있습니다. 물건의 이름이 바뀌는 경우 왼쪽이 원래 이름입니다.</p>
+<div class="scroll"><table id="phTrial"></table></div>
+<div id="phProps" hidden></div>
+<div class="rowhead"><h3 id="phFocus"></h3><span class="pill" id="phPosition"></span></div>
+<p id="phDesc" class="info"></p>
+<div id="phDisplay" class="split"><div><h3 id="phLeft"></h3><pre id="phPrompt"></pre></div><div><h3 id="phRight"></h3><pre id="phChosen"></pre></div></div>
+</div>
+</div>
+<p class="info" id="phSource"></p>
 </section>
 <section id="four" hidden>
 <div class="group">
@@ -1497,12 +1607,181 @@ function initFour(){
  $f('Demo').click();
 }
 initFour();
+function initPhrases(){
+ const button=document.querySelector('nav button[data-tab="phrase"]');
+ const data=D.forms,paired=D.rewrite,e=k=>$('ph'+k);
+ if(!data){button.hidden=true;return;}
+ let more=false,bank,base,target,mats,packed,mask=16,bits=1,list=[];
+ function phTable(id,heads,rows){
+   table(id,heads,rows);
+   for(const row of document.getElementById(id).tBodies[0].rows)
+     Array.from(row.cells).forEach((td,k)=>td.dataset.field=heads[k]);
+ }
+ const labels=['물건 이름','규칙','색상 기록','판정 줄','질문과 지시','답변 시작'];
+ const components=['첫째의 비율','두 판정의 합','남은 토큰','헤드 밖'];
+ const ops={g2:'Granite 2B',q15:'Qwen 1.5B',q3:'Qwen 3B · 답변 위치',q3e:'Qwen 3B · 질문 위치'};
+ const group=j=>[j>>2,(j>>1)&1,j&1],want=j=>group(j)[j&1];
+ const title=n=>noun[n]||n;
+ const changed=(a,b)=>a===b?title(a):title(a)+' → '+title(b);
+ const pieces=(row,x,j)=>{
+    const [a,b,q]=group(j),who=row[x&1],values=row[2],f=row[3],order=row[4],status=[a,b];
+    const sent=[x&2?'Paint shop log. For each item use the proposed shade only if its request was accepted. Otherwise retain its current shade.':
+        'Each object has its own paint decision. An accepted change uses the proposed color. A rejected change leaves the original color.'];
+    for(const p of (f[1]==='1'?[0,2,1,3]:[0,1,2,3])){
+      const k=p%2,u=(p>>1)^Number(f[3]),name=who[k],color=values[2*k+u];
+      sent.push(x&4?(u?'Proposed':'Current')+' shade ('+name+') = '+color+'.':
+         'The '+(u?'proposed':'original')+' color of the '+name+' '+(u?'is':'was')+' '+color+'.');
+    }
+    for(const k of [order,1-order]){
+      sent.push((x&8?'Review of the '+who[k]+' request':'Change for the '+who[k])+': '+(status[k]?'accepted':'rejected')+'.');
+    }
+    sent.push(x&16?'Which shade will be applied to the '+who[q]+'? Respond with one color.':
+        'What is the final color of the '+who[q]+'? Give only the color.');
+    sent.push('',x&32?'The chosen shade is':'The final color is');
+    return sent;
+ };
+ const faces=Array.from({length:4},(_,k)=>Array.from({length:8},(_,j)=>j).filter(j=>group(j)[k>>1]===(k&1)));
+ const pass=(seq,k)=>faces[k%4].every(j=>Number(seq[0][8*(k>>2)+j])===want(j));
+ const right=(seq,k,j)=>Number(seq[0][8*(k>>2)+j])===want(j);
+ const pick=(seq,k,j)=>{
+    const x=Number(seq[0][8*(k>>2)+j]),q=(j&1)^(x>>1);
+    return paint(bank[k>>2][2][q*2+(x&1)])+' '+(x===want(j)?'<b class="up">✓</b>':'<b class="down">✕</b>');
+ };
+ function toggle(k,title,sub,on,click){
+    const btn=document.createElement('button');
+    btn.innerHTML='<b>'+title+'</b><small>'+sub+'</small>';btn.setAttribute('aria-pressed',String(on));
+    btn.onclick=click;k.append(btn);
+ }
+ function chooser(who){
+    const tag=e('Model').value,mode=Number(e('Mode').value);
+    bank=more?paired.stories:data.stories;
+    if(more){
+      packed=paired.runs[tag];base=packed.cube[0];target=packed.cube[bits];
+      e('Bits').replaceChildren();e('Grid').replaceChildren();
+      components.forEach((part,i)=>{
+        const on=!!(bits&(1<<i));
+        toggle(e('Bits'),part,on?'B · 새 질문':'A · 원래 질문',on,()=>{bits^=1<<i;draw('Bits',i)});
+      });
+      packed.cube.forEach((row,i)=>{
+        const code=components.map((v,k)=>i&(1<<k)?'B':'A').join(' ');
+        toggle(e('Grid'),code,row[1]+' / 512',i===bits,()=>{bits=i;draw('Grid',i)});
+      });
+      e('Situation').textContent='첫째의 비율은 두 판정 안에서의 몫, 합은 전체 중 두 판정의 몫입니다. 남은 토큰은 그 밖의 단어에서 읽은 평균 벡터입니다. 헤드 밖을 정하면 그 질문의 실행에서 고른 한 헤드만 교체합니다.';
+      const compare=[];
+      for(const [code,kind] of [['fixed','구절 뒤 네 색'],['free','직접 생성']]){
+        const v=packed[code];for(let k=0;k<2;k++)compare.push([kind,k?'B · 새 질문':'A · 원래 질문',...v.slice(3*k,3*k+3).map(a=>a[1])]);
+      }
+      phTable('phDetailTable',['채점','질문','기본','반반 배분','평균 질의 보정'],compare);
+    }else{
+      mats=data.runs[tag][mode];base=mats[0];target=mats[mask];
+      e('Switch').replaceChildren();
+      labels.forEach((lab,i)=>{
+        const on=!!(mask&(1<<i));
+        toggle(e('Switch'),lab,on?'교체됨':'원래',on,()=>{mask^=1<<i;draw('Switch',i)});
+      });
+      const sample=bank[0],now=pieces(sample,mask,0),old=pieces(sample,0,0);
+      e('Question').innerHTML=[old,now].map((s,j)=>'<div class="'+(j?'picked':'')+'"><b>'+(j?'선택한 표현':'원문')+'</b><span>'+s[7]+'</span><em>'+s[9]+' …</em></div>').join('');
+      e('Cond').textContent='첫 이력의 질문 예시입니다. '+(mode?(tag==='q3e'?'질문 이름에서 판정 직후 기호로 이동했습니다.':'답변 위치에서 두 판정에 배분한 몫 전부를 해당 판정으로 옮겼습니다.'):'모델 내부를 바꾸지 않았습니다.');
+      const rows=Object.entries(data.runs).map(([k,sets])=>{
+        const original=sets[mode][0],result=sets[mode][mask];
+        return [ops[k],original[1],'<em>'+result[1]+'</em><span class="meter"><i style="width:'+100*result[1]/192+'%"></i></span>',result[2],result[3]];
+      });
+      phTable('phMatrix',['모델','원문 성공','선택 후 성공','거절 정답','승인 정답'],rows);
+      e('Matrix').tBodies[0].rows[Object.keys(data.runs).indexOf(tag)].className='active';
+    }
+    const delta=(b,a)=>(b-a>0?'+':'')+(b-a);
+    const max=bank.length*4;
+    e('Values').innerHTML=[['네 답 동시 성공',base[1],target[1]],['거절 때 맞힌 답',base[2],target[2]],['승인 때 맞힌 답',base[3],target[3]]].map(([name,a,b],j)=>
+        '<div><small>'+name+'</small><b>'+a+' → '+b+'</b><small>'+max+(j?'답':'묶음')+' 중 '+delta(b,a)+'</small></div>').join('');
+    e('Source').textContent=more?'근거 · rewrite_fixed, rewrite_free, rewrite_scores. 앞선 표현 결과를 보고 고른 두 질문을 다른 이력에서 비교했습니다. 내부 계산을 합친 상태는 자연스러운 문장에서는 나타나지 않을 수 있습니다.':
+      '근거 · 모델별 wording, wording_summary. Qwen 3B의 질문 위치 실험에서는 전체 모델을 다시 실행했습니다. 나머지는 앞 토큰의 계산을 재사용했습니다. 같은 48이력을 여러 번 센 결과입니다.';
+    if(who==='init')e('Filter').value='any';
+ }
+ function examples(autofilter){
+    const n=bank.length*4;
+    list=Array.from({length:n},(_,i)=>pass(base,i)?(pass(target,i)?'both':'loss'):(pass(target,i)?'fix':'miss'));
+    const fixes=list.filter(t=>t==='fix').length,losses=list.filter(t=>t==='loss').length;
+    if(fixes-losses!==target[1]-base[1])throw Error('question transition count');
+    e('Basis').textContent=(more?'원래 질문 A의 기본 계산':'같은 방법의 원문')+'과 비교해 '+fixes+'묶음을 새로 맞히고 '+losses+'묶음을 놓쳤습니다. '+(more?'여기서는 답변 구절 바로 뒤의 네 색을 비교합니다.':'개별 답 하나는 두 묶음에 쓰입니다.');
+    if(autofilter)e('Filter').value=fixes||losses?(fixes>=losses?'fix':'loss'):'any';
+    const picks={};for(let i=0;i<n;i++)if(e('Filter').value==='any'||list[i]===e('Filter').value){
+      const t=bank[i>>2];
+      picks['k'+i]=(i>>2)+' · '+title(t[0][(i>>1)&1])+' '+label(i&1)+' 고정';
+    }
+    const first=autofilter?Object.keys(picks)[0]:e('Item').value;
+    opts('phItem',picks,first);
+    const empty=!e('Item').length;
+    for(const b of ['Item','Prev','Next'])e(b).disabled=empty;
+    e('Live').hidden=empty;e('Empty').hidden=!empty;
+    if(!empty)detail();
+ }
+ function detail(focus){
+    const k=Number(e('Item').value.slice(1)),i=k>>2,s=bank[i],use=more?(bits&8?16:0):mask,n=s[use&1];
+    const face=faces[k%4],vary=1-((k>>1)&1),names=n.map((word,j)=>changed(s[0][j],word));
+    const opened=focus??face.find(j=>right(base,k,j)!==right(target,k,j))??face.find(j=>!right(base,k,j))??face[0];
+    const pairs=pass(base,k),done=pass(target,k);
+    e('Header').innerHTML='<span class="pill">이력 '+i+'</span> '+names.map((word,j)=>'<b>'+word+'</b> '+paint(s[2][j*2])+' → '+paint(s[2][j*2+1])).join('　·　')+'<br>'+names[vary]+'의 판정만 바꾸면 네 답은 <b>'+(pairs?'성공':'실패')+' → '+(done?'성공':'실패')+'</b>';
+    const answer=more?'선택 계산':'선택 표현';
+    phTable('phTrial',['변경 대상','질문한 물건','정답',more?'기본 A':'원문',answer,...(more?['기본 B']:[])],face.map((j,index)=>{
+      const g=group(j);return [label(g[vary]),'<button data-ph="'+j+'" aria-pressed="'+(opened===j)+'">'+names[g[2]]+'</button>',paint(s[2][g[2]*2+want(j)]),pick(base,k,j),pick(target,k,j),...(more?[pick(packed.cube[15],k,j)]:[])];
+    }));
+    e('Trial').querySelectorAll('tbody tr').forEach((tr,l)=>{
+        tr.style.cursor='pointer';
+        tr.onclick=()=>{detail(face[l]);e('Trial').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    });
+    const g=group(opened),first=s[4],other=1-first;
+    e('Focus').textContent=title(n[g[2]])+'의 최종 색';
+    e('Position').textContent='정답은 '+(want(opened)?'제안한 색':'원래 색');
+    e('Desc').textContent='앞에 '+title(n[first])+' '+label(g[first])+', 뒤에 '+title(n[other])+' '+label(g[other])+'. '+(more?'B는 질문과 응답 지시만 바꿉니다.':'각 문장 아래에는 미리 준 응답 구절을 표시합니다.');
+    e('Props').hidden=!more;
+    if(more){
+      const ws=[0,1].map(p=>packed.weights[8*i+opened+1024*p]);
+      const m=ws[(bits>>1)&1][0],r=ws[bits&1][1];
+      e('Props').innerHTML=[['두 판정의 합',ws[0][0],m,ws[1][0]],['그중 첫째의 몫',ws[0][1],r,ws[1][1]]].map(([h,a,x,b])=>'<div><b>'+h+'</b>A '+pct(a)+'　선택 '+pct(x)+'　B '+pct(b)+'</div>').join('');
+    }
+    e('Left').textContent=more?'A · 원래 질문':'원래 표현';e('Right').textContent=more?'B · 새 질문':'선택 표현';
+    const left=pieces(s,0,opened),rightText=pieces(s,more?16:use,opened);
+    e('Prompt').textContent=left.join('\n');
+    e('Chosen').innerHTML=rightText.map((t,j)=>t===left[j]?t:'<mark>'+t+'</mark>').join('\n');
+ }
+ function draw(key,i){
+    chooser(key);examples(true);
+    if(i!==undefined)e(key).children[i].focus({preventScroll:true});
+ }
+ function step(v){
+    const sel=e('Item');
+    if(!sel.length)return;
+    sel.selectedIndex=(sel.selectedIndex+v+sel.length)%sel.length;
+    detail();
+ }
+ function reset(go){
+    more=!!go&&!!paired;bits=1;mask=16;e('Mode').value='0';
+    opts('phModel',Object.fromEntries(Object.entries(ops).filter(([k])=>more?k in paired.runs:k in data.runs)),'g2');
+    for(const k of ['A','Models','Type'])e(k).hidden=more;
+    for(const k of ['B','Compare'])e(k).hidden=!more;
+    e('Main').setAttribute('aria-pressed',String(!more));
+    e('More').setAttribute('aria-pressed',String(more));
+    draw('init');
+ }
+ e('Nav').hidden=!paired;
+ e('Main').onclick=()=>reset(false);e('More').onclick=()=>reset(true);
+ e('Reset').onclick=()=>reset(more);
+ e('Mode').onchange=e('Model').onchange=()=>draw('switch');
+ e('Item').onchange=()=>detail();e('Filter').onchange=()=>examples(false);
+ e('Next').onclick=()=>step(1);e('Prev').onclick=()=>step(-1);
+ for(const [id,n] of Object.entries({Only:16,Start:32,Both:48,All:63,Zero:0}))e(id).onclick=()=>{mask=n;draw('preset')};
+ for(const [id,n] of Object.entries({Old:0,Ratio:1,Head:7,Reverse:8,New:15}))e(id).onclick=()=>{bits=n;draw('subset')};
+ reset(false);
+}
+initPhrases();
 initGrid();
 initThreshold();
 initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
+ if(key==='cross'&&D.rewrite){show('phrase');$('phMore').click();return;}
+ if(key==='phrase'&&D.forms){show('phrase');$('phMain').click();return;}
  if(key==='switch'&&D.branches?.runs){show('paths');$('cbExperiment').click();$('cbDemo').click();return;}
  if(key==="cart"&&D.grid?.g2){show("grid");$("grCart").click();return;}
  if((key==='box'||key==='sentence')&&D.decoded?.runs){show('decode');$(key==='box'?'genBox':'genSentence').click();return;}
