@@ -1,0 +1,24 @@
+{
+  "model": "q3",
+  "split": "dev",
+  "reader": [
+    24,
+    0
+  ],
+  "position": "noun",
+  "winner": [
+    21,
+    6
+  ],
+  "extremes": {
+    "positive": [
+      21,
+      4
+    ],
+    "negative": [
+      21,
+      6
+    ]
+  },
+  "maximum_v_mae": 0.0010289289057254791
+}
