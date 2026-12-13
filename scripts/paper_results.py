@@ -1473,6 +1473,39 @@ def quant_format():
         '1.5B NF4에서 같은 시작 구절 다음의 채점 기준에 따른 정답 수(768응답, 384묶음).',
         '얻거나 잃은 개별 답은 네 후보 기준과 비교했다. 복구는 전체 어휘 첫 토큰 기준에서 실패한 묶음 중 새로 성공한 수다.')
 
+def source_overlap():
+    x=table('source_overlap')
+    data=[]
+    for t in ['g2','q15']:
+        for unit,key in [('answer','개별'),('bundle','묶음')]:
+            for what,name in [('K','키'),('V','값'),('KV','키와 값'),('R','나머지'),('H','헤드 전체')]:
+                def select(mode):
+                    return only(x,tag=t,unit=unit,path=what,group='fix',subset=mode)
+                r=select('all');s=select('gap');u=select('native')
+                assert int(r['count'])==sum(int(r[h]) for h in ['both','forward','reverse','neither'])
+                data.append([NAMES[t] if key=='개별' and what=='K' else '',key if what=='K' else '',
+                             name,r['count'],r['forward'],r['reverse'],r['both'],r['neither'],u['both']+'/'+u['count'],
+                             s['both']+'/'+s['count']])
+        if t=='g2':data.append(None)
+    tab('src_overlap','lllrrrrrrr',['모델','단위','부분','복구','이식만','복원만','둘 다','둘 다 아님','일치','여유'],data,
+        '앞층을 바꿔 고친 각 개별 답과 묶음에서 두 방향의 검사를 통과한 수.',
+        r'일치와 여유는 해당 조건을 만족한 복구 중 두 검사를 통과한 수와 분모다. 헤드 전체는 두 위치만 바꾸는 경우와 비교하기 위해 넣었다.',True)
+    changes=table('source_changes')
+    data=[]
+    for t in ['g2','q15']:
+        for part,name in [('K','키'),('V','값'),('R','나머지')]:
+            group=sel(changes,tag=t,unit='bundle',path=part,subset='all')
+            assert len(group)==4
+            order='KVR'.replace(part,'')
+            def item(code):
+                record,=[r for r in group if ''.join(r['src']['KVR'.index(k)] for k in order)==code]
+                assert int(record['net'])==int(record['fixed'])-int(record['lost'])
+                return record['fixed']+' / '+record['lost']
+            data.append([NAMES[t] if part=='K' else '',name,order,*[item(str(i)+str(j)) for i,j in [(0,0),(1,0),(0,1),(1,1)]]])
+    tab('src_changes','lllrrrr',['모델','바꾼 부분','고정한 부분','00','10','01','11'],data,
+        '두 부분을 고정하고 나머지 하나를 바꿨을 때 얻은 묶음 / 잃은 묶음 수.',
+        r'K는 키, V는 값, R은 나머지다. 0은 기본, 1은 앞층을 바꾼 계산에서 가져온 상태다. 고정한 부분이 VR이면 10은 값만 바뀐 조건에서 키를 바꾼 경우다.')
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1492,6 +1525,7 @@ def main():
                         ('review_exact.csv',resample),
                         ('multiplicity_by_file.csv',sensitivity),
                         ('source_tests.csv',sources),
+                        ('source_overlap.csv',source_overlap),
                         ('order_summary.csv',order_cross),
                         ('timing_tests.csv',timing),
                         ('common_choice.csv',shared_actions),

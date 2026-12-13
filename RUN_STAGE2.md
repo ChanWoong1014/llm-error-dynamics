@@ -115,6 +115,10 @@ $py = '.\.venv\Scripts\python.exe'
 
 [한국어 후속 대조](notes/korean_reference.md)는 `korean`과 `scripts/korean_stats.py` 다음에 `korean_reference`를 실행하고 `scripts/kref_stats.py`로 집계한다. 이 분석은 별도 모델 학습을 하지 않는다. `scripts/kref_stats.py --baseline g2 q15 k21`은 새 기준을 계산하지 않고 원래 한국어 결과만으로 토큰 수 정규화와 질문 대조를 확인한다. 점수표는 덮어쓰지 않는다.
 
+## 앞층의 변화가 같은 답을 고치는지 검산
+
+`source`를 실행한 뒤 `scripts/source_stats.py`에서 24개 비교를 계산하고 `scripts/source_cases.py`에서 [양방향 검사](notes/source_cases.md)를 한다. 후자는 표준 라이브러리만 쓴다. `--check`는 파일을 읽지 않고 256가지 정오 패턴과 전체 12개 대응 관계, 여섯 교체 순서를 열거한다. `source_cases.csv`에서 개별 응답의 u와 v는 첫째·둘째 물건의 판정, q는 질문한 물건이다. 묶음에서는 u와 v가 고정한 물건 번호와 그 판정, q가 -1이다. pattern에는 계획에 적은 여덟 조건의 정오가 순서대로 들어간다. `source_overlap.csv`의 n01은 정방향 이식에서 실패하고 복원에서 성공한 개수다. 앞층으로 고친 경우에 ‘복원 검사 통과’는 원래 신호를 되돌리자 다시 틀리는 것을 뜻한다.
+
 ## 정밀도와 응답 시작 형식의 구분
 
 `precision`은 Qwen2.5 세 크기를 NF4로 실행한다. `scripts/precision_pair.py`는 이미 계산한 반정밀도 두 모델과 같은 입력인지 확인하고 첫 토큰과 네 후보 선택을 비교한다. `scripts/precision_format_stats.py --baseline`은 후속 생성 없이 원래 1.5B NF4의 별표 시작 사례와 질문 묶음 수를 확인한다. 이 두 CPU 감사에는 로컬 토크나이저 파일도 필요하다.
