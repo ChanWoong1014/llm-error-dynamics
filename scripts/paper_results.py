@@ -1386,6 +1386,39 @@ def share_exchange():
         '명령을 받은 질문만 바꾸어 재채점했다. 보정, 교환, 무작위는 네 답 묶음 수다. 다름과 뒤 다섯 열은 판정 상태 수다.',
         'K는 Kanana 2.1B, Q3는 Qwen 3B, S는 SmolLM2 1.7B다. 다름은 두 질문이 서로 다른 명령을 받은 상태다. 유지는 교환해도 두 정답을 지킨 상태, 하나와 둘은 교환으로 이 중 몇 답을 잃었는지, 역개선은 교환해야 두 답을 함께 맞힌 상태다. 불가는 보정으로 두 답을 맞혔으나 다른 공통 명령으로는 불가능한 상태다. G와 Q는 10개, 나머지는 4개 명령을 쓴다.',True)
 
+def korean_reference():
+    x=table('kref_summary')
+    refs=table('kref_checks')
+    assert len(x)==558 and len(refs)==9 and sum(int(r['verified']) for r in refs)==9216
+    body=[]
+    order=[('raw','원래'),('color','영어 색상 384'),('en_color','영어 색상 192'),
+           ('en_book','영어 예약 192'),('ko_book','한국어 예약 192'),('paired','질문 대조')]
+    for t in ['g2','q15','k21']:
+        if body:body.append(None)
+        for k,label in order:
+            line=[NAMES[t] if k=='raw' else '',label]
+            for kind in ['sum','avg']:
+                name=k if k=='paired' else k+'_'+kind
+                def r(m):return only(x,tag=t,subset='all',split='quote',mode=m)
+                a,b=r(name),r('up_'+name)
+                assert a['hit']==b['hit']
+                line.extend([pct(a['hit']),a['success'],b['success']])
+            body.append(line)
+    tab('ko_reference','llrrrrrr',['모델','기준과 입력 수','합 적중','원래 합','하한','평균 적중','원래 합','하한'],body,
+        '원래 고객 발화에서 기준 질의와 토큰 수 보정에 따른 위치 적중률과 256묶음 중 네 답 성공 수.',
+        r'합은 판정 토큰의 지수합을, 평균은 토큰 수로 나눈 값을 쓴다. 적중은 질문한 판정에 더 큰 몫을 배정한 비율(\%)이다. 원래 합은 원래 가중치 합, 하한은 적어도 25\%를 두 판정에 썼을 때다. 원래 행도 더 높은 쪽에 전부 보냈다. 질문 대조는 같은 상태에서 두 질문을 모두 사용한다.',True)
+    body=[]
+    for t in ['g2','q15','k21']:
+        for sp,label in [('quote','발화'),('short','규격화')]:
+            def s(mode):
+                return ' / '.join(only(x,tag=t,split=sp,mode=mode,subset=p)['success']
+                                  for p in ('all','distinct','unordered'))
+            body.append([NAMES[t] if sp=='quote' else '',label,*[s(m) for m in
+                        ('base','color_avg','ko_book_avg','up_ko_book_avg','up_route','focus')]])
+    tab('ko_distinct','llrrrrrr',['모델','입력','기본','영어','한국어','한국어+하한','정답+하한','분리'],body,
+        '인원이 같은 조합을 제외한 민감도. 각 칸은 전체 256, 중복 제외 252, 순서를 무시한 중복 제외 240묶음에서 맞힌 수다.',
+        '영어는 384입력 색상, 한국어는 192입력 예약 기준의 토큰당 평균이다. 정답은 판정 위치만 제공했다. 각 하위집합에서는 원래 발화와 규격화 조건의 같은 이력을 골랐다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1408,6 +1441,7 @@ def main():
                         ('grid_limits.csv',grid_ceiling),
                         ('share_exchange.csv',share_exchange),
                         ('korean_tests.csv',korean),
+                        ('kref_checks.csv',korean_reference),
                         ('free_cal_tests.csv',freecal),
                         ('response_forms.csv',form_sensitivity),
                         ('uniform_tests.csv',uniform),

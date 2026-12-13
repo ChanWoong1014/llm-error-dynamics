@@ -818,7 +818,7 @@ def action_timing():
 
 def common_pair():
     top('두 질문과 공통 배분','수레는 거절, 상자는 승인',
-        '한 번에 한 물건의 색을 묻는다. 첫째 판정에 둘 사이의 가중치를 전부 줄지, 반씩 나눌지, 둘째에 전부 줄지 정한다. 같은 방식을 두 질문에 쓰면 네 답 중 일부를 잃을까?')
+        '한 번에 한 물건의 색을 묻는다. 두 판정에 준 가중치를 첫째에 몰아줄지, 반씩 나눌지, 둘째에 몰아줄지 정한다. 같은 방식을 두 질문에 쓰면 네 답 중 일부를 잃을까?')
     for k,(thing,values,verdict,correct) in enumerate([
         ('첫째    수레','흰색에서 초록으로','거절','흰색'),
         ('둘째    상자','검정에서 갈색으로','승인','갈색')]):
@@ -850,10 +850,33 @@ def common_pair():
     finish('g2_binding.csv와 common_choice.csv  ·  교차 이력 32번, Granite 2B의 네 후보 점수',
         '한 상태는 판정이 정해진 뒤 두 물건을 각각 묻는 경우다. 한 묶음은 한 판정만 달라진 두 상태의 네 답을 함께 본다.')
 
+def korean_budget():
+    top('한국어 추가 검증','위치를 알려 주면 충분할까?',
+        '앞서 쓰지 않은 한국어 대화 128건에서 예약 인원이 분명한 메시지를 골랐다. 2건씩 짝지어 이력 64개를 만들고 판정을 바꿔 가며 네 답 256묶음을 확인했다.')
+    head(174,'예약과 판정은 그대로 두고 고객 메시지만 줄였다')
+    rect(X,192,U,95,cloud,5)
+    txt(X+15,216,'규격화한 0번 이력의 예시',10.4,'B',aqua)
+    for j in [0,1]:
+        x=row('korean_selection',story=0,slot=j)
+        txt(X+15,242+24*j,'예약 '+('AB'[j])+'   |   기존 '+x['old']+'명   |   고객 메시지  “'+x['requested']+'명으로 예약해 주세요.”',11.1,'B',ink)
+    body(X,311,'발화 조건은 원래 고객 메시지를 썼다. 두 판정에 쓴 몫을 물어본 예약 쪽에만 몰아주거나, 두 판정에 쓰는 몫을 적어도 25%로 늘리는 조건도 함께 봤다.')
+    z=[]
+    for t in ['g2','q15','k21']:
+        for sp,lab in [('quote','발화'),('short','규격화')]:
+            def number(m):return row('korean_metrics',tag=t,split=sp,score='vocab',mode=m)['success']
+            y=row('korean_trace',tag=t,split=sp,mode='base')
+            z.append([names[t] if sp=='quote' else '',lab,pc(y['mass']),*[number(m) for m in ('base','route','up_base','up_route')]])
+    table(366,['모델','메시지','판정 몫','기본','위치','하한','둘 다'],z,[116,78,76,66,60,60,65],[4,5],27,10)
+    body(X,582,'판정 몫은 두 판정 단어에 준 가중치 합의 평균이다. 오른쪽 네 칸은 256묶음 중 네 답이 모두 맞은 수다. 위치는 해당 판정으로 몰아주기, 하한은 25% 확보를 뜻한다.',z=9.8,dy=15.4,col=slate)
+    box(637,94,'Kanana에서 위치와 비중을 함께 바꾼 결과',
+        'Kanana에서 정확한 위치만 알려 주면 80개가 83개로 바뀌었다. 두 판정의 몫도 키우니 108개였다. 하한만 줘도 94개였다. 해당 예약만 남기면 원래 발화에서 170개를 맞혔다.')
+    finish('korean_metrics.csv와 korean_trace.csv  ·  KLUE WoS 고객 메시지, 실험에서 만든 예약 판정',
+        '예약 기록에서 메시지를 규격화하려면 인원수를 이미 알아야 한다. 문장의 길이와 부가 정보가 함께 바뀐다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
