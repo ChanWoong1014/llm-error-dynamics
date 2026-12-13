@@ -943,10 +943,40 @@ def four_items():
     finish('g2_assignment.csv의 2번 이력  ·  assignment_summary.csv  ·  edit_scope.csv  ·  Granite 2B',
         '교정 후에는 변경된 입력에서 앞 헤드의 배정을 뒤에만 적용했다. 배정 계산에 같은 기록의 질문 네 개를 함께 썼다.')
 
+def three_phrasings():
+    top('질문과 답변 구절 교체','같은 출발 점수 뒤에 숨어 있던 차이',
+        'Granite와 Qwen 1.5B는 처음에 192묶음 중 111개를 맞혔다. 물건 이름, 규칙, 색과 판정 문장을 고정하고 마지막 질문과 답을 시작하는 구절만 바꿔 보자.')
+    head(176,'같은 기록에 붙이는 질문과 응답 시작 구절')
+    for i,(kind,a,b) in enumerate([('질문', 'What is the final color of the cup? Give only the color.',
+                                      'Which shade will be applied to the cup? Respond with one color.'),
+                                     ('응답 시작','The final color is','The chosen shade is')]):
+        y=191+i*75
+        rect(X,y,U,66,cloud,5)
+        txt(X+12,y+37,kind,10.4,'B',navy)
+        for j,v in enumerate((a,b)):
+            txt(X+86,y+25+24*j,'원래' if not j else '교체',9.7,'B',slate if not j else teal)
+            txt(X+124,y+25+24*j,v,9.8,'R',ink,limit=U-135)
+    head(368,'네 답을 모두 맞힌 묶음 수')
+    out=[]
+    for tag in ('g2','q15','q3'):
+        for m,caption in [('base','그대로'),('one_route','위치 제공')]:
+            def result(u):
+                v=float(row(tag+'_wording_summary',mode=m,metric='robust',mask=u)['mean'])*192
+                assert abs(v-round(v))<.00001
+                return str(round(v))
+            out.append([names[tag] if m=='base' else '',caption,*[result(i) for i in [0,16,32,48]]])
+    assert out[0][2:]==['111','183','101','180'] and out[2][2:]==['111','59','8','58']
+    table(386,['모델','판정 배분','원래','질문만','구절만','둘 다'],out,[125,102,65,73,73,67],[0,2],26,10.15)
+    body(X,590,'위치 제공은 질문한 물건의 판정에 두 위치의 몫을 모두 준 결과다. 한 칸마다 같은 48이력을 썼고 응답 구절 바로 뒤의 네 색 점수를 비교했다. 질문 속의 컵은 예시다.',z=9.8,dy=15.8,col=slate)
+    box(640,95,'Qwen 1.5B에서 구절만 교체한 결과',
+        '거절 192답 중 118번 제안 색을 골랐다. 모든 제안 색 점수에서 같은 값을 빼면 네 답 성공은 8개에서 최대 36개가 됐다. 두 색에 서로 다른 상수를 더해도 최대 73개였다. 정답을 보고 맞춘 상한이다.')
+    finish('모델별 wording_summary.csv  ·  wording_thresholds.csv  ·  여섯 부분을 조합한 64가지 표현 중 네 가지',
+        '질문과 구절에 따라 어휘와 길이도 달라진다. 이 비교에서 얻은 최선의 문장이 다른 물건이나 모델에서도 가장 좋다는 보장은 없다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
