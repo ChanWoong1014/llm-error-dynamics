@@ -76,28 +76,28 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
 <header><div>
 <div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
 <h1>모델의 판단과 행동은 언제 달라지는가?</h1>
-<p><strong>전체 133편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 133편 &nbsp; · &nbsp; 비교 주제 8개</p>
+<p><strong>전체 137편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 137편 &nbsp; · &nbsp; 비교 주제 9개</p>
 </div></header>
 <main>
 <noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
 <section class="controls" aria-label="문헌 검색과 필터">
-  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>133</span></button>
+  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>137</span></button>
 <button type="button" data-topic="S" aria-pressed="false">상태 추적과 지시 변경<span>25</span></button>
 <button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>26</span></button>
-<button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>38</span></button>
+<button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>42</span></button>
 <button type="button" data-topic="C" aria-pressed="false">조언과 지식 충돌<span>23</span></button>
 <button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>21</span></button></div>
   <div class="grid">
     <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
     <label>연도<select id="year"><option value="">전체 연도</option><option value="2026">2026년</option><option value="2025">2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2022">2022년</option><option value="2021">2021년</option><option value="2019">2019년</option><option value="2018">2018년</option></select></label>
-    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (4)</option></select></label>
+    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="withhold" data-guide="선택한 질문에만 개입해 손상이 줄었다면, 덜 바꾼 효과와 잘 고른 효과는 어떻게 가를까? 개입 빈도와 잘못 바뀐 답을 확인하자.">개입을 건너뛸 때 (4)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (4)</option></select></label>
     <button id="reset" type="button">필터 초기화</button>
   </div>
   <p id="hint" role="status" hidden></p>
   <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
 </section>
 <div class="bar">
-  <output id="status" aria-live="polite" aria-atomic="true">전체 133편</output>
+  <output id="status" aria-live="polite" aria-atomic="true">전체 137편</output>
   <button id="selected" type="button" aria-pressed="false">선택만 보기 (0)</button>
   <button id="clear-picks" type="button">선택 해제</button>
 </div>
@@ -1257,6 +1257,58 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <dl>
     <div><dt>핵심 근거</dt><dd>Leng 등은 이미지와 텍스트 사이의 불균형을 이미지 내부의 불균형과 구분했다. 선택한 질의 헤드에서 정규화 전 시각 키 점수에 학습한 보정을 준다.</dd></div>
     <div><dt>한계와 후속 질문</dt><dd>구역의 총량과 내부 분포를 나누어 생각하는 일반적인 발상은 이미 있다. 이 연구에서는 학습된 모델을 고정하고 두 판정에서만 계산을 교체한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="withhold" id="I39" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I39</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 1·4쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I39 비교 선택">비교</label>
+  </div>
+  <h2>확신을 잘못 표시할 때만 헤드 조절</h2>
+  <a class="paper" href="https://arxiv.org/abs/2606.09876" target="_blank" rel="noopener noreferrer" lang="en"><span>Calibrating Overconfidence Without Sacrificing Confidence: Probe-Conditioned Head Intervention for LLMs</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Li 등은 수학 문제 답이 틀렸지만 맞다고 확신할 위험을 탐지한다. 추론 때 탐지 점수가 기준에 이르면 그 크기에 따라 학습한 배율로 헤드 출력을 조절한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>개입의 손상과 복구를 함께 평가하는 선례다. 여기서는 답의 확신 표현을 따로 생성하지 않는다. 앞에서 고른 판정 위치를 뒤로 보낼지를 결정한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="withhold" id="I40" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I40</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 3·4쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I40 비교 선택">비교</label>
+  </div>
+  <h2>개입 여부와 바꿀 계산을 나누는 방법</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.00218" target="_blank" rel="noopener noreferrer" lang="en"><span>A Few Neurons Reveal When LLMs Misuse Tools: Sparse Detection and Selective Steering for Reliable Tool Use</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Ke 등은 도구의 과잉 사용과 누락을 찾는 탐지기를 따로 학습한다. 둘 다 작동하지 않으면 원래 계산을 유지한다. 개입의 세기와 문턱을 검증 자료에서 정한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>선택적으로 개입해 원래 행동을 지키는 목적이 겹친다. 이 연구에서는 상대 비중과 위치를 같은 헤드에서 구하며, 다른 물건을 지켜야 할 때의 손상을 센다.</dd></div>
+  </dl>
+</article>
+<article data-lists="withhold" id="I41" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I41</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 19쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I41 비교 선택">비교</label>
+  </div>
+  <h2>충돌 판단 후 헤드 선택과 주의 재분배</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-acl.1018/" target="_blank" rel="noopener noreferrer" lang="en"><span>EmoMM: Benchmarking and Steering MLLM for Multimodal Emotion Recognition under Conflict and Missingness</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Sun 등의 알고리즘 1은 학습한 모듈이 충돌 점수와 선호를 낸다. 문턱을 넘는 층에서 헤드를 골라 모달리티 사이와 그 안의 주의 점수를 조정한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>조건부 개입과 주의 재배분을 결합한 선례다. 이 연구의 개입 위치는 고정이고 두 헤드 사이에서 판정의 순번 하나를 전달한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="withhold" id="I42" data-topic="I" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">I42</span><span class="topic">판정 간섭과 개입 대조</span>
+    <span>2026</span><span class="depth">본문(PDF 1·2쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="I42 비교 선택">비교</label>
+  </div>
+  <h2>몇 위치를 바꿀지와 어디를 바꿀지의 구별</h2>
+  <a class="paper" href="https://arxiv.org/abs/2607.05615" target="_blank" rel="noopener noreferrer" lang="en"><span>A Coin Flip Per Token: Bernoulli Sparse Steering of Large Language Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>Eshraghi 등은 개별 토큰 또는 앞부분 전체에 확률적으로 방향 벡터를 더한다. 일부 토큰만 골라도 행동을 바꿀 수 있어 전체 위치 개입과 비교한다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>적게 개입하는 것 자체가 이득일 수 있다. 여기서는 판정 상태마다 개입할 질문 수를 똑같이 하고 물건 네 개의 모든 순열에서 점수를 다시 센다.</dd></div>
   </dl>
 </article>
 <article data-lists="" id="C01" data-topic="C" data-year="2026" data-level="body">
