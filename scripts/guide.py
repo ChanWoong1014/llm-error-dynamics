@@ -816,10 +816,44 @@ def action_timing():
     finish('timing_summary.csv와 timing_overlap.csv  ·  Qwen 1.5B, 평균 질의 실험과 같은 이력',
         '기본문의 286묶음과 시작 전 271묶음 차이는 18개 비교를 보정한 뒤 불확실했다. 요일은 시작 전의 점수가 더 높았다.')
 
+def common_pair():
+    top('두 질문과 공통 배분','수레는 거절, 상자는 승인',
+        '한 번에 한 물건의 색을 묻는다. 첫째 판정에 둘 사이의 가중치를 전부 줄지, 반씩 나눌지, 둘째에 전부 줄지 정한다. 같은 방식을 두 질문에 쓰면 네 답 중 일부를 잃을까?')
+    for k,(thing,values,verdict,correct) in enumerate([
+        ('첫째    수레','흰색에서 초록으로','거절','흰색'),
+        ('둘째    상자','검정에서 갈색으로','승인','갈색')]):
+        w=(U-12)/2
+        x=X+k*(w+12)
+        rect(x,165,w,90,[sky,mint][k],6)
+        txt(x+16,190,thing,12.2,'B',[aqua,teal][k])
+        txt(x+16,214,values+' 변경 '+verdict,10.2,'R',ink)
+        txt(x+16,237,'정답은 '+correct,11.5,'B',navy)
+    ex=[r for r in read('g2_binding') if r['story']=='32' and r['a']=='0' and r['b']=='1']
+    def result(m,q):
+        a,=[r for r in ex if r['q']==str(q) and r['mode']==m]
+        b=int(a['choice'])
+        assert b<2 and int(a['order'])==0 and int(a['own'])==q
+        return ko[a[['old','new'][b]]],b==q
+    z=[]
+    for lab,m1,m2 in [('모두 원래대로','base','base'),('모두 첫째에','route','anti'),
+                   ('모두 반씩','uniform','uniform'),('모두 둘째에','anti','route'),
+                   ('물어본 쪽에 각각','query_hard','query_hard')]:
+        a,y=result(m1,0);b,x=result(m2,1)
+        z.append([lab,a,b,str(int(y)+int(x))+' / 2'])
+    assert [x[-1][0] for x in z]==list('11112')
+    head(289,'같은 기록인데 처음 네 방법은 한 질문씩만 맞혔다')
+    table(308,['두 질문에 쓴 방식','수레의 답','상자의 답','맞힌 답'],z,[179,102,102,110],[4],25.1,10.1)
+    body(X,486,'마지막 행에서 수레를 물을 때는 첫째로, 상자를 물을 때는 둘째로 보냈다. 이때만 두 답을 함께 맞혔다. 두 판정 중 하나를 바꿔 묻는 묶음 두 개가 이 상태를 공유한다.')
+    head(551,'다른 사례에서도 질문을 구분해야만 했을까?')
+    body(X,578,'Granite가 두 질문을 대조해 고친 141묶음 중, 위의 네 공통 명령으로는 고칠 수 없던 것은 이 상태가 들어간 두 묶음뿐이었다. 나머지는 각 상태에서 정답을 알고 가장 좋은 명령을 고르면 고칠 수 있었다.')
+    box(643,88,'반반과 한쪽 전부 사이에도 답이 있을까?','위의 네 방식은 일부 선택지다. 두 판정 사이에 1 대 3이나 3 대 1처럼 다른 비율로 나눈 경우까지 보지 않고서는 질문별 배분만이 해결책이라고 결론 내리기 어렵다.')
+    finish('g2_binding.csv와 common_choice.csv  ·  교차 이력 32번, Granite 2B의 네 후보 점수',
+        '한 상태는 판정이 정해진 뒤 두 물건을 각각 묻는 경우다. 한 묶음은 한 판정만 달라진 두 상태의 네 답을 함께 본다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,compare_formats,korean,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
