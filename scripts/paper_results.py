@@ -657,6 +657,35 @@ def repairs(stem):
             r'생성 실험의 다섯 차이에 대한 양측 무작위화 $p$. 별도 30개 비교 안에서 Holm 보정했다.',
             '부호를 뒤집는 단위는 이력이다. 앞의 네 후보 결과를 본 뒤 추가한 분석으로, 원래 36개 생성 비교에 포함하지 않았다.',True)
 
+def sensitivity():
+    rows=table('multiplicity_detail');sources=table('multiplicity_by_file')
+    def sample(name,tag,method,ref='',sp='',key=''):
+        match=dict(file=name,tag=tag,method=method,reference=ref,split=sp)
+        if key:match['probability']=key
+        r=only(rows,**match)
+        return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
+    assert len(rows)==445 and len(sources)==20
+    tests=[
+      ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
+      ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
+      ['','두 질문 대조와 원래 계산',*sample('binding_tests','g2','query_hard','base')],
+      ['','키 변화 제거와 질의 변화 제거',*sample('preference_tests','g2','drop_k','drop_q')],
+      ['','평균 보정과 균등, 발견',*sample('preference_extra','g2','meanq','uniform','pref')],
+      ['','선택 MLP 기여 제거와 기본',*sample('writer_tests','g2','winner','base','direct')],
+      ['','평균 보정과 균등, 확인',*sample('uniform_tests','g2','meanq','uniform','direct','p')],
+      ['','같은 비교, 8이력 블록',*sample('uniform_tests','g2','meanq','uniform','direct','p_block')],
+      ['','평균 보정과 균등, 자유 생성',*sample('uniform_tests','g2','meanq','uniform','plain','p')],None,
+      ['Qwen 1.5B','평균 보정과 원래 계산',*sample('preference_tests','q15','meanq','base')],
+      ['','평균 보정과 균등, 확인',*sample('uniform_tests','q15','meanq','uniform','direct','p')],None,
+      ['Qwen 3B','대상 이동과 기본, 640이력',*sample('relay_new_tests','','delimiter','base')],
+      ['','대상 이동과 절편, 640이력',*sample('relay_new_tests','','delimiter','base_threshold')],
+      ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
+      ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
+    tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 445개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 445개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 445배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==445 and sum(r['local']!='' for r in rows)==437
+
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
     scores=table('offset_sensitivity')
@@ -1241,6 +1270,7 @@ def main():
                         ('assignment_tests.csv',assignment),
                         ('writer_tests.csv',writers),
                         ('offset_sweep.csv',thresholds),
+                        ('multiplicity_by_file.csv',sensitivity),
                         ('source_tests.csv',sources),
                         ('order_summary.csv',order_cross),
                         ('timing_tests.csv',timing),
