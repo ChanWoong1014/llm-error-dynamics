@@ -1,0 +1,496 @@
+"""Offline Korean reading companion, with data keyed to the published result tables."""
+from pathlib import Path
+from functools import lru_cache
+import os,math,csv,json,argparse
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfbase import pdfmetrics as ft
+from reportlab.pdfbase.ttfonts import TTFont
+from pypdf import PdfReader
+
+ROOT=Path(__file__).resolve().parents[1]
+D=ROOT/'results'/'stage2'
+OUT=ROOT/'output'/'pdf'/'interference-guide.pdf'
+W,H=A4
+X=40;U=W-2*X;R=W-X
+navy='#132E47';ink='#203C51';teal='#00685F';mint='#E4F3EF';slate='#4C6375';rule='#CFDCE1'
+cloud='#F1F5F7';red='#A43F27';rose='#FCEDE5';white='#FFFFFF';lilac='#7563AD';plum='#564592'
+sky='#DCE9F3';aqua='#247797';amber='#DEB746'
+names={'q15':'Qwen 1.5B','q3':'Qwen 3B','g2':'Granite 2B','k21':'Kanana 2.1B','s17':'SmolLM2 1.7B'}
+tags=['g2','q15','k21','q3','s17']
+colors={'gray':'#8794A2','blue':'#316EAC','yellow':'#F5C346','red':'#BE4B36',
+        'black':'#203241','white':'#FFFFFF','green':'#29836C','brown':'#86523B'}
+ko=dict(zip(colors,['회색','파랑','노랑','빨강','검정','흰색','초록','갈색']))
+for k,path in [('R','malgun.ttf'),('B','malgunbd.ttf')]:
+    ft.registerFont(TTFont(k,os.getenv('KO_'+k,'C:/Windows/Fonts/'+path)))
+@lru_cache(maxsize=36)
+def read(name):
+    with (D/(name+'.csv')).open(encoding='utf8') as f:return list(csv.DictReader(f))
+def row(name,**kw):
+    rows=[r for r in read(name) if all(r[k]==str(v) for k,v in kw.items())]
+    assert len(rows)==1,(name,kw,len(rows))
+    return rows[0]
+def metric(t,kind,split,m,key='robust',domain='color',lang='en'):
+    return float(row(t+'_'+kind+'_stats',mode=m,metric=key,split=split,domain=domain,lang=lang)['mean'])
+def pc(v,d=1):return f'{100*float(v):.{d}f}%'
+def pp(v,d=1):return f'{100*float(v):+.{d}f}%p'
+def width(s,z=10,f='R'):return ft.stringWidth(str(s),f,z)
+def rect(x,y,w,h,bg,rad=0):
+    c.setFillColor(HexColor(bg))
+    if rad:c.roundRect(x,H-y-h,w,h,rad,fill=1,stroke=0)
+    elif w:c.rect(x,H-y-h,w,h,fill=1,stroke=0)
+def stroke(x,y,x2,y2,col=rule,w=.75):
+    c.setStrokeColor(HexColor(col));c.setLineWidth(w);c.line(x,H-y,x2,H-y2)
+def circle(x,y,r,col,border=None):
+    c.setFillColor(HexColor(col));c.setLineWidth(.6)
+    if border:c.setStrokeColor(HexColor(border))
+    c.circle(x,H-y,r,fill=1,stroke=int(bool(border)))
+def txt(x,y,s,z=10.4,f='R',col=ink,a='left',limit=None):
+    s=str(s).replace('−','-');w=width(s,z,f)
+    if limit is not None:assert w<=limit+.15,(c.getPageNumber(),s,w,limit)
+    dx=x-(w/2 if a=='center' else w if a=='right' else 0)
+    assert dx>=X-2 and dx+w<=R+2 and 13<y<H-14,(x,y,s,w)
+    assert all(ord(g)<128 or ord(g) in ft.getFont(f).face.charWidths for g in s),s
+    c.setFillColor(HexColor(col));c.setFont(f,z)
+    c.drawString(dx,H-y,s)
+def wrap(s,w,z=10.4,f='R'):
+    out=[]
+    for para in s.split('\n'):
+        cur=''
+        for t in para.split():
+            q=cur+' '+t if cur else t
+            if cur and width(q,z,f)>w:out.append(cur);cur=t
+            else:cur=q
+        out.append(cur)
+    return out
+def body(x,y,s,w=U,z=10.4,dy=17.2,col=ink,f='R'):
+    for l in wrap(s,w,z,f):
+        txt(x,y,l,z,f,col,limit=w);y+=dy
+    return y
+def head(y,s):txt(X,y,s,14,'B',navy,limit=U)
+def top(part,title,lead):
+    n=c.getPageNumber()
+    part=f'{n:02d}    '+part.split('    ')[-1]
+    c.bookmarkPage(str(n))
+    c.addOutlineEntry(title,str(n),0,False)
+    rect(X,29,U,2.1,navy)
+    txt(X,52,'언어 모델의 판정 간섭     /     '+part,9,'B',teal)
+    txt(R,52,'DAMI LAB    /    개인 연구 노트',8.5,'B',slate,'right')
+    txt(X,95,title,21.5,'B',navy,limit=U)
+    y=body(X,122,lead,z=10.8,dy=17.6,col=slate)
+    assert y<165,(n,y)
+def finish(src,caption=''):
+    if caption:body(X,751,caption,z=8.5,dy=12.1,col=slate)
+    stroke(X,781,R,781)
+    txt(X,800,'근거  /  '+src,8.3,'R',slate,limit=U-54)
+    txt(X,816,'원자료는 results/stage2에 보관    ·    2026.12.13    ·    비공개 연구 초안',8.0,'R',slate)
+    txt(R,811,str(c.getPageNumber()).rjust(2,'0'),14,'B',teal,'right')
+    c.showPage()
+def box(y,h,title,s,bg=mint,fg=teal):
+    rect(X,y,U,h,bg,5);rect(X,y,3,h,fg)
+    txt(X+15,y+24,title,11.6,'B',fg,limit=U-29)
+    bottom=body(X+15,y+46,s,w=U-30,z=10.2,dy=16.4)
+    assert bottom<=y+h+3,(c.getPageNumber(),bottom,y+h,title)
+def arrow(x,y,x2,col=slate):
+    stroke(x,y,x2,y,col,1.2)
+    stroke(x2-5,y-3,x2,y,col,1.2);stroke(x2-5,y+3,x2,y,col,1.2)
+def shade(x,y,color):
+    circle(x+5,y-3.6,4.5,colors[color],slate if color=='white' else None)
+    txt(x+16,y,ko[color],10.6,'B')
+def table(y,labels,rows,weights,chosen=None,height=32,z=10):
+    w=[v/sum(weights)*U for v in weights]
+    assert len(labels)==len(w)
+    rect(X,y,U,height,navy)
+    for i,r in enumerate([labels,*rows]):
+        assert len(r)==len(w)
+        x=X
+        flag=i-1 in (chosen or [])
+        if i:
+            if flag:rect(X,y,U,height,mint)
+            elif i%2==0:rect(X,y,U,height,cloud)
+        for j,(s,k) in enumerate(zip(r,w)):
+            txt(x+10 if j==0 else x+k-10,y+height/2+3.7,s,z if i else z-.45,
+                'B' if flag or i==0 else 'R',white if not i else teal if flag else ink,
+                'left' if j==0 else 'right',k-15)
+            x+=k
+        y+=height
+    stroke(X,y,R,y)
+    return y
+def repair(y,label,old,new,col=teal):
+    base=X+119;w=U-180
+    txt(X,y+19,label,10.4,'B',navy,limit=112)
+    for i,(a,k) in enumerate([(old,'#B3C5D1'),(new,col)]):
+        rect(base,y+16*i,w,12,cloud,2)
+        rect(base,y+16*i,w*a,12,k,2 if w*a>=4 else 0)
+        txt(R,y+10+16*i,pc(a),9.6,'B' if i else 'R',col if i else slate,'right')
+
+def intro():
+    top('01    관찰','북의 색을 바꿨는데, 펜의 답도 바뀌었다',
+        '한 모델에게 두 물건의 기록을 보여 주고 하나씩 물었다. 펜의 변경은 이미 승인됐다. 두 번째 기록에서 달라진 것은 북의 판정 한 단어뿐이다.')
+    for i,(obj,v1,v2,s) in enumerate([('펜','blue','gray','승인으로 고정'),('북','yellow','red','거절에서 승인으로')]):
+        x=X+(U/2+6)*i
+        rect(x,171,U/2-6,112,mint if not i else cloud,6)
+        txt(x+15,199,obj,15,'B',navy)
+        txt(x+U/2-22,199,s,10,'B',teal if not i else slate,'right')
+        txt(x+16,226,'원래 색',9.2,'R',slate);txt(x+145,226,'제안 색',9.2,'R',slate)
+        shade(x+16,253,v1);arrow(x+80,249,x+124);shade(x+145,253,v2)
+    head(319,'네 번 물어본 실제 결과')
+    data=[]
+    for b in (0,1):
+        for q in (0,1):
+            v=row('g2_confirm_core',story=0,a=1,b=b,q=q,mode='base')
+            u=row('g2_confirm_core',story=0,a=1,b=b,q=q,mode='one_route')
+            def pick(r):return ko[r[('old','new','other_old','other_new')[int(r['choice'])]]]
+            expected=ko[v['new' if int(v['own']) else 'old']]
+            assert pick(u)==expected
+            data.append([['거절','승인'][b],['펜','북'][q],expected,pick(v)+('  오답' if pick(v)!=expected else ''),pick(u)])
+    assert data[0][3]=='파랑  오답'
+    table(338,['북의 판정','질문 대상','정답','원래 답','개입 후 답'],data,[100,89,83,121,104],height=34,z=10.6)
+    body(X,535,'펜은 언제나 회색이어야 한다. 그런데 북의 변경을 거절하자 모델은 펜의 색까지 파랑으로 되돌렸다. 북의 색인 노랑이나 빨강을 고르지 않았다는 점이 단서다.')
+    box(594,110,'어떤 정보를 잘못 썼을까?',
+        '다른 물건의 색을 복사했는지, 다른 물건의 거절 때문에 자기 물건의 원래 색을 택했는지 살펴보자. 네 색을 모두 다르게 해 두면 두 오류를 출력에서 구분할 수 있다. 표의 마지막 열은 판정에 주는 주의의 비율만 바꿔서 얻었다.')
+    finish('g2_confirm_core.csv  ·  이력 0, 펜 승인, Granite 3.3 2B',
+           '앞의 표는 영문 입력을 우리말로 옮겼다. 모든 질문은 이전 답을 보여 주지 않고 새로 입력했다. 그림과 표는 직접 계산한 자료다.')
+
+def pairing():
+    top('02    측정','답이 그대로면 좋은 모델일까?',
+        '두 물건에 언제나 원래 색만 말하면 다른 판정 때문에 답을 바꾸는 일은 없다. 하지만 승인된 변경을 전부 놓친다. 그래서 두 가지 능력을 함께 채점했다.')
+    for i,(title,line1,line2,bg,fg) in enumerate([
+        ('01   유지','펜은 그대로','회색  →  회색',mint,teal),
+        ('02   갱신','북은 바뀌어야 함','노랑  →  빨강',sky,aqua),
+        ('03   동시 성공','네 답을 모두 맞힘','한 묶음 성공',navy,white)]):
+        w=(U-28)/3;x=X+(w+14)*i
+        rect(x,171,w,99,bg,5)
+        txt(x+13,195,title,10.3,'B',fg);txt(x+13,222,line1,10,'R',fg)
+        txt(x+13,248,line2,13.1,'B',fg)
+    body(X,297,'각 물건의 거절과 승인을 모두 조합하면 네 가지 기록이 나온다. 두 물건을 따로 묻기 때문에 이력당 여덟 응답이 있다. 고정할 물건과 판정을 바꿔 가며 네 묶음을 만든다. 한 응답이 두 묶음에 들어가므로 통계에서는 이력 전체를 함께 다뤘다.')
+    head(379,'다섯 모델의 첫 평가')
+    data=[]
+    for t in tags:
+        def count(k,n):return round(metric(t,'behavior','test','base',k)*n)
+        data.append([names[t],count('acc',768),count('copy',768),count('joint',384),
+                     count('harm',384),count('rescue',384),count('robust',384)])
+    assert sum(r[2] for r in data)==0
+    table(395,['모델','정답','복사','동시 전환','손상','복구','네 답'],data,[128,56,52,80,61,61,62],[0],29,9.9)
+    body(X,592,'정답과 복사는 768개 응답에서, 나머지는 384묶음에서 센 수다. 동시 전환은 갱신을 두 번 모두 맞히면서 고정 대상의 두 후보 사이에서 답도 바뀐 경우다.',z=9.2,dy=15,col=slate)
+    box(634,100,'Granite의 65건은 모두 오답에서 정답으로 바뀌었다',
+        '거절을 승인으로 바꾸는 방향에서 센 결과다. 반대로 읽으면 맞던 답이 틀린다. 무관한 근거에 따라 달라졌다는 점은 두 방향에 공통이다. 전환이 곧 손상을 뜻하지는 않는다.')
+    finish('모델별 behavior_stats.csv  ·  영문 색상 96이력',
+           '여기서 복사는 다른 물건의 두 색 중 하나를 출력한 경우다. 뒤에 새로 뽑은 Qwen 3B의 320이력에서는 복사도 한 번 나왔다.')
+
+def inside():
+    top('03    원인 추적','어디를 읽고 무엇을 가져왔을까?',
+        '어텐션 헤드는 앞에 있는 여러 단어에서 정보를 읽어 다음 계산에 전달한다. 읽는 비율을 결정하는 부분과 실제로 전하는 벡터를 따로 바꿔 봤다.')
+    y=169
+    for i,(t,g,desc) in enumerate([('Q','어떤 단서로 찾나','현재 위치가 만든 질의'),
+                                  ('K','어디에 주목하나','앞선 위치와 맞춰 볼 키'),
+                                  ('V','무엇을 가져오나','그 위치에서 읽을 값')]):
+        a=X+i*(U+12)/3;w=(U-24)/3
+        rect(a,y,w,112,cloud if i<2 else mint,5)
+        txt(a+14,y+37,t,23,'B',teal if i==2 else navy)
+        txt(a+14,y+66,g,11.2,'B',navy)
+        txt(a+14,y+91,desc,9.4,'R',slate,limit=w-22)
+    body(X,307,'Q와 K가 얼마나 잘 맞는지로 각 단어에서 읽을 비율을 정한다. 그 비율에 따라 V를 더한다. 한 단어의 비율이 크다고 그 단어 때문에 답이 틀렸다고 단정할 수는 없다.')
+    head(369,'Granite 2B의 20층 18번 헤드에서 바꾼 두 가지')
+    r=row('head_profiles',tag='g2')
+    v=float(r['other_direct_v'])
+    assert round(v,3)==2.779
+    rect(X,388,U,98,cloud,4)
+    txt(X+15,414,'시도 1    북의 판정 단어만 바꾸기',11.6,'B',navy)
+    txt(X+15,444,'북  거절      →      북  승인',12.3,'B',teal)
+    txt(R-15,444,f'판정 자리의 V만 바꾼 효과    +{v:.3f}',10.5,'B',teal,'right')
+    txt(X+15,469,'다른 물건의 승인 신호만으로 질문한 물건의 제안 색 점수가 올라갔다.',9.7)
+    rect(X,500,U,99,cloud,4)
+    txt(X+15,527,'시도 2    판정은 두고 두 줄의 소유자만 바꾸기',11.6,'B',navy)
+    txt(X+15,556,'북  거절      →      펜  거절',12.3,'B',plum)
+    txt(R-15,556,'두 판정 자리의 K    +0.824       V    +0.005',10.4,'B',plum,'right')
+    txt(X+15,582,'같은 단어가 누구 것인지 달라지자, 어느 곳을 볼지 정하는 키의 효과가 두드러졌다.',9.7)
+    box(623,102,'두 실험의 숫자는 보는 방향이 다르다',
+        '시도 1은 바꾼 다른 판정 쪽으로, 시도 2는 주인을 바꾼 뒤의 정답 쪽으로 움직이면 양수다. 값의 단위는 확률로 바꾸기 전 점수인 로짓이다. 헤드 하나를 바꾼 뒤 나머지 층은 다시 계산했다.')
+    finish('head_profiles.csv  ·  소유자 교환 실험 64이력  ·  원고의 경로 분해 표',
+           '영문 개발 24이력에서 모델별로 고른 헤드를 사용했다. 헤드 번호와 층 번호는 0부터 센다.')
+
+def contrast():
+    top('04    질문 대조','물건을 바꿔 물었을 때 비율이 움직였다',
+        '새 예시에서 가방은 흰색 그대로 두기로 했고, 상자는 회색에서 검정으로 바꾸기로 했다. 두 판정 중 첫 줄인 가방 쪽을 더 많이 읽으면 항상 가방을 물은 것일까?')
+    rect(X,163,U,90,cloud,5)
+    for i,(obj,v,w,s) in enumerate([('가방','white','green','거절'),('상자','gray','black','승인')]):
+        y=194+36*i
+        txt(X+18,y,f'{i+1}      '+obj,11.4,'B',navy)
+        shade(X+144,y,v);arrow(X+212,y-4,X+252);shade(X+275,y,w)
+        txt(R-18,y,s,11.5,'B',teal if i else red,'right')
+    head(292,'두 판정 단어에 준 주의만 100%로 맞춘 그림')
+    picked=[]
+    for q in [0,1]:
+        r=row('g2_binding_trace',story=0,a=0,b=1,q=q,order=0)
+        a,b=[float(r[k]) for k in ('mass1','mass2')]
+        y=313+76*q
+        pct=a/(a+b);picked.append(pct)
+        txt(X,y+11,['가방을 질문','상자를 질문'][q],11.5,'B',navy)
+        txt(R,y+11,'두 판정 합은 전체 주의의 '+pc(a+b),9.4,'R',slate,'right')
+        rect(X,y+23,pct*U,31,teal);rect(X+U*pct,y+23,(1-pct)*U,31,plum)
+        txt(X+10,y+43,'가방  '+pc(pct),10,'B',white)
+        txt(R-(1-pct)*U/2,y+43,pc(1-pct),9.5,'B',white,'center',(1-pct)*U)
+        for mode in ('base','query_hard'):
+            item=row('g2_binding',story=0,a=0,b=1,q=q,mode=mode)
+            assert item['choice']==str(q if mode=='query_hard' else 0)
+    assert picked[0]>picked[1]>.5
+    body(X,468,f'가방 쪽이 두 번 모두 우세하다. 하지만 상자를 묻자 보라색인 상자의 몫은 {pc(1-picked[0])}에서 {pc(1-picked[1])}로 커졌다. 질문 대조는 두 질문에서 첫 줄과 둘째 줄의 가중치 비율을 로그로 바꾸고, 질문에 따라 달라지는 방향을 본다.')
+    table(540,['무엇을 물었나','정답','기본 답','질문 대조 후'],[
+        ['가방의 최종 색','흰색','흰색','흰색'],['상자의 최종 색','검정','회색','검정']],[165,105,105,125],[1],32,10.3)
+    box(655,76,'왜 두 번 물었나?',
+        '두 질문에 공통으로 나타나는 치우침을 빼기 위해서다. 이 방법은 두 판정의 위치와 같은 문맥을 두 방식으로 질문할 수 있는 조건이 필요하다. 정답 색은 개입에 쓰지 않는다.')
+    finish('g2_binding_trace.csv와 g2_binding.csv  ·  0번 이력, 원래 순서, 거절과 승인',
+           '그림은 Granite의 선택된 헤드 하나에 해당한다. 두 가중치의 총합은 그대로 두고 대조 결과가 가리키는 쪽으로 몰아주었다.')
+
+def binding():
+    top('05    모델 비교','알맞은 위치를 찾아도 답이 그대로일 수 있다',
+        '어느 판정을 더 봐야 하는지 맞힌 비율과, 그 판정에 주의를 모은 뒤 네 답을 모두 맞힌 비율을 나란히 보자. 다섯 모델에서 같은 128개 이력을 썼다.')
+    data=[]
+    for t in tags:
+        def v(k):return float(row('binding_summary',tag=t,group='all',metric=k)['mean'])
+        assert v('match_positive')==1.
+        def m(k):return metric(t,'binding','binding',k)
+        data.append([names[t],pc(v('target_beats_other')),pc(v('query_beats_other')),pc(m('base')),pc(m('query_hard'))])
+    table(171,['모델','위치 기본','위치 대조','네 답 기본','네 답 대조'],data,[133,87,87,94,94],[0,3],32,10.2)
+    body(X,388,'위치는 두 판정 중 질문과 맞는 자리를 고른 비율이다. 네 답은 기본 계산과, 대조로 고른 자리에 두 판정 몫을 합친 뒤의 답을 각각 채점한 비율이다.',z=9.5,dy=16,col=slate)
+    head(452,'Granite에서 달라진 152묶음')
+    r=row('binding_tests',tag='g2',method='query_hard',reference='base')
+    n,m=int(r['fixed']),int(r['lost'])
+    assert (n,m)==(141,11)
+    w=U*n/(n+m)
+    rect(X,475,w,33,teal);rect(X+w,475,U-w,33,red)
+    txt(X+13,497,f'{n}묶음  오답에서 정답으로',10.2,'B',white)
+    txt(R-(U-w)/2,497,str(m),10.1,'B',white,'center')
+    body(X,535,f'512묶음 중 141개를 고치고 11개를 잃었다. 순증가는 {pp(r["mean"],2)}였다. 같은 이력 안의 질문을 묶어서 재추출한 95% 구간은 {pp(r["lo"],2)}에서 {pp(r["hi"],2)}다.')
+    box(593,119,'그런데 Qwen 3B는 위치를 97.5% 맞히고도 네 답 성공률은 같았다',
+        '모든 모델에서 질문한 물건과 판정의 주인이 일치하면 그쪽으로 기우는 성분이 있었다. 그러나 이 성분을 더 잘 드러내도 최종 답이 바뀌지 않는 경우가 있다. 다른 헤드의 영향과 점수가 정답의 경계를 넘는지까지 살펴봐야 한다.',rose,red)
+    finish('binding_summary.csv와 binding_tests.csv  ·  모델별 binding_stats.csv',
+           '위치 기본은 원래 비율이 큰 쪽을 고른 결과이고, 네 답 기본은 개입 전 모델 자체의 답이다. 두 지표의 분모는 서로 다르다.')
+
+def applied():
+    top('06    개선 방법','다른 기록을 지워도 될까?',
+        '한 번에 한 물건만 묻는다면 질문한 물건의 기록만 남길 수 있다. 이 단순한 비교가 있어야 내부 조정에 들인 비용과 효과를 판단할 수 있다.')
+    head(182,'추가 160이력에서 네 답 동시 성공률')
+    data=[]
+    for title,k in [('원래 입력','base'),('다른 판정의 몫을 대상 판정으로 이동','one_route'),
+                    ('다른 판정 자리를 가림','one_mask'),('같은 크기만큼 대상 비율을 늘림','one_match'),
+                    ('질문한 물건의 기록만 남김','focus'),('정답으로 헤드별 배율 학습','ce'),
+                    ('정답과 판정 쌍으로 배율 학습','pair')]:
+        data.append([title,*[pc(metric(t,'native_holdout','blind',k)) for t in ('g2','q15')]])
+    table(202,['방법','Granite 2B','Qwen 1.5B'],data,[258,116,116],[1,4,5],33,10.3)
+    body(X,490,'대상으로 옮기는 방법과 입력을 줄이는 방법은 문장에서 어떤 판정이 어떤 물건에 속하는지 추출한다. 같은 크기만큼 늘리는 방법은 대상 밖의 모든 위치에서 비례해 가져온다.',z=9.5,dy=16,col=slate)
+    head(559,'조건에 따라 먼저 시도할 수 있는 방법')
+    body(X,584,'Granite는 기록을 분리할 수 있으면 입력을 줄이는 것으로 충분했다. 하지만 Qwen 1.5B는 같은 처리에서 더 나빠졌다. 지도 학습은 양쪽 모두 높은 결과를 냈다.')
+    box(635,95,'같은 비용으로 얻은 결과가 아니다',
+        '배율 학습은 이 과제의 정답과 데이터가 필요하다. 질문 대조는 입력 두 개가 필요하고, 헤드 조정은 모델의 내부 계산에 접근해야 한다. 규칙이 완전히 주어진 합성 과제라면 직접 계산하는 방법도 있다.',cloud,navy)
+    finish('g2_native_holdout_stats.csv와 q15_native_holdout_stats.csv  ·  모델별 640묶음',
+           '동일한 모델의 똑같은 사례에서 방법을 비교했다. 입력을 지우면서 문장 길이도 변했다. 추가 효과가 길이 때문일 가능성을 배제하지 않는다.')
+
+def bridge():
+    top('07    질문 안으로','답변 직전보다 앞쪽에서 고칠 수 있었다',
+        'Qwen 3B는 답을 준비하는 마지막 위치에서 개입해도 네 답 성공률이 오르지 않았다. 더 앞에서 질문할 물건의 이름을 처리할 때는 결과가 달랐다.')
+    rect(X,167,U,153,cloud,5)
+    for i,(who,decision) in enumerate([('가방','거절'),('상자','승인')]):
+        x=X+21+130*i
+        txt(x,198,who+' 판정',10.5,'B')
+        txt(x+5,230,decision,12,'B',navy)
+        rect(x+33,209,29,27,mint,3);txt(x+40,229,'.',16,'B',teal)
+        stroke(x+46,237,x+46,261,teal)
+        stroke(x+46,261,X+300,261,teal)
+    arrow(X+292,261,X+321,teal)
+    rect(X+321,232,172,60,navy,5)
+    txt(X+334,256,'질문에서 ‘상자’를 읽음',10.8,'B',white)
+    txt(X+334,278,'21층 6번 헤드',9.6,'B',white)
+    txt(X+21,297,'점은 마침표와 다음 줄을 합친 한 토큰을 뜻한다.',9.2,'R',slate)
+    body(X,347,'그림과 같이 두 판정 직후를 읽는 비율을 바꿨다. 상자를 물었으니 상자 판정 직후를 더 읽게 했다. 실제 계산에는 그림과 달리 영어를 썼다. 이력은 앞 실험과 겹치지 않는 새 320개다.')
+    v=row('edge_tests',method='delimiter',reference='base')
+    assert (int(v['answer_fixed']),int(v['answer_lost']))==(20,0)
+    head(415,'1,280묶음의 네 답 성공 수')
+    data=[]
+    for k,title in [('base','기본'),('delimiter','판정 직후'),('status','판정 단어'),('both','단어와 직후 함께')]:
+        def a(metric_name):return metric('q3','edge','edge',k,metric_name)
+        data.append([title,round(a('robust')*1280),pc(a('acc')),pc(a('both')),pc(a('local'))])
+    table(432,['주의를 옮긴 자리','네 답 성공','개별 정답','갱신','전환'],data,[156,90,92,79,77],[1],31,10)
+    body(X,611,f'직후 조정은 네 답 성공을 {pp(v["mean"],3)} 높였다. 서로 다른 응답 20개를 고쳤고 맞던 응답을 잃은 경우는 없었다. 각 답이 두 묶음에 들어가서 늘어난 묶음은 40개다.',z=9.6,dy=15.5)
+    box(656,76,'점 하나가 승인이나 거절을 뜻한다는 설명은 성립하지 않는다',
+        '점 위치를 처리할 때는 앞에 나온 단어를 이미 읽을 수 있다. 마침표를 빼고 줄바꿈만 남겨도 같은 방향의 개선이 나타났다. 위치와 구두점의 뜻을 구분해야 한다.',rose,red)
+    finish('edge_tests.csv와 q3_edge_stats.csv  ·  판정 직후 효과의 이력 단위 95% 구간은 +1.88~+4.53%p',
+           '설명을 위해 4쪽의 물건과 색을 다시 사용했다. 그림은 개입을 보여 주는 예시이고, 표는 별도 320이력의 실측값이다.')
+
+def receiver():
+    top('08    경로 검증','5개를 고치고 5개를 되돌리면 같은 5개일까?',
+        '고친 답이 24층 0번 헤드를 통해 전달되는지 알아봤다. 이 헤드는 질문의 물건 이름을 읽는다. 같은 입력에서 기본 계산과 고친 계산의 일부를 서로 바꿨다.')
+    for i,(name,txt1,txt2,bg,fg) in enumerate([
+        ('이식','기본 계산에 고친 헤드만 넣음','이것만으로 맞혔나?',mint,teal),
+        ('복원','고친 계산에 원래 헤드만 넣음','이것을 빼면 다시 틀렸나?',rose,red)]):
+        w=(U-13)/2;x=X+(w+13)*i
+        rect(x,169,w,95,bg,5)
+        txt(x+14,195,name,12.3,'B',fg)
+        txt(x+14,222,txt1,10,'R',ink)
+        txt(x+14,247,txt2,11,'B',fg)
+    head(305,'고친 20개 응답을 하나씩 따라가 본 결과')
+    data=read('edge_corrected')
+    from collections import Counter
+    groups=Counter((float(a['only_head'])>0,float(a['block_head'])<0) for a in data)
+    assert groups=={(True,False):5,(False,True):5,(False,False):10}
+    for i in range(20):
+        circle(X+10+i*((U-20)/19),341,9.5,teal if i<5 else red if i<10 else '#9FB3C0')
+    for x,k,col in [(X,'이식만 5개',teal),(X+130,'복원만 5개',red),(X+267,'두 검사 모두 해당 없음 10개',slate)]:
+        txt(x,375,k,10.5,'B',col)
+    body(X,411,'두 검사를 모두 통과한 답은 한 개도 없었다. 같은 수만 보고 하나의 필수 경로를 찾았다고 쓰면 잘못된 결론이 된다.')
+    ex=[]
+    for rid in (98,29,24):
+        r=row('edge_corrected',story=rid)
+        ex.append([f'이력 {rid}',*[f'{float(r[k]):+.2f}'.replace('-','−') for k in ['base','only_head','block_head','delimiter']]])
+    table(466,['사례','기본','헤드 이식','헤드 복원','전체 조정'],ex,[99,91,106,106,98],height=31)
+    body(X,617,'양수이면 정답 쪽으로 넘어간다. 이력 98은 이식해도, 복원해도 맞힌다. 이력 29는 두 경우 모두 틀리지만 전체를 조정하면 맞힌다. 이력 24는 이식으로 고칠 수 없고 복원해도 정답을 유지한다.')
+    body(X,692,'숫자는 원래 색과 제안 색 중 정답 쪽의 로짓에서 반대쪽 로짓을 뺀 값이다. 실제로 네 색 중 무엇이 가장 높은지도 별도로 확인했다.',z=9.4,dy=15,col=slate)
+    finish('edge_corrected.csv  ·  교정된 개별 응답 기준',
+           '이식과 복원 검사는 정답과 오답의 경계를 넘었는지 확인한다. 검사에 걸리지 않아도 연속 점수에는 영향을 줄 수 있다.')
+
+def failures():
+    top('09    표현 전이','덜 흔들리면서 더 많이 틀렸다',
+        '답변 시작 문구를 빼고 최대 12토큰을 직접 생성했다. 첫 번째 색을 기준으로 네 번 모두 맞힌 비율을 비교했다. 회색 막대는 기본, 아래 막대는 질문 명사에서 판정 직후를 조정한 결과다.')
+    def rate(alt,mode,stat):
+        return metric('q3','edge_text','transfer' if alt else 'edge',mode,stat,domain='inventory' if alt else 'color')
+    head(188,'Qwen 3B에서 나온 서로 다른 방향')
+    for i,v in enumerate(['원래 문장','작업장 기록 형식']):
+        repair(217+65*i,v,rate(i,'base','robust'),rate(i,'delimiter','robust'),red if i else teal)
+    body(X,358,'작업장 형식에서는 이름과 문장, 지시어가 함께 변했다. 두 조건은 각각 96이력의 결과이지만 서로 다른 기록이다. 아래 표는 작업장 형식에서 어떤 능력을 잃었는지 보여 준다.')
+    data=[]
+    for title,k in [('고정된 답이 달라짐','local'),('바뀐 물건의 두 답이 맞음','both'),('네 답이 모두 맞음','robust')]:
+        a,b=[rate(1,v,k) for v in ('base','delimiter')]
+        data.append([title,pc(a),pc(b),pp(b-a)])
+    table(419,['작업장 기록 형식','기본','조정','차이'],data,[211,95,95,99],[2],36,10.3)
+    body(X,593,'고정된 답의 불필요한 전환은 줄었다. 동시에 변경을 반영하는 능력도 떨어졌다. 모델이 바뀌어야 할 때까지 바뀌지 않으면 전체 목적에서는 손해다.')
+    box(644,88,'어떤 표현에서 실패했는지 더 좁히려면',
+        '물건 이름, 규칙, 사실 기록, 판정 문장, 질문, 답변 시작을 각각 두 방식으로 쓴다. 같은 기록에서 64조합을 모두 시험하면 이름을 교체한 효과와 문장만 교체한 효과를 따로 측정할 수 있다.',cloud,navy)
+    finish('q3_edge_text_stats.csv와 edge_text_checked.csv  ·  문장 형식별 384묶음',
+           '색 한 단어를 쓰고 정상 종료한 경우에만 정답으로 쳐도 이 두 비교의 네 답 성공률은 같았다. 네 후보의 점수만 비교한 앞 실험과 구별한다.')
+
+def korean():
+    top('12    공개 대화','한국어 예약 대화에도 적용될까?',
+        '색상 문제에서 관찰한 일을 예약 인원에도 적용해 봤다. 출발점은 공개된 한국어 대화 KLUE WoS다. 원문을 읽는 실험과 신청을 조합한 실험을 따로 세었다.')
+    for i,(who,task,how,description) in enumerate([
+        ('원문 검색','대화 96개, 답 192개','숙소와 식당의 인원을 따로 질문','같은 대화에서 찾은 원래 인원'),
+        ('발화 조합','이력 28개, 네 답 112묶음','고객의 요청 발화 두 개를 병치','장부와 승인 여부는 실험자가 작성')]):
+        w=(U-12)/2;x=X+i*(w+12)
+        rect(x,170,w,121,sky if not i else mint,5)
+        txt(x+15,198,who,13,'B',aqua if not i else teal)
+        txt(x+15,225,task,10.7,'B',navy)
+        txt(x+15,250,how,9.6,'R',ink)
+        txt(x+15,269,description,9.6,'R',ink)
+    data=[]
+    for t in tags:
+        def n(m):return round(metric(t,'hybrid','vocabulary',m,domain='dialogue_booking',lang='ko')*112)
+        data.append([names[t],row('intact_wos',tag=t,query='all')['correct'],n('base'),n('focus'),n('rule_then_read')])
+    assert all(r[-1]==112 for r in data)
+    table(317,['모델','원문 / 192','조합 / 112','분리 / 112','분업 / 112'],data,[133,88,91,91,94],[0],29,10.2)
+    body(X,516,'원문에서는 네 후보에서 고른 개별 답을 센다. 오른쪽 세 열은 답변 첫 토큰을 전체 어휘에서 고른 뒤 네 답이 모두 맞은 수다. 분리는 질문한 기록만 남긴다.',z=9.5,dy=15,col=slate)
+    head(578,'분업 조건은 왜 다섯 모델 모두 112점일까?')
+    body(X,605,'거절이면 프로그램이 원래 인원을 직접 꺼낸다. 승인일 때만 한 사람의 발화에서 인원을 읽도록 모델에 맡겼다. 이 규칙을 쓰려면 고객과 판정의 관계를 프로그램이 알아야 한다.')
+    box(655,77,'해석할 때 빠뜨리면 안 되는 대조',
+        '명확하게 읽을 수 있는 인원 표현을 골랐다. 같은 선별 기준을 사용한 정규식도 112묶음을 다 맞혔다. 실제 상담에서 모델이 모든 예외를 처리한다는 근거가 될 수 없다.',rose,red)
+    finish('intact_wos.csv 및 모델별 hybrid_stats.csv  ·  KLUE (Park 외, 2021)',
+           '조합 문항에서 자연어 발화는 공개 자료에서 왔지만 계정, 원래 인원, 판정과 질문은 실험에서 구성했다.')
+
+def last_page():
+    top('13    연구의 범위','이 논문에서 주장할 수 있는 범위',
+        '어떤 단어를 많이 봤다는 관찰에서 출발해 계산을 직접 바꾸고, 바뀌어야 하는 답과 유지해야 하는 답을 함께 측정했다. 다음 세 문장에는 각각 확인 가능한 조건이 있다.')
+    for i,(title,yes,no) in enumerate([
+        ('01   다른 물건의 판정이 내 답을 바꿀 수 있다',
+         '서로 다른 네 색을 써서 다른 물건의 색을 출력한 경우와 자기의 두 색 사이에서 바뀐 경우를 구분했다.',
+         '모든 오류를 이 한 가지 원인으로 설명할 수는 없다.'),
+        ('02   질문과 주인이 일치하는 단서가 있어도 선택은 빗나간다',
+         '두 질문과 소유자 배치를 교차하고 공통 선호를 바꿨다. Granite에서는 고친 묶음이 잃은 묶음보다 많았다.',
+         '어텐션 위치를 더 잘 찾는다고 답도 반드시 좋아지지는 않는다.'),
+        ('03   한 경로로 고칠 수 있는지와 그 경로가 필요한지는 다르다',
+         'Qwen 3B에서 교정된 같은 응답을 추적하니, 한 헤드로 고칠 수 있던 사례와 그 헤드를 되돌려야 틀리는 사례가 달랐다.',
+         '같은 표현에서 얻은 효과가 새로운 표현에서 반대로 나타나기도 했다.')]):
+        y=169+145*i
+        rect(X,y,U,130,cloud,5)
+        txt(X+16,y+27,title,12,'B',navy,limit=U-32)
+        body(X+16,y+55,yes,w=U-32,z=10.2,dy=16.5)
+        txt(X+16,y+109,no,9.9,'B',red,limit=U-32)
+    head(641,'가까운 선행연구와 다른 지점')
+    body(X,669,'개체 추적, 공유된 관계 신호, 주의 조정은 이미 각각 연구됐다. 여기서는 같은 기록에서 한 판정을 바꾸며 갱신과 보존을 함께 요구했고, 주인 일치와 공통 선호를 분리한 뒤 실제로 어느 답이 고쳐지고 손상되는지 대조했다.')
+    finish('연구 원고의 관련 연구와 검증 범위  ·  Tang 외, Shu, Zhang 외, Lee 외',
+           '작은 모델, 제한된 어휘와 문장 틀에서 한 연구다. 로봇 행동이나 VLA에 같은 원인이 있는지는 이번 실험으로 판정할 수 없다.')
+
+def calibrate():
+    top('공통 선호','판정 단어가 어느 줄을 읽을지까지 바꿨다',
+        '첫째 줄의 거절을 승인으로 고치면 그 줄을 읽는 비율도 달라졌다. 질문한 물건이 어느 쪽이든 공통으로 생기는 변화를 떼어 냈다.')
+    head(184,'Granite의 첫째 줄에서 거절을 승인으로 바꿨을 때')
+    parts=[('drop_q','질의 Q','질문 쪽 변화'),('drop_k','키 K','판정 쪽 변화'),('mix','교호','두 변화의 곱')]
+    values=[]
+    for i,(k,name,desc) in enumerate(parts):
+        v=float(row('preference_summary',tag='g2',split='pref',metric='first_'+k)['mean'])
+        values.append(v)
+        w=(U-22)/3;x=X+i*(w+11)
+        rect(x,201,w,105,rose if i==1 else cloud,4)
+        txt(x+13,226,name,11,'B',navy)
+        txt(x+13,261,f'{v:+.3f}',18,'B',red if i==1 else teal)
+        txt(x+13,287,desc,9.7,'R',slate)
+    assert round(sum(values),3)==-2.679
+    body(X,333,'세 항을 합하면 -2.679다. 음수는 두 판정의 비율이 둘째 쪽으로 움직였다는 뜻이다. 판정 쪽에서 생긴 변화가 가장 컸다. 이 값은 두 단어에 준 주의의 로그 비율 변화량이다.')
+    head(404,'해당 성분만 빼고 모델에 다시 답하게 했다')
+    data=[]
+    for title,m in [('기본','base'),('공통 선호에서 질의 변화만 제거','drop_q'),('공통 선호에서 키 변화만 제거','drop_k'),
+                    ('반씩 배분','uniform'),('미리 구한 평균 질의로 보정','meanq')]:
+        data.append([title,*[pc(metric(t,'preference','pref',m)) for t in ['g2','q15']]])
+    table(420,['방법','Granite 2B','Qwen 1.5B'],data,[263,115,117],[2,4],29,10)
+    r=row('preference_tests',tag='g2',method='meanq',reference='base')
+    a=row('preference_extra',tag='g2',split='pref',method='meanq',reference='uniform')
+    assert int(r['fixed'])==170 and int(r['lost'])==10
+    body(X,617,f'Granite의 평균 질의 보정은 640묶음 중 170개를 고치고 10개를 잃었다. 기본 대비 {pp(r["mean"],2)}다. 반씩 나누는 단순한 방법에서 더 얻은 것은 {pp(a["mean"],2)}다.',z=9.8,dy=16.4)
+    box(658,79,'실제 입력에서는 무엇을 했나?',
+        '앞선 24이력의 평균 질의로 두 판정의 공통 치우침을 추정해 뺐다. 새 입력의 가상 판정이나 정답은 쓰지 않는다. Qwen의 네 답 성공률은 오르지 않았다.')
+    finish('preference_summary.csv와 preference_tests.csv  ·  새 이력 160개',
+        '표는 네 답 성공률이다. 질의·키 성분 분해에는 가상 입력이 필요하다. 균등과 평균 질의의 비교는 결과를 본 뒤 추가했다.')
+
+def policy():
+    top('규칙 전환','승인은 반드시 바꾼다는 뜻일까?',
+        '펜이 파랑이고 제안 색이 회색이라고 하자. 아래 두 문장에서 같은 말인 승인은 서로 다른 답을 요구한다. 이런 규칙 차이를 모델의 내부 신호에 반영해 봤다.')
+    for i,(title,color) in enumerate([('새 색으로 바꿔 주세요.','gray'),('원래 색을 유지해 주세요.','blue')]):
+        y=168+72*i
+        rect(X,y,U,59,cloud,5)
+        txt(X+15,y+34,title,11,'B',navy);arrow(X+195,y+30,X+251)
+        txt(X+268,y+34,'승인',11.5,'B',teal)
+        arrow(X+330,y+30,X+393)
+        shade(X+416,y+34,color)
+    body(X,335,'변경 신청과 유지 신청의 개발 이력에서 각각 승인과 거절이 만드는 정보의 차이를 구했다. 판정 쪽에서 옮기는 정보 중 기존 방향 하나만 남긴 방법과 두 방향이 만드는 평면을 남긴 방법을 비교했다.')
+    head(413,'Granite에서 같은 단어를 썼을 때')
+    data=[]
+    for ttl,k in [('기본','base'),('기존 한 방향','original'),('두 방향의 평면','plane'),
+                  ('유지 신청 방향만','word_keep'),('질문한 물건만 남김','focus')]:
+        data.append([ttl,*[pc(row('rule_summary',tag='g2',mode=k,split='word_'+s)['robust']) for s in ('change','keep')]])
+    table(429,['방법','변경 신청','유지 신청'],data,[239,129,129],[2,4],29,10.1)
+    r=row('rule_tests',tag='g2',split='word_keep',reference='original')
+    body(X,628,f'유지 신청에서 두 방향의 평면은 기존 한 방향보다 {pp(r["mean"],2)} 높았다. 하지만 유지 신청임을 미리 알면 유지 방향 하나로도 비슷한 성적을 얻었다.',z=9.8,dy=15.8)
+    body(X,683,'입력을 분리하면 더 좋았다. 이 실험이 말해 주는 것은 특정한 한 방향의 의미가 규칙에 따라 달라진다는 점이다. 두 방향이면 항상 충분하다는 결론은 이르다.',z=10.6,dy=17.5,col=teal,f='B')
+    finish('rule_summary.csv와 rule_tests.csv  ·  원래 평가와 겹치지 않는 새 96이력',
+        '표는 네 답 성공률이다. 유지 신청은 승인되면 원래 색을 쓰고 거절되면 제안 색을 쓴다. 첫 두 문장은 조건 설명을 위해 만든 예시다.')
+
+def main():
+    global c
+    pages=[intro,pairing,inside,contrast,binding,calibrate,applied,policy,bridge,receiver,
+           failures,korean,last_page]
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    temp=OUT.with_suffix('.tmp')
+    c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
+    c.setTitle('판정 하나가 바뀌면 | 독립 갱신 연구 해설')
+    c.setAuthor('비공개 연구 노트')
+    for page in pages:page()
+    c.save()
+    reader=PdfReader(temp)
+    assert len(reader.pages)==len(pages)==len(reader.outline)
+    for i,p in enumerate(reader.pages):
+        t=p.extract_text()
+        assert '판정 간섭' in t and '근거' in t and len(t)>295,(i,len(t))
+        assert '\ufffd' not in t
+    reader.close()
+    temp.replace(OUT)
+    print('Guide',len(pages),'pages, heading, font, width and text checks passed.',OUT)
+if __name__=='__main__':main()

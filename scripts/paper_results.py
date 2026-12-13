@@ -1,0 +1,976 @@
+"""Build the tables of the long manuscript from local measurements.
+
+--partial allows typesetting the completed chapters during the experiment.
+Without that flag missing experiment tables are a hard failure.
+"""
+import argparse,csv,json,math,sys,re
+from pathlib import Path
+from collections import defaultdict
+from functools import lru_cache
+import numpy as np
+from stage2_audit import D,read,ci,records,keyed
+from study_audit import stats_of,close
+PAPER=D.parents[1]/'paper'
+TS=PAPER/'tables'
+T=['q15','g2','k21','q3','s17']
+NAMES={'g2':'Granite 2B','q15':'Qwen 1.5B','k21':'Kanana 2.1B','q3':'Qwen 3B','s17':'SmolLM2 1.7B',
+       'q15nf4':'1.5B NF4','q3nf4':'3B NF4','q7':'7B NF4'}
+BOTH=T[:2]
+written=[]
+
+@lru_cache(maxsize=96)
+def table(name):
+    return read(name+'.csv')
+def sel(rows,**conds):
+    return [r for r in rows if all(r[k]==str(v) for k,v in conds.items())]
+def only(rows,**conds):
+    chosen=sel(rows,**conds)
+    if len(chosen)!=1:raise ValueError((conds,len(chosen),list(rows[0])))
+    return chosen[0]
+@lru_cache(maxsize=96)
+def stats(t,kind):
+    return stats_of(table(t+'_'+kind+'_stats'),'domain','lang','split','mode','metric')
+def get(t,kind,mode,metric='robust',domain='color',lang='en',split='test'):
+    return float(stats(t,kind)[domain,lang,split,mode,metric]['mean'])
+def fmt(x,k=1,signed=False):
+    x=float(x);assert math.isfinite(x)
+    if abs(x)<.5*10**(-k):x=0.
+    return (('{:+.' if signed else '{:.')+str(k)+'f}').format(x).replace('-',r'$-$')
+def pct(x,k=1,signed=False):return fmt(float(x)*100,k,signed)
+def diff(x,k=1):return pct(x,k,True)
+def count(x,n):
+    y=float(x)*n;assert abs(round(y)-y)<1.e-4
+    return str(int(round(y)))
+def pv(x):
+    if float(x)<.001:return '$<.001$'
+    return fmt(x,3).removeprefix('0')
+def interval(r,k=1,scale=100,lo='lo',hi='hi'):
+    return '['+fmt(float(r[lo])*scale,k)+', '+fmt(float(r[hi])*scale,k)+']'
+def tex(name,content):
+    TS.mkdir(exist_ok=True,parents=True)
+    s=content.strip()+'\n'
+    assert not re.search(r'\b(nan|None|inf)\b',s)
+    (TS/f'{name}.tex').write_text(s,encoding='utf8',newline='\n')
+    written.append(name)
+def tab(name,cols,header,body,label,comment='',tight=False):
+    def row(v):
+        assert len(v)==len(cols),(name,cols,v)
+        return ' & '.join(map(str,v))+r' \\'
+    content=[r'\begin{tab}{'+cols+'}',row(header),r'\midrule']
+    group_heads={'native':(4,'Qwen 1.5B','Granite 2B'),'controls':(3,'Qwen 1.5B','Granite 2B'),
+                 'hits':(3,'기존 평가 96이력','추가 160이력'),'p_acc':(4,'Granite 2B','Qwen 1.5B')}
+    if name in group_heads:
+        n,l,r=group_heads[name]
+        content.insert(1,r'& \multicolumn{'+str(n)+r'}{c}{\Key{'+l+r'}} & \multicolumn{'+str(n)
+                           +r'}{c}{\Key{'+r+r'}} \\')
+        content.insert(2,r'\cmidrule(lr){2-'+str(1+n)+r'}\cmidrule(lr){'+str(n+2)+'-'+str(n*2+1)+'}')
+    assert body and body[-1] is not None
+    content.extend(row(z) if z is not None else r'\midrule' for z in body)
+    content.extend([r'\end{tab}',r'\capline{'+label+'}'])
+    if comment:content.append(r'\hint{'+comment+'}')
+    if tight:content=[r'\begingroup\setlength{\tabcolsep}{2pt}']+content+[r'\endgroup']
+    tex(name,'\n'.join(content))
+
+def core():
+    h={r['tag']:r for r in table('head_profiles')}
+    assert sum(int(r['heads']) for r in h.values())==3728
+    # Exact observed illustration in the native forward pass.
+    case=sel(table('g2_confirm_core'),story=0,a=1)
+    mass=sel(table('g2_confirm_fast_attention'),story=0,a=1,layer=20,head=18)
+    labels={'gray':'회색','blue':'파랑','red':'빨강','yellow':'노랑'}
+    eg=[]
+    for b,q in [(0,0),(0,1),(1,0),(1,1)]:
+        first,last=[only(case,b=b,q=q,mode=m) for m in ('base','one_route')]
+        assert first['obj']==['pen','drum'][q]
+        truth=labels[first['new' if first['own']=='1' else 'old']]
+        def pred(r):
+            p=labels[r[('old','new','other_old','other_new')[int(r['choice'])]]]
+            assert bool(int(r['free_ok']))==(p==truth)
+            return p if p==truth else r'\bad{'+p+'}'
+        w=only(mass,b=b,q=q)
+        eg.append([['거절','승인'][b],['펜','북'][q],truth,pred(first),pred(last),
+                    pct(w['mass_own'],2),pct(w['mass_other'],2)])
+    tab('example','lllllrr',['북 판정','질문','정답','기본','재배치','질문 판정','다른 판정'],eg,
+        '펜의 변경을 승인해 둔 실제 예시. 북의 판정만 바꾸고 매번 새 입력으로 질문했다.',
+        r'Granite 2B의 확인 이력 0번. 오른쪽 두 열은 조정 전 L20H18이 각 판정 단어에 배분한 주의 가중치(\%). 나머지는 다른 토큰에 분배된다. 답은 전체 순전파에서 측정했고, 가중치는 같은 입력의 재계산 값이다.')
+    body=[]
+    for t in T:
+        body.append([NAMES[t]]+[count(get(t,'behavior','base',k),den) for k,den in [
+           ('acc',768),('copy',768),('both',384),('local',384),('joint',384),('harm',384),('rescue',384),('robust',384)]])
+    tab('baseline','lrrrrrrrr',['모델','개별','복사','갱신','전환','동시','손상','복구','네 답'],body,
+        '색상 평가 이력 96개의 건수. 개별 정답과 복사의 분모는 768개, 나머지는 384묶음이다.',
+        '동시는 갱신 성공과 고정 대상 전환이 함께 발생한 수이다. 손상과 복구는 동시 사건 중 다른 물건의 거절을 승인으로 바꾸는 방향에서 센다. 반대 방향으로 읽으면 두 열이 서로 바뀐다.')
+    body=[]
+    for t in T:
+        z=h[t]
+        body.append([NAMES[t],z['heads'],z['site'],pct(z['boot_first']),pct(z['boot_top3']),
+                     *[fmt(z[k],3) for k in ['other_full','other_one','own_one','other_one_vs_controls']]])
+    tab('heads','lrlrrrrrr',['모델','후보','위치','1위','상위 3','입력 전부','다른 쪽','자기 쪽','층 내 차'],body,
+        '개발 분할의 선택 안정성과 별도 평가 분할의 부호 정렬 점수 변화.',
+        r'1위와 상위 3은 고른 헤드가 개발 이력 재표집에서 그 순위에 든 빈도(\%). 입력 전부는 다른 물건의 판정 단어를 실제로 바꾼 효과다. 오른쪽 세 열은 헤드 하나를 이식한 효과와 같은 층 다른 헤드 평균에 대한 차이다.',True)
+    rows=[]
+    for t in T:
+        z=h[t]
+        rows.append([NAMES[t]]+[fmt(z['other_'+k],3) for k in ['shapley_q','shapley_k','shapley_v','direct_v','last_v']]+
+                    [interval(z,2,1,'other_one_lo','other_one_hi')])
+    tab('qkv','lrrrrrr',['모델','Q','K','V','판정 V','마지막 V','전체 헤드 95\\% 구간'],rows,
+        '다른 물건의 판정이 달라졌을 때 선택한 헤드의 국소 분해. 단위는 로짓이다.',
+        'Q, K, V는 세 성분을 교체하는 여섯 순서의 평균 한계 기여다. 판정 V와 마지막 V는 해당 위치만 바꾼 별도 개입이므로 서로 더해 V가 되지 않는다.')
+    rows=[]
+    for t in T:
+        z={r['metric']:r for r in table(t+'_address_effects') if r['group']=='opposite'}
+        rows.append([NAMES[t]]+[fmt(z[k]['mean'],3) for k in ['qkv','phi_q','phi_k','phi_v','status_k','status_v']]+
+                    [pct(z['flip']['mean'])])
+    tab('address','lrrrrrrr',['모델','전체 헤드','Q','K','V','판정 K','판정 V','답 전환'],rows,
+        '주인을 맞바꾸고 판정 단어를 고정한 64이력. 두 물건의 판정이 다른 경우다.',
+        '새 정답 쪽 점수 이동이 양수이다. 판정 K와 V는 두 판정 토큰만 교환했다. 답 전환은 문장 자체를 바꿨을 때 네 후보 중 최상위가 바뀐 비율(\\%)로, 올바른 쪽으로 바뀐다는 보장은 없다.')
+    rows=[]
+    for t in T:
+        def ratio(r):
+            return f"{int(float(r['matched_or_changed']))}/{r['eligible_directions']}"
+        z=sel(table('conditional_transport'),tag=t,group='directed_flips')
+        w=sel(table('site_transport'),tag=t,source='sites',domain='color')
+        def fraction(k):
+            r=only(w,mode=k);return f"{r['transported']}/{r['eligible']}"
+        rows.append([NAMES[t]]+[ratio(only(z,edit=m)) for m in ('other_one','other_direct_v','other_last_v')]+
+                    [fraction(m) for m in ('whole_swap','whole_v','neg_swap')])
+    tab('hits','lrrrrrr',['모델','평가 전체','판정 V','마지막 V','확장 전체','판정 V','음의 1위'],rows,
+        '기본 답이 이미 달랐던 쌍에서 반대편 답을 재현한 방향 수.',
+        '왼쪽 세 열은 평가 96이력, 오른쪽 세 열은 추가 160이력이다. 전체는 양의 효과 1위인 한 헤드의 전체 출력이다. 두 방향은 한 쌍에서 나오므로 독립 표본으로 세지 않는다. 재계산과 원래 순전파의 근소한 차이로 분모가 달라질 수 있다.')
+    rows=[]
+    for t in T:
+        rows.append([NAMES[t]]+[pct(get(t,'polarity',m,split='signal')) for m in
+                ('base','one_route','parallel','residual','equal_ortho','minus','center_z')])
+    tab('axis','lrrrrrrr',['모델','기본','전체','한 축','잔여','직교','반대','축 고정'],rows,
+        r'개발용 승인 차이 벡터를 고정하고 별도 96이력에서 측정한 네 답 성공률(\%).',
+        '직교는 한 축의 이동량을 같은 길이의 직각 방향으로 돌린 대조다. 반대는 한 축에서 부호만 뒤집는다. 축 고정은 헤드 출력의 해당 좌표를 개발 평균으로 대체한다.')
+    transport=table('site_transport')
+    rows=[]
+    for m,ko in [('pos','양의 1개'),('neg','음의 1개'),('pos3','양의 3개'),('neg3','음의 3개'),('joint6','6개 동시')]:
+        z=only(transport,source='bridge_diagnostic',tag='q3',mode=m)
+        rows.append([ko,z['transported']+'/'+z['eligible'],z['fixed'],z['lost'],z['stable_lost'],z['stable_right']])
+    tab('compete','lrrrrr',['이식','전환 재현','복구','손상','안정 정답 손상','안정 정답 수'],rows,
+        'Qwen 3B의 질문 경로 평가 160이력에서 나타난 경로 간 상쇄.',
+        '전환 재현은 기본 답이 다른 양방향 40건에 한정한다. 복구와 손상은 1,280개 응답 전체에서 센다. 안정 정답은 다른 판정을 바꿔도 두 답이 모두 옳았던 방향이다.')
+    rows=[]
+    for m,ko in [('base','기본'),('reader','받는 헤드, 마지막'),('last','보내는 헤드, 마지막'),
+                 ('early','이름에서 판정'),('delimiter','이름에서 직후'),('both','이름에서 둘 다'),
+                 ('anti','이름에서 반대'),('ortho','이름에서 직교')]:
+        z=only(table('audit'),file='q3_early',mode=m)
+        rows.append([ko,count(z['robust'],640),z['quad_fixed'],z['quad_lost'],count(z['local'],640),
+                     count(z['both'],640),diff(z['delta_robust']),interval(z)])
+    tab('early','lrrrrrrr',['위치와 방법','네 답','복구','손상','전환','갱신','차이','95\\% 구간'],rows,
+        r'Qwen 3B 전체 순전파의 탐색 결과. 분모는 640묶음이다. 차이와 구간은 기본 대비 \%p이다.',
+        '이름은 질문 속 물건 이름의 마지막 토큰이다. 직후는 판정 단어 다음의 마침표와 줄바꿈이다. 반대 및 직교는 판정 단어 하나를 조정하는 조건의 대조이다.')
+
+def native():
+    rows=[]
+    for mo,title in [('base','기본'),('one_route','무관 판정에서 이동'),('one_mask','무관 판정 마스크'),
+                     ('one_match','같은 증량'),('one_anti-route','반대 판정으로 이동'),('one_ortho','동일 길이 직교'),
+                     ('focus','질문 대상만 남김'),('ce','정답 학습'),('pair','정답과 짝 손실'),('shuffle','학습값 층 내 섞기')]:
+        row=[title]
+        for t in BOTH:
+            z=[get(t,'native_holdout',mo,k,split='blind') for k in ('acc','both','local','robust')]
+            row.extend(pct(v) for v in z)
+        rows.append(row)
+    tab('native','lrrrrrrrr',['방법','개별','갱신','전환','네 답','개별','갱신','전환','네 답'],rows,
+        r'추가 160이력의 일반 순전파 결과(\%). 왼쪽 네 열은 Qwen 1.5B, 오른쪽 네 열은 Granite 2B다.',
+        '각 모델에서 개별 정답은 1,280개, 다른 지표는 640묶음이다. 개별·갱신·네 답은 높을수록 좋다. 전환은 같은 물건의 답이 달라지는 빈도다. 네 답 성공과 함께 해석한다.',True)
+    tests=table('blind_tests')
+    repeat=table('native_planned')
+    rows=[]
+    for t in BOTH:
+        for i,(x,y,title) in enumerate([('one_route','base','이동 대 기본'),('one_route','one_mask','이동 대 마스크'),
+                       ('one_route','one_match','이동 대 같은 증량'),('pair','base','짝 손실 대 기본'),('pair','ce','짝 손실 대 정답')]):
+            a,b=[only(s,tag=t,method=x,reference=y) for s in [tests,repeat]]
+            rows.append([NAMES[t] if i==0 else '',title,diff(a['mean'],2),interval(a,2),pv(a['holm_p']),
+                         diff(b['mean'],2),pv(b['holm_p'])])
+        if t=='q15':rows.append(None)
+    tab('planned','llrrrrr',['모델','비교','원 차이','95\\% 구간','보정 $p$','재계산','보정 $p$'],rows,
+        r'계획한 네 답 성공률 차이(\%p). 같은 입력을 두 추론 구현으로 비교했다.',
+        '원 비교는 접두사 캐시를 재사용한다. 재계산은 모든 방법에 원 모델의 전체 순전파를 사용한다. 모델과 구현별 다섯 검정에 Holm 보정을 적용했다. 재계산은 같은 이력을 사용하므로 독립 복제가 아니다.',True)
+    rows=[]
+    for k,title in [('base','기본'),('one_x0','헤드 제거'),('one_mask','마스크'),('one_route','이동'),
+                    ('one_match','같은 증량'),('one_sink','판정 외로 이동'),('one_boost2','대상 2배'),
+                    ('one_boost4','대상 4배'),('one_boost10','대상 10배'),('one_sym1','양방향 편향 1'),
+                    ('one_sym2','양방향 편향 2'),('one_ratio4','비율 4'),('one_ratio10','비율 10'),
+                    ('balanced','두 판정 평균'),('bias','전역 절편')]:
+        a=[title]
+        for t in BOTH:
+            a+=[pct(get(t,'blind_compare',k,m,split='blind')) for m in ('both','local','robust')]
+        rows.append(a)
+    tab('controls','lrrrrrr',['조정','갱신','전환','네 답','갱신','전환','네 답'],rows,
+        r'추가 대조(\%). 왼쪽은 Qwen 1.5B, 오른쪽은 Granite 2B다. 원 비교와 같은 캐시 구현을 썼다.',
+        '고정 배율·비율과 편향의 수치는 평가 전에 정했다. 성능이 가장 높은 배율을 고른 뒤 그 값을 새로운 주 검정으로 사용하지 않았다. 두 판정 평균은 두 입력의 네 후보 로짓을 평균한다.')
+    rows=[]
+    for t in BOTH:
+        for i,mo in enumerate(('base','one_route','ce','pair')):
+            src='gates' if mo in ('ce','pair') else 'blind_compare'
+            def val(k):
+                return only(table('margin_summary'),tag=t,source=src,mode=mo,domain='color',reference='base',metric=k)['mean']
+            rows.append([NAMES[t] if i==0 else '',dict(base='기본',one_route='이동',ce='정답',pair='짝 손실')[mo],
+                   fmt(val('center'),2),fmt(val('leak'),2),pct(val('relative_leak')),
+                   diff(val('scaled_center_contribution')),diff(val('scaled_leak_contribution'))])
+        if t=='q15':rows.append(None)
+    tab('margins','llrrrrr',['모델','조건','평균 $C$','평균 $L$','상대 변동','여유 기여','변동 기여'],rows,
+        r'고정한 물건의 두 색 사이에서 정답 여유와 변동을 분리한 사후 분석.',
+        r'상대 변동은 $L/(|C|+L)$의 평균(\%). 마지막 두 열은 두 후보만 비교한 고정 쌍 성공의 변화(\%p)를 각 조건의 제곱평균제곱근으로 정규화해 분해한 값이다.')
+    q=table('native_disagreements')
+    assert all(int(r['n'])==1280 for r in q)
+    tex('numeric',r'\noindent '+
+        f"원 비교와 전체 순전파에 공통인 {len(q)}개 모델·조건 조합에서 선택한 후보가 달라진 답은 "+
+        f"총 {sum(int(r['answer_disagreements']) for r in q):,}개였다. "+
+        f"한 조건에서 차이가 가장 많았던 경우도 1,280개 중 {max(int(r['answer_disagreements']) for r in q)}개였다. "+
+        '기본 모델은 두 비교군 각각과 대조하므로 중복된다. 구간은 이런 구현 차이를 반영하지 않는다.')
+
+def public():
+    rows=[]
+    for t in T:
+        def h(m,l):return count(get(t,'hybrid',m,'robust','dialogue_booking',l,'vocabulary'),112)
+        z=only(table('intact_wos'),tag=t,query='all')
+        rows.append([NAMES[t],z['correct']]+[h(m,'ko') for m in ('base','only_decision','only_record','focus','rule_then_read')]+
+                    [h('base','en'),h('rule_then_read','en')])
+    tab('hybrid','lrrrrrrrr',['모델','원문','한 전체','판정','기록','둘 다','분업','영 전체','분업'],rows,
+        r'한국어 원문 검색과 공개 발화에 만든 예약 과제의 정답 수. 한·영은 각각 한국어와 영어다.',
+        '원문은 원래 대화 96개에서 두 질문에 대한 네 후보 정답 수(192개 중)이다. 예약은 언어별 28이력의 112묶음 중 네 답 성공 수이다. 답변 접두사 뒤 전체 어휘에서 첫 토큰을 택한다. 판정·기록은 각각 그 부분만 질문 대상으로 좁힌다. 분업은 판정 분기 후 요청 인원만 모델에 묻는다.',True)
+    rows=[]
+    for t in T:
+        def z(k,m):return count(get(t,k,m,'robust','sgd_correction','en'),96)
+        rows.append([NAMES[t]]+[z('corrections',x) for x in ('base','balanced','focus')]+
+             [z('corrections_route',x) for x in ('base','one_route','one_mask','one_anti-route')])
+    tab('sgd','lrrrrrrr',['모델','기본','평균','분리','캐시 기본','이동','마스크','반대'],rows,
+        'SGD 이용자 정정 발화와 동의 발화를 재조합한 24이력, 96묶음의 네 답 성공 수.',
+        '평균은 두 상황을 모두 만들어 계산한다. 이동과 마스크는 판정 단어 대신 고객의 발화 범위 전체에 적용했다. 영어 대화 원문 그대로의 응답 성공률과 구별해야 한다.')
+    rows=[]
+    for t in T:
+        a=[NAMES[t]]
+        for d,l in [('inventory','en'),('booking','en'),('booking','ko'),('shipping','en'),('shipping','ko')]:
+            r=only(table('pair_lookup'),tag=t,file='transfer',domain=d,lang=l,mode='query_hard')
+            a.append(pct(r['address_acc'])+' / '+diff(r['mean']))
+        rows.append(a)
+    tab('lookup','lrrrrr',['모델','표현 변경','예약 영','예약 한','배송 영','배송 한'],rows,
+        r'두 질문의 상대적인 주의 차이로 추정한 판정 위치 적중률(\%)과 네 답 성공률 변화(\%p).',
+        '이전에 평가한 두 방향의 개입 중 하나를 위치 추정에 따라 고른 사후 재채점이다. 추가 이력이나 실제 온라인 서비스 속도 측정으로 취급하지 않는다.',True)
+
+def binding():
+    b=table('binding_summary')
+    rows=[];effects=[]
+    for t in T:
+        def f(k,group='all'):return float(only(b,tag=t,group=group,metric=k)['mean'])
+        rows.append([NAMES[t],*(fmt(f(k),3) for k in ('m','direct','earlier','abs_p')),
+                     *(pct(f(k)) for k in ('match_positive','p_larger','target_beats_other','query_beats_other'))])
+        effects.append([NAMES[t]]+[pct(get(t,'binding',m,split='binding')) for m in
+                    ['base','erase_m','erase_p','only_m','uniform','hard_raw','query_hard','score_diff','route']])
+    tab('binding','lrrrrrrrr',['모델','$M$','직접','앞선 층',r'$|P|$','$M>0$',r'$|P|>|M|$','원 비율','질문 차'],rows,
+        r'새 128이력에서 일치 성분의 크기와 위치 추정 적중률. 오른쪽 네 열은 \%다.',
+        '직접과 앞선 층은 Q와 K로 분해한 M의 두 항이다. 비율과 질문 차는 더 크게 가중할 자리를 고를 때 질문 대상의 판정이 선택된 비율이다. 동률은 절반으로 센다.',True)
+    tab('binding_acc','lrrrrrrrrr',['모델','기본','$M$ 삭제','$P$ 삭제','$M$만','균등','원 비율','질문 차','출력 차','주인 제공'],effects,
+        r'같은 헤드에서 두 판정의 가중치 합을 보존한 재배분과 출력 대조의 네 답 성공률(\%).',
+        '각 모델의 512묶음이 분모다. 출력 차는 두 질문에서 같은 색의 최종 로짓을 뺀 대조다. 마지막 열은 두 판정의 소유자를 개입에 직접 제공한다.',True)
+    tests=table('binding_tests')
+    rows=[]
+    for method,ref,title in [('base','erase_m','기본 대 일치 삭제'),('erase_p','base','공통 삭제 대 기본'),
+                             ('only_m','uniform','일치만 대 균등'),('query_hard','hard_raw','질문 차 대 원 비율'),
+                             ('query_hard','base','질문 차 대 기본')]:
+        r=only(tests,tag='g2',method=method,reference=ref)
+        rows.append([title,r['fixed'],r['lost'],diff(r['mean'],2),interval(r,2),
+                     interval(r,2,lo='block_lo',hi='block_hi'),pv(r['holm_p'])])
+    tab('binding_tests','lrrrrrr',['Granite 2B','복구','손상','차이','95\\% 구간','블록 구간','보정 $p$'],rows,
+        r'Granite의 다섯 비교. 차이와 구간은 \%p이며, 복구와 손상은 네 답 묶음 수다.')
+
+def receiver():
+    rows=[]
+    edge=table('edge_checked')
+    for i,(name,title) in enumerate([('base','기본'),('delimiter','직후'),('status','판정'),('both','판정과 직후'),
+                               ('anti','반대 방향'),('ortho','직교 방향'),('mask','마스크'),('match','같은 증량'),
+                               ('boost4','질문 대상 4배'),('neighbor','옆 헤드'),('mark','물음표'),('last','보내는 헤드의 마지막'),
+                               ('reader','받는 헤드의 마지막'),('block_head','받는 헤드 되돌림'),
+                               ('only_head','받는 헤드만 이식'),('block_edge','이름의 V 되돌림'),('only_edge','이름의 V만 이식')]):
+        if i in (4,9,13):rows.append(None)
+        r=only(edge,source='edge',mode=name)
+        rows.append([title,count(r['robust'],1280),pct(r['acc']),pct(r['both']),pct(r['local']),
+                     diff(r['mean'],2),interval(r,2)])
+    tab('receiver','lrrrrrr',['질문 이름의 조작 또는 대조','네 답','개별','갱신','전환','차이','95\\% 구간'],rows,
+        r'Qwen 3B 전체 순전파의 320이력 검증. 네 답은 1,280묶음 중 성공 수, 비율은 \%, 차이는 기본 대비 \%p다.')
+    rows=[]
+    for i,(test,title) in enumerate(zip(table('edge_tests'),['직후 대 기본','판정과 직후 대 기본',
+                              '직후 대 보내는 헤드의 마지막','직후 대 받는 헤드 되돌림','받는 헤드만 이식 대 기본',
+                              '직후 대 이름 V 되돌림','이름 V만 이식 대 기본'])):
+        assert test['method']==['delimiter','both','delimiter','delimiter','only_head','delimiter','only_edge'][i]
+        rows.append([title,test['quad_fixed'],test['quad_lost'],diff(test['mean'],2),
+                     interval(test,2,lo='block_lo',hi='block_hi'),pv(test['holm_p'])])
+    tab('receiver_tests','lrrrrr',['대응 비교','복구','손상','차이','블록 95\\% 구간','보정 $p$'],rows,
+        r'네 답 동시 성공률에 대한 일곱 비교. 차이는 \%p이며, 같은 모델에서 Holm으로 보정했다.')
+    rows=[]
+    for r in table('edge_events'):
+        rows.append([('묶음' if r['unit']=='quad' else '개별'),('헤드 전체' if r['receiver']=='head' else '이름의 V')]+
+                    [r[k] for k in ['fixed','lost','fix_reproduced','fix_reversed','both_evidence','no_fix']])
+        assert int(r['fix_reproduced'])+int(r['fix_reversed'])-int(r['both_evidence'])+int(r['no_fix'])==int(r['fixed'])
+    tab('restores','llrrrrrr',['단위','받는 부분','복구','손상','재현','복구 취소','둘 다','둘 다 아님'],rows,
+        '직후 조정으로 복구된 사례에 한해 이식과 되돌리기의 결과를 직접 대조했다.',
+        '재현은 기본 실행에 고친 부분만 넣어 성공한 수다. 복구 취소는 고친 실행에서 그 부분을 기본값으로 되돌리자 다시 실패한 수다. 두 값의 교집합을 별도로 센다.')
+
+def edge_variants():
+    ed=table('edge_checked')
+    text=table('edge_text_checked')
+    rows=[]
+    modes=['base','delimiter','status','both','anti','ortho']
+    groups=keyed(D/'q3_edge.csv')['q3','color','en','edge']
+    first={m:records({i:groups[m][i] for i in range(96)})['robust'] for m in modes}
+    rows.append(['네 후보','원래 문장']+[pct(first[m].mean()) for m in modes])
+    for sp,label in [('break','줄바꿈만'),('bang','느낌표'),('transfer','새 표현')]:
+        rows.append(['',label]+[pct(only(ed,source='edge_variants',split=sp,mode=m)['robust']) for m in modes])
+    for key,title in [('robust','첫 색'),('strict_robust','한 단어 완결')]:
+        rows.append(None)
+        for sp,label in [('edge','원래 문장'),('transfer','새 표현')]:
+            rows.append([title if sp=='edge' else '',label]+[pct(only(text,split=sp,mode=m)[key]) for m in modes])
+    tab('edge_variants','llrrrrrr',['채점','입력','기본','직후','판정','공동','반대','직교'],rows,
+        r'마침표, 문장 틀, 출력 제약을 바꾼 Qwen 3B의 네 답 동시 성공률(\%). 각 행은 96이력이다.',
+        '원래 문장과 구분 기호 변형은 320이력 중 첫 96개다. 새 표현은 다른 물건과 문장을 쓰는 기존 전이 분할이다. 자유 생성의 엄격한 기준은 색 한 단어와 정상 종료를 모두 요구한다.')
+
+def preference():
+    rows=[]
+    stats=table('preference_summary')
+    for t in ('g2','q15'):
+        for name,label in [('first','첫째 판정'),('second','둘째 판정')]:
+            def v(k):return only(stats,tag=t,split='pref',metric=name+'_'+k)
+            rows.append([NAMES[t],label]+[fmt(v(k)['mean'],3) for k in
+                         ('all_p','drop_q','drop_k','mix','k_left','k_right')]+[interval(v('all_p'),2,1)])
+    tab('p_decomp','llrrrrrrr',['모델','바꾼 단어','총 변화','Q','K','교호','첫째 K','둘째 K','총 변화 95\\% 구간'],rows,
+        r'승인일 때와 거절일 때의 공통항 $P$ 차이. 단위는 두 판정의 주의 가중치 로그 비율이다.',
+        '다른 자리의 판정은 평균했다. K는 첫째와 둘째 키의 합이다. 첫째 키는 뒤에 나타나는 둘째 단어의 영향을 받지 않는다.',True)
+    modes=[('base','기본'),('fixed','상수항 제거'),('drop_k','K 성분 제거'),('drop_q','Q 성분 제거'),
+           ('k_left','첫째 K 제거'),('k_right','둘째 K 제거'),('mix','교호 제거'),
+           ('all_p','공통항 전체 제거'),('constant','고정 절편'),('lexicon','단어쌍 표'),('meanq','평균 질의'),('paired','두 질문')]
+    rows=[]
+    for idx,(m,label) in enumerate(modes):
+        if idx in (1,8):rows.append(None)
+        r=[label]
+        for t in ('g2','q15'):
+            def v(k):return pct(get(t,'preference',m,split=k))
+            r.extend([pct(only(stats,tag=t,split='pref',metric='target_'+m)['mean']),v('pref'),v('lexical'),v('phrasing')])
+        rows.append(r)
+    tab('p_acc','lrrrrrrrr',['보정','위치','기본문','동의어','표현 변경','위치','기본문','동의어','표현 변경'],rows,
+        r'기본문의 위치 적중률과 세 문장 조건의 네 답 성공률(\%). 왼쪽은 Granite 2B, 오른쪽은 Qwen 1.5B다.',
+        '기본문은 새 160이력이다. 동의어와 표현 변경은 그중 같은 64이력만 쓴다. 성분 제거는 가상 조합을 모두 쓴다. 아래 네 방법은 개발 자료에 따른 고정 절편·단어쌍·평균 질의 또는 두 질문을 사용한다.',True)
+    rows=[]
+    for m,ref,title in [('drop_k','base','K 제거 대 기본'),('drop_q','base','Q 제거 대 기본'),
+                        ('drop_k','drop_q','K 제거 대 Q 제거'),('meanq','base','평균 질의 대 기본'),
+                        ('lexicon','base','단어쌍 표 대 기본'),('lexicon','constant','단어쌍 표 대 절편'),
+                        ('meanq','paired','평균 질의 대 두 질문')]:
+        r=[title]
+        for t in ('g2','q15'):
+            z=only(table('preference_tests'),tag=t,method=m,reference=ref)
+            r.extend([diff(z['mean'],2),interval(z,2),pv(z['holm_p'])])
+        rows.append(r)
+    tab('p_tests','lrrrrrr',['네 답 성공 비교','Granite 차이','95\\% 구간','보정 $p$','Qwen 차이','95\\% 구간','보정 $p$'],rows,
+        r'기본문의 모델별 일곱 비교. 차이 단위는 \%p다. 두 질문은 부호만 쓰지 않고 연속적으로 나눠 준다.',tight=True)
+
+def rules():
+    transfer=table('rule_transfer')
+    agg=table('rule_summary')
+    tests=table('rule_tests')
+    ctr=table('rule_controls')
+    cs=table('rule_contrasts')
+    rows=[];scores=[];planes=[]
+    for t in ['g2','k21','q15']:
+        def passrow(a,b):
+            return only(transfer,tag=t,receiver=a,sender=b)
+        for j,(kind,label) in enumerate([('word','승인'),('syn','동의어'),('code','기호')]):
+            c,k=[kind+s for s in ['_change','_keep']]
+            diag=only(cs,tag=t,form=kind,metric='diagonal_contrast')
+            x=[passrow(a,b) for a,b in ((c,c),(c,k),(k,c),(k,k))]
+            assert abs(sum(float(z['fixed'])*s for z,s in zip(x,[.5,-.5,-.5,.5]))-float(diag['mean']))<.0001
+            rows.append([NAMES[t] if not j else '',label,'예' if all(int(z['eligible']) for z in x) else '아니요',
+                         fmt(x[1]['cos'],2)]+[fmt(z['fixed'],2) for z in x]+
+                        [fmt(diag['mean'],2),interval(diag,2,1)])
+            for sp in [c,k]:
+                selm=lambda m:only(agg,tag=t,split=sp,mode=m)['robust']
+                if j==0:
+                    placebo=[float(z['robust']) for z in sel(ctr,tag=t,split=sp)]
+                    assert len(placebo)==24
+                    a=only(tests,tag=t,split=sp,reference='original')
+                    scores.append([NAMES[t] if sp==c else '', '변경' if sp==c else '유지',pct(passrow(sp,sp)['focus'])]+
+                                [pct(selm(m)) for m in ['base','one_route','original','plane','residual']]+
+                                [pct(np.mean(placebo)),diff(a['mean'],2),pv(a['holm_p'])])
+                else:
+                    planes.append((t,sp,pct(selm('base'))+' / '+pct(selm('plane'))))
+        if t!='q15':rows.append(None)
+    tab('rule_cross','lllrrrrrrr',['모델','표기','통과','유사도','변·변','변·유','유·변','유·유','대각 차','95\\% 구간'],rows,
+        '앞 글자는 받는 문맥, 뒤 글자는 보내는 값의 규칙이다. 변은 변경 신청, 유는 유지 신청을 뜻한다.',
+        '통과하려면 두 규칙 모두에서 단일 물건 정확도가 80\\% 이상이고 필요한 판정의 헤드 효과가 양수여야 한다. 유사도는 논리적 제안 선택 방향으로 부호를 맞춘 V 차이의 평균 코사인이다. 출처와 받는 문맥을 섞을 때 이동 길이는 개발 평균으로 통일했다.',True)
+    tab('rule_plane','llrrrrrrrrr',['모델','규칙','단일','기본','이동','한 축','평면','잔여','무작위','차이','보정 $p$'],scores,
+        r'기본 단어의 규칙 교차. 단일은 개별 정답률이고 나머지 성적은 네 답 성공률(\%)이다.',
+        '무작위는 두 축에 수직인 24개 임의 방향에 같은 길이만큼 옮긴 평균이다. 차이는 평면에서 기존 한 축을 뺀 값(\\%p)이다. 각 모델에서 기본·한 축·잔여와 두 규칙을 교차한 여섯 비교에 Holm 보정을 했다.',True)
+    tab('rule_held','lrrrr',['모델','동의어 변경','동의어 유지','기호 변경','기호 유지'],
+        [[NAMES[t]]+[z for f,sp,z in planes if t==f] for t in ['g2','k21','q15']],
+        r'학습에 쓰지 않은 판정 표기의 기본 / 평면 네 답 성공률(\%). 같은 96이력을 재사용한다.')
+
+def corrected():
+    z=table('edge_corrected')
+    assert len(z)==20 and len({r['story'] for r in z})==20 and sum(r['a']==r['b']=='0' for r in z)==19
+    body=[]
+    for story,label,group in [(98,'양쪽이 각각 충분','reproduced'),(29,'양쪽이 함께 필요','undone'),(24,'다른 경로만 충분','neither')]:
+        row=only(z,story=story)
+        assert row['head']==group and story==min(int(x['story']) for x in z if x['head']==group)
+        for k in ('base','only_head','block_head','delimiter'):
+            rec=only(table('q3_edge'),story=story,a=row['a'],b=row['b'],q=row['q'],mode=k)
+            assert (rec['choice']==rec['own'])==(float(row[k])>0)
+        body.append([story,label]+[fmt(row[k],2,True) for k in ('base','only_head','block_head','delimiter')])
+    tab('r_examples','rlrrrr',['이력','결과','기본','헤드만 이식','헤드 되돌림','직후 조정'],body,
+        '교정된 세 유형에서 이력 번호가 가장 작은 사례. 숫자는 정답 색과 오답 색의 로짓 차이다.',
+        '세 사례는 첫째와 둘째 판정이 모두 거절이고 두 번째 물건을 질문했다. 양수이면 정답 쪽이다. 실제 네 후보 순위도 확인했다.')
+
+def relay():
+    n='relay_new_'
+    names={'base':'기본','delimiter':'조정','cut03':'이름만','cut12':'나머지만','center':'이력 공통',
+           'contrast':'판정 차','except_contrast':'판정 차 제외','except_center':'이력 공통 제외','reversed':'상태 반전',
+           'constant_vec':'고정 벡터','base_threshold':'기본과 절편','delimiter_threshold':'조정과 절편'}
+    y=table(n+'summary')
+    parts=table(n+'effects')
+    statuses=table(n+'status')
+    tests=table(n+'tests')
+    fit=json.loads((D/'relay_fit.json').read_bytes())['threshold']
+    assert len(tests)==12 and len(y)==24
+    assert fit['base']['shift']==4.625 and fit['delimiter']['shift']==2.375
+    rows=[]
+    for k,title in names.items():
+        r=only(y,mode=k)
+        if k in ['center','constant_vec']:rows.append(None)
+        rows.append([title,r['quads'],r['fixed'],r['lost'],pct(r['acc'],2),pct(r['both'],2),pct(r['local'],2),
+                     pct(r['unrestricted'],2) if r['unrestricted'] else '--',diff(r['mean'],2),interval(r,2)])
+    tab('relays','lrrrrrrrrr',['조건','네 답','복구','손상','개별','갱신','전환','전 어휘','차이','95\\% 구간'],rows,
+        r'새 640이력. 네 답은 2,560묶음 중 성공 수, 복구와 손상은 기본 대비 묶음 수다.',
+        r'개별·갱신·전환·전 어휘는 \%다. 전 어휘는 모든 어휘 중 최상위 토큰으로 채점한 네 답 성공률이다. 절편은 네 후보 사이에서만 바꾸었다. 차이와 구간은 기본 대비 네 답 성공률의 \%p다.',True)
+    rows=[]
+    for k,label in [('name_k','이름 K'),('name_v','이름 V'),('question','이후 질문'),('format','답변 형식'),
+                    ('total','전체'),('interaction','이름과 나머지 교호')]:
+        if k=='total':rows.append(None)
+        r=[only(parts,path=k,outcome=metric) for metric in ('robust','acc','signed')]
+        rows.append([label,diff(r[0]['mean'],3),interval(r[0],3),diff(r[1]['mean'],3),fmt(r[2]['mean'],3,True),interval(r[2],3,1)])
+    tab('r_phi','lrrrrr',['경로','네 답','95\\% 구간','개별','정답 점수','95\\% 구간'],rows,
+        r'네 묶음을 더하는 24개 순서에서 각 묶음의 평균 기여. 위 네 행의 합은 전체 변화와 같다.',
+        r'네 답과 개별은 \%p, 정답 점수는 질문한 물건의 정답과 반대 색의 로짓 차이다. 마지막 행은 네 기여와 별도로 전체 변화에서 이름만, 나머지만 넣은 두 변화의 합을 뺀 값이다.')
+    rows=[]
+    for key,title in [('relay_ref','앞선'),('relay_new','신규')]:
+        if rows:rows.append(None)
+        for unit in ['answer','quad']:
+            r=only(table(key+'_pathways'),unit=unit,path='name')
+            rows.append([title,'응답' if unit=='answer' else '묶음']+[r[z] for z in ('n','fixed','lost','only_path','only_rest','either','need_both')])
+    tab('r_paths','llrrrrrrr',['자료','단위','분모','복구','손상','이름만','나머지만','각각 가능','함께 필요'],rows,
+        r'실제로 복구된 사례에서 직접 읽기와 나머지 읽기가 어떻게 겹치는지 확인했다.',
+        r'마지막 네 칸은 복구 수의 분할이다. 이름만으로도 나머지만으로도 실패하지만 전부 보냈을 때 고쳐지면 함께 필요로 셌다. 앞선 이력은 기존 320개를 재실행했다.')
+    rows=[]
+    for k,label in [('reject_both','둘 다 거절'),('approve_both','둘 다 승인'),('conflict','서로 다름'),('all','전체')]:
+        r=only(statuses,mode='base',condition=k)
+        row=[label,r['n'],r['wrong']]
+        for cond in ['delimiter','center','contrast','constant_vec','base_threshold']:
+            v=only(statuses,mode=cond,condition=k)
+            row.append(v['fixed']+' / '+v['lost'])
+        rows.append(row)
+    tab('r_status','lrrrrrrr',['상태','응답 수','기본 오답','조정','이력 공통','판정 차','고정 벡터','절편'],rows,
+        '판정 조합별 개별 응답의 복구 수 / 손상 수. 절편은 기본에 적용했다.')
+    rows=[]
+    for r in tests:
+        rows.append([names[r['method']]+' 대 '+names[r['reference']],r['fixed'],r['lost'],diff(r['mean'],2),
+                     interval(r,2),interval(r,2,100,'block_lo','block_hi'),pv(r['holm_p'])])
+    tab('r_tests','lrrrrrr',['방법과 비교 대상','복구','손상','차이','95\\% 구간','블록 구간','보정 $p$'],rows,
+        r'신규 이력에서 네 답 성공률의 사전 지정 12개 비교. 단위는 묶음과 \%p다.',
+        '부호 무작위화 확률은 이력별 대응 차이로 구하고 12개에 Holm 보정을 적용했다. 동일한 이력을 여러 조건에서 사용했다.',True)
+
+def axes():
+    rows=[]
+    for t in ('g2','k21','q15'):
+        for sp in ('word_change','word_keep'):
+            values=sel(table('rule_summary'),tag=t,split=sp)
+            random=[float(r['robust']) for r in sel(table('rule_controls'),tag=t,split=sp)]
+            rows.append([NAMES[t] if sp=='word_change' else '','변경' if sp=='word_change' else '유지']+
+                        [pct(only(values,mode=m)['robust']) for m in
+                         ('word_change','word_keep','common','literal','plane','focus')]+
+                        [pct(min(random))+'~'+pct(max(random))])
+    tab('rule_axes','llrrrrrrr',['모델','규칙','변경 축','유지 축','합 축','차 축','평면','분리','무작위 범위'],rows,
+        r'다른 단일 방향과 입력 분리를 포함한 추가 비교. 모두 네 답 성공률(\%)이다.',
+        r'분리는 다른 물건의 사실과 판정 문장을 제거했다. 무작위 범위는 24개 대조 방향별 정답률의 최솟값과 최댓값이다.',True)
+
+def wording():
+    labels={'nouns':'물건 이름','guide':'규칙','facts':'색상 기록','review':'판정 문장',
+            'question':'질문','prefix':'답변 시작'}
+    rows=[];effects=[]
+    for t in ['q15','g2','q3','q3e']:
+        early=t=='q3e'
+        key='q3_wording_early' if early else t+'_wording'
+        base=table(key+'_summary')
+        effort=table(key+'_effects')
+        txt='3B 질문' if early else NAMES[t]
+        for m,label in [('base','기본'),('delimiter' if early else 'one_route','조정')]:
+            def v(mask,measure):return only(base,mask=mask,mode=m,metric=measure)['mean']
+            change=only(effort,mode=m,metric='robust',method='difference',piece='all')
+            rows.append([txt if m=='base' else '',label]+
+                        [pct(v(mask,measure)) for mask in (0,63) for measure in ('robust','both','local','free_robust')]+
+                        [diff(change['mean']),interval(change)])
+        if not early:rows.append(None)
+        for m,label in (('base','기본'),('gain','조정 효과')):
+            r=[txt if m=='base' else '',label]
+            for f,piece in [('difference','all')]+[('shapley',k) for k in labels]:
+                r.append(diff(only(effort,mode=m,metric='robust',method=f,piece=piece)['mean']))
+            effects.append(r)
+    tab('wording','llrrrrrrrrrr',['모델','방법','네 답','갱신','전환','어휘','네 답','갱신','전환','어휘','차이','95\\% 구간'],rows,
+        r'같은 48이력. 왼쪽 네 열은 원래 표현, 오른쪽 네 열은 새 표현이다. 차이는 네 답의 새 표현 $-$ 원래 표현(\%p)이다.',
+        r'어휘는 접두사 다음에 모든 토큰을 후보로 두고 얻은 네 답 성공률이다. 마지막 3B 질문은 조정 위치가 다르고 기본도 일반 순전파로 다시 계산했다. 나머지는 답변 준비 위치의 캐시 재계산이다.',True)
+    tab('w_phi','llrrrrrrr',['모델','대상','총 차이',*labels.values()],effects,
+        r'바뀐 표현 부분마다 전체 차이에 더한 평균 기여(\%p). 각 행 마지막 여섯 열의 반올림 전 합은 총 차이와 같다.',
+        '조정 효과는 조정 결과에서 기본을 뺀 값이다. 따라서 이 행의 양수는 새 표현에서 조정이 더 유리해짐을 의미한다.',True)
+    tests=table('q3_wording_early_tests')
+    out=[]
+    for k in ['all',*labels]:
+        item=only(tests,piece=k)
+        v=table('q3_wording_early_effects')
+        def getf(label,method):return only(v,metric=label,mode='gain',method=method,piece=k)
+        def f(method):return diff(getf('robust',method)['mean'],2) if k!='all' else '--'
+        out.append([labels.get(k,'양 끝 차이'),diff(item['mean'],2),interval(item,2),pv(item['holm7']),
+                    f('first'),f('last'),diff(getf('both',item['method'])['mean'],2),
+                    diff(getf('local',item['method'])['mean'],2)])
+    tab('w_early','lrrrrrrr',['부분','네 답','95\\% 구간','보정 $p$','첫 교체','끝 교체','갱신','전환'],out,
+        r'Qwen 3B에서 질문 이름을 조정한 효과의 차이(\%p). 네 답의 일곱 행에 Holm 보정을 적용했다.',
+        '첫 교체와 끝 교체는 나머지 다섯 부분을 각각 원래 또는 새 표현으로 고정했다. 갱신과 전환은 네 답과 같은 순서 평균이다.')
+
+def preference_more():
+    def sc(t,m,kind,k):
+        return pct(get(t,'preference',m,metric=k,split=kind))
+    rows=[]
+    for m,txt in [('base','기본'),('uniform','균등'),('meanq','평균 질의'),('meanq_reverse','평균 질의 반대'),
+                  ('meanq_hard','평균 질의 부호'),('paired','질문 차'),('paired_hard','질문 차 부호'),('route','주인 제공')]:
+        rs=[txt]
+        for t in ['g2','q15']:
+            rs.extend(sc(t,m,'pref',k) for k in ['acc','both','local','robust'])
+        rows.append(rs)
+    tab('p_more','lrrrrrrrr',['보정','개별','갱신','전환','네 답','개별','갱신','전환','네 답'],rows,
+        r'두 모델의 기본 문장 결과(\%). 왼쪽 네 열은 Granite, 오른쪽은 Qwen 1.5B다.',
+        '반대는 평균으로 구한 보정값을 더한다. 부호는 한 판정 위치에 전부 옮긴다. 모든 입력에서 판정 단어 두 곳의 가중치 합은 고정했다.',True)
+    rows=[]
+    variants=table('preference_transfer')
+    for t in ['g2','q15']:
+        for k,name in [('lexical','승인 어휘'),('phrasing','주변 문장')]:
+            a,b=[only(variants,tag=t,split=k,mode='meanq',metric=f) for f in ('delta','difference_in_effect')]
+            rows.append([NAMES[t] if k=='lexical' else '',name,diff(float(a['mean'])-float(b['mean']),2),
+                         diff(a['mean'],2),interval(a,2),diff(b['mean'],2),interval(b,2)])
+    tab('p_variants','llrrrrr',['모델','변경 부분','원래 효과','변형 효과','95\\% 구간','효과 차이','95\\% 구간'],rows,
+        r'같은 64이력에서 평균 질의 보정의 네 답 성공률 효과를 따로 비교했다. 단위는 \%p다.',
+        '첫 구간은 변형 효과, 둘째 구간은 변형에서 원래 효과를 뺀 대응 차이의 구간이다. 이 검사는 앞의 160개와 별개인 새 표본이 아니다.',True)
+    a=only(table('preference_extra'),tag='g2',split='pref',method='meanq',reference='uniform')
+    assert round(float(a['mean']),4)==.0625 and .001<float(a['holm_48'])<.002
+
+def generation():
+    checks=table('output_checked')
+    def scores(t,stem,mode,d='color',l='en'):
+        return only(checks,tag=t,file=stem,mode=mode,domain=d,lang=l)
+    rows=[]
+    for t in T:
+        def free(m):return scores(t,'unprompted',m)
+        def metric(m,k):return get(t,'unprompted',m,k,split='confirm')
+        b=free('base');z=free('one_route');a=free('one_anti')
+        rows.append([NAMES[t],b['n_invalid'],pct(metric('base','acc')),pct(b['robust']),pct(b['strict_robust']),
+                     pct(b['any_robust']),pct(z['robust']),pct(z['strict_robust']),pct(a['robust']),
+                     interval(only(table(t+'_unprompted_stats'),mode='one_route',metric='delta_robust'))])
+    tab('no_prefix','lrrrrrrrrr',['모델','이탈','개별','기본','엄격','완화','이동','엄격','반대','이동 차이 구간'],rows,
+        r'응답 시작 구절이 없는 영문 색상 확인 96이력의 생성 결과(\%). 이탈은 768개 중 첫머리에 색이 나오지 않은 응답 수다.',
+        r'개별은 기본 응답의 첫 색 정답률이다. 뒤의 성공률은 모두 네 답 기준이다. 엄격은 한 단어로 정상 종료, 완화는 답변 중 맨 먼저 등장하는 색을 기준으로 삼았다. 구간은 이동과 기본의 차이(\%p)다.',True)
+    rows=[]
+    for t in T:
+        y=[NAMES[t]]
+        for dom,lang in [('booking','ko'),('booking','en'),('shipping','ko'),('shipping','en'),
+                         ('dialogue_booking','ko'),('dialogue_booking','en'),('sgd_correction','en')]:
+            rs=[scores(t,'generate',name,dom,lang) for name in ['base','focus']]
+            y.append('/'.join(pct(r['robust'],0) for r in rs))
+        rows.append(y)
+    tab('generated_tasks','lrrrrrrr',['모델','예약 한','예약 영','배송 한','배송 영','발화 한','발화 영','정정 영'],rows,
+        r'접두사 없는 수량 생성의 기본 / 분리 네 답 성공률(\%). 한은 한국어, 영은 영어다.',
+        '예약과 배송은 각 48이력, 발화는 각 언어의 공개 요청을 짝지은 28이력, 정정은 영어 예매·식당 24이력이다. 1~8 중 한 숫자로 시작해야 하며 뒤의 다른 숫자와 이어지면 제외한다.')
+    rows=[];pruning=[]
+    for t in BOTH:
+        for domain,split,label in [('color','blind','확인'),('inventory','transfer','전이')]:
+            def val(mode):return get(t,'stability',mode,domain=domain,split=split)
+            def txt(mode):return scores(t,'gate_text',mode,d=domain)
+            for m,title in [('ce','정답'),('pair','짝 손실')]:
+                rows.append([NAMES[t] if m=='ce' else '',label,title,pct(val('base'))]+
+                    [pct(val(k)) for k in [m,m+'_30072',m+'_30073']]+
+                    [pct(txt(k)['robust']) for k in ['base',m,'shuffle']]+[pct(txt(m)['strict_robust'])])
+                pruning.append([NAMES[t] if m=='ce' else '',label,title]+[pct(val(m+'_top'+str(k))) for k in (1,3,8,16,32)]
+                               +[pct(val(m+'_restore')),pct(val(m))])
+        if t==BOTH[0]:rows.append(None);pruning.append(None)
+    tab('gate_repeats','lllrrrrrrrr',['모델','입력','학습','기본','71','72','73','생성 기본','적용','섞기','엄격'],rows,
+        r'학습 시드와 생성 방식별 네 답 성공률(\%). 확인은 160이력, 전이는 새 표현 96이력이다.',
+        r'71~73은 시드 30071~30073으로 다시 학습한 네 후보 채점이다. 생성은 30071의 배율을 첫 생성 단계에만 적용했다. 섞기는 짝 손실로 학습한 배율의 층 안 순서를 바꾼 대조다.',True)
+    tab('gate_subsets','lllrrrrrrr',['모델','입력','학습','1개','3개','8개','16개','32개','한 곳 복원','전체'],pruning,
+        r'학습한 배율 중 1에서 멀리 있는 소수만 남겼을 때의 네 답 성공률(\%).',
+        r'한 곳 복원은 다른 판정의 전이 효과로 선정한 헤드만 배율 1로 되돌린 경우다. 학습 시드 30071을 사용했다.',True)
+
+def populations():
+    a=table('population_index')
+    b=table('population_overlap')
+    assert len(a)==22 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
+    src=table('leave_one_range')
+    def span(x):return interval(x,2,100,'low','high')
+    rows=[]
+    for tag,stem,method,ref,name in [
+        ('g2','native_holdout','one_route','base','주인 제공'),
+        ('g2','binding','query_hard','base','두 질문 대조'),
+        ('g2','preference','drop_k','drop_q','키 대 질의 제거'),
+        ('g2','preference','meanq','base','평균 질의'),
+        ('g2','preference','meanq','uniform','평균 질의 대 균등'),
+        ('q15','preference','meanq','base','평균 질의'),
+        ('q3','edge','delimiter','base','질문 이름에서 조정'),
+        ('q3','relay_new','delimiter','base','같은 조정 반복')]:
+        u,v=[only(src,tag=tag,file=stem,method=method,reference=ref,omit=field) for field in ('name','value')]
+        rows.append([NAMES[tag],name,u['n_story'],diff(u['mean'],2),span(u),span(v)])
+    for tag in ('g2','q15'):
+        rows.append(None)
+        for stem,split,method,name in [
+            ('writer','direct','project','키 투영'),
+            ('writer','synonym','project','키 투영 · 동의어'),
+            ('free_cal','plain','meanq_hard','생성 · 색'),
+            ('free_cal','shop','meanq_hard','생성 · 작업장'),
+            ('free_cal','week','meanq_hard','생성 · 요일')]:
+            def part(field):return only(src,tag=tag,file=stem,split=split,method=method,reference='base',omit=field)
+            u,v=part('name'),part('value')
+            rows.append([NAMES[tag],name,u['n_story'],diff(u['mean'],2),span(u),span(v)])
+    tab('leave_words','llrrrr',['모델','비교','이력 수','전체 효과','이름 하나 제외','값 하나 제외'],rows,
+        r'한 단어가 등장한 이력을 모두 제외하고 다시 얻은 네 답 성공률 차이의 최솟값과 최댓값(\%p).',
+        r'비교 대상을 생략한 행은 기본과 비교했다. 각 범위는 계산한 차이의 범위이며 신뢰구간이 아니다. 같은 기록에서 한 단어만 가리고 재추론하지 않았다.',True)
+    overlap=table('load_exclusions')
+    vals=[float(r['sensitivity']) for r in overlap]
+    peak=max(overlap,key=lambda r:abs(float(r['sensitivity'])))
+    assert abs(float(peak['sensitivity']))==max(map(abs,vals))
+    tex('pair_note',r'다중 물건에서 반복된 부분 쌍이 포함된 세 이력 전체를 제외해 45개로 다시 계산했다. '+
+        '두 다중 물건 실험의 '+str(len(overlap))+'개 조건에서 기본 대비 변화량의 최대 절대 차이는 '+
+        pct(max(map(abs,vals)),2)+r'\pp{}였다. 원래 표와 함께 보며 45개만을 새 표본으로 세지 않는다.')
+
+def multi():
+    rows=[];cases=table('load_checked')
+    for t in T:
+        for k in (2,3,4):
+            def v(mode):return only(cases,tag=t,k=k,mode=mode)
+            a,b=v('base'),v('route')
+            rows.append([NAMES[t] if k==2 else '',k]+[pct(a[x]) for x in ['acc','both','local','robust']]+
+                        [pct(v(m)['robust']) for m in ('route','mask','match','focus')]+[diff(b['mean']),interval(b)])
+        if t!=T[-1]:rows.append(None)
+    tab('many','lrrrrrrrrrrr',['모델','수','개별','갱신','전환','기본','이동','가림','증량','분리','차이','95\\% 구간'],rows,
+        r'물건 수에 따른 기본 지표와 조정별 네 답 성공률(\%). 마지막 두 열은 이동과 기본 사이의 변화(\%p)다.',
+        '모든 조건에서 공통 여덟 색을 채점했다. 이력당 물건이 2, 3, 4개일 때 묶음 수는 각각 4, 24, 96개다. 각 행의 추론 단위는 같은 48이력이다.',True)
+    rows=[]
+    for t in T:
+        def score(r):return pct(only(table(t+'_load_summary'),k=4,mode='base',metric='agree'+str(r))['mean'])
+        rows.append([NAMES[t]]+[score(j) for j in range(4)])
+    tab('agreement','lrrrr',['모델','0개 일치','1개 일치','2개 일치','3개 일치'],rows,
+        r'물건이 네 개일 때 자기 판정과 같은 다른 판정의 수에 따른 기본 개별 정답률(\%).')
+
+def quantization():
+    checked=table('precision_checked')
+    data=[];terms=[]
+    sets=[('color','en','색상'),('booking','ko','예약 한'),('booking','en','예약 영'),
+          ('shipping','ko','배송 한'),('shipping','en','배송 영'),('dialogue_booking','ko','발화 한'),
+          ('dialogue_booking','en','발화 영')]
+    for d,l,label in sets:
+        def base(k):return only(checked,tag=k,domain=d,lang=l,mode='base')
+        x,y,z=map(base,['q15nf4','q3nf4','q7'])
+        assert x['reference']=='q15' and y['reference']=='q3' and z['reference']=='q3nf4'
+        close(float(y['robust']),float(z['robust'])-float(z['mean']))
+        def pre(k):return pct(float(k['robust'])-float(k['mean']))
+        data.append([label,pre(x),pct(x['robust']),x['answer_diff'],pre(y),pct(y['robust']),y['answer_diff'],pct(z['robust']),
+                     diff(z['mean']),interval(z)])
+        for t in ('q15nf4','q3nf4','q7'):
+            b=base(t)
+            def rd(m):return pct(only(checked,tag=t,domain=d,lang=l,mode=m)['robust'])
+            terms.append((t,label,rd('base'),rd('focus')))
+    tab('precision','lrrrrrrrrr',['과제','1.5B','NF4','변경','3B','NF4','변경','7B NF4','차이','95\\% 구간'],data,
+        r'Qwen2.5의 기본 네 답 성공률(\%). 각 변경 열은 같은 크기에서 정밀도를 바꿨을 때 달라진 개별 답 수다.',
+        r'1.5B와 3B는 FP16과 NF4를 비교한다. 차이와 구간은 NF4끼리 비교한 7B와 3B의 차이(\%p)다. 표본은 색상 768응답, 예약·배송 각 384응답, 재구성 발화 각 224응답이다.',True)
+    rows=[]
+    for d,l,label in sets:
+        rows.append([label]+[x+' / '+y for t,k,x,y in terms if k==label])
+    tab('quant_focus','lrrr',['과제','1.5B NF4','3B NF4','7B NF4'],rows,
+        r'같은 정밀도에서 기본 / 질문 대상만 남긴 조건의 네 답 성공률(\%).')
+
+def assignment():
+    y=table('assignment_summary');tests=table('assignment_tests')
+    rows=[];paired=[];stress=[]
+    for t in T:
+        def v(k,m,f='robust',src='load'):return only(y,tag=t,k=k,mode=m,metric=f,source=src)['mean']
+        for n in (2,3,4):
+            rows.append([NAMES[t] if n==2 else '',n]+[pct(v(n,m)) for m in
+                        ('base','uniform','raw','center','perm','soft','inverse','route')]+
+                        [pct(v(n,m,'credit')) for m in ('raw','perm')])
+            if n==2:
+                close(float(v(n,'perm')),float(v(n,'center')))
+                continue
+            def gain(family,m,r,metric='robust'):
+                s=only(tests,tag=t,k=n,family=family,method=m,reference=r,metric=metric)
+                return diff(s['mean'],2)+' ('+pv(s['holm_p'])+')'
+            paired.append([NAMES[t] if n==3 else '',n]+[gain('assignment','perm',m) for m in ('base','raw','center')]+
+                         [gain('locator','loc','perm','credit'),gain('locator','loc','perm'),gain('locator','loc','loc_here')])
+        if t!=T[-1]:rows.append(None)
+        def comp(m,metric):
+            return ' / '.join(pct(v(3,m,metric,d)) for d in ('lexical','alias'))
+        stress.append([NAMES[t],comp('base','robust'),comp('perm','credit'),comp('loc','credit'),
+                       comp('perm','robust'),comp('loc','robust'),comp('route','robust')])
+    tab('assign','lrrrrrrrrrrr',['모델','수','기본','균등','행','중심','배정','완화','역배정','주인','행 위치','배정 위치'],rows,
+        r'마지막 헤드에서 판정을 일대일로 배정했다. 기본부터 주인까지는 네 답 성공률, 마지막 두 열은 위치 점수(\%)다.',
+        '위치 점수는 최대 가중치 동점에 분할 점수를 부여한다. 주인은 판정과 물건의 대응을 입력받았다. 별도로 실행한 다중 물건 실험과 같은 이력을 썼다.',True)
+    out=[]
+    for t in T:
+        loc=json.loads((D/f'{t}_locator.json').read_bytes())
+        assert loc['split']=='dev'
+        for n in (3,4):
+            u,h=loc['locator'][0]
+            out.append([NAMES[t] if n==3 else '',f'L{u}H{h:02d}' if n==3 else '',n]+
+                    [pct(v(n,m,'credit')) for m in ('perm','loc','loc_three')]+
+                    [pct(v(n,m)) for m in ('perm','loc_raw','loc','loc_three','loc_here')])
+    tab('loc','llrrrrrrrrr',['모델','선택','수','기존','앞','앞 셋','기존','행 최대','이식','앞 셋','앞 자체'],out,
+        r'앞에서 찾은 배정과 뒤에서 읽는 헤드를 분리했다. 수 다음 세 열은 위치 점수, 뒤 다섯 열은 네 답 성공률(\%)이다.',
+        '이식은 앞 헤드의 배정으로 뒤 헤드만 바꾼다. 앞 자체는 같은 배정으로 앞 헤드만 바꾼다. 행 최대는 앞 헤드에서 독립적으로 고른 위치를 사용한다.',True)
+    tab('assign_test','lrrrrrrr',['모델','수','대 기본','대 행','대 중심','위치 차','이식 차','대 앞 자체'],paired,
+        r'방법 간 네 답과 위치 차이(\%p). 괄호는 각 모델에서 가설군별 여섯 비교의 Holm 보정 $p$다.',
+        r'앞 세 비교는 기존 헤드의 일대일 배정 대 각 방법이다. 뒤 세 비교는 앞 헤드의 배정을 이식한 조건 대 기존 배정의 위치 점수, 네 답, 그리고 앞 자체와의 네 답 차이다.',True)
+    tab('aliases','lrrrrrr',['모델','기본','배정 위치','이식 위치','기존 배정','이식','주인'],stress,
+        r'질문에 같은 이름을 쓰거나 별칭을 썼을 때의 결과(\%). 각 칸은 같은 이름 / 별칭 순이다.',
+        '세 물건 48이력에서 두 위치 열은 위치 점수다. 나머지는 네 답 성공률이다. 앞 실험과 다른 이름 목록을 사용한다.',True)
+
+def freecal():
+    data=table('free_cal_summary')
+    tests=table('free_cal_tests')
+    areas=[('plain','색상'),('shop','작업장'),('week','일정')]
+    picks=[('base','기본'),('uniform','균등'),('raw_hard','원 비율'),('lexicon_hard','단어쌍'),
+           ('meanq','평균 연속'),('meanq_hard','평균 부호'),('null_hard','공란'),('paired_hard','두 질문'),
+           ('route','주인'),('focus','분리')]
+    body=[];details=[];effects=[];coverage=[]
+    for t in ['g2','q15']:
+        for s,label in areas:
+            def v(m):return only(data,tag=t,split=s,mode=m)
+            tag=NAMES[t] if s=='plain' else ''
+            body.append([tag,label]+[pct(v(m)['robust']) for m,_ in picks])
+            details.append([tag,label]+[pct(v(m)['address']) for m,_ in picks if m not in ('focus','route','uniform')]+
+                           [pct(v('base')['mass'],2)])
+            r=only(tests,tag=t,split=s,reference='base')
+            a,b=v('base'),v('meanq_hard')
+            coverage.append([tag,label,r['fixed'],r['lost']]+
+                     [pct(x[k]) for k in ('both','local','strict') for x in (a,b)]+[a['invalid'],b['invalid']])
+            for k,name in [('base','기본'),('raw_hard','원 비율'),('meanq','평균 연속'),
+                           ('lexicon_hard','단어쌍'),('null_hard','공란'),('paired_hard','두 질문')]:
+                z=only(tests,tag=t,split=s,reference=k)
+                effects.append([tag if k=='base' else '',label if k=='base' else '',name,diff(z['mean'],2),
+                             interval(z,2),interval(z,2,100,'block_lo','block_hi'),pv(z['holm_36'])])
+            effects.append(None)
+        if t=='g2':
+            for entries in (body,details,coverage):entries.append(None)
+    tab('free_cal','llrrrrrrrrrr',['모델','과제',*[label for _,label in picks]],body,
+        r'한 번의 질문으로 기준 질의를 보정한 생성 실험. 128이력의 512묶음 중 네 답 성공률(\%).',
+        '색상과 작업장은 같은 이름과 색이다. 일정에서는 색 대신 요일을 요구했다. 두 질문은 같은 문맥을 두 방식으로 물었다. 주인과 분리에는 추가로 이름과 판정의 대응을 제공했다.',True)
+    tab('free_address','llrrrrrrrr',['모델','과제','기본','원 비율','단어쌍','평균 연속','평균 부호','공란','두 질문','질량'],details,
+        r'첫 응답 토큰 생성 직전 위치 점수와 두 판정이 차지하는 원래 주의 질량(\%).',
+        r'위치 점수는 더 큰 몫을 받은 쪽의 소유자가 질문 대상이면 1, 동률이면 0.5다. 연속값과 부호를 사용한 두 방법은 선택 방향이 같아도 실제로 옮기는 양이 다르다.',True)
+    tab('free_events','llrrrrrrrrrr',['모델','과제','복구','손상','갱신','조정','전환','조정','엄격','조정','이탈','조정'],coverage,
+        r'기본과 평균 질의 부호 보정의 비교. 복구·손상은 묶음 수, 이탈은 답의 첫머리에 색이나 요일이 나오지 않은 응답 수다.',
+        r'갱신·전환·엄격은 \%다. 엄격은 색이나 요일 한 단어만 쓰고 정상 종료한 네 답을 요구한다.',True)
+    half=len(effects)//2
+    for suf,model,values in [('g','Granite 2B',effects[:half]),('q','Qwen 1.5B',effects[half:])]:
+        tab('free_test_'+suf,'lllrrrr',['모델','과제','대조','차이','95\\% 구간','블록 구간','보정 $p$'],values[:-1],
+            model+r'의 평균 부호 보정 대 각 방식. 네 답 성공률 차이(\%p)에 두 모델의 36개 비교를 묶어 보정했다.',tight=True)
+
+def korean():
+    x=table('korean_metrics')
+    tr=table('korean_trace')
+    tests=table('korean_tests')
+    choices=('g2','q15','k21')
+    assert len(tests)==30 and len(x)==156 and len(tr)==72
+    body=[]
+    for t in choices:
+        for sp in ('quote','short'):
+            m=sel(tr,tag=t,split=sp)
+            raw=only(m,mode='base')
+            y=only(m,mode='meanq')
+            body.append([NAMES[t] if sp=='quote' else '','발화' if sp=='quote' else '규격화',
+                        fmt(raw['tokens']),fmt(raw['width']),pct(raw['mass'],2),pct(raw['mass_median'],2),
+                        pct(raw['below']),pct(raw['hit']),pct(y['hit'])])
+    tab('ko_evidence','llrrrrrrr',['모델','메시지','길이','판정','평균 합','중앙값','하한 미달','원래 적중','보정 적중'],body,
+        r'판정 단어 전체에 주는 가중치 합과 위치 선택. 64이력, 각 조건 512응답.',
+        r'길이는 전체 입력, 판정은 두 단어의 토큰 수 합이다. 나머지는 \%다. 하한은 두 판정에 적어도 25\%를 쓰도록 한 조작이다. 원래 적중은 토큰 가중치의 합, 보정 적중은 기준 질의를 뺀 뒤 토큰당 평균으로 비교한다.',True)
+    body=[]
+    modes=[('base','원래'),('uniform','균등'),('raw','원 비율 부호'),('meanq','평균 보정'),('route','정답 위치'),
+           ('reverse','반대 위치'),('focus','기록 분리')]
+    for k,label in modes:
+        if k in ('focus','route'):body.append(None)
+        line=[label]
+        for sp in ('quote','short'):
+            for t in choices:
+                def val(m):return only(x,tag=t,score='vocab',split=sp,mode=m)['success']
+                line.append(val(k) if k=='focus' else val(k)+' / '+val('up_'+k))
+        body.append(line)
+    tab('ko_answer','lrrrrrr',['배분','G 발화','Q 발화','K 발화','G 규격화','Q 규격화','K 규격화'],body,
+        '한국어 예약에서 256묶음 중 네 답 성공 수. 각 칸은 원래 합 / 하한 적용 순서다.',
+        'G는 Granite 2B, Q는 Qwen 1.5B, K는 Kanana 2.1B다. 기록 분리는 해당 예약 외의 줄을 지웠다. 모든 조건에서 답변 시작 구절 다음 전체 어휘의 최상위 토큰을 채점했다.',True)
+    body=[]
+    for tag in choices:
+        if body:body.append(None)
+        for k,lab in [('base','기본'),('route','정답 위치'),('up_base','하한'),('up_meanq','보정 및 하한'),
+                      ('up_route','정답 위치 및 하한'),('focus','기록 분리')]:
+            def row(y):return only(x,tag=tag,score=y,split='quote',mode=k)
+            a,b=row('vocab'),row('digit')
+            body.append([NAMES[tag] if k=='base' else '',lab,*[pct(a[z]) for z in ('acc','both','local','robust')],
+                        pct(b['robust']),a['invalid'],a['fixed'],a['lost']])
+    tab('ko_trade','llrrrrrrrr',['모델','개입','개별','갱신','전환','네 답','숫자','이탈','복구','손상'],body,
+        r'원래 발화를 쓴 조건에서의 지표(\%)와 기본 대비 복구·손상 묶음 수.',
+        '숫자는 1부터 8까지 숫자 토큰만 비교한 네 답 성공률이다. 이탈은 전체 어휘 선택에서 이 숫자로 시작하지 않은 개별 응답 수다. 전환은 두 답 모두 자기 후보이면서 달라진 경우다.',True)
+    labels=[('meanq','평균 보정'),('route','정답 위치'),('floor','정답 위치에서 하한'),('reverse','하한에서 정답과 반대 위치'),
+            ('share','하한에서 평균 보정'),('interaction','위치와 하한 상호작용'),
+            ('combined','평균 보정과 하한'),('assigned','정답 위치와 하한'),('short','기본의 규격화 효과'),
+            ('transfer','결합 효과의 규격화 차이')]
+    body=[]
+    for k,label in labels:
+        z=[label]
+        for t in choices:
+            r=only(tests,tag=t,test=k)
+            z.extend([diff(r['mean']),pv(r['holm'])])
+        body.append(z)
+    tab('ko_test','lrrrrrr',['네 답 차이','G','보정 $p$','Q','보정 $p$','K','보정 $p$'],body,
+        r'세 모델에서 사전에 정한 30개 차이(\%p)와 Holm 보정. 마지막 두 행을 제외하면 실제 고객 발화 조건이다.',
+        '단일 조작은 같은 조건에서 그 조작을 빼고 비교했다. 결합 효과는 기본 대비 두 조작의 합동 효과다. 마지막 행은 정답 위치와 하한의 결합 효과가 규격화에서 얼마나 달라졌는지 나타낸다. 구간은 동봉한 분석표에 수록했다.')
+
+def writers():
+    x=table('writer_effects')
+    y=table('writer_scores')
+    c=table('writer_checks')
+    t=table('writer_tests')
+    assert len(t)==40 and len(y)==2*2*19
+    cond=[(tag,sp,NAMES[tag] if sp=='direct' else '', '원어' if sp=='direct' else '동의어')
+          for tag in ['g2','q15'] for sp in ['direct','synonym']]
+    geom=[];parts=[];acc=[];verify=[]
+    for tag,sp,label,name in cond:
+        z=sel(x,tag=tag,split=sp)
+        def e(k,p='all'):return only(z,component=p,metric=k)
+        geom.append([label,name,*[fmt(e(k)['mean'],3) for k in ('g11','g12','g21','g22','gap','position','content')]])
+        parts.append([label,name]+[interval(e(k),2,1) for k in ('gap','position','content','difference')])
+        scores=sel(y,tag=tag,split=sp)
+        for j,(k,kl) in enumerate([('base','기본'),('project','방향'),('meanq','평균')]):
+            a=only(scores,mode=k);b=only(scores,mode='native_'+k)
+            check=only(c,tag=tag,split=sp,mode=k)
+            verify.append([label if not j else '',name if not j else '',kl,pct(a['robust']),pct(b['robust']),
+                            pct(b['all_tokens']),int(float(check['n_diff'])),fmt(check['max_logit'],3),
+                            pct(a['hit']),fmt(a['bias'],2)])
+    tab('write_rotation','llrrrrrrr',['모델','어휘','$G_{11}$','$G_{12}$','$G_{21}$','$G_{22}$','차이','회전','내용'],geom,
+        r'승인으로 바꿨을 때의 직접 변화. 각 키의 점수이며 둘째에도 음수를 따로 붙이지 않았다.',
+        r'음수라면 같은 위치에서 거절보다 승인일 때 해당 키의 점수가 낮다. $G_{12}$는 첫째 키의 변화에 둘째 자리의 회전을 적용한 진단이다. 합은 반올림 전 수치로 확인했다.')
+    tab('write_intervals','llrrrr',['모델','어휘','차이','회전','내용','회전 $-$ 내용'],parts,
+        '위의 수치에 대한 이력 단위 95\\% 구간. 동의어와 원어는 같은 128이력을 사용했다.',tight=True)
+    parts=[]
+    for k,title in [('embedding','입력'),('attention','어텐션 합'),('mlp_total','MLP 합'),('norm','정규화'),
+                    ('numeric','수치 잔차'),('all','전체'),('winner','선택 부품')]:
+        def val(tag,metric):
+            return fmt(only(x,tag=tag,split='direct',component=k,metric=metric)['mean'],3)
+        if k in ('all','winner'):parts.append(None)
+        parts.append([title]+[val(tag,v) for tag in ['g2','q15'] for v in ('g11','g22','earlier','gap')])
+    name=[]
+    for tag in ['g2','q15']:
+        k=only(c,tag=tag,split='direct',mode='base')['selected']
+        name.append(k.replace('attn','어텐션 L').replace('mlp','MLP L'))
+    tab('write_parts','lrrrrrrrr',['출처','첫째','둘째','간접','차이','첫째','둘째','간접','차이'],parts,
+        '원어에서 직접 점수 변화를 합으로 분리한 결과. 왼쪽은 Granite 2B, 오른쪽은 Qwen 1.5B다.',
+        '간접은 첫째 판정이 뒤쪽 키에 준 변화다. 선택 부품은 개발에서 고른 '+name[0]+'과 '+name[1]+'이며 각 합계에 이미 포함됐다.')
+    modes=[('base','기본'),('all_k','공통 K'),('phase','회전 편차'),('body','평균 회전'),
+           ('embedding','입력'),('attention','어텐션 합'),('mlp','MLP 합'),('norm','정규화'),('winner','선택 부품'),
+           ('except_winner','선택 외 K'),('project','키 방향 제거'),('amplify','키 방향 증폭'),
+           ('perp','같은 길이 직교'),('meanq','평균 질의'),('uniform','균등'),('route','소유자')]
+    for k,label in modes:
+        if k in ('phase','winner','project'):acc.append(None)
+        v=[label]
+        for tag,sp,_,_ in cond:
+            r=only(y,tag=tag,split=sp,mode=k)
+            v.extend([pct(r['robust']),diff(r['mean'])])
+        acc.append(v)
+    tab('write_acc','lrrrrrrrr',['조작','G 원어','차이','G 동의어','차이','Q 원어','차이','Q 동의어','차이'],acc,
+        r'각 512묶음에서 네 답 성공률(\%)과 기본 대비 변화(\%p). G는 Granite 2B, Q는 Qwen 1.5B다.',
+        '공통 K부터 선택 외 K까지는 해당 기여를 로그 비율에서 뺀다. 선택 외 K는 공통 K 성분 중 선택 부품을 남긴다. 아래 여섯 행에는 교차 입력이 필요 없다. 소유자는 두 판정의 주인을 제공한다.',True)
+    tab('write_verify','lllrrrrrrr',['모델','어휘','방법','캐시','일반','전 어휘','불일치','최대차','위치','공통 크기'],verify,
+        r'계산 방법을 바꾼 검산. 캐시와 일반은 네 후보, 전 어휘는 일반 실행의 최상위 토큰으로 채점한 네 답 성공률(\%)이다.',
+        r'불일치는 두 소유자 배치를 모두 포함한 개별 2,048개 중 네 후보 선택이 다른 수다. 최대차는 후보 로짓의 최대 절대차다. 위치는 정답 위치 적중률(\%), 공통 크기는 네 상태에서 공통항 절댓값의 평균이다.',True)
+    tests=[]
+    names=dict(modes)
+    for r in sel(t,tag='g2',split='direct'):
+        ref=r['reference'];m=r['method']
+        line=[names[m]+' / '+names[ref]]
+        for tag,sp,_,_ in cond:
+            v=only(t,tag=tag,split=sp,method=m,reference=ref)
+            line.extend([diff(v['mean']),pv(v['holm'])])
+        tests.append(line)
+    tab('write_tests','lrrrrrrrr',['앞 / 뒤','G 원어','$p$','G 동의어','$p$','Q 원어','$p$','Q 동의어','$p$'],tests,
+        r'두 모델, 두 어휘 조건에서 열 가지 비교. 앞에서 뒤를 뺀 네 답 성공률 차이(\%p)와 Holm 보정 $p$다.',
+        r'서로 다른 이력 128개를 단위로 한 40개 검정이다. 판단 기준과 계산 순서는 분석 전에 기록했다.',True)
+
+def geometry():
+    p=table('four_patterns')
+    c=table('four_changes')
+    m=table('four_transitions')
+    sets=[('blind_compare','one_x0','헤드 제거'),('blind_compare','one_route','소유자 이동'),
+          ('preference','uniform','균등'),('preference','meanq','평균 질의')]
+    head=['자료','조건','개별','갱신','전환','둘 다 맞음','둘 다 틀림','네 답','복구 / 손상']
+    rows=[]
+    for stem in ['blind_compare','preference']:
+        if rows:rows.append(None)
+        for cond,name in [('base','기본')]+[(k,label) for f,k,label in sets if f==stem]:
+            r=only(p,file=stem,tag='g2',mode=cond)
+            assert int(r['n_story'])==160
+            pair='--'
+            if cond!='base':
+                v=only(c,tag='g2',file=stem,mode=cond,ref='base')
+                pair=v['fixed']+' / '+v['lost']
+            label=('소유자' if stem=='blind_compare' else '질의') if cond=='base' else ''
+            rows.append([label,name]+[pct(r[k],2) for k in ['acc','both','local','stable','never','robust']]+[pair])
+    tab('two_errors','llrrrrrrr',head,rows,r'Granite의 서로 다른 160이력 두 세트. 복구와 손상은 1,280개 개별 답 중 수이며 나머지는 \%다.',
+        '둘 다 맞음과 둘 다 틀림은 고정 대상의 두 답에 대한 결과다. 소유자는 추가 확인의 캐시 재계산, 질의는 한 질문으로 보정한 실험이다.',True)
+    body=[]
+    keys=['correct','flip','wrong']
+    for mode,title in [(sets[i][1],sets[i][2]) for i in [0,1,3]]:
+        z=sel(m,file='preference' if mode=='meanq' else 'blind_compare',tag='g2',mode=mode,ref='base')
+        assert len(z)==16 and sum(int(v['count']) for v in z if v['before'] in keys and v['after'] in keys)==640
+        a=[[int(only(z,before=y,after=x)['count']) for x in keys] for y in keys]
+        body.append([title]+[v for line in a for v in line])
+    tab('move_counts','lrrrrrrrrr',['개입','정→정','정→전','정→오','전→정','전→전','전→오','오→정','오→전','오→오'],
+        body,'고정 대상의 상태 전이. 한 행의 합은 640묶음이다.',
+        '정은 두 번 모두 정답, 전은 두 후보 간 전환, 오는 두 번 모두 오답이다. 화살표 왼쪽은 기본, 오른쪽은 개입 후를 뜻한다. 여기서는 그 밖의 색과 자기 정답 사이의 이동은 없었다.',True)
+    body=[]
+    for stem,mode,label in sets:
+        z=only(c,file=stem,tag='g2',mode=mode,ref='base')
+        body.append([label,*[diff(z[k],2) for k in ('accuracy','switch','outside','missed','delta')],
+                     z['n_same_acc'],z['higher_at_tie'],z['lower_at_tie']])
+    tab('account','lrrrrrrrr',['개입','개별','전환','그 밖','갱신 실패','합','개별 동률','상승','하락'],body,
+        r'위 항등식에 따른 네 답 성공률 변화의 분해(\%p)와 개별 정답 수가 같은 이력 내 변화.',
+        '앞의 네 항은 부호와 계수를 반영한 값이다. 마지막 세 칸의 단위는 이력 수다. 상승과 하락은 동률 중 네 답 성공률이 달라진 경우다.',True)
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--partial',action='store_true')
+    a=p.parse_args()
+    core();public()
+    for marker,func in [('native_planned.csv',native),
+                        ('four_patterns.csv',geometry),
+                        ('g2_gate_text_stats.csv',generation),
+                        ('load_exclusions.csv',populations),
+                        ('load_checked.csv',multi),
+                        ('precision_checked.csv',quantization),
+                        ('assignment_tests.csv',assignment),
+                        ('writer_tests.csv',writers),
+                        ('korean_tests.csv',korean),
+                        ('free_cal_tests.csv',freecal),
+                        ('preference_extra.csv',preference_more),
+                        ('q3_wording_early_tests.csv',wording),
+                        ('rule_geometry.csv',axes),
+                        ('relay_new_tests.csv',relay),
+                        ('edge_corrected.csv',corrected),
+                        ('rule_tests.csv',rules),
+                        ('preference_tests.csv',preference),
+                        ('edge_tests.csv',receiver),
+                        ('edge_text_checked.csv',edge_variants),
+                        ('binding_tests.csv',binding)]:
+        if a.partial and not (D/marker).exists():continue
+        func()
+    print('Manuscript tables and notes',len(written),', '.join(written))
+if __name__=='__main__':main()
