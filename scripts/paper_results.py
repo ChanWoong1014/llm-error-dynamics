@@ -599,6 +599,87 @@ def carry():
         '위치 전달과 주인 제공의 교집합. 앞 네 열은 기본 실패 중 복구, 다음 네 열은 기본 성공 중 새로 생긴 실패를 센다.',
         '함께는 두 방법에서 모두, 주인과 전달은 그 방법에서만 바뀐 변경 수다. 없음은 계속 실패, 유지는 계속 성공이다. 불일치는 뒤 헤드에 같은 위치를 지정한 다섯 방법 사이의 답 차이 수 / 같은 위치를 지정한 방법 쌍 수다.',True)
 
+def rewrites():
+    tests=table('rewrite_tests')
+    s=table('rewrite_scores')
+    overlap=table('rewrite_overlap')
+    parts=table('rewrite_parts')
+    checks=table('rewrite_checks')
+    assert (len(tests),len(s),len(overlap),len(parts),len(checks))==(24,52,56,16,4)
+    for r in s:
+        assert int(r['answers'])==int(r['retained'])+int(r['updated'])
+        assert sum(int(r[k]) for k in ('answers','missing','foreign','opposite'))==1024
+        assert 0<=int(r['bundles'])<=512
+    for r in tests:
+        assert int(r['trial_count'])-int(r['ref_count'])==int(r['fixed'])-int(r['lost'])
+        assert abs(float(r['mean'])*512-(int(r['trial_count'])-int(r['ref_count'])))<1.e-6
+    rows=[];cube=[];contrib=[];pairs=[];log=[]
+    labels=['기본','비율','총량','비율+총량','나머지','나머지+비율','나머지+총량','헤드 전체']
+    modes=['base','ratio','mass','pair','rest','rest_ratio','rest_mass','head']
+    models=['g2','q15']
+    for tag in models:
+        if rows:
+            for group in (rows,contrib,pairs):group.append(None)
+        for kind,method,label in [('fixed','meanq','구절'),('free','meanq_hard','생성')]:
+            for sp in ['old','new']:
+                values=[only(s,tag=tag,task=kind,split=sp,mode=m) for m in ('base','uniform',method)]
+                r,u,t=values
+                rows.append([NAMES[tag] if kind=='fixed' and sp=='old' else '',label if sp=='old' else '',
+                             'A' if sp=='old' else 'B',*[v['bundles'] for v in values],r['retained'],r['updated'],
+                             t['retained'],t['updated'],r['missing'],t['missing']])
+        e=only(checks,task='fixed',tag=tag)
+        log.append([NAMES[tag],int(float(e['min_length_diff'])),int(float(e['max_length_diff'])),
+                    pct(e['mean_abs_r'],2),pct(e['mean_abs_m'],2),fmt(e['native_max'],5),fmt(e['rest_max'],5)])
+        for unit,what in [('bundle','묶음'),('answer','답')]:
+            d=[only(parts,tag=tag,unit=unit,piece=k) for k in ('ratio','mass','rest','context')]
+            assert sum(int(r['numerator']) for r in d)==24*int(d[0]['total'])
+            contrib.append([NAMES[tag] if unit=='bundle' else '',what,fmt(100*int(d[0]['total'])/int(d[0]['n']),2,True),
+                            *[diff(r['mean'],2) for r in d]])
+            for side,target in [('repaired','복구'),('lost','손상')]:
+                a,b=[only(overlap,tag=tag,unit=unit,side=side,mode=v) for v in ('ratio','head')]
+                assert a['n']==b['n']
+                for z in (a,b):
+                    assert int(z['forward'])+int(z['restore'])-int(z['both'])+int(z['neither'])==int(z['n'])
+                pairs.append([NAMES[tag] if unit=='bundle' and side=='repaired' else '',what if side=='repaired' else '',
+                              target,a['n'],*[z[k] for z in (a,b) for k in ('forward','restore','both','neither')]])
+    for i,k in enumerate(modes):
+        row=[labels[i]]
+        for tag in models:
+            for sp in ('old','new'):
+                r=only(s,tag=tag,task='fixed',split=sp,mode=k)
+                row.extend([r['bundles'],r['answers']])
+        cube.append(row)
+    tab('rw_prompt','lllrrrrrrrrr',['모델','방식','질문','기본','균등','보정','거절','승인','거절','승인','누락','누락'],rows,
+        '새 128이력. 기본·균등·보정은 512묶음 중 성공 수다. 개별 거절과 승인도 각각 512답이다.',
+        '거절·승인 두 열은 기본과 보정 순이다. 누락은 전체 1,024답 중 첫 단어에서 색을 읽지 못한 횟수로 기본과 보정 순이다. 구절은 응답 시작을 제공했다.',True)
+    names=['B 기본과 A 기본','A 보정과 A 기본','B 기본과 A 보정','B 보정과 B 기본',
+           'A에 B 비율과 A','B와 B에 A 비율','A에 B 헤드와 A','B와 B에 A 헤드']
+    def compare_panel(label,items,caption):
+        body=[]
+        for task,idx in items:
+            if body and idx==1:body.append(None)
+            line=[('구절' if task=='fixed' else '생성') if idx in (1,5) else '',names[idx-1]]
+            for tag in models:
+                x=only(tests,tag=tag,task=task,test=idx)
+                line.extend([diff(x['mean'],2),interval(x,2),pv(x['holm24'])])
+            body.append(line)
+        tab(label,'llrrrrrr',['방식','비교','Granite',r'95\% 구간','$p$','Qwen',r'95\% 구간','$p$'],body,caption,
+            r'왼쪽 방법 $-$ 오른쪽 방법(\%p). 여덟 이력을 한 블록으로 삼았다. 전체 24개 비교를 하나의 검정군으로 보정했다.',True)
+    compare_panel('rw_direct',[(task,i) for task in ('fixed','free') for i in range(1,5)],
+                  '질문 변경과 평균 질의 보정을 같은 이력에서 대조했다. 각 행은 두 모델의 네 답 성공률 차이다.')
+    tab('rw_cube','lrrrrrrrr',['상대에게서 받은 항','A 묶음','A 답','B 묶음','B 답','A 묶음','A 답','B 묶음','B 답'],cube,
+        '헤드의 어느 부분을 상대 문장에서 가져왔는가. 왼쪽 네 열은 Granite, 오른쪽 네 열은 Qwen 1.5B다.',
+        'A 열은 원문을 실행하면서 B의 항을 넣었다. B 열은 반대다. 첫 행은 양쪽 모두 개입이 없다. 묶음은 최대 512개, 답은 최대 1,024개다.',True)
+    tab('rw_parts','llrrrrr',['모델','단위','전체','비율','총량','나머지','헤드 밖'],contrib,
+        r'원문에서 새 질문으로 바꾼 차이와 24순서 평균 기여(\%p). 반올림 전에는 마지막 네 열이 전체 차이에 더해진다.')
+    tab('rw_check','lrrrrrr',['모델','길이 최소','길이 최대','비율','총량','원출력 오차','나머지 오차'],log,
+        r'끝 위치의 토큰 차이(B $-$ A), 두 비중의 평균 절대 차이(\%p)와 두 구현의 성분별 최대 절대 차이.')
+    compare_panel('rw_transfer',[('fixed',i) for i in range(5,9)],
+                  '비율과 헤드 전체를 양방향으로 교체했다. 문자를 단독으로 표기한 항은 그 질문의 기본이다.')
+    tab('rw_overlap','lllrrrrrrrrr',['모델','단위','변화','전체','전달','복원','둘 다','둘 다 실패','전달','복원','둘 다','둘 다 실패'],pairs,
+        '질문만 바꾸면서 정오가 달라진 사례 중 양쪽 검사를 통과한 수. 앞의 네 열은 비율만, 뒤의 네 열은 헤드 전체다.',
+        '전달은 A에 B의 계산을 넣어 B의 정오가 된 경우, 복원은 반대 방향이다. 복구는 A가 틀리고 B가 맞은 경우다. 손상은 A가 맞고 B가 틀렸다.',True)
+
 def prompt_control():
     raw=table('prompt_choice')
     assert len(raw)==36
@@ -1765,6 +1846,7 @@ def main():
                         ('repair_free_cal_summary.csv',lambda:repairs('free_cal')),
                         ('wording_coupling.csv',word_pairs),
                         ('prompt_choice.csv',prompt_control),
+                        ('rewrite_tests.csv',rewrites),
                         ('carry_joint.csv',carry),
                         ('q3_wording_early_tests.csv',wording),
                         ('rule_geometry.csv',axes),
