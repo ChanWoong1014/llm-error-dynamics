@@ -26,7 +26,7 @@ def commands(tags,phases,small=False):
                     'experiments/edge.py --steps check','experiments/rules.py','experiments/preference.py',
                     'experiments/relay.py --steps check','experiments/wording_early.py','experiments/free_calibration.py',
                     'experiments/korean.py','experiments/korean_reference.py','experiments/writer.py','experiments/source_path.py','experiments/query_demo.py --check','experiments/order_cross.py','experiments/timing.py','experiments/ratio_grid.py','scripts/ratio_stats.py --check',
-                    'scripts/share_exchange.py --check','experiments/precision_format.py','scripts/source_cases.py --check','scripts/edit_scope.py --check']:
+                    'scripts/share_exchange.py --check','experiments/precision_format.py','scripts/source_cases.py --check','scripts/edit_scope.py --check','scripts/slot_threshold.py --check']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -131,7 +131,7 @@ def commands(tags,phases,small=False):
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','precision_pair','precision_format_stats','pair_lookup','binding_stats','edge_stats','assignment_stats','edit_scope','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','free_calibration_stats',
-                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','multiplicity','joint_geometry','population_audit','build_explorer','review_exact','paper_results','guide'):
+                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','slot_threshold','multiplicity','joint_geometry','population_audit','build_explorer','review_exact','paper_results','guide'):
             flags='--save' if script=='common_choice' else '--cross-check --save' if script=='review_exact' else ''
             yield kind('audit','scripts/'+script+'.py',flags)
 

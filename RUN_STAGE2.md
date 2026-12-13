@@ -115,6 +115,10 @@ $py = '.\.venv\Scripts\python.exe'
 
 [한국어 후속 대조](notes/korean_reference.md)는 `korean`과 `scripts/korean_stats.py` 다음에 `korean_reference`를 실행하고 `scripts/kref_stats.py`로 집계한다. 이 분석은 별도 모델 학습을 하지 않는다. `scripts/kref_stats.py --baseline g2 q15 k21`은 새 기준을 계산하지 않고 원래 한국어 결과만으로 토큰 수 정규화와 질문 대조를 확인한다. 점수표는 덮어쓰지 않는다.
 
+## 질의의 로그 비율에 적용한 문턱
+
+`scripts/ratio_stats.py`를 마치고 `scripts/slot_threshold.py`를 실행하면 [문턱 네 개와 보정 배율](notes/slot_threshold.md)을 확인할 수 있다. `--check`는 작은 경우를 직접 열거하고 원래 판정 점수와 보정 자료의 결합 키를 검증한다. `--inspect g2`는 격자 재실행이 끝난 Granite의 결과만 확인한다. 실제 답은 격자 결과를 조회한 것이다. 평가 정답까지 사용하는 문턱 상한을 개발 자료에서 정한 보정과 구분한다.
+
 ## 네 물건의 전체 성공과 부분 성공
 
 `scripts/edit_scope.py`는 `load`, `assignment`와 `scripts/assignment_stats.py`를 실행한 뒤 읽는다. [다중 대상의 모든 답 판정](notes/edit_scope.md)을 적용한다. `--inspect g2`는 다중 대상 기본 실행만으로 Granite를 보고 저장하지 않는다. `--check`는 가능한 모든 위치에 오답 하나를 두고 성공한 묶음과 변경 수를 세어 검증한다. 상태, 묶음, 변경, 완전 이력의 분모가 서로 다르다. 배정과 기본 실행 사이에 수치 차이가 있으면 같은 실행에서의 비교를 사용한다.

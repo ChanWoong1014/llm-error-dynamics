@@ -1532,6 +1532,30 @@ def edit_scope():
         r'한 번에 네 물건을 모두 지키는 경우. 배정 실험의 4,608묶음과 1,536변경, 48이력. 전체율만 \%다.',
         '부분은 전체에 실패하면서도 얻은 묶음 수다. 손상은 변경 전 네 물건을 맞히고 변경도 수행했지만 다른 답을 잃은 변경 수다. 각 행의 변경 전 성공 수가 다르다.',True)
 
+def cutpoints():
+    x=table('slot_threshold');z=table('slot_strength')
+    groups=[('binding','교차'),('pref','기본문'),('lexical','어휘'),('phrasing','문장'),('plain','생성 기본'),
+            ('shop','생성 작업장'),('week','생성 요일')]
+    data=[];sweep=[]
+    for t in ['g2','q15']:
+        for sp,label in groups:
+            r=only(x,tag=t,split=sp)
+            data.append([NAMES[t] if sp=='binding' else '',label,r['total'],r['raw'],r['lexicon'] or '--',
+                         r['target'],r['exact_common'],r['exact_pairs'],r['relaxed_pairs'],
+                         r['exact_gain']+' / '+r['exact_loss']])
+            if sp=='binding':continue
+            def scores(k):
+                v=only(z,tag=t,split=sp,multiplier=k)
+                return pct(v['hit'])+' / '+v['success']
+            sweep.append([NAMES[t] if sp=='pref' else '',label,*[scores(a) for a in [.5,.75,1.,1.25,1.5,2.]]])
+        if t=='g2':data.append(None);sweep.append(None)
+    tab('cuts','llrrrrrrrr',['모델','조건','묶음','원래','개발','보정','한 개','네 개','완화','승 / 패'],data,
+        '원래 위치 점수의 문턱만 옮겨 얻을 수 있는 네 답 성공 수의 상한과 실제 보정.',
+        '원래는 0, 개발은 개발 문장에서 얻은 단어쌍 평균을 문턱으로 쓴다. 보정은 두 질문 교차의 부호 또는 한 질문의 평균 질의 보정 부호다. 승과 패는 네 문턱을 최대로 하는 한 가지 조합에 대해 보정만 맞히거나 그 조합만 맞힌 묶음 수다. 동점인 조합에 따라 달라질 수 있다.',True)
+    tab('cut_strength','llrrrrrr',['모델','조건','0.50','0.75','1.00','1.25','1.50','2.00'],sweep,
+        r'기준 질의의 배율에 따른 정확한 판정 위치 선택 비율(\%) / 네 답 성공 묶음 수.',
+        '기본문은 640묶음, 어휘와 문장은 각각 256묶음, 생성은 각각 512묶음이다. 1은 원래 적용한 보정이다. 동률은 위치 적중 절반으로 센다.',True)
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--partial',action='store_true')
@@ -1558,6 +1582,7 @@ def main():
                         ('common_choice.csv',shared_actions),
                         ('grid_limits.csv',grid_ceiling),
                         ('share_exchange.csv',share_exchange),
+                        ('slot_threshold.csv',cutpoints),
                         ('korean_tests.csv',korean),
                         ('kref_checks.csv',korean_reference),
                         ('free_cal_tests.csv',freecal),
