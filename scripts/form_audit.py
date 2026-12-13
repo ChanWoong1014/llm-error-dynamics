@@ -36,7 +36,7 @@ def score(text,stop,opts,goal):
                 single=single,multiple=len(set(words))>=2,absent=not first,cut=not stop,
                 period_only=special and s.endswith('.'),lead=lead)
 
-def inspect(tag,rows):
+def inspect(tag,rows,dictionary=None):
     folder=ROOT/'models'/tag
     tok=Tokenizer.from_file(str(folder/'tokenizer.json'))
     ending=json.loads((folder/'generation_config.json').read_bytes()).get('eos_token_id')
@@ -55,6 +55,7 @@ def inspect(tag,rows):
         assert len(ids)-stop==n and stop==bool(int(r['stopped'])) and (stop or n==12)
         s,hash_=text(tuple(ids[:n]))
         assert hash_==r['sha']
+        if dictionary is not None:assert dictionary.setdefault(hash_,s)==s
         a,b,q=(int(r[k]) for k in ('a','b','q'))
         story=int(r['story']);own=(a,b)[q]
         z=score(s,stop,DAYS if r['split']=='week' else COLORS,r['new' if own else 'old'])
@@ -140,14 +141,15 @@ def main():
             print(*cmp[0].values())
         return
     verified={(x['tag'],x['split'],x['mode']):x for x in read('free_cal_summary')}
-    fmt=[];pairs=[]
+    fmt=[];pairs=[];dictionary={}
     for t in ('g2','q15'):
-        groups=inspect(t,read(t+'_free_cal'))
+        groups=inspect(t,read(t+'_free_cal'),dictionary)
         assert len(groups)==30
         for area in AREAS:
             rows,contrast=main_rows(t,groups,area,verified)
             fmt+=rows;pairs+=contrast
     assert len(fmt)==len(verified)==60 and len(pairs)==30
+    save('response_text',[dict(sha=key,response=v) for key,v in sorted(dictionary.items())])
     save('response_forms',fmt);save('response_changes',pairs)
     print('61,440 replies. Five scoring conventions. No additional significance tests.')
 if __name__=='__main__':main()

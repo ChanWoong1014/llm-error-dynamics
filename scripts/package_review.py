@@ -13,7 +13,7 @@ TAGS=('g2','q15','k21','q3','s17')
 CORE='tag story order a b q own domain lang obj second old new other_old other_new split mode choice'.split()
 SCORES=CORE+['logit'+str(i) for i in range(4)]
 TRACE='story order a b q score mass1 mass2'.split()
-WORD=CORE+['response','sha','lead']
+WORD=CORE+['response','sha','lead','stopped']
 def heads():
     result=['tag\trepository\trevision\tlayer\thead']
     for tag in TAGS:
@@ -76,7 +76,8 @@ def files(preview):
             def attach(x):
                 x['response']=decoded(tuple(map(int,x['ids'].split()))[:int(x['length'])])
                 assert sha(x['response'].encode())[:16]==x['sha']
-            take(t,'free_cal',WORD,12288,lambda x:x['mode'] in {'base','uniform','meanq','meanq_hard'},attach)
+            take(t,'free_cal',WORD,12288+2048*(t=='g2'),lambda x:x['mode'] in {'base','uniform','meanq','meanq_hard'}
+                 or (t=='g2' and x['mode']=='focus' and x['split'] in ('plain','shop')),attach)
     bundle['README.md']=(ROOT/'notes/review_readme.md').read_bytes()
     start=(ROOT/'scripts/verify_bundle.py').read_bytes()
     if preview:

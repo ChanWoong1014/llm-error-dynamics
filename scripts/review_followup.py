@@ -60,6 +60,50 @@ def first_word(r):
     assert not w or w in choices
     return w
 
+def granite_outputs():
+    # Raw checkout stores a de-duplicated reply dictionary. The private
+    # model-free archive stores the same unnormalised text in each record.
+    keys=['base','uniform','meanq_hard','focus']
+    replies={}
+    if (DATA/'response_text.csv').is_file():
+        for r in read('response_text'):
+            assert r['sha'] not in replies
+            assert hashlib.sha256(r['response'].encode()).hexdigest()[:16]==r['sha']
+            replies[r['sha']]=r['response']
+    grid=defaultdict(dict)
+    for r in read('g2_free_cal'):
+        if r['mode'] not in keys or r['split']=='week':continue
+        if 'response' not in r:r['response']=replies[r['sha']]
+        i,a,b,q=[int(r[k]) for k in ['story','a','b','q']]
+        assert 0<=i<128 and (a,b,q) in CASES and r['tag']=='g2'
+        answer=first_word(r)
+        ref=r['new' if (a,b)[q] else 'old']
+        assert ref in PALETTE and r['stopped'] in ('0','1')
+        compact=(r['stopped']=='1' and bool(answer) and
+                 r['response'].lower().strip() in (answer,answer+'.'))
+        g=grid[r['split'],r['mode']]
+        assert (i,a,b,q) not in g
+        g[i,a,b,q]=answer==ref,compact
+    assert len(grid)==8 and all(len(x)==1024 for x in grid.values())
+    for sp,expected in [('plain',(339,355,421,512,83,1)),('shop',(459,459,463,512,4,0))]:
+        wins=Counter()
+        for i,fixed,bit in product(range(128),[0,1],[0,1]):
+            addresses=[(i,a,b,q) for a,b,q in CASES if (a,b)[fixed]==bit]
+            outcomes={}
+            for m in keys:
+                # Read all four answers for correctness and again for form.
+                correct,small=zip(*(grid[sp,m][addr] for addr in addresses))
+                outcomes[m]=(all(correct),all(small))
+                wins[m]+=all(correct)
+            x,y=outcomes['base'],outcomes['meanq_hard']
+            if x[0]!=y[0]:
+                typ='fixed' if y[0] else 'lost'
+                wins[typ]+=1
+                wins['compact_'+typ]+=x[1] and y[1]
+        assert tuple(wins[k] for k in keys+['fixed','lost'])==expected
+        if sp=='plain':assert (wins['compact_fixed'],wins['compact_lost'])==(71,1)
+        print('Granite generated replies vs base',sp,dict(wins))
+
 def global_limit(tag,split,bank):
     # Assess every possible threshold by following the 1,024 individual predictions.
     # Distinct from the manuscript's interval overlap computation.
@@ -178,6 +222,7 @@ def main():
     for stem in (['writer'] if a.writer_only else list(MODE)):
         for tag in ['g2','q15']:out.extend(parse(tag,stem))
     if not a.writer_only:
+        granite_outputs()
         adjust(out,'p','holm16')
         adjust(out,'p_block','holm16_block')
         if a.cross_check:compare(out)
