@@ -79,7 +79,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 단계별 재현과 검증
 
-처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
+처음부터 전체를 돌릴 때는 의존 관계 때문에 실행기의 기본 순서를 따른다. 이미 필요한 집계와 체크포인트가 있을 때 아래의 일부 단계만 다시 실행할 수 있다. `relay.py`, `order_cross.py`, `free_calibration.py`, `timing.py`, `ratio_grid.py`를 개별 실행하면 `--resume`으로 중간 결과에서 재개할 수 있다. 코드를 바꾸거나 배치 크기를 바꿀 때는 이전 임시 결과와 혼합하지 않는다.
 
 | 단계 | 확인할 차이 | 설계 및 대표적인 산출물 |
 |---|---|---|
@@ -94,6 +94,7 @@ $py = '.\.venv\Scripts\python.exe'
 | blind · native · generation · gains | 학습 계수, 새 문장과 응답 시작 구절을 없앤 생성 | [학습법](notes/gate_recipe.md), [재학습](notes/gate_checks.md) |
 | free_cal | 자유 생성에서 단일 질문 보정, 색·작업장·요일 | [검정군](notes/free_calibration_plan.md), [교정할 수 있었던 답](notes/repair_plan.md), [균등 배분과 직접 비교](notes/uniform_plan.md), free_cal_tests.csv |
 | timing | 첫 토큰과 실제 답 단어 직전의 개입 비교 | [생성 시점](notes/timing_plan.md), timing_tests.csv |
+| ratio_grid | 두 질문에 같은 몫을 줄 때 가능한 최대와 서로 다른 몫이 필요한 경우 | [저장 결과의 범위](notes/common_choice.md) · [추가 배분 계산](notes/ratio_grid.md), grid_limits.csv |
 | precision · load · assignment | 수치 형식, 물건 수, 여러 질문의 일대일 배정 | [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
@@ -105,6 +106,10 @@ $py = '.\.venv\Scripts\python.exe'
 ```
 
 마지막 단계는 앞의 예시 두 개만 실행한 빈 프로젝트에서는 동작하지 않는다. 다른 실험에서 보관된 결과도 읽는다. 일부 검증은 토크나이저, 원본 데이터, 실험 스크립트가 필요하다. 분석만 처음 살펴볼 때에는 위의 ‘점수 검산’ 예제를 사용한다. 표본 번호는 실험마다 다시 0부터 시작하므로, 실험명과 분할을 먼저 확인한다. 실험 간 정보 공유와 단어 제외 검증은 [표본 감사 코드](scripts/population_audit.py), 네 응답 지표에 대한 산술 검증은 [전수 열거 코드](scripts/joint_geometry.py)를 사용한다.
+
+### 어느 질문에나 같은 배분을 쓰는 경우
+
+`scripts/common_choice.py --save`는 원래 실행에서 관측한 몫만 가지고 좁은 명령 집합에 대한 상한을 계산한다. `scripts/ratio_stats.py`는 `ratio_grid`를 실행한 뒤 모든 비율을 이용해 확인한다. 한 질문 실험과 생성 실험은 서로 다른 이력을 쓴다. 두 모델 모두 각 실험 안에서 이번 입력을 원래 입력과 일치시켰다. 재현을 위해 원래의 16개 배치 크기를 유지한다. 명령표의 네 문자는 물리적인 두 줄의 판정이 거절·거절, 거절·승인, 승인·거절, 승인·승인인 순서다. B는 원래 계산을 유지하며 0에서 8은 첫째에 줄 비율의 분자다. 분모는 8이다. den은 2, 4, 8로 바뀌며 각각 비율의 간격이 1/2, 1/4, 1/8인 실험이다. 두 질문에 같은 명령을 내리는 것과 두 응답이 같아야 한다는 조건은 다르다.
 
 ## 새 입력의 답을 상수 하나로도 보정할 수 있는가
 
