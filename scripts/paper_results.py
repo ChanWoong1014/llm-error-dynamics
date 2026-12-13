@@ -492,6 +492,72 @@ def axes():
         r'다른 단일 방향과 입력 분리를 포함한 추가 비교. 모두 네 답 성공률(\%)이다.',
         r'분리는 다른 물건의 사실과 판정 문장을 제거했다. 무작위 범위는 24개 대조 방향별 정답률의 최솟값과 최댓값이다.',True)
 
+def withholding():
+    scores=table('withhold_scores');costs=table('withhold_cost');tests=table('withhold_tests')
+    search=table('withhold_search');audit=table('withhold_audit')
+    assert (len(scores),len(costs),len(tests),len(search),len(audit))==(32,8,40,76,2)
+    rows=[]
+    for threshold in (.5,.75,.9,.95,.99,.999):
+        cells=[fmt(threshold,3)]
+        for g in ('same','alias'):
+            r=only(search,group=g,rule='share',threshold=str(threshold),otherwise='base')
+            cells.extend(r[k] for k in ['n','success','add','lose'])
+        rows.append(cells)
+    tab('wh_dev','lrrrrrrrr',['문턱','동일 적용','성공','복구','손상','별칭 적용','성공','복구','손상'],rows,
+        '탐색에 사용한 48이력. 네 판정 안의 최고 비율에 문턱을 두고 나머지에서 기본 응답을 썼다.',
+        '적용은 3,072답 중 개입한 횟수다. 성공은 1,536개 변경 중 여덟 답을 모두 맞힌 수다. 복구와 손상은 기본과 비교했다. 이 자료는 뒤의 검정에 들어가지 않는다.',True)
+    points=[];effects=[];impact=[];counter=[]
+    label={'same':'동일','alias':'별칭','fixed':'구절','free':'생성','repeat':'기존','new':'신규'}
+    for cohort in ('repeat','new'):
+        for task in ('fixed','free'):
+            for group in ('same','alias'):
+                meta=dict(cohort=cohort,task=task,group=group)
+                x=[label[cohort] if (group,task)==('same','fixed') else '',
+                   label[task] if group=='same' else '',label[group]]
+                def score(m):return only(scores,method=m,**meta)
+                def test(m,metric='success'):return only(tests,metric=metric,reference=m,**meta)
+                r=only(costs,**meta)
+                h=score('carry');a=score('selective');b=score('base')
+                assert r['send']==a['n']
+                assert int(h['add'])-int(r['forego'])+int(r['extra'])==int(a['add'])
+                assert int(h['lose'])-int(r['prevent'])+int(r['new_harm'])==int(a['lose'])
+                assert int(r['net'])==int(a['success'])-int(h['success'])
+                points.append([*x,a['n'],pct(int(r['good'])/int(r['send'])) if int(r['send']) else '--',
+                              b['success'],score('uniform')['success'],h['success'],a['success'],
+                              h['lose'],a['lose']])
+                def item(m,metric='success'):
+                    t=test(m,metric)
+                    return diff(t['mean'])+' ('+pv(t['holm40'])+')'
+                effects.append([*x,item('base'),item('carry'),interval(test('carry')),item('uniform'),item('carry','avoided')])
+                impact.append([*x,h['add'],a['add'],r['prevent'],r['new_harm'],r['forego'],r['extra'],
+                               fmt(r['net'],0,True),r['harm_skip'],r['fixed_skip']])
+                u=test('permuted')
+                assert int(u['scale'])==24
+                assert abs(float(r['same_count'])+int(u['units'])/24-int(a['success']))<1.e-6
+                counter.append([*x,fmt(r['same_count']),a['success'],diff(u['mean'],2),interval(u,2),pv(u['holm40']),r['differing_edges']])
+        if cohort=='repeat':
+            for z in (points,effects,impact,counter):z.append(None)
+    tab('wh_results','lllrrrrrrrr',['어휘','답','표기','적용','적중','기본','균등','항상','조건부','항상 손상','조건부 손상'],points,
+        r'새 이력에서 1,536개 변경의 성공과 손상. 적용은 3,072답 중 조건을 통과한 수, 적중은 그중 판정 위치를 맞힌 비율(\%)이다.',
+        '기존은 앞과 같은 어휘에서 새로 뽑은 이력이고, 신규는 12쌍을 새로 정했다. 동일과 별칭은 판정 줄의 표기가 질문과 같은지에 따른 구분이다.',True)
+    tab('wh_effects','lllrrrrr',['어휘','답','표기','기본 대비','항상 대비','95\\% 구간','균등 대비','손상 감소'],effects,
+        r'조건부 전달의 여덟 답 성공률 차이와 손상 감소(\%p). 괄호는 40개 보정 후 $p$값이다.',
+        '구간은 항상 전달 대비 성공률 차이에 대한 이력 재표집 구간이다. 손상 감소는 항상 전달의 손상 수에서 조건부 전달의 손상 수를 빼고 1,536으로 나눴다.',True)
+    tab('wh_cost','lllrrrrrrrrr',['어휘','답','표기','항상','조건부','방지','새 손상','포기','추가','순증','막은 오답','놓친 정답'],impact,
+        '복구와 손상의 교환. 항상과 조건부는 각각 기본에서 복구한 변경 수다.',
+        '변경 순증은 방지한 손상에서 새 손상을 빼고, 포기한 복구를 뺀 뒤 추가 복구를 더한 값이다. 끝 두 열은 개입을 건너뛴 개별 답에서 항상 개입했다면 생겼을 손상과 복구다.',True)
+    tab('wh_permute','lllrrrrrr',['어휘','답','표기','순열 평균','조건부','차이','95\\% 구간','보정 $p$','불일치'],counter,
+        r'같은 횟수로 전달 대상을 바꾼 평균과 선택적 전달의 성공 수 및 성공률 차이(\%p).',
+        '손상을 줄여도 다른 질문의 정답을 놓칠 수 있다. 불일치는 실제 조건부 실행과 기본 및 항상 전달의 답을 조합한 계산에서 여덟 답 성공이 달라진 변경 수다.',True)
+    note=[]
+    for task in ('fixed','free'):
+        r=only(audit,task=task)
+        note.append([label[task],r['n'],r['n_checked'],fmt(r['max_error'],5),
+                     fmt(r['closest'],7),r['different_run'],r['different_answer']])
+    tab('wh_numeric','lrrrrrr',['입력','질문 수','원래 모델 대조','출력 오차','문턱 최소 거리','출력 차이','선택한 색 차이'],note,
+        '네 방법을 따로 실행한 결과와 저장된 응답을 다시 고른 결과의 일치 여부.',
+        '출력 오차는 두 헤드의 벡터를 재구성한 최대 절대 오차다. 출력 차이는 구절의 여덟 점수 또는 생성 토큰열이 달랐던 수다. 선택한 색 차이는 채점한 색이 다른 수다.',True)
+
 def carry():
     detail=table('carry_summary');where=table('carry_lookup')
     tests=table('carry_tests');impact=table('carry_projection');audit=table('carry_audit')
@@ -973,7 +1039,7 @@ def sensitivity():
         if key:match['probability']=key
         r=only(rows,**match)
         return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
-    assert len(rows)==517 and len(sources)==22
+    assert len(rows)==557 and len(sources)==23
     tests=[
       ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
       ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
@@ -991,9 +1057,9 @@ def sensitivity():
       ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
       ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
     tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
-        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 517개 중 본문 해석과 관련된 예를 선택했다.',
-        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 517개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 517배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
-    assert sum(int(k['n']) for k in sources)==517 and sum(r['local']!='' for r in rows)==509
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 557개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 557개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 557배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==557 and sum(r['local']!='' for r in rows)==549
 
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
@@ -1870,6 +1936,7 @@ def main():
                         ('prompt_choice.csv',prompt_control),
                         ('rewrite_tests.csv',rewrites),
                         ('carry_joint.csv',carry),
+                        ('withhold_tests.csv',withholding),
                         ('q3_wording_early_tests.csv',wording),
                         ('stem_scores.csv',stem_arithmetic),
                         ('rule_geometry.csv',axes),

@@ -34,6 +34,7 @@ SPECS=[
  ('q3_wording_early_tests','p','holm7',7,'',7),
  ('carry_tests','p','holm48',48,'',48),
  ('rewrite_tests','p','holm24',24,'',24),
+ ('withhold_tests','p','holm40',40,'',40),
 ]
 def correction(vals):
     count=Counter(vals)
@@ -65,7 +66,7 @@ def included(f,key,adj,n,by,size):
             assert not x[key] and not x[adj]
             continue
         local=Decimal(x[adj]) if adj else ''
-        fields=('tag','source','area','split','task','family','k','method','reference','mode','metric','piece','test','comparison','score','contrast')
+        fields=('tag','source','area','split','task','cohort','group','family','k','method','reference','mode','metric','piece','test','comparison','score','contrast')
         meta={z:x[z] for z in fields if z in x}
         row=dict(file=f,probability=key,row=ix,tag=x.get('tag',''),split=x.get('split',x.get('area',x.get('task',''))),
                  method=x.get('method',x.get('comparison',x.get('test',x.get('piece',x.get('mode',''))))),
@@ -87,7 +88,7 @@ def main():
     p.add_argument('--partial',action='store_true',help='test available files only without pooling')
     a=p.parse_args()
     assert [int(x*1000) for x in correction([Decimal(v)/1000 for v in (11,2,2,500,900)])]==[33,10,10,1000,1000]
-    assert sum(q[3] for q in SPECS)==517
+    assert sum(q[3] for q in SPECS)==557
     data={};rows=[]
     for spec in SPECS:
         f,key=spec[:2]
@@ -99,7 +100,7 @@ def main():
         print('Checked',len(rows),'raw comparisons and',sum(r['local']!='' for r in rows),
               'local adjustments. Missing sources intentionally not pooled.')
         return
-    assert len(rows)==517
+    assert len(rows)==557
     for r,pval in zip(rows,correction([v['raw'] for v in rows])):
         r['wide']=pval
         r['bonferroni']=min(ONE,len(rows)*r['raw'])
@@ -111,7 +112,7 @@ def main():
         for v in ('raw','local','wide','bonferroni'):
             line[v]=sum(z[v]<THRESHOLD for z in rs) if rs[0][v]!='' else ''
         report.append(line)
-    assert len(report)==22
+    assert len(report)==23
     save('multiplicity_detail',rows);save('multiplicity_by_file',report)
     print('Audited',len(rows),'p-value records, including',sum(r['local']!='' for r in rows),
           'local adjustments. Joint Holm and Bonferroni sensitivity computed.')

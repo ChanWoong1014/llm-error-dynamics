@@ -98,6 +98,7 @@ $py = '.\.venv\Scripts\python.exe'
 | precision · precision_format · load · assignment | 수치 형식, 별표 뒤의 응답, 물건 수, 여러 질문의 일대일 배정 | [응답 형식](notes/precision_format.md), [대상 수](notes/load_plan.md), [배정](notes/assignment_plan.md) |
 | wording · wording_early | 여섯 표현 요소 조합에서 같은 개입 재검증 | [문장 요인](notes/wording_plan.md), [이른 위치](notes/wording_early_plan.md) |
 | rewrite | 질문만 바꾼 두 입력에서 비율, 합, 나머지 출력, 헤드 밖을 교체 | [양방향 전달](notes/rewrite_plan.md), rewrite_tests.csv |
+| withhold | 네 위치 중 한 곳의 상대 비중이 0.95를 넘을 때만 전달 | [설계](notes/withhold_plan.md), withhold_tests.csv |
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
@@ -145,6 +146,21 @@ $py = '.\.venv\Scripts\python.exe'
 
 `scripts/carry_cross.py`는 뒤에 같은 위치를 지정한 방법끼리 점수 또는 생성 토큰과 선택 결과를 대조하고 기본·주인·전달의 성공 조합 여덟 가지를 센다. `--tokens`를 붙이면 별도 구현에서 원래 이력에 들어간 이름, 색과 순서를 읽어 입력 문장을 다시 구성한다. 로컬 토크나이저로 전체 토큰 열 해시, 판정의 위치와 글자, 응답 종료 토큰, 생성 문자열을 대조한다.
 
+## 네 물건의 위치 전달을 일부 질문에만 적용
+
+[조건을 고른 과정과 검증 계획](notes/withhold_plan.md)에 따라 Granite 2B 한 모델에서 앞 헤드가 네 판정에 준 비중 중 최댓값의 상대 비율이 0.95를 넘을 때만 뒤 헤드로 위치를 보낸다. 나머지는 개입 전 계산을 그대로 사용한다. 비율은 정답 확률이 아니다. 기존 `carry`의 Granite 고정 구절 결과가 탐색 자료다. 새 이력은 별도로 뽑았다. 앞의 헤드 선택을 확인하는 데 `assignment`의 설정이 필요하다. 헤드 계산에 질의 평균을 쓰지 않으며 기존 `writer`, `free_cal` 설정에서 뒤 헤드의 일치만 확인한다.
+
+```powershell
+& $py -X utf8 experiments/withhold.py
+& $py -X utf8 scripts/withhold_stats.py --check
+& $py -X utf8 scripts/withhold_stats.py --develop
+& $py -X utf8 experiments/withhold.py --task fixed --bs 16 --resume
+& $py -X utf8 experiments/withhold.py --task free --bs 16 --resume
+& $py -X utf8 scripts/withhold_stats.py --tokens
+```
+
+`--develop`은 기존 48이력의 38개 규칙을 이름 두 조건에서 다시 계산한다. `--tokens`는 새 입력 토큰과 자유 생성 응답을 로컬 토크나이저로 확인한다. `--inspect fixed`와 `--inspect free`는 한 채점법만 읽어 검산하고 결과 파일을 쓰지 않는다. `withhold_tests.csv`의 scale은 순열 평균을 정확히 정수로 나타내기 위한 배율이다. `withhold_cost.csv`에서 prevent와 forego는 전달을 항상 할 때와 비교해 막은 손상과 포기한 복구다. `different_run`은 조건부 개입의 실제 출력과 기존 방법 중 택한 쪽의 후보 점수 또는 생성 토큰이 다른 수다.
+
 ## 질문과 답변 구절의 조합 검산
 
 `scripts/wording_pairs.py`는 세 모델의 `wording`이 모두 끝난 뒤 실행한다. `--inspect q15`는 해당 모델을 점검하고 파일을 만들지 않는다. [하나 또는 두 개의 상수로 가능한 보정](notes/wording_pairs.md)은 정답을 검사하고 고른 최댓값과 블록 하나씩 제외한 결과를 구분한다. `wording_thresholds.csv`의 peak는 네 후보 중 제안 색 점수만 바꿨을 때의 최대, relaxed는 원래 색과 제안 색에 서로 다른 공통 상수를 더했을 때의 최대다. 각각의 문턱을 40이력에서 정해 나머지 8이력에서 적용한 점수는 cv와 pair_cv다. `wording_coupling.csv`에는 질문과 응답 구절을 함께 바꾼 효과와 개별 교체 효과 합의 차이를 보존한다.
@@ -167,7 +183,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 [문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
 
-[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 21개 표를 구분하고 517개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 22개 표를 구분하고 557개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
 
 ## 두 질문 사이의 내부 계산 교체
 
