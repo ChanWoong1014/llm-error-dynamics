@@ -599,11 +599,64 @@ def compare_formats():
     box(653,78,'같은 질문을 같은 방식으로 쓰는지 먼저 확인해야 한다',
         '세 번 모두 같은 자료로 학습했다. 순서를 바꿔도 비슷하게 나오는 것과 문장·출력의 형식이 바뀌어도 통하는 것은 서로 다른 검증이다.')
     finish('*_stability_stats.csv와 *_gate_text_stats.csv  ·  짝 손실 학습',
-        '생성 실험은 순서 1에서 얻은 배율을 첫 단어를 쓰기 직전에 한 번만 적용했다. 세 영역에서 개별 정답률과 네 답 성공률은 다르다.')
+        '생성 실험은 순서 1에서 얻은 배율을 첫 단어를 쓰기 직전에 한 번만 적용했다. 막대와 표는 네 답을 모두 맞힌 비율이다.')
+
+def who_decides():
+    top('키의 변화','단어 자체와 단어가 놓인 자리를 구분하기',
+        '같은 “승인”이어도 첫째 줄에서 바꿀 때와 둘째 줄에서 바꿀 때 주의 점수가 달라졌다. Granite에서 그 차이가 어디서 생겼는지 확인했다.')
+    head(178,'한 단어가 거절에서 승인으로 바뀔 때')
+    body(X,204,'모델은 단어마다 키를 만든 뒤 그 위치에 맞춰 키를 회전시킨다. 회전 직전의 키를 두고, 첫째와 둘째 자리에 맞는 회전을 번갈아 적용했다. 질의는 판정 조합에 걸쳐 평균해 고정했다.')
+    def shift(k):
+        return float(row('writer_effects',tag='g2',split='direct',component='all',metric=k)['mean'])
+    def display(k):
+        return f'{shift(k):+.4f}' if k in ['gap','position','content'] else f'{shift(k):+.3f}'
+    rows=[['첫째 단어',display('g11'),display('g12')],['둘째 단어',display('g21'),display('g22')]]
+    table(258,['회전 전 키','첫째 자리로 회전','둘째 자리로 회전'],rows,[158,178,178],None,34,10.6)
+    body(X,390,'첫째 단어에 둘째 자리 회전을 걸어도 점수 변화는 −2.370이다. 반대로 둘째 단어의 키를 첫째 자리로 옮기면 −1.143이다. 행을 바꿨을 때 차이가 훨씬 크다.')
+    head(462,'두 자리에 나타난 차이를 나눠 보면')
+    assert abs(shift('gap')-shift('position')-shift('content'))<1.e-5
+    x=X
+    for i,(k,label1,scale,bg,fg) in enumerate([('gap','관측한 차이',134,cloud,navy),('position','마지막 위치 회전',147,sky,navy),('content','회전 전 키의 차이',166,mint,teal)]):
+        if i:
+            txt(x+16,535,'=' if i==1 else '+',16,'B',slate,'center');x+=33
+        rect(x,487,scale,83,bg,6)
+        txt(x+scale/2,511,label1,10,'B',fg,'center',scale-12)
+        txt(x+scale/2,548,display(k),20,'B',fg,'center')
+        x+=scale
+    body(X,599,'표에서 가로로 비교한 두 차이를 평균하면 마지막 회전의 몫이고, 세로로 비교한 두 차이를 평균하면 그 전부터 키가 달랐던 몫이다.')
+    box(652,81,'왜 위치와 무관하다고 단정하면 안 될까?',
+        '키가 만들어지기 전 여러 층에서 이미 위치와 앞 문장의 영향을 받는다. 여기서 따로 바꾼 것은 이 헤드가 마지막에 적용한 회전뿐이다.')
+    finish('writer_effects.csv, writer_checks.csv  ·  기본문 128이력',
+        '수치의 단위는 가중치가 되기 전 점수다. 두 자리 사이의 차이를 나누는 계산에서는 반올림 전 수치의 합을 검산했다.')
+
+def uniform_followup():
+    top('방법 비교','반씩 나누는 방법보다 더 잘했을까?',
+        '처음에 한 판정을 지나치게 선호했다면 두 판정에 반씩만 줘도 좋아질 수 있다. 보정이 추가로 도움이 됐는지 다른 128이력을 뽑아 비교했다.')
+    head(177,'Granite가 네 답을 모두 맞힌 묶음 수')
+    vo=[row('writer_scores',tag='g2',split='direct',mode=k) for k in ('base','uniform','meanq')]
+    for i,(name,r,color) in enumerate(zip(['원래 계산','두 쪽에 반반','평균 질의 보정'],vo,[slate,aqua,teal])):
+        y=201+i*44
+        v=float(r['robust'])
+        txt(X,y+17,name,10.8,'B',navy)
+        rect(X+106,y,U-205,22,cloud,4)
+        rect(X+106,y,(U-205)*v,22,color,4)
+        txt(R,y+16,f'{round(v*512)} / 512',12,'B',color,'right')
+    body(X,356,'같은 512묶음이다. 원래 계산을 기준으로 보면 130묶음이 순증했다. 절반씩 주는 방법을 기준으로 보면 40묶음이 순증했다. 어떤 방법과 비교했는지에 따라 효과의 크기가 달라진다.')
+    head(425,'같은 문제의 표현과 모델을 바꾸면')
+    out=[]
+    for t in ['g2','q15']:
+        for sp,title in [('direct','기존 판정어'),('synonym','동의어')]:
+            vals=[float(row('writer_scores',tag=t,split=sp,mode=k)['robust']) for k in ('base','uniform','meanq')]
+            out.append([names[t],title,*map(pc,vals),pp(vals[2]-vals[1],2)])
+    table(446,['모델','표현','기본','반반','평균 보정','보정 − 반반'],out,[99,103,68,68,84,93],[0,1],30,10.1)
+    box(630,102,'올바른 위치를 찾은 뒤에도 답이 그대로일 수 있다',
+        'Qwen 1.5B는 기존 판정어 조건에서 올바른 위치에 더 큰 몫을 둔 비율이 57.7%에서 93.8%로 올랐다. 그래도 512묶음에서 반반보다 추가로 맞힌 것은 한 묶음뿐이다. 위치를 구별한 뒤 그 정보를 최종 답까지 전달해야 한다.')
+    finish('writer_scores.csv  ·  네 후보 채점, 같은 128이력의 판정 단어 두 조건',
+        '이전 160이력의 사후 분석과 분리해 계산했다. 기존 판정어 대신 동의어를 쓸 때는 규칙에 있는 단어도 바꿨다.')
 
 def main():
     global c
-    pages=[intro,pairing,inside,contrast,binding,calibrate,what_changed,check_score,applied,policy,bridge,receiver,
+    pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,what_changed,check_score,applied,policy,bridge,receiver,
            trace_relay,failures,first_answer,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
