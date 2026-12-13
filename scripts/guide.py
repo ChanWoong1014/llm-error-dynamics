@@ -788,10 +788,38 @@ def generated_summary():
     finish('free_cal_summary.csv, repair_free_cal_summary.csv와 response_changes.csv  ·  128이력',
         '기본문과 작업장은 같은 물건과 색을 썼다. 요일은 변경하려는 두 행사의 일정을 묻는다. 주 채점은 첫 단어를 사용한다.')
 
+def action_timing():
+    top('개입하는 시점','첫 단어를 고칠까, 색을 고칠까?',
+        'Qwen 1.5B는 한 단어로 답하라는 요청에 문장으로 답하기도 했다. 질문에 답을 쓰기 직전과 문장 안에서 색을 고르기 직전은 다를 수 있다.')
+    head(172,'모델이 스스로 쓴 문장에서 고칠 시점을 정하기')
+    rect(X,193,U,115,cloud,6)
+    parts=[('The',aqua),(' final color of the book is ',ink),('gray.',teal)]
+    x=X+27
+    for s,f in parts:
+        txt(x,231,s,16.8,'B',f)
+        x+=width(s,16.8,'B')
+    txt(X+27,260,'시작에서 개입',10.8,'B',aqua)
+    txt(X+27,282,'첫 단어 The를 쓰기 전',10.3,'R',slate)
+    txt(X+U/2,260,'is를 쓴 직후에 개입',10.8,'B',teal)
+    txt(X+U/2,282,'실제로 색 gray를 고르는 순간',10.3,'R',slate)
+    body(X,331,'이번에는 문장에 처음 나온 색이나 요일로 채점했다. 같은 위치 정보를 주더라도 모델이 문제의 단어를 쓰기 전후 중 언제 신호를 보내느냐에 따라 결과가 달랐다.')
+    head(403,'시점마다 질문 대상의 정확한 판정을 알려 준 결과')
+    z=[]
+    for sp,title in [('plain','색상'),('shop','작업장'),('week','요일')]:
+        a=row('timing_summary',area=sp,mode='base')
+        score=[str(round(512*float(row('timing_summary',area=sp,mode=m)['robust']))) for m in ['base','early_d','late_d','after_d']]
+        z.append([title,*score,a['next_value']])
+    table(424,['조건','기본','시작 전','is 직후','한 토큰 뒤','is 다음이 답'],z,[76,65,76,75,95,128],[0],30,10)
+    body(X,567,'왼쪽의 네 숫자는 512묶음 중 네 답을 함께 맞힌 수다. 마지막 숫자는 1,024개 답에서 is를 쓰자마자 다음 토큰으로 색이나 요일을 쓴 횟수다.')
+    box(627,99,'시간 단서를 다른 과제에 그대로 옮기기 어렵다',
+        '색상에서는 is 바로 뒤에 색이 나왔다. 요일에서는 이 단어를 쓴 440개 답도 모두 on 또는 scheduled 같은 다른 말을 거쳤다. 한 단어에 맞춘 규칙으로 답을 고르는 시점을 찾기 어려웠다.')
+    finish('timing_summary.csv와 timing_overlap.csv  ·  Qwen 1.5B, 평균 질의 실험과 같은 이력',
+        '기본문의 286묶음과 시작 전 271묶음 차이는 18개 비교를 보정한 뒤 불확실했다. 요일은 시작 전의 점수가 더 높았다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,compare_formats,korean,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
