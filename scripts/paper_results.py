@@ -1032,7 +1032,7 @@ def writers():
         z=sel(x,tag=tag,split=sp)
         def e(k,p='all'):return only(z,component=p,metric=k)
         geom.append([label,name,*[fmt(e(k)['mean'],3) for k in ('g11','g12','g21','g22','gap','position','content')]])
-        parts.append([label,name]+[interval(e(k),2,1) for k in ('gap','position','content','difference')])
+        parts.append([label,name]+[interval(e(k),3,1) for k in ('gap','position','content','difference')])
         scores=sel(y,tag=tag,split=sp)
         for j,(k,kl) in enumerate([('base','기본'),('project','방향'),('meanq','평균')]):
             a=only(scores,mode=k);b=only(scores,mode='native_'+k)
