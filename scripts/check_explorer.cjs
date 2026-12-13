@@ -168,6 +168,79 @@ const { chromium } = require('playwright');
       return n;
     });
     console.log('Validated calibration comparisons',cal);
+    const generated=await page.locator('button[data-tab="decode"]').isVisible();
+    if(generated){
+      await page.click('button[data-tab="decode"]');
+      await screenshot('decode');
+      const audit=await page.evaluate(()=>{
+        const el=id=>document.getElementById('gen'+id);
+        const select=(id,v)=>{el(id).value=v;el(id).onchange()};
+        const lookup=()=>+el('Index').value;
+        let checks=0,pages=0;
+        for(let r of el('Run').options){
+          select('Run',r.value);
+          for(let area of ['plain','shop','week']){
+            select('Area',area);
+            for(let method of el('Method').options){
+              select('Method',method.value);
+              for(let bit of [1,2,4]){
+                select('Score',bit);pages++;
+                const seq=D.decoded.runs[r.value].answers[area];
+                const input=seq[method.value];
+                const t=el('Group').querySelector('tr.active');
+                if(!t||el('Index').length!==1024||!t.cells[0].innerText.includes(method.text))throw Error('no generation '+method.value);
+                let good=0,total=0;
+                for(let i=0;i<1024;i+=8)for(let fixed of [0,1])for(let state of [0,1]){
+                  const answers=[];
+                  for(let change of [0,1])for(let question of [0,1]){
+                    const flag=fixed?change*4+state*2:state*4+change*2;
+                    answers.push(input[i+flag+question][1]&bit);
+                  }
+                  good+=+answers.every(Boolean);total++;
+                }
+                if(good<0||total!==512||t.cells[2].innerText!==(100*good/512).toFixed(1)+'%')throw Error('quartet mismatch '+r.value+area+method.value);
+                if(t.cells[1].innerText!==(100*input.filter(a=>a[1]&bit).length/1024).toFixed(1)+'%')throw Error('item mismatch');
+                for(let k of [0,5,367,896,1023]){
+                  select('Index',k);
+                  const pair=el('Split').querySelectorAll('.genText');
+                  const orig=D.decoded.text[seq.base[k][0]],res=D.decoded.text[input[k][0]];
+                  if(lookup()!==k||pair.length!==2||pair[0].textContent!==(orig||'(빈 응답)')||pair[1].textContent!==(res||'(빈 응답)'))throw Error('text differs '+k);
+                  checks++;
+                }
+              }
+            }
+            for(let f of ['fix','loss','keep','miss','form','all']){
+              select('Filter',f);
+              const seq=D.decoded.runs[r.value].answers[area];
+              const a=seq[el('Method').value],b=seq.base;
+              const matches=b.filter((x,i)=>{
+                let group=x[1]&4?(a[i][1]&4?'keep':'loss'):(a[i][1]&4?'fix':'miss');
+                return f==='all'||group===f||(f==='form'&&!(x[1]&1)&&(x[1]&4));
+              });
+              if(matches.length!==el('Index').length||el('Empty').hidden!==!!matches.length)throw Error('filter '+f);
+            }
+            for(let k of [16,19]){
+              select('Index',k);
+              for(let [button,mask] of [['Other',k%2?4:2],['Ask',1],['Hold',k%2?2:4]]){
+                el(button).click();if(lookup()!==(k^mask))throw Error('wrong counterpart '+button);
+                el(button).click();if(lookup()!==k)throw Error('not reversible');
+              }
+              el('Back').click();el('Ahead').click();
+              if(lookup()!==k)throw Error('navigation');
+            }
+          }
+        }
+        return {pages,checks};
+      });
+      console.log('Full completion audit',audit);
+      if(await page.locator('#genRun option[value="q15_timing"]').count()){
+        await page.selectOption('#genRun','q15_timing');await page.selectOption('#genArea','plain');
+        await page.selectOption('#genMethod','late_d');await page.selectOption('#genScore','4');
+        await page.selectOption('#genFilter','fix');
+        if(await page.isVisible('#genEmpty'))await page.selectOption('#genFilter','all');
+        await screenshot('timing');
+      }
+    }
     await page.click('button[data-tab="results"]');
     const count=await page.evaluate(()=>{
       let n=0;
@@ -185,7 +258,7 @@ const { chromium } = require('playwright');
     await screenshot('tables');
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
-      for(let tab of ['results','paths','binding','cal','moves','cases']){
+      for(let tab of ['results',...(generated?['decode']:[]),'paths','binding','cal','moves','cases']){
         await page.click('button[data-tab="'+tab+'"]');
         let over=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
         assert.ok(over<=1,'overflow '+width+' '+tab+' '+over);

@@ -107,10 +107,11 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #moves .box,#moves .side{min-width:0}
 #moves label,#moves select{max-width:100%}
 @media(max-width:390px){#mvTable{min-width:260px}#mvTable th{font-size:11px}#mvExample td,#mvExample th{padding:7px 3px}}
+.generatedReply{padding:15px 16px;background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:7px;min-width:0}.generatedReply+div{border-top-color:var(--teal)}.generatedReply p{overflow-wrap:anywhere}.genText{white-space:pre-wrap;min-height:56px;font:600 18px/1.55 "Malgun Gothic",sans-serif;padding:10px 0;overflow-wrap:anywhere;word-break:normal}.genText mark{color:inherit;background:#ffdfaa;border-bottom:2px solid #b55a18}.genText span{color:var(--teal)}#genHelp{margin-top:12px}#genScores{margin-block:12px}#genScores td:not(:first-child){white-space:nowrap}#genGroup tr.active{background:var(--light)}#genStory strong{color:var(--teal)}#genHow{max-width:100ch}#genSplit{gap:14px}#genStory{overflow-wrap:anywhere}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
-<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
 </header>
 <main>
 <section id="cases">
@@ -211,6 +212,36 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="info">질문 대상의 몫은 두 판정에 간 가중치의 합을 100%로 놓고 계산합니다. 맨 아래는 원래 계산과 한쪽을 고른 계산 중 하나를 순위 변화에 따라 선택했습니다. 이 비교표는 위의 방식 선택과 관계없이 같은 다섯 줄을 보여 줍니다.</p>
 </div></div>
 <div class="box"><h2>같은 헤드를 다르게 고치는 두 방법</h2><p>‘키 변화 제거’는 판정 대상의 두 배치와 두 질문, 네 판정 조합을 모두 만들어 공통 선호의 한 성분을 지워 봅니다. 모델 안에서 어디가 달라졌는지 확인하는 실험입니다.</p><p>‘평균 질의’는 이전 24개 이력에서 미리 구한 벡터 하나로 새 두 판정에 대한 치우침을 추정합니다. 새 기록에서는 질문 하나와 두 판정의 위치만 씁니다. 두 판정이 어느 물건에 속하는지는 알려 주지 않습니다.</p><p class="info">표의 원래 값과 개입 후 답은 각 방법으로 실제 계산한 결과입니다. 양쪽의 두 비율은 전체 주의 중 두 판정에 준 몫만 100%로 맞췄습니다. 여기서 고친 답의 개수는 개별 응답 기준입니다.</p></div>
+</section>
+<section id="decode" hidden>
+<div class="group">
+<label>모델과 실험<select id="genRun"></select></label>
+<label>같은 이력 번호의 영역<select id="genArea"><option value="plain">색상</option><option value="shop">작업장</option><option value="week">일정</option></select></label>
+<label>비교 방법<select id="genMethod"></select></label>
+<label>정답 기준<select id="genScore"><option value="1">정답으로 시작</option><option value="2">한 단어만 쓰고 종료</option><option value="4">문장 속 첫 색·요일</option></select></label>
+</div>
+<div id="genTotals" class="cards" aria-live="polite"></div>
+<div class="box">
+<h2 id="genTitle">실제로 생성된 답</h2>
+<p id="genHow" class="info"></p>
+<div class="group" style="margin-top:15px">
+<label>개별 답 기준<select id="genFilter"><option value="all">전체 보기</option><option value="fix">오답이 정답으로</option><option value="loss">정답이 오답으로</option><option value="miss">두 번 다 오답</option><option value="keep">두 번 다 정답</option><option value="form">기본 답은 뒤늦게 정답 언급</option></select></label>
+<label>이력과 질문<select id="genIndex"></select></label>
+<button id="genBack">이전</button><button id="genAhead">다음</button>
+</div>
+<p class="hint" id="genEmpty" hidden>이 조건에 해당하는 답이 없습니다. 다른 필터를 고르면 해당 답을 볼 수 있습니다.</p>
+<div id="genExample" aria-live="polite">
+<div class="storyline" id="genStory"></div>
+<div class="split" id="genSplit"></div>
+<p id="genHelp" class="info"></p>
+<div class="group" style="margin-top:12px"><button id="genOther">다른 대상의 판정만 바꾸기</button><button id="genAsk">다른 대상 묻기</button><button id="genHold">내 판정만 바꾸기</button></div>
+<div class="scroll"><table id="genScores"></table></div>
+<p class="info">버튼을 누르면 현재 질문의 대상 또는 판정 하나만 바꾸고 전체 사례로 돌아갑니다. 응답은 최대 12토큰까지 저장한 실제 생성 결과입니다. 색이나 요일이 여러 번 언급되면 처음 등장한 값과 최종 결론이 다를 수 있습니다.</p>
+</div></div>
+<div class="box"><h2>같은 128이력에서 각각의 방법으로 얻은 결과</h2>
+<div class="scroll"><table id="genGroup"></table></div>
+<p class="info">개별은 1,024개 답, 네 답은 512개 비교 묶음의 정답률입니다. 한 답이 두 묶음에 사용되므로 각 묶음은 독립 표본이 아닙니다. 기본과 비교의 차이와 복구·손상 수는 선택한 정답 기준을 적용한 묶음 수로 계산합니다. 개별 답 필터는 표본 범위를 바꾸지 않습니다.</p>
+</div>
 </section>
 <section id="results" hidden>
 <div class="group"><label>실험 종류<select id="source"></select></label><label>과제와 언어<select id="domain"></select></label><label>모델<select id="which"></select></label></div>
@@ -551,5 +582,130 @@ $('mvDetail').onclick=()=>{
 $('mvSource').onchange=mvInit;$('mvModel').onchange=mvModelChange;$('mvMethod').onchange=mvDraw;$('mvItem').onchange=mvItemChange;
 opts('mvSource',Object.fromEntries(Object.entries(mvSource).map(([k,v])=>[k,v[0]])),'blind_compare');
 mvInit();
+function initGenerated(){
+ const sources=D.decoded?.runs;
+ if(!sources){document.querySelector('nav button[data-tab="decode"]').hidden=true;return;}
+ const names={g2_free_cal:'Granite 2B · 첫 토큰',q15_free_cal:'Qwen 1.5B · 첫 토큰',q15_timing:'Qwen 1.5B · 개입 시점'};
+ const method={base:'기본',uniform:'반씩 배분',meanq:'평균 질의로 비율 조정',meanq_hard:'평균 질의로 한쪽 선택',
+  lexicon_hard:'단어쌍 기준으로 선택',paired_hard:'두 질문을 대조해 선택',route:'정확한 위치 제공',focus:'관련 기록만 남김',
+  early_d:'시작 전 · 정확한 위치',late_d:'is 직후 · 정확한 위치',late_a:'is 직후 · 다른 판정',
+  late_u:'is 직후 · 반씩 배분',late_s:'is 직후 · 비율 조정',early_h:'시작 전 · 한쪽 선택',
+  late_h:'is 직후 · 한쪽 선택',old_h:'is 직후 · 시작 전 기준',after_d:'한 토큰 뒤 · 정확한 위치'};
+ const val=k=>$('gen'+k).value;
+ const getter=i=>D.decoded.text[i];
+ const spans=[[0,1,2,3],[4,5,6,7],[0,1,4,5],[2,3,6,7]];
+ const check=(row,bit)=>!!(row[1]&bit);
+ const tag=(yes,positive='정답',negative='오답')=>'<b class="'+(yes?'up':'down')+'">'+(yes?positive:negative)+'</b>';
+ const counted=a=>a.map(x=>check(x,+val('Score')));
+ const groups=a=>{let r=[];for(let i=0;i<a.length;i+=8)for(let g of spans)r.push(g.every(k=>a[i+k]));return r;};
+ const count=r=>r.filter(Boolean).length;
+ const isLate=()=>val('Run')==='q15_timing';
+ const byRun=()=>sources[val('Run')];
+ const story=i=>byRun().frames[val('Area')][i>>3];
+ const bits=i=>[(i>>2)&1,(i>>1)&1];
+ const getSet=()=>byRun().answers[val('Area')];
+ const hint=(m)=>{
+   if(m==='focus')return '관련 있는 줄만 남겨 길이가 달라집니다. 어느 줄이 질문 대상에 속하는지 알아야 합니다.';
+   if(m==='paired_hard')return '같은 기록에서 두 물건이나 두 활동을 각각 물어본 뒤 두 점수의 차이로 판정을 선택합니다.';
+   if(m==='old_h')return 'is를 생성한 직후에 개입하지만 답변을 시작하기 전의 질문으로 구한 기준 벡터를 사용합니다.';
+   if(m==='after_d')return 'is 다음 토큰을 이미 생성한 시점에서 대상 판정에 전부 보냅니다. 이미 쓴 단어는 바뀌지 않습니다.';
+   if(['route','early_d','late_d','late_a'].includes(m))return '판정과 대상의 대응을 알려 주는 진단용 조건입니다. '+(m==='late_a'?'일부러 다른 쪽에 보냅니다.':'대상 판정에 두 몫을 모두 보냅니다.');
+   if(['uniform','late_u'].includes(m))return '두 판정이 받은 몫의 합을 유지한 채 어느 것이 질문 대상의 판정인지 추정하지 않고 반씩 나눕니다.';
+   if(m==='lexicon_hard')return '개발 질문에서 같은 판정 단어쌍이 받았던 평균 점수를 뺀 뒤 한쪽을 선택합니다.';
+   return '두 판정이 어디 있는지만 알려 주고, 개발 자료에서 구한 평균 질의로 공통 선호를 추정해 뺍니다. '+(['meanq','late_s'].includes(m)?'남은 차이를 비율로 바꿉니다.':'부호에 따라 한쪽에 전부 보냅니다.');
+ };
+ function options(){
+   const keys=Object.keys(getSet()).filter(k=>k!=='base');
+   opts('genMethod',Object.fromEntries(keys.map(k=>[k,method[k]])),isLate()?'late_h':'meanq_hard');
+   refresh();
+ }
+ function refresh(){
+   const seq=getSet(),m=val('Method'),score=val('Score'),base=counted(seq.base),b=groups(base);
+   let rows=[],sel=0;
+   Object.entries(seq).forEach(([key,a],i)=>{
+     const y=counted(a),h=groups(y);
+     const plus=h.filter((z,j)=>z&&!b[j]).length,minus=h.filter((z,j)=>!z&&b[j]).length;
+     if(key===m){
+       sel=i;
+       $('genTotals').innerHTML='<div>기본 · 네 답 성공<b>'+pct(count(b)/512)+'</b>'+count(b)+' / 512묶음</div><div>비교 · 네 답 성공<b>'+pct(count(h)/512)+'</b>'+count(h)+' / 512묶음</div><div>변화<b class="'+(plus<minus?'down':plus>minus?'up':'')+'">'+pp((plus-minus)/512)+'</b>복구 '+plus+' · 손상 '+minus+'묶음</div>';
+     }
+     rows.push([method[key],pct(count(y)/1024),pct(count(h)/512),key==='base'?'—':pp((plus-minus)/512),key==='base'?'—':plus,key==='base'?'—':minus]);
+   });
+   table('genGroup',['계산 방식','개별','네 답','기본 대비','복구','손상'],rows);
+   $('genGroup').tBodies[0].rows[sel].classList.add('active');
+   $('genTitle').textContent=method[m]+' · '+$('genScore').selectedOptions[0].text;
+   $('genHow').textContent=hint(m)+' '+(isLate()?'시점 실험은 응답 속 첫 “ is” 토큰이 실제로 나왔을 때만 뒤늦은 조작이 가능합니다. ':'분리 조건 외에는 답변의 첫 토큰을 쓰기 직전에만 개입합니다. ')+(score==='4'?'이 기준은 완화 채점입니다.':'');
+   filter();
+ }
+ function filter(preferred){
+   const data=getSet(),base=counted(data.base),evals=counted(data[val('Method')]),k=val('Filter');
+   let items={};
+   for(let i=0;i<base.length;i++){
+     const match=base[i]?(evals[i]?'keep':'loss'):(evals[i]?'fix':'miss');
+     if(k==='all'||k===match||(k==='form'&&!check(data.base[i],1)&&check(data.base[i],4))){
+       let d=story(i);
+       items[i]='이력 '+(i>>3)+' · '+d[i%2][0]+' · '+bits(i).map(label).join('/');
+     }
+   }
+   opts('genIndex',items,preferred??val('Index'));
+   let empty=!Object.keys(items).length;
+   $('genEmpty').hidden=!empty;$('genExample').hidden=empty;
+   for(let id of ['genIndex','genBack','genAhead'])$(id).disabled=empty;
+   if(!empty)one();
+ }
+ function one(){
+   const i=+val('Index'),d=story(i),q=i%2,st=bits(i),seq=getSet(),m=val('Method'),gold=d[q][1+st[q]];
+   const name=x=>noun[x]?noun[x]+' ('+x+')':x;
+   const container=$('genStory');
+   container.replaceChildren();
+   for(let j of [d[2],1-d[2]]){
+     const line=document.createElement(j===q?'strong':'div');line.style.display='block';
+     line.textContent=(j===d[2]?'첫째':'둘째')+' 판정  ·  '+name(d[j][0])+'    '+d[j][1]+' → '+d[j][2]+'    '+label(st[j])+(j===q?'    ◀ 질문 대상':'');
+     container.append(line);
+   }
+   const answer=document.createElement('p');answer.textContent='정답은 '+gold+'입니다. 이력 '+(i>>3)+'의 사례 번호는 '+(i%8)+'입니다.';
+   container.append(answer);
+   $('genSplit').replaceChildren();
+   const values=['base',m].map((x,j)=>{
+     const y=seq[x][i],out=getter(y[0]),cut=getter(y[4]),el=document.createElement('div');
+     el.className='generatedReply';
+     const top=document.createElement('h3');top.textContent=method[x];
+     const msg=document.createElement('div');msg.className='genText';msg.lang='en';
+     if(y[3]>0&&j===1){
+       const mark=document.createElement('mark');mark.textContent=cut;msg.append(mark);
+     }
+     const part=document.createElement('span');
+     part.textContent=(y[3]>0&&j===1?out.slice(cut.length):out)||(!out?'(빈 응답)':'');
+     if(j===0)part.style.color='var(--ink)';
+     msg.append(part);
+     const stop=document.createElement('p');stop.textContent=y[2]?'정상 종료':'12토큰 제한 도달';
+     const when=document.createElement('p');
+     when.textContent=y[3]===-1?(x==='focus'?'입력 분리':'조건 미충족'):(y[3]===0?'응답 시작 전':y[3]+'개 토큰 뒤')+(j?' · 개입':' · 관찰');
+     const pos=document.createElement('p');
+     pos.textContent=y[5]===null?'위치 배분 미측정':'판정 합 '+fmt(y[5]*100,3)+'% · 그중 질문 대상 '+pct(y[6]);
+     el.append(top,msg,stop,when,pos);$('genSplit').append(el);
+     return y;
+   });
+   $('genHelp').textContent=(isLate()?'노란색 부분은 개입 전 이미 쓴 글입니다. 기본에서 is 직후에 관찰하고, 비교 방법에서는 선택한 시점에 관찰합니다. ':'')+'판정 합은 이 헤드에서 두 판정에 간 주의 가중치입니다. 질문 대상의 몫이 높아도 모델이 정답을 쓸 확률을 뜻하지 않습니다.';
+   table('genScores',['정답 기준','기본','비교'],[[1,'정답으로 시작'],[2,'한 단어만 쓰고 종료'],[4,'문장 속 첫 색·요일']].map(([bit,k])=>[(+val('Score')===bit?'● ':'')+k,...values.map(y=>tag(check(y,bit)))]));
+ }
+ function walk(d){
+   const e=$('genIndex');e.selectedIndex=(e.selectedIndex+d+e.length)%e.length;one();
+ }
+ function change(mask){
+   let j=+val('Index');$('genFilter').value='all';filter(String(j^mask));
+ }
+ opts('genRun',Object.fromEntries(Object.keys(sources).map(x=>[x,names[x]])),'g2_free_cal');
+ $('genRun').onchange=options;
+ $('genFilter').onchange=()=>filter();
+ $('genIndex').onchange=one;
+ for(let v of ['genMethod','genScore','genArea'])$(v).onchange=refresh;
+ $('genBack').onclick=()=>walk(-1);$('genAhead').onclick=()=>walk(1);
+ $('genOther').onclick=()=>change(+val('Index')%2?4:2);
+ $('genHold').onclick=()=>change(+val('Index')%2?2:4);
+ $('genAsk').onclick=()=>change(1);
+ options();
+}
+initGenerated();
 window.addEventListener('resize',heat);initView();initPath();scope();
 </script></body></html>

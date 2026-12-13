@@ -578,10 +578,33 @@ def first_answer():
     finish('output_checked.csv와 timing_text.csv  ·  영문 확인 96이력',
         '색으로 시작은 768개 답 중 개수다. 오른쪽 세 열은 384묶음의 네 답 동시 성공률이다. 한 단어만은 색 이름 외의 글자 없이 생성이 정상 종료돼야 한다.')
 
+def compare_formats():
+    top('개선 효과의 범위','99.7%를 얻은 방법을 그대로 써도 될까?',
+        'Granite에서 각 헤드가 내보내는 신호의 크기만 조정했다. 학습할 때에는 정답과 함께 한 판정만 달라진 두 질문에서 바뀌어야 하는 답과 유지해야 하는 답을 알려 줬다.')
+    head(180,'같은 배율을 세 가지 조건에 적용한 결과')
+    txt(X,202,'위쪽 회색은 기본, 아래쪽 색은 학습한 배율을 적용한 뒤의 네 답 동시 성공률',9.7,'R',slate)
+    for n,(title,stem,split,domain,shade) in enumerate([
+        ('후보 네 개 채점','stability','blind','color',teal),
+        ('직접 답하기','gate_text','blind','color',teal),
+        ('작업장 문장 생성','gate_text','transfer','inventory',red)]):
+        before,after=[metric('g2',stem,split,m,domain=domain) for m in ('base','pair')]
+        repair(222+51*n,title,before,after,shade)
+    body(X,393,'첫째 줄과 둘째 줄은 같은 160이력이다. “The final color is” 뒤에 올 네 단어의 점수만 비교할 때는 거의 모두 맞혔다. 첫 단어부터 직접 쓰도록 하면 개선 폭이 좁아졌다. 셋째 줄은 이름과 문장이 함께 달라진 96이력으로, 조정 후 오히려 낮아졌다.')
+    head(474,'학습 순서가 한 번만 잘 맞은 걸까?')
+    rows=[]
+    for t in ('g2','q15'):
+        for title,sp,d in [('기본문','blind','color'),('작업장','transfer','inventory')]:
+            rows.append([names[t]+' · '+title,*[pc(metric(t,'stability',sp,k,domain=d)) for k in ['base','pair','pair_30072','pair_30073']]])
+    table(494,['네 후보 채점','기본','순서 1','순서 2','순서 3'],rows,[177,83,83,83,83],[0],28,10)
+    box(653,78,'같은 질문을 같은 방식으로 쓰는지 먼저 확인해야 한다',
+        '세 번 모두 같은 자료로 학습했다. 순서를 바꿔도 비슷하게 나오는 것과 문장·출력의 형식이 바뀌어도 통하는 것은 서로 다른 검증이다.')
+    finish('*_stability_stats.csv와 *_gate_text_stats.csv  ·  짝 손실 학습',
+        '생성 실험은 순서 1에서 얻은 배율을 첫 단어를 쓰기 직전에 한 번만 적용했다. 세 영역에서 개별 정답률과 네 답 성공률은 다르다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,failures,first_answer,korean,last_page]
+           trace_relay,failures,first_answer,compare_formats,korean,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
