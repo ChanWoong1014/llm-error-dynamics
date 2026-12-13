@@ -22,7 +22,9 @@ N=128
 SEED=905241
 
 def inputs():
+    from early_path import held_out
     seen=avoid()
+    seen.update(fingerprint([r['obj'],r['second']],c) for r,_,_,c in held_out())
     for _,sets,c,_ in frames():
         seen.update(fingerprint(n,c) for n in sets)
     rng=random.Random(SEED)
@@ -43,8 +45,8 @@ def inputs():
 def validate():
     x=list(inputs())
     assert len(x)==N*16==len(set(p for r,p,s,c in x))
-    assert Counter((r['frame'],r['order']) for r,p,s,c in x if r['score']).most_common()==[
-        (k,N) for k in dict.fromkeys((r['frame'],r['order']) for r,p,s,c in x if r['score'])]
+    by=Counter((r['frame'],r['order']) for r,p,s,c in x if r['score'])
+    assert len(by)==8 and set(by.values())=={N}
     for i,(r,p,s,c) in enumerate(x):
         assert x[i^1][1].splitlines()[:-1]==p.splitlines()[:-1]
         alt=x[donor_address(i)]

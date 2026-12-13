@@ -8,7 +8,8 @@ ROOT=Path(__file__).resolve().parents[1]
 D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
-        'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains','audit']
+        'semantic','sites','polarity','corrections','native','generation','precision','load','wording','early','gains',
+        'binding','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -20,7 +21,8 @@ def commands(tags,phases,small=False):
         for cmd in ['scripts/check_inputs.py','experiments/scope_data.py','experiments/scope_stats.py --self-test',
                     'experiments/dialogue.py --task check','experiments/transfer.py --kind validate',
                     'experiments/corrections.py','experiments/structured.py','experiments/load_test.py',
-                    'experiments/wording.py','experiments/early_path.py --steps check','experiments/mechanism_checks.py']:
+                    'experiments/wording.py','experiments/binding.py','experiments/early_path.py --steps check',
+                    'experiments/mechanism_checks.py']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -85,10 +87,13 @@ def commands(tags,phases,small=False):
                 script='wording';yield selected(phase,tag,bs)
             elif phase=='early' and tag=='q3':
                 yield kind(phase,'experiments/early_path.py','--bs 8')
+            elif phase=='binding':
+                yield kind(phase,'experiments/binding.py',f'--tag {tag}')
             elif phase=='gains' and tag in ('q15','g2'):
                 script='gate_followup';extra=' --gen-bs '+str(bs);yield selected(phase,tag,head)
     if 'audit' in phases:
-        for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','build_explorer','paper_results','guide'):
+        for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
+                       'output_checks','binding_stats','build_explorer','paper_results','guide'):
             yield kind('audit','scripts/'+script+'.py')
 
 def main():
