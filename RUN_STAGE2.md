@@ -100,6 +100,10 @@ $py = '.\.venv\Scripts\python.exe'
 | rewrite | 질문만 바꾼 두 입력에서 비율, 합, 나머지 출력, 헤드 밖을 교체 | [양방향 전달](notes/rewrite_plan.md), rewrite_tests.csv |
 | decision_mass | 두 판정의 합과 내부 비율을 따로 변경 | [설계](notes/decision_mass_plan.md), decision_mass_tests.csv |
 | withhold | 네 위치 중 한 곳의 상대 비중이 0.95를 넘을 때만 전달 | [설계](notes/withhold_plan.md), withhold_tests.csv |
+| site_swap | 조건별로 한 자리의 키와 값 교체 | [설계](notes/site_swap_plan.md), site_swap_tests.csv |
+| calendar | 13일과 14일의 날짜를 고정한 Granite 반복 | [검사](notes/prefix_dates.md), calendar_effects.csv |
+| increment | 질문이 가리키는 판정에만 증가분 적용 | [설계](notes/increment_plan.md), increment_tests.csv |
+| role_swap | 네 판정에 두 이름이 각각 있는 역할 교차 | [설계](notes/role_swap.md), role_swap_tests.csv |
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
@@ -184,7 +188,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 [문턱 분석](notes/offset_plan.md)은 결과를 본 뒤 추가한 대조다. `scripts/offset_stats.py`로 가능한 공통 문턱의 최대 성적을 계산한다. 이력별, 묶음별 상한과 로짓 오차에 대한 민감도도 보고한다. `scripts/review_followup.py`가 점수 하나씩 순서를 바꾸는 독립 계산으로 균등 배분의 상한을 확인한다.
 
-[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 23개 표를 구분하고 605개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
+[검정군 민감도 분석](notes/multiplicity.md)은 가설검정이 있는 27개 파일의 28개 확률 열을 구분하고 641개 원 p값을 사용해 보정 범위를 달리한다. 실험별 검정군은 유지한다. `scripts/multiplicity.py --partial`은 완성된 파일만 검산하고, 전체 집계는 모든 검정이 끝난 뒤 옵션 없이 수행한다.
 
 ## 두 질문 사이의 내부 계산 교체
 
@@ -250,6 +254,7 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 & $py -X utf8 experiments/site_swap.py --tag g2 --resume
 & $py -X utf8 experiments/site_swap.py --tag q15 --resume
 & $py -X utf8 scripts/site_swap_stats.py
+& $py -X utf8 scripts/linked_rescue.py
 ```
 
 [지갑 사례 선정 기준](notes/format_agreement.md)은 모델 결과를 본 후 정했다. `scripts/purse_case.py --demo`는 이미 저장한 구절 및 생성 결과만으로 이 사례를 다시 찾는다. 네 판정의 질문별 점수, 교체 방향과 선택 결과는 `*_site_swap_features.csv`와 `*_site_swap.csv`에서 `story, q, status, peer`로 연결한다. `n000`은 같은 문맥의 기준이고 `n111`은 반대 문맥에서 한 자리의 키·값을 함께 가져온 경우다. 0과 1은 원래 계산을 유지하거나 바꿨는지를 의미한다. 승인과 거절의 절대 표기를 얻으려면 승인 수신 문맥의 순서를 뒤집는다.
@@ -269,7 +274,32 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 & $py -X utf8 scripts/multiplicity.py
 ```
 
-[이력 전체의 검산](notes/grid_audit.md)은 정답인 상태가 같은 수라도 어떤 변경이 동시에 맞는지에 따라 성공 수가 달라짐을 확인한다. 점수 상한 계산과 독립 재구성을 구분한다. `--save`는 검산표를 쓰고, 옵션 없이 호출하면 디스크의 값과 재계산값이 일치하는지 비교한다. 미리 지정한 검정군과 633개 기록 전체를 하나로 묶은 보조 보정 모두 보고한다.
+[이력 전체의 검산](notes/grid_audit.md)은 정답인 상태가 같은 수라도 어떤 변경이 동시에 맞는지에 따라 성공 수가 달라짐을 확인한다. 점수 상한 계산과 독립 재구성을 구분한다. `--save`는 검산표를 쓰고, 옵션 없이 호출하면 디스크의 값과 재계산값이 일치하는지 비교한다. 미리 지정한 검정군과 641개 기록 전체를 하나로 묶은 보조 보정 모두 보고한다.
+
+## 이름과 판정 주인의 분리
+
+[역할 교차 계획과 실행 전 보완](notes/role_swap.md)에 따라 명사·판정과 질문을 그대로 둔 채 역할 표지 8토큰만 바꾼 쌍을 만든다. 표지와 물건을 묶어 옮긴 쌍은 같은 판정 줄을 가리키므로 정답이 같아야 한다. 두 비교의 정렬은 다르다. 전체 일곱 형식의 토큰을 먼저 검사한다. 모델마다 고정 구절의 21,504개 입력을 16개씩 처리하며 완료한 이력마다 체크포인트를 쓴다.
+
+```powershell
+& $py -X utf8 experiments/role_swap.py
+& $py -X utf8 scripts/role_swap_stats.py --check
+& $py -X utf8 scripts/reproduce_stage2.py --phases role_swap --execute
+& $py -X utf8 scripts/role_swap_stats.py
+```
+
+[한 자리와 교정의 교집합](notes/linked_rescue.md)에서는 입력을 바꾸면 다른 물건의 결정을 따라 답하는 경우를 찾는다. 각 방향에서 키 또는 값의 교체로 생긴 변화와 앞 헤드의 위치 전달로 두 응답을 함께 복구한 변화를 같은 쌍에서 비교한다. 이 분석은 저장한 `site_swap` 결과만 읽는다.
+
+## 네 물건 원고의 검산 자료
+
+[검산 범위와 사용법](notes/routing_readme.md)에 따라 Python 3.10 이상의 표준 라이브러리로 응답과 로짓을 읽는다. 원 연구용 분석 모듈을 불러오지 않는다. `--only discovery`는 탐색 자료만 검사한다. 패키지 생성 스크립트의 `--preview`도 해당 자료만 묶어 별도 디렉터리에 푼 뒤 실행한다. 전체 검산에는 날짜, 생성, 한 자리 교체와 역할 비교의 결과 및 전체 검정군 집계가 필요하다.
+
+```powershell
+& $py -X utf8 scripts/review_routing.py
+& $py -X utf8 scripts/package_routing.py
+& $py -X utf8 scripts/package_routing.py --verify
+```
+
+`output/routing-evidence.zip`에는 분석에 필요한 수치와 생성 텍스트, 파일 해시, 읽기 전용 코드가 들어간다. 원고 소스 압축본 및 두 물건의 짧은 원고 검산 자료와 별개의 파일이다.
 
 ## 문서와 조회 도구
 

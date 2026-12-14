@@ -683,6 +683,58 @@ const { chromium } = require('playwright');
         f('Demo').click();return {cases,picks,filters};
       });
       console.log('Four-object trials',checks);
+      if(await page.evaluate(()=>!!D.roles)){
+        await page.evaluate(()=>{location.hash='roles'});
+        await page.waitForSelector('#roExamples article');
+        await page.setViewportSize({width:1130,height:1000});
+        await screenshot('roles');
+        const roleCheck=await page.evaluate(()=>{
+          const e=k=>document.getElementById('ro'+k);
+          const set=(k,v)=>{e(k).value=v;e(k).onchange()};
+          let total=0,reports=0;
+          for(const tag of ['g2','q15']){
+            set('Model',tag);
+            for(const kind of ['conflict','agree','outside','order']){
+              set('Kind',kind);set('Filter','all');
+              const n=['agree','conflict'].includes(kind)?1536:3072;
+              if(e('Choice').length!==n)throw Error('role population');
+              total+=n;
+              for(let m=0;m<6;m++){
+                set('Method',String(m));
+                if(e('All').rows.length!==7||e('Table').rows.length!==7)throw Error('role tables');
+                const r=e('All').rows[m+1].cells;
+                const exact=Array.from(r).slice(1,4).map(v=>Number(v.textContent.replaceAll(',','')));
+                if(exact.reduce((x,y)=>x+y)!==n)throw Error('sum');
+                for(const [i,f] of ['both','mixed','neither','recover','lose'].entries()){
+                  set('Filter',f);
+                  const el=e('Choice');
+                  if(i<3&&el.length!==exact[i])throw Error('role filter');
+                  if(el.length){
+                    e('Next').click();e('Prev').click();
+                    if(e('Examples').querySelectorAll('article .pick').length!==2||
+                       e('Examples').querySelectorAll('article .roLine').length!==8||
+                       e('Examples').querySelectorAll('.roLine em').length!==2||
+                       /undefined|NaN/.test(e('Examples').innerText))throw Error('role display');
+                  }else if(!e('Read').hidden||e('None').hidden)throw Error('empty');
+                  reports++;
+                }
+                set('Filter','all');
+              }
+            }
+          }
+          e('Reset').click();return {total,reports};
+        });
+        assert.deepEqual(roleCheck,{total:18432,reports:240});
+        for(const width of [810,390,320]){
+          await page.setViewportSize({width,height:905});
+          if(width===390)await screenshot('roles-mobile');
+          assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1));
+        }
+        await page.setViewportSize({width:1150,height:950});
+        await page.click('#whMain');
+        assert.ok(!await page.locator('#roPane').isVisible());
+        console.log('Role exchanges',roleCheck);
+      }
       await page.selectOption('#foFilter','all');
       await page.selectOption('#foGroup','alias');
       await page.selectOption('#foTask','free');

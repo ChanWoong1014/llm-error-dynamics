@@ -664,7 +664,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="info" id="phSource"></p>
 </section>
 <section id="four" hidden>
-<div id="whNav" hidden><button id="whMain" aria-pressed="true">위치 전달 비교</button><button id="whMore" aria-pressed="false">개입할 질문 고르기</button></div>
+<div id="whNav" hidden><button id="whMain" aria-pressed="true">위치 전달 비교</button><button id="whMore" aria-pressed="false">개입할 질문 고르기</button><button id="whRole" aria-pressed="false" hidden>어느 이름의 판정일까?</button></div>
 <div id="whPanel" hidden>
 <div class="group">
 <label>이름 목록<select id="whList"><option value="repeat">기존 어휘로 만든 새 이력</option><option value="new">새 어휘로 만든 새 이력</option></select></label>
@@ -2020,6 +2020,7 @@ function initWithholding(){
  }
  function panel(v){
    f('Panel').hidden=!v;f('Origin').hidden=v;
+   $('roPane').hidden=true;$('whRole').setAttribute('aria-pressed','false');
    f('Main').setAttribute('aria-pressed',String(!v));
    f('More').setAttribute('aria-pressed',String(v));
  }
@@ -2287,6 +2288,7 @@ function entry(){
  const key=window.location.hash.slice(1);
  if(key==='purse'&&D.four){show('four');if(D.withhold)$('whMain').click();$('foPurse').click();return;}
  if(key==='site'&&D.sites){show('paths');$('ssTab').click();$('ssDemo').click();return;}
+ if(key==='roles'&&D.roles&&D.withhold){show('four');$('whRole').click();return;}
  if(key==='gate'&&D.four&&D.withhold){show('four');$('whMore').click();return;}
  if(key==='four'&&D.four&&D.withhold){show('four');$('whMain').click();return;}
  if(key==='cross'&&D.rewrite){show('phrase');$('phMore').click();return;}

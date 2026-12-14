@@ -154,6 +154,27 @@ def verify_bundle():
             assert len(z.read(f'results/stage2/{tag}_wording.csv').splitlines())==769
     return dict(review_hashes=len(contents))
 
+def focus():
+    from package_routing import verify
+    doc,text,actions=inspect_pdf(OUT/'pdf'/'decision-routing.pdf')
+    with ZipFile(OUT/'decision-routing-source.zip') as z:
+        assert z.testzip() is None
+        files=sorted(p.name for p in (ROOT/'article').glob('*.tex'))
+        assert set(z.namelist())==set(files)|{'README.txt'}
+        for name in files:
+            assert z.read(name)==(ROOT/'article'/name).read_bytes()
+        refs=z.read('references.tex').decode('utf8')
+        src=z.read('decision-routing.tex').decode('utf8')
+        assert not re.search(r'ART[A-Z]{3,}',src)
+    urls=set(re.findall(r'\\paperlink\{([^}]+)\}',refs))
+    assert {a[2] for a in actions if a[1]=='web'}==urls
+    keys=set(re.findall(r'\\bibitem\{(\w+)\}',refs))
+    cited={k for rec in re.findall(r'\\cite\{([^}]+)\}',src) for k in rec.split(',')}
+    assert keys==cited
+    assert {s for s in doc.named_destinations if s.startswith('cite.')}=={'cite.'+k for k in keys}
+    assert not SAFE.search(src)
+    return dict(focus_pages=len(text),focus_refs=len(cited),**verify())
+
 def main():
     if not __debug__:raise RuntimeError('Enable assertions.')
     p=argparse.ArgumentParser()
@@ -163,13 +184,16 @@ def main():
     report,pages=manuscript(a.preview)
     report.update(ask());report.update(guide())
     report['markdown_local_links']=links()
-    if not a.preview:report.update(verify_bundle())
+    if not a.preview:
+        report.update(verify_bundle())
+        report.update(focus())
     if a.recompiled:
         assert not a.preview
         report.update(extracted(pages))
     outputs=['output/ASK-short.docx','output/pdf/ASK-short.pdf','output/pdf/main.pdf',
              'output/explorer.html','output/pdf/interference-guide.pdf','literature/index.html']
-    if not a.preview:outputs+=['output/overleaf-source.zip','output/verification.zip']
+    if not a.preview:outputs+=['output/overleaf-source.zip','output/verification.zip',
+                               'output/decision-routing-source.zip','output/pdf/decision-routing.pdf','output/routing-evidence.zip']
     report['preview']=a.preview
     print('Release structure',report)
     for rel in ('output/explorer.html','literature/index.html'):
