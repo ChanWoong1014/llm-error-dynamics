@@ -325,6 +325,13 @@ const { chromium } = require('playwright');
       assert.match(await read('#grAmount'),/기본/);
       if(await page.locator('#grStep option[value="8"]').count()){
         await page.selectOption('#grStep','8');await page.click('#grPicks [data-code="3"]');
+        assert.match(await read('#grAnswer'),/white.+정답[\s\S]*brown.+정답/);
+        await page.click('#grFine');
+        assert.equal(await page.inputValue('#grIndex'),'129');
+        assert.equal(await page.inputValue('#grStep'),'8');
+        assert.equal(await page.inputValue('#grSlider'),'2');
+        assert.match(await read('#grAnswer'),/white.+정답[\s\S]*brown.+정답/);
+        assert.match(await read('#grTotals'),/471\s*\/\s*512[\s\S]*0\s*\/\s*141/);
         await screenshot('grid-fine');
       }
       const checks=await page.evaluate(()=>{

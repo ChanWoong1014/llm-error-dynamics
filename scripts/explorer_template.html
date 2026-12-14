@@ -761,7 +761,8 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <label>모델<select id="grModel"></select></label>
 <label>과제<select id="grTask"></select></label>
 <label>허용하는 배분 간격<select id="grStep"></select></label>
-<button id="grCart">수레와 상자 사례</button>
+<button id="grCart">수레와 상자 · 반반</button>
+<button id="grFine" hidden>같은 두 질문 · 1 대 3</button>
 </div>
 <div class="box">
 <h2>두 질문에 같은 비율을 주면 둘 다 맞힐까?</h2>
@@ -1775,6 +1776,12 @@ function initGrid(){
    e('Task').value='binding';changeTask();e('Step').value='2';changeStep();filter(String(4*32+1));
  };
  e('Cart').click();
+ if(data.g2?.binding?.limits?.['8']){
+   e('Fine').hidden=false;
+   e('Fine').onclick=()=>{
+     e('Cart').click();e('Step').value='8';changeStep();filter('129');choose('2');
+   };
+ }
 }
 function initFour(){
  const F=D.four,$f=k=>$('fo'+k),button=document.querySelector('nav button[data-tab="four"]');
@@ -2285,7 +2292,7 @@ function entry(){
  if(key==='cross'&&D.rewrite){show('phrase');$('phMore').click();return;}
  if(key==='phrase'&&D.forms){show('phrase');$('phMain').click();return;}
  if(key==='switch'&&D.branches?.runs){show('paths');$('cbExperiment').click();$('cbDemo').click();return;}
- if(key==="cart"&&D.grid?.g2){show("grid");$("grCart").click();return;}
+ if(key==="cart"&&D.grid?.g2){show("grid");$($("grFine").hidden?"grCart":"grFine").click();return;}
  if((key==='box'||key==='sentence')&&D.decoded?.runs){show('decode');$(key==='box'?'genBox':'genSentence').click();return;}
  if(key==='bag'||key==='book'){show('cal');$(key==='bag'?'calBag':'calBook').click();return;}
  const active=Array.from(document.querySelectorAll('nav button')).find(x=>x.dataset.tab===key&&!x.hidden);

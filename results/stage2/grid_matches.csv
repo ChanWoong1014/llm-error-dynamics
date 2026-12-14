@@ -1,0 +1,7 @@
+tag,study,answers,matched,max_logit
+g2,preference,23040,18432,0.0
+g2,free_cal,30720,24576,
+g2,binding,10240,7168,0.0
+q15,preference,23040,18432,0.0
+q15,free_cal,30720,24576,
+q15,binding,10240,7168,0.0

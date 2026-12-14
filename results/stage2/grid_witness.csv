@@ -1,0 +1,17 @@
+tag,study,split,den,n,total,story,a,b,order,name_a,name_b,correct_a,correct_b,chosen_a,chosen_b,bundles
+g2,preference,pref,2,160,640,5,0,1,0,bed,book,B48,0,8,0,2
+g2,preference,pref,2,160,640,78,0,1,0,cart,box,B48,0,8,0,2
+g2,preference,pref,4,160,640,5,0,1,0,bed,book,B4268,0,8,0,2
+g2,preference,lexical,2,64,256,5,0,1,0,bed,book,B48,0,8,0,2
+g2,preference,lexical,2,64,256,62,1,0,1,pen,box,40,B8,0,8,2
+g2,binding,binding,2,128,512,32,0,1,0,cart,box,B48,0,8,0,2
+q15,preference,pref,2,160,640,25,0,1,0,plate,key,B48,0,8,0,2
+q15,preference,pref,2,160,640,83,0,1,0,bag,book,B48,0,8,0,2
+q15,preference,pref,4,160,640,25,0,1,0,plate,key,B468,0,8,0,2
+q15,preference,pref,8,160,640,25,0,1,0,plate,key,B435678,01,8,0,2
+q15,free_cal,shop,2,128,512,37,0,0,1,book,pen,0,B48,0,8,0
+q15,free_cal,shop,4,128,512,37,0,0,1,book,pen,0,B468,0,8,0
+q15,free_cal,shop,8,128,512,37,0,0,1,book,pen,0,B435678,0,8,0
+q15,binding,binding,2,128,512,11,1,0,1,cart,bed,0,8,0,8,1
+q15,binding,binding,4,128,512,11,1,0,1,cart,bed,0,68,0,8,1
+q15,binding,binding,8,128,512,11,1,0,1,cart,bed,01,678,0,8,1
