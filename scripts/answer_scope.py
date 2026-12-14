@@ -76,6 +76,7 @@ def inspect(study,tag,records):
         assert z['lead']==r['lead']
         assert all(z[x]==(int(r[y])==own) for x,y in
                    [('leading','choice'),('strict','exact'),('anywhere','first_any')])
+        z['tokens']=ids
         assert (i,a,b,q) not in bank[s,m]
         bank[s,m][i,a,b,q]=z
     for s,m in product(splits,modes):
@@ -90,7 +91,8 @@ def inspect(study,tag,records):
         assert ans['starts']+int(bounds['missing'])==1024
         assert bounds[method]==m
         assert ans['sentence']+ans['one_word']==ans['recognized']
-        yield dict(**meta,**ans,**{'box_'+k:v for k,v in bundles.items()})
+        changed=sum(x['tokens']!=bank[s,'base'][j]['tokens'] for j,x in c.items())
+        yield dict(**meta,**ans,changed_tokens=changed,**{'box_'+k:v for k,v in bundles.items()})
 
 def tests():
     check()
