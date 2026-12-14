@@ -9,7 +9,7 @@ D=ROOT/'results'/'stage2'
 TAGS=['q15','g2','k21','s17','q3']
 PHASES=['input','behavior','heads','confirm','public','path','transfer','blind','address',
         'semantic','sites','polarity','corrections','native','generation','precision','precision_format','load','wording','early','gains',
-        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','carry','rewrite','withhold','decision_mass','increment','site_swap','calendar','role_swap','audit']
+        'binding','edge','assignment','rules','preference','relay','wording_early','free_cal','korean','korean_reference','writer','source','order_cross','timing','ratio_grid','carry','rewrite','withhold','decision_mass','increment','site_swap','calendar','role_swap','role_projection','audit']
 
 def commands(tags,phases,small=False):
     def kind(p,script,extra=''):
@@ -33,7 +33,8 @@ def commands(tags,phases,small=False):
                     'experiments/decision_mass.py','scripts/decision_mass_stats.py --check','scripts/answer_scope.py --check','scripts/mass_scores.py --check',
                     'experiments/increment.py','scripts/increment_stats.py --check','scripts/review_grid.py --check','scripts/parity_audit.py --check','scripts/peer_effects.py --check',
                     'experiments/site_swap.py','scripts/site_swap_stats.py --check','scripts/linked_rescue.py --check','experiments/date_check.py',
-                    'experiments/role_swap.py','scripts/role_swap_stats.py --check']:
+                    'experiments/role_swap.py','scripts/role_swap_stats.py --check',
+                    'experiments/role_contrast.py','experiments/role_projection.py','scripts/projection_stats.py --check']:
             yield 'input',cmd.split()
     for phase in PHASES[1:-1]:
         if phase not in phases:continue
@@ -136,6 +137,8 @@ def commands(tags,phases,small=False):
                     yield kind(phase,'experiments/rewrite.py',f'--tag {tag} --task {task}')
             elif phase=='role_swap' and tag in ('q15','g2'):
                 yield kind(phase,'experiments/role_swap.py',f'--tag {tag} --resume')
+            elif phase=='role_projection' and tag in ('q15','g2'):
+                yield kind(phase,'experiments/role_projection.py',f'--tag {tag} --resume')
             elif phase=='calendar' and tag=='g2':
                 yield kind(phase,'experiments/date_check.py','--run --resume')
             elif phase=='site_swap' and tag in ('q15','g2'):
@@ -164,7 +167,7 @@ def commands(tags,phases,small=False):
         for script in ('stage2_audit','head_audit','flip_audit','margins','study_audit','factor_checks',
                        'output_checks','precision_pair','precision_format_stats','pair_lookup','binding_stats','edge_stats','assignment_stats','edit_scope','rule_stats',
                        'preference_stats','preference_extra','relay_stats','wording_early_stats','stem_scores','wording_pairs','prompt_choice','free_calibration_stats',
-                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','slot_threshold','carry_stats','carry_cross','rewrite_stats','rewrite_contrast','withhold_stats','decision_mass_stats','answer_scope','mass_scores','increment_stats','parity_audit','peer_effects','site_swap_stats','linked_rescue','role_swap_stats','purse_case','check_context','multiplicity','review_routing','joint_geometry','population_audit','build_explorer','review_exact','review_grid','paper_results','guide'):
+                       'korean_stats','kref_stats','writer_stats','offset_stats','source_stats','source_cases','uniform_stats','order_stats','timing_stats','repair_stats','form_audit','common_choice','ratio_stats','share_exchange','slot_threshold','carry_stats','carry_cross','rewrite_stats','rewrite_contrast','withhold_stats','decision_mass_stats','answer_scope','mass_scores','increment_stats','parity_audit','peer_effects','site_swap_stats','linked_rescue','role_swap_stats','projection_stats','purse_case','check_context','multiplicity','review_routing','joint_geometry','population_audit','build_explorer','review_exact','review_grid','paper_results','guide'):
             flags='--save' if script=='common_choice' else '--cross-check --save' if script=='review_exact' else '--decode --save' if script=='review_grid' else (
                   '--tokens' if script in ('carry_cross','withhold_stats') else
                   '--decode' if script in ('carry_stats','decision_mass_stats') else '')
