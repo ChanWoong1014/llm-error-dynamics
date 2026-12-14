@@ -1227,6 +1227,9 @@ def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
            trace_relay,loss_recovery,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,purse,carry_results,three_phrasings,transfer_wording,sentence_reading,two_decisions,recover_one,last_page]
+    import sys,guide_follow
+    guide=sys.modules[__name__]
+    pages[-1:-1]=[lambda fn=fn:fn(guide) for fn in guide_follow.pages()]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
