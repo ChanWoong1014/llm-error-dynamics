@@ -105,6 +105,8 @@ $py = '.\.venv\Scripts\python.exe'
 | increment | 질문이 가리키는 판정에만 증가분 적용 | [설계](notes/increment_plan.md), increment_tests.csv |
 | role_swap | 네 판정에 두 이름이 각각 있는 역할 교차 | [설계](notes/role_swap.md), role_swap_tests.csv |
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
+| role_projection | 같은 네 입력에서 표지와 이름 순서를 제거한 점수로 위치 선택 | [설계](notes/role_projection.md), projection_crossover.csv |
+| natural_path | 질문 교체에 따른 앞 헤드 출력과 뒤 헤드 반응의 분해 | [설계](notes/natural_path.md), natural_path_terms.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
 ```powershell
@@ -288,6 +290,22 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 ```
 
 [한 자리와 교정의 교집합](notes/linked_rescue.md)에서는 입력을 바꾸면 다른 물건의 결정을 따라 답하는 경우를 찾는다. 각 방향에서 키 또는 값의 교체로 생긴 변화와 앞 헤드의 위치 전달로 두 응답을 함께 복구한 변화를 같은 쌍에서 비교한다. 이 분석은 저장한 `site_swap` 결과만 읽는다.
+
+## 네 물건에서 문턱, 표지와 실제 앞층 출력의 검산
+
+[물건별 문턱의 분석](notes/four_offsets.md)은 `carry`와 `withhold`의 고정 구절 원자료를 사용한다. 원래 색과 제안 색만 비교하고 정답을 보고 문턱을 고를 수 있게 한 낙관적 상한이다. 한 이력에 문턱 네 개를 쓰며 16상태에서 같은 물건에는 같은 문턱을 쓴다. 성공 개수를 최대화하는 것과 특정 방법이 맞힌 문제를 빠짐없이 맞히는 것은 목적이 다르다. 두 풀이가 같은 수를 주는지 확인한다.
+
+[역할 성분](notes/role_projection.md)과 [앞 헤드의 실제 출력](notes/natural_path.md)은 완료된 두 모델의 `role_swap`을 참조한다. 아래 실행은 가중치를 다시 읽는다. 새 이력을 독립 표본으로 추가하지 않는다. 계산 중단 뒤에는 같은 단계 명령을 쓰면 된다.
+
+```powershell
+& $py -X utf8 scripts/four_offsets.py
+& $py -X utf8 scripts/reproduce_stage2.py --phases role_projection --execute
+& $py -X utf8 scripts/projection_stats.py
+& $py -X utf8 scripts/reproduce_stage2.py --phases natural_path --execute
+& $py -X utf8 scripts/natural_stats.py
+```
+
+역할 성분은 표지와 이름 순서가 다른 네 문장을 정렬한다. 네 위치의 실제 배분을 각각 실행해 두 물건끼리 점수가 앞서는지, 네 위치에서 1위인지, 실제로 두 답을 맞히는지 나누어 기록한다. 앞층 출력은 질문 이름 한 토큰을 바꾼 일정한 쌍에서 뒤 헤드의 점수와 전체 답을 구분한다. Granite는 16개, Qwen은 32개의 중간 상태를 계산한다. `scripts/natural_stats.py --inspect g2`는 해당 모델만 확인하며 집계 파일을 덮어쓰지 않는다. `scripts/natural_stats.py --verify`는 두 모델의 저장된 집계가 원자료와 일치하는지 확인한다.
 
 ## 네 물건 원고의 검산 자료
 
