@@ -126,7 +126,7 @@ def peer():
         a.append([label,*direction('peer_effect_tests',only(tests,metric=k),4,100 if k=='both' else 1)])
     tblock('PeerTests','lrrrrr',r'비교 평균 95\%구간 양/동/음 국소 전체',a,
        '신규 동일 이름 48이력에서 균등(U)과 전달(C)을 비교한 네 가지 검정.',
-       r'생성 항목은 \%p다. 구간은 이력 5천 회 재표집으로 구한 평균의 백분위 범위다. 국소와 전체는 방향에 대한 양측 부호검정에 각각 4개와 633개 비교를 묶어 Holm을 적용한 값이다.')
+       r'생성 항목은 \%p다. 구간은 이력 5천 회 재표집으로 구한 평균의 백분위 범위다. 국소와 전체는 방향에 대한 양측 부호검정에 각각 4개와 641개 비교를 묶어 Holm을 적용한 값이다.')
 def sites():
     src=table('site_swap_summary');tests=table('site_swap_tests');a=[];b=[]
     methods={'native':'기본','uniform':'균등','carry':'전달'}
@@ -153,12 +153,12 @@ def sites():
        r'$a_R,a_A$는 기본에서 그 단어가 받는 문장 전체 가중치(\%)다. 두 $V$ 열은 해당 키에서 값만 바꾼 점수 차이다. 입력은 단어를 바꿔 기본 모델을 다시 실행한 점수 차이다.')
     tblock('SiteTests','llll'+'r'*5,r'모델 효과 위치 비교 평균 95\%구간 양/동/음 국소 전체',b,
        '사전에 정한 키와 값의 열 가지 비교. 상대 위치는 질문 물건이 승인된 경우다.',
-       r'국소와 전체는 각각 10개, 633개 검정으로 보정했다. 양/동/음은 평균에 앞서 각 이력에서 구한 차이의 부호다. 양쪽 문맥으로 교체한 결과를 이력 안에서 먼저 평균했다.')
+       r'국소와 전체는 각각 10개, 641개 검정으로 보정했다. 양/동/음은 평균에 앞서 각 이력에서 구한 차이의 부호다. 양쪽 문맥으로 교체한 결과를 이력 안에서 먼저 평균했다.')
 def save(path,s):
     raw=(s.strip()+'\n').encode()
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
 def build():
-    assert len(table('multiplicity_detail'))==633
+    assert len(table('multiplicity_detail'))==641
     example();carry();withhold();peer();sites()
     main=(DIR/'decision-routing.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for g in re.findall(r'\\cite\{([^}]+)\}',main) for k in g.split(',')))

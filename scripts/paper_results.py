@@ -1240,7 +1240,7 @@ def sensitivity():
         if key:match['probability']=key
         r=only(rows,**match)
         return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
-    assert len(rows)==633 and len(sources)==27
+    assert len(rows)==641 and len(sources)==28
     tests=[
       ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
       ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
@@ -1258,9 +1258,9 @@ def sensitivity():
       ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
       ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
     tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
-        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 633개 중 본문 해석과 관련된 예를 선택했다.',
-        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 633개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 633배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
-    assert sum(int(k['n']) for k in sources)==633 and sum(r['local']!='' for r in rows)==625
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 641개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 641개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 641배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==641 and sum(r['local']!='' for r in rows)==633
 
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
