@@ -2163,5 +2163,7 @@ def main():
         func()
     from late_tables import generate
     generate(sys.modules[__name__],a.partial)
+    import confirmation_tables
+    confirmation_tables.generate(sys.modules[__name__],a.partial)
     print('Manuscript tables and notes',len(written),', '.join(written))
 if __name__=='__main__':main()

@@ -1,0 +1,233 @@
+"""Tables for linked outcomes, matched dates and the adversarial role test."""
+
+
+def generate(p,partial):
+    for stamp,analysis in [('linked_rescue_paths',linked),('role_swap_tests',roles),
+                           ('calendar_formats',calendar),('kref_calendar',korean),
+                           ('withhold_scores',cost)]:
+        if partial and not (p.D/(stamp+'.csv')).exists():continue
+        if partial and stamp=='role_swap_tests' and not (p.D/'multiplicity_detail.csv').exists():continue
+        analysis(p)
+
+
+def linked(p):
+    a=p.table('linked_rescue_summary')
+    b=p.table('linked_rescue_paths')
+    c=p.table('linked_rescue_gains')
+    assert (len(a),len(b),len(c))==(4,16,4)
+    meaning={'key':'키','value':'값','both':'키와 값','head':'헤드 전체'}
+    t=[];u=[];v=[]
+    for tag in ('g2','q15'):
+        if t:t.append(None);u.append(None);v.append(None)
+        for x in [1,0]:
+            meta=dict(tag=tag,own=x)
+            row=p.only(a,**meta)
+            assert int(row['n'])==2304
+            prefix=[p.NAMES[tag] if x else '','승인' if x else '거절']
+            parts=['uc','c','u','neither']
+            n=int(row['follows'])
+            assert n==sum(int(row[k]) for k in parts)
+            t.append(prefix+[row[k] for k in ('base','u_lost','c_lost','follows','stories','early',*parts)])
+            for key,m in meaning.items():
+                look=p.only(b,path=key,**meta)
+                assert n==int(look['n'])
+                assert int(look['carry'])==int(row['uc'])+int(row['c'])
+                cols='n repair repeat two carry fix_and_c intersection u_intersection'.split()
+                u.append((prefix if key=='key' else ['',''])+[m]+[look[k] for k in cols])
+                if key=='both':
+                    assert sum(int(row[k+'_two']) for k in parts)==int(look['two'])
+                    assert int(row['uc_two'])+int(row['c_two'])==int(look['intersection'])
+            e=p.only(c,**meta)
+            assert int(e['n'])==n
+            v.append(prefix+[n]+[p.fmt(e[k],3,True) if n else '--' for k in
+                        ('base_shift','carry_shift','g0','g1','change')])
+    p.tab('link_pairs','ll'+'r'*10,['모델','자기','정답','U 손상','C 손상','따라감','이력','앞 적중','모두','C만','U만','없음'],t,
+      '다른 판정에 따른 두 답의 정오와 두 교정 방법의 손익. 각 행은 2,304쌍이다.',
+      '정답은 양쪽이 모두 맞던 쌍이다. U와 C는 균등과 위치 전달이다. 따라감은 질문한 물건의 답이 다른 물건의 거절과 승인에 맞춰 원래 색과 제안 색을 차례로 낸 쌍이다. 뒤 여섯 열은 이 쌍들에 한정한다. 이력은 해당 이력 수, 앞 적중은 앞 헤드가 두 번 모두 자기 판정을 고른 쌍이다. 마지막 네 열은 두 답을 전부 복구한 방법이다.',True)
+    p.tab('link_paths','lll'+'r'*8,['모델','자기','바꾼 부분','따라감','복구','재현','양방향','C 성공','복구·C','양방향·C','양방향·U'],u,
+      '한 자리 개입이 설명하는 오답과 실제 교정이 고친 오답의 교집합.',
+      '복구는 틀린 문장에서 해당 부분을 맞는 문장의 것으로 바꿔 정답이 된 경우다. 재현은 반대 방향으로 바꿔 같은 오답이 된 경우다. 양방향은 같은 쌍에서 둘 다 일어난 경우다. 가운데점은 두 조건의 교집합이다. 헤드 전체에는 한 자리 외의 계산도 포함된다.',True)
+    p.tab('link_shift','llrrrrrr',['모델','자기','쌍','B에서 교체','C에서 교체','원래 이득','교체 후 이득','이득 감소'],v,
+      '따라간 두 답 중 틀린 쪽에서 다른 판정 한 자리를 교체한 전후의 점수 차.',
+      '정답 색에서 같은 물건의 오답 색을 뺀 점수로 부호를 맞췄다. 교체는 키와 값을 함께 바꾼 효과다. 원래 이득과 교체 후 이득은 각각 같은 조건에서 C와 기본 계산 B의 차이다. 분모가 0인 평균은 표시하지 않았다.')
+
+
+def cost(p):
+    score=p.table('withhold_scores')
+    assert len(score)==32
+    u=[]
+    for cohort,label in [('repeat','기존'),('new','신규')]:
+        if u:u.append(None)
+        for task,word in [('fixed','구절'),('free','생성')]:
+            for g in ['same','alias']:
+                args=dict(cohort=cohort,task=task,group=g)
+                def outcome(m):
+                    a=p.only(score,method=m,**args)
+                    return int(a['add']),int(a['lose'])
+                ac,lc=outcome('carry');ap,lp=outcome('selective')
+                gain=ap-ac;save=lc-lp
+                u.append([label if task=='fixed' and g=='same' else '',word if g=='same' else '',
+                            '동일' if g=='same' else '별칭',ac,lc,ap,lp,
+                            gain+save,gain+2*save,p.fmt(-gain/save,2) if save and -gain/save>0 else '--'])
+    p.tab('wh_value','lllrrrrrrr',['어휘','방식','표기','항상 복구','손상','조건부 복구','손상','같은 비용','손상 두 배','경계'],u,
+            '복구 한 건과 손상 한 건의 상대 가치를 바꿨을 때 조건부 전달과 항상 전달의 차이.',
+            '복구와 손상은 최초 기본 모델 대비 여덟 답 성공의 변화다. 두 비용 열은 조건부에서 항상 전달의 점수를 뺀 수다. 경계는 두 방식이 동점인 양의 손상 비용이다. 유일한 양의 해가 없으면 표시하지 않았다. 실제 사용 비용의 추정값은 아니다.',True)
+
+
+def calendar(p):
+    effects=p.table('calendar_effects')
+    forms=p.table('calendar_formats')
+    examples=p.table('calendar_examples')
+    assert (len(effects),len(forms),len(examples))==(16,12,9)
+    a=[];b=[]
+    for test,lab in [('repeat','13일 반복'),('calendar','13→14일')]:
+        if a:a.append(None)
+        for g in ['same','alias']:
+            for key,method in [('base','기본'),('uniform','균등'),('carry','전달'),('route','주인')]:
+                r=p.only(effects,test=test,group=g,mode=key)
+                assert int(r['n'])==3072
+                assert int(r['after'])-int(r['before'])==int(r['fixed'])-int(r['lost'])
+                a.append([lab if key=='base' and g=='same' else '',
+                    ('동일' if g=='same' else '별칭') if key=='base' else '',method,
+                    *[r[k] for k in ['early','diff','before','after','fixed','lost']],p.fmt(r['max_logit'],5)])
+    for test,lab in [('anchor','최초 13일'),('repeat','반복 13일'),('matched','14일')]:
+        if b:b.append(None)
+        for g in ['same','alias']:
+            for x in (1,0):
+                r=p.only(forms,test=test,group=g,own=x)
+                assert r['n']=='2304'
+                b.append([lab if g=='same' and x else '',('동일' if g=='same' else '별칭') if x else '',
+                    '승인' if x else '거절',*[r[k] for k in ('fixed','free','joint','joint_uniform','joint_carry','joint_both','carry')]])
+    p.tab('day_change','lllrrrrrrr',['비교','표기','방법','앞 선택','답 변화','전','후','복구','손상','최대 오차'],a,
+           'Granite의 고정 구절 실험을 같은 날짜 또는 다른 날짜로 반복한 결과.',
+           '앞 선택은 개입 전의 위치가 바뀐 수다. 답 변화는 여덟 색 중 선택이 달라진 질문 수다. 둘 다 3,072개 기준이다. 전·후·복구·손상은 1,536개 변경 기준이다. 마지막 열은 두 실행에서 로짓 차이 절댓값의 최댓값이다.',True)
+    p.tab('day_joint','lllrrrrrrr',['고정 구절','표기','자기','구절','생성','공통','균등','전달','교집합','전체 전달'],b,
+           '14일의 생성 문장과 대조한 고정 구절의 날짜별 공통 오류. 각 행은 2,304쌍이다.',
+           '구절과 생성은 각 방식에서 다른 판정만 따라간 쌍이다. 공통에 해당하는 쌍 모두에서 두 방식의 두 답을 고친 균등과 전달, 그 교집합을 센다. 마지막 열은 전체 쌍 가운데 전달이 두 방식의 네 답을 모두 맞힌 수다.',True)
+
+def korean(p):
+    runs=p.table('kref_calendar');drift=p.table('kref_drift')
+    assert len(runs)==7 and len(drift)==50
+    out=[]
+    keys=[('unmatched','기존과 추가를 직접 비교'),('repeat_13','13일 기존 반복'),('repeat_14','14일 추가 반복'),
+          ('change_control','기존 13일과 14일'),('change_extra','추가 13일과 14일'),
+          ('within_13','13일 같은 배분'),('within_14','14일 같은 배분')]
+    for name,title in keys:
+        if name in ('change_control','within_13'):out.append(None)
+        r=p.only(runs,test=name)
+        out.append([title,*[r[k] for k in ['n','token','choice','closed','share','added','lost']],
+                    p.fmt(r['max_mass'],7)])
+    p.tab('ko_day','lrrrrrrrr',['대조','답','토큰','숫자','제한','배분','복구','손상','합 차이'],out,
+       '두 날짜의 한국어 예약 대조에서 서로 다른 응답 수와 판정 위치의 가중치 합 차이.',
+       '기존은 열세 방법, 추가는 세 기준이다. 토큰은 최상위 토큰, 숫자는 그 토큰을 해석한 답, 제한은 후보만 비교한 답의 차이다. 마지막 열은 가중치 합의 최대 절대 차이다. 이 표는 두 날짜의 입력과 기준 질의를 함께 바꾼 결과다.',True)
+
+
+def roles(p):
+    places=p.table('role_swap_locations');scores=p.table('role_swap_scores')
+    crossover=p.table('role_swap_crossover');tests=p.table('role_swap_tests')
+    audit=p.table('role_swap_audit')
+    assert [len(v) for v in (places,scores,crossover,tests,audit)]==[14,82,48,8,10]
+    methods={'base':'기본','uniform':'균등','carry':'전달','route':'주인','peak95':'비중','stable':'일치'}
+    labels={'single':'한 이름','outside_first':'외부 앞','outside_last':'외부 뒤',
+            'inside_first':'내부 앞','inside_last':'내부 뒤',
+            'inside_swap_first':'보조 앞','inside_swap_last':'보조 뒤'}
+    effects={'location':'위치 적중의 외부$-$내부','interaction':'전달 이득의 외부$-$내부',
+             'role':'역할 교차의 전달$-$균등','stable':'내부 일치$-$전달'}
+    a=[];b=[];c=[];d=[];e=[];f=[]
+    for tag in ['g2','q15']:
+        if a:
+            for items in (a,b,c,d,e,f):items.append(None)
+        model=p.NAMES[tag]
+        for style,title in labels.items():
+            meta=dict(tag=tag,style=style)
+            t=p.only(places,**meta)
+            assert sum(int(t[k]) for k in ('correct','peer','elsewhere'))==int(t['n'])==3072
+            prefix=[model if style=='single' else '',title]
+            def item(method):return p.only(scores,method=method,**meta)
+            a.append(prefix+[t[k] or '--' for k in ['correct','peer','elsewhere','late','confident','confident_hit','stable','stable_hit']])
+            z=item('carry')
+            b.append(prefix+['--' if key=='stable' and style=='single' else item(key)['edges'] for key in methods]+
+                     [z[k] for k in ('fixes','losses')]+['--' if style=='single' else item('stable')[k] for k in ('fix_c','loss_c')])
+        for mode,nm in methods.items():
+            def r(d,g):return p.only(crossover,tag=tag,orientation=d,kind=g,method=mode)
+            x,y=r('main','conflict'),r('main','agree')
+            assert all(int(t['both'])+int(t['mixed'])+int(t['neither'])==int(t['n'])==1536 for t in (x,y))
+            c.append([model if mode=='base' else '',nm,*[x[k] for k in ('both','mixed','neither','turn')],
+                      *[y[k] for k in ('both','mixed','neither','turn')],r('mirror','conflict')['both']])
+        for key,nm in effects.items():
+            u=p.only(tests,tag=tag,metric=key)
+            v=p.only(p.table('multiplicity_detail'),file='role_swap_tests',tag=tag,method=key)
+            assert float(u['p'])==float(v['raw'])
+            d.append([model if key=='location' else '',nm,p.diff(u['mean'],2),p.interval(u,2),
+                      '/'.join(u[k] for k in ('above','equal','below')),
+                      '/'.join(u['block_'+k] for k in ('above','equal','below')),
+                      p.pv(u['p']),p.pv(u['holm8']),p.pv(v['wide'])])
+        for mode,name in [('prefill','모델 기본'),('base','무변경'),('uniform','균등'),('carry','전달'),('route','주인')]:
+            u=p.only(audit,tag=tag,method=mode)
+            e.append([model if mode=='prefill' else '',name,u['n'],u['different'],p.fmt(u['mean'],7),p.fmt(u['peak'],7)])
+        for direction,name in [('main','원래 행 순서'),('mirror','다른 행 순서')]:
+            for kind,kindname in [('conflict','다른 판정'),('agree','같은 판정')]:
+                u=p.only(crossover,tag=tag,orientation=direction,kind=kind,method='base')
+                f.append([model if direction=='main' and kind=='conflict' else '',name,kindname,u['fixed_row'],u['early'],u['n']])
+    p.tab('ro_loc','ll'+'r'*8,['모델','형식','자기','상대','나머지','뒤 적중','비중','적중','일치','적중'],a,
+          '네 판정 중 앞 헤드가 고른 위치. 각 행은 3,072질문이다.',
+          '상대는 짝을 이룬 물건의 판정 줄이다. 외부 및 한 이름에서도 같은 짝 인덱스를 적용했다. 비중은 95\\% 초과, 일치는 두 칸의 표기 순서를 바꿔도 같은 줄을 고른 수다. 각각의 적중은 그중 자기 판정을 가리킨 수다.',True)
+    p.tab('ro_edges','ll'+'r'*10,['모델','형식',*methods.values(),'복구','손상','일치 복구','일치 손상'],b,
+          '한 판정만 바뀐 1,536개 변경 중 전후 여덟 답이 모두 맞은 수.',
+          '복구와 손상은 기본 대비 항상 전달의 손익이다. 마지막 두 열은 항상 전달을 기준으로 두 표현의 선택이 같을 때만 전달한 결과다. 보조 두 행은 역할 교차의 입력 정렬에 사용했다.',True)
+    p.tab('ro_pair','ll'+'r'*9,['모델','방법','충돌 정','하나','둘 오답','바뀜','일치 정','하나','둘 오답','바뀜','보조 정'],c,
+          '명사와 결정이 같은 두 입력의 역할만 바꿨을 때 질문한 물건의 답. 한 조건의 분모는 1,536쌍이다.',
+          '충돌은 서로 다른 결정을 받아 정답이 바뀌어야 하는 쌍, 일치는 정답이 같아야 하는 쌍이다. 정은 두 답이 모두 정답, 하나는 하나만 정답, 바뀜은 모델이 실제로 답을 바꾼 경우다. 보조 정은 충돌에서 행 방향을 뒤집은 대조다.',True)
+    p.tab('ro_test','llrrrrrrr',['모델','비교','차이',r'95\% 구간','이력','세 이력','원 $p$','조정','전체'],d,
+          r'두 모델에서 미리 고른 여덟 비교. 차이의 단위는 \%p다.',
+          '이력은 양수/동점/음수 수, 세 이력은 명사 배치가 한 바퀴 도는 세 이력씩 묶은 부호 수다. 검정은 개별 이력의 방향에 대한 양측 부호검정이다. 보정 범위는 여덟 개와 전체 641개다. 구간은 평균의 이력 단위 재표집이다.',True)
+    p.tab('ro_audit','llrrrr',['모델','대조','입력','답 차이','평균 오차','최대 오차'],e,
+          '역할 교차에서 전체 순전파와 저장한 계산을 비교한 수치 점검.',
+          '모델 기본과 무변경은 전체 질문이다. 균등·전달·주인은 이력별로 질문 한 개를 골라 일곱 형식의 16개 판정에 적용했다. 오차는 후보 로짓 절대 차이다.')
+    p.tab('ro_both','lllrrr',['모델','출발점','짝','같은 줄','두 위치 적중','전체'],f,
+          '표지 여덟 곳만 바꾸었을 때 앞 헤드가 고른 위치.',
+          '각 물건은 판정 줄 두 곳에 나온다. 두 역할을 바꾸면 주인 행이 반드시 달라진다. 같은 줄을 고르면 적어도 한 번 위치를 놓친다. 선택한 위치가 틀려도 결과 색이 같을 수 있다.')
+
+def projection(p):
+    loc=p.table('projection_locations')
+    pairs=p.table('projection_crossover')
+    scores=p.table('projection_scores')
+    audit=p.table('projection_audit')
+    assert tuple(map(len,(loc,pairs,scores,audit)))==(72,96,96,8)
+    methods={'base':'기본','uniform':'균등','original':'원점수 $a$','subtract':'표지 차이','average':'순서 평균',
+             'role':'대상 $r$','common':'공통 $m$','label':'표지 $o$','noun':'이름 $n$','reverse':'반대 $-r$',
+             'remove':'제거 $a-r$','route':'주인'}
+    checks={'early':'앞 점수','carry':'전달 로짓','route':'주인 로짓','native':'전체 순전파'}
+    a=[];b=[];c=[]
+    for tag in ['g2','q15']:
+        model=p.NAMES[tag]
+        if a:
+            for part in (a,b,c):part.append(None)
+        for m,word in methods.items():
+            meta=dict(tag=tag,method=m)
+            if m not in ('base','uniform','route'):
+                x,y=[p.only(loc,style='inside_'+s,**meta) for s in ['first','last']]
+                assert x['views']==y['views'] and x['n']==y['n']=='3072'
+                def both(k):return int(x[k])+int(y[k])
+                def avg(k):return p.fmt(.5*(float(x[k])+float(y[k])),3,True)
+                u=p.only(pairs,orientation='main',kind='conflict',**meta)
+                a.append([model if m=='original' else '',word,x['views'],avg('span'),avg('margin'),both('larger'),
+                          both('tie'),both('hit'),both('peer'),both('top_tie'),u['locations']])
+            x,y=[p.only(scores,style='inside_'+s,**meta) for s in ['first','last']]
+            def xy(k):return int(x[k])+int(y[k])
+            u,v=[p.only(pairs,orientation='main',kind=kind,**meta) for kind in ['conflict','agree']]
+            w=p.only(pairs,orientation='mirror',kind='conflict',**meta)
+            b.append([model if m=='base' else '',word,x['edges'],y['edges'],xy('fix_original'),xy('loss_original'),
+                      u['both'],u['turn'],u['fix_original'],u['loss_original'],v['both'],w['both']])
+        for key,word in checks.items():
+            u=p.only(audit,tag=tag,method=key)
+            c.append([model if key=='early' else '',word,u['n'],u['different'],p.fmt(u['mean'],7),p.fmt(u['peak'],7)])
+    p.tab('rp_select','ll'+'r'*9,['모델','선택','글','폭','격차','우위','동점','자기','상대','1위 동점','두 번'],a,
+          '같은 글의 표지와 어순을 교차한 뒤 네 위치 중 하나를 선택한 결과.',
+          '글은 이용한 입력 수다. 폭은 최대와 최소의 차이, 격차는 자기에서 상대 점수를 뺀 평균이다. 우위와 동점은 두 자리만, 자기·상대와 1위 동점은 네 자리 전체를 비교했다. 앞·뒤를 합한 6,144질문 기준이다. 마지막 열은 주 방향의 충돌 1,536쌍에서 두 위치를 모두 맞힌 수다.',True)
+    p.tab('rp_answers','ll'+'r'*10,['모델','선택','앞','뒤','복구','손상','충돌','바뀜','복구','손상','일치','반대쪽'],b,
+          '위치 선택을 바꾼 뒤 성공한 여덟 답 변경과 역할만 바꾼 두 답의 수.',
+          '앞과 뒤는 표현별 1,536변경이며 첫 복구·손상은 두 형식을 합쳤다. 충돌과 일치는 두 답이 모두 맞은 1,536쌍 중의 수다. 바뀜과 두 번째 복구·손상은 주 방향의 충돌에서 센다. 손익 기준은 원점수 전달이다. 반대쪽은 보조 방향의 충돌이다.',True)
+    p.tab('rp_checks','llrrrr',['모델','비교','질문','선택 변화','평균 오차','최대 오차'],c,
+          '각 위치에 독립적으로 가중치를 몰아준 계산과 앞 실험의 대조.',
+          '위 세 행은 이전과 같은 입력·위치의 수치 비교다. 전체 순전파는 이력별로 한 물건의 네 형식, 16개 판정과 전달 위치 넷을 교차했다. 질문 수에는 같은 입력의 서로 다른 위치가 포함된다.',True)
