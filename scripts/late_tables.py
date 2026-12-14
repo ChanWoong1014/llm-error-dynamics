@@ -2,7 +2,7 @@
 from itertools import product
 
 def generate(p,partial):
-    for marker,render in [('peer_effect_tests',peer),('site_swap_tests',sites),
+    for marker,render in [('format_agreement',same_case),('peer_effect_tests',peer),('site_swap_tests',sites),
                           ('increment_parity',increment),('review_grid_tests',grid)]:
         if partial and not (p.D/(marker+'.csv')).exists():continue
         render(p)
@@ -257,3 +257,43 @@ def grid(p):
     tab('gr_check','lrrrrrrr',['실험','조건','비교','단위','끝점 차이','양수','모두 양수','모두 음수'],d,
         '후속 다섯 실험에서 저장한 답과 구간을 독립 코드로 검산한 결과.',
         r'끝점 차이(\%p)는 5천 회 재표집 구간과 정확한 경험분포 구간의 차이 중 최댓값이다. 모두 양수와 모두 음수는 어느 한 단위를 빼도 같은 방향인 비교 수다. 단위는 두 물건에서는 8이력 블록, 네 물건에서는 한 이력이다.',True)
+
+def same_case(p):
+    show=p.table('purse_example')
+    scores=p.table('format_agreement')
+    assert len(scores)==16 and len(show)==16
+    words=dict(red='빨강',yellow='노랑',white='흰색',black='검정',blue='파랑',green='초록',gray='회색',brown='갈색')
+    a=[];b=[]
+    for i,name in enumerate(['바지','우편함','여행 가방','지갑']):
+        if i==3:a.append(None)
+        for x,status in [('1011','승인'),('0011','거절')]:
+            z=p.only(show,task='fixed',q=i,status=x)
+            w=p.only(show,task='free',q=i,status=x)
+            fields='target base uniform carry'.split()
+            assert all(z[k]==w[k] for k in fields)
+            a.append([name if x=='1011' else '',status,words[z['old']],words[z['new']],
+                      '승인' if x[i]=='1' else '거절',*[words[z[k]] for k in fields]])
+    for t,name in [('fixed','구절'),('free','생성')]:
+        for x,status in [('1011','승인'),('0011','거절')]:
+            z=p.only(show,task=t,q=3,status=x)
+            b.append([name if x=='1011' else '',status,
+                     *[p.pct(z[k],2) for k in ['early_target','late_pants','late_target','mass']],
+                      words[z['base']],words[z['carry']]])
+    p.tab('pu_story','lllllllll',['대상','바지 판정','원래','제안','자기 판정','정답','기본','균등','전달'],a,
+           '탐색 이력 46에서 바지 변경만 승인과 거절로 나눈 두 입력. 두 채점 방식의 선택이 같았다.',
+           '물건 이름은 pants, mailbox, suitcase, purse다. 뒤의 세 방법은 각각 해당 물건만 질문한 답이다. 각 방법에서 바지 판정에 따른 여덟 답을 읽는다.')
+    p.tab('pu_heads','llrrrrll',['조건','바지 판정','앞 지갑','뒤 바지','뒤 지갑','뒤 총량','기본','전달'],b,
+           '지갑의 최종 색을 물었을 때 나온 두 헤드의 개입 전 비율과 답.',
+           r'앞과 뒤의 물건별 수는 네 판정 내부의 비율(\%)이다. 뒤 총량은 전체 문장에서 네 판정에 준 몫(\%)이다. 각 비율은 평균 보정 전 원래 계산이다.')
+    c=[]
+    for tag,cohort,label in [('g2','dev','탐색 G'),('q15','dev','탐색 Q'),('g2','repeat','기존 G'),('g2','new','신규 G')]:
+        if c:c.append(None)
+        for g,term in [('same','동일'),('alias','별칭')]:
+            for i in (1,0):
+                z=p.only(scores,tag=tag,cohort=cohort,group=g,own=i)
+                assert z['n']=='2304'
+                c.append([label if g=='same' and i else '',term if i else '','승인' if i else '거절',
+                    *[z[k] for k in 'fixed free joint early joint_uniform joint_carry joint_both base uniform carry'.split()]])
+    p.tab('pu_both','lll'+'r'*10,['자료','이름','자기','구절','생성','공통','앞 적중','균등','전달','둘 다','기본','균등','전달'],c,
+          '다른 판정을 따라 자기 색을 고른 쌍과 두 입력 형식에서 모두 정답인 쌍. 행마다 2,304쌍이다.',
+          '구절과 생성은 각각 뒤따른 쌍 수, 공통은 교집합이다. 앞 적중부터 둘 다까지는 공통 중 두 형식의 전후 위치를 모두 맞힌 수와 두 방법의 복구 수 및 교집합이다. 끝 세 열은 전체에서 두 형식의 전후 답을 모두 맞힌 수다.',True)

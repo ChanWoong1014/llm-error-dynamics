@@ -520,6 +520,24 @@ const { chromium } = require('playwright');
       await page.evaluate(()=>{location.hash='four'});
       await page.waitForSelector('#foScene');
       await screenshot('four');
+      await page.evaluate(()=>{location.hash='purse'});
+      await page.waitForSelector('#foNote');
+      for (const task of ['fixed','free']){
+        await page.selectOption('#foTask',task);
+        assert.equal(await page.inputValue('#foTrial'),'2947');
+        assert.match(await page.textContent('#foScene'),/46.*pants/);
+        assert.match(await page.textContent('#foQuestion'),/purse/);
+        assert.equal(await page.textContent('#foWords'),'정답 초록 · 기본 노랑 · 선택 방법 초록');
+        await page.click('#foChoices button[data-focus="7"]');
+        assert.equal(await page.textContent('#foWords'),'정답 초록 · 기본 초록 · 선택 방법 초록');
+        await page.click('#foChoices button[data-focus="3"]');
+        await page.selectOption('#foMethod','uniform');
+        assert.equal(await page.textContent('#foWords'),'정답 초록 · 기본 노랑 · 선택 방법 노랑');
+        await page.selectOption('#foMethod','carry');
+      }
+      await page.click('#foPurse');
+      await page.evaluate(()=>document.getElementById('foScene').scrollIntoView());
+      await screenshot('purse');
       const checks=await page.evaluate(()=>{
         const f=k=>document.getElementById('fo'+k);
         let cases=0,picks=0,filters=0;
