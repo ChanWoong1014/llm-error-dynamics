@@ -1,0 +1,9 @@
+tag,task,cohort,group,send,eligible,good,fixed_sent,fixed_skip,harm_sent,harm_skip,prevent,new_harm,forego,extra,same_count,net,differing_edges
+g2,fixed,repeat,same,2746,2947,2719,245,8,6,24,38,0,19,29,1081.4166666666667,48,0
+g2,fixed,repeat,alias,1878,2384,1678,204,110,38,76,32,0,78,33,289.6666666666667,-13,0
+g2,fixed,new,same,2723,3003,2710,261,11,5,12,10,0,29,18,1224.0,-1,0
+g2,fixed,new,alias,1830,2232,1551,190,72,27,93,23,0,53,30,251.5,0,0
+g2,free,repeat,same,2230,2973,2230,126,39,4,29,67,0,81,13,905.6666666666666,-1,0
+g2,free,repeat,alias,727,2226,694,51,155,2,94,34,0,62,10,133.41666666666666,-18,0
+g2,free,new,same,2143,3000,2143,107,32,1,23,33,0,85,13,1084.4166666666667,-39,0
+g2,free,new,alias,857,2149,782,36,114,10,85,17,0,29,4,120.75,-8,0

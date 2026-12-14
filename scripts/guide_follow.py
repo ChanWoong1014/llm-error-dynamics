@@ -80,4 +80,71 @@ def threshold(g):
              '세 사례 중 거절과 승인의 점수 순서가 가장 크게 뒤집힌 경우를 골랐다. 표의 마지막 두 줄은 각각 다른 목적에 맞게 문턱을 최적화했다. 실제 사용 시에는 이렇게 정답을 미리 볼 수 없다.')
 
 
-def pages():return [axes,threshold]
+def selective(g):
+    g.top('조건부 전달','아는 답을 지키면 총점도 오를까?',
+          '앞 헤드가 네 판정 중 한 위치에 95% 넘게 몰릴 때만 위치를 알려 준다. 나머지 질문에는 손대지 않는다. 판정에 별칭을 쓴 새 48이력에서 원래 맞히던 문제를 지킨 대가를 계산했다.')
+    meta=dict(cohort='repeat',task='fixed',group='alias')
+    rows=[g.row('withhold_scores',method=m,**meta) for m in ['base','carry','selective']]
+    y=[tuple(int(r[k]) for k in ('success','add','lose')) for r in rows]
+    assert y==[(195,0,0),(332,190,53),(319,145,21)]
+    g.head(175,'같은 1,536개 변경에서 여덟 답을 모두 맞힌 수')
+    g.table(195,['전달 방법','기본 성공','추가로 고침','새로 틀림','최종 성공'],
+            [[s,'195',str(b),str(c),str(a)] for s,(a,b,c) in zip(['기본','항상 전달','조건부 전달'],y)],
+            [127,93,103,94,96],[2],27,10.2)
+    g.body(g.X,330,'조건을 두면 손상은 32건 줄었다. 그 대신 기본에서 틀린 문제를 45건 덜 고쳤다. 따라서 전체 성공은 13건 줄었다. 손상을 더 중요하게 본다면 어느 지점에서 선택이 달라질까?')
+    g.head(391,'손상 한 건을 얼마나 무겁게 볼지 바꿔 보자')
+    g.body(g.X,414,'세로축은 고친 수에서 손상 비용을 뺀 점수다. 가로축의 2는 한 건을 망칠 때 두 건을 고친 이득이 사라진다는 뜻이다.',z=10)
+    X=lambda x:g.X+42+x*129
+    Y=lambda x:612-x*.76
+    for num in (50,100,150,200):
+        g.stroke(X(0),Y(num),X(3),Y(num),g.rule)
+        g.txt(X(0)-10,Y(num)+3,str(num),9,'R',g.slate,'right')
+    for num in range(4):
+        g.stroke(X(num),Y(0),X(num),Y(200),g.rule)
+        g.txt(X(num),Y(0)+16,str(num),9.5,'B',g.slate,'center')
+    for label,(_,b,c),col in zip(['항상 전달','조건부 전달'],y[1:],[g.plum,g.teal]):
+        g.stroke(X(0),Y(b),X(3),Y(b-3*c),col,2)
+        for num in (1,2):g.circle(X(num),Y(b-num*c),4.2,col,g.white)
+        g.txt(X(3)+9,Y(b-3*c)+4,label,10,'B',col)
+    cross=(190-145)/(53-21)
+    g.circle(X(cross),Y(190-53*cross),5,g.navy,g.white)
+    g.stroke(X(cross),Y(190-53*cross)-6,X(cross),Y(182),g.navy,.85)
+    g.txt(X(cross)+7,Y(180)+3,'약 1.41에서 동점',10.1,'B',g.navy)
+    g.box(652,78,'손상을 두 배로 치면 결과가 뒤집힌다',
+          '항상 전달은 190 - 2 × 53 = 84점, 조건부는 145 - 2 × 21 = 103점이다. 이 차이는 예시로 정한 비용에서 나온다. 실제 사용자의 손해나 선호를 측정한 적은 없다.')
+    g.finish('withhold_scores.csv  ·  기존 어휘의 새 이력, 별칭, Granite 2B, 고정 구절',
+             '앞 헤드가 95% 넘게 몰렸다는 말은 네 판정끼리만 비교한 비율이다. 위치를 맞힐 확률이 95%라는 뜻은 아니다. 이 비용 대조는 총점과 손상을 확인한 뒤 추가했다.')
+
+
+def squares(g):
+    g.top('채점 단위','세 상태를 맞혔는데 왜 두 번만 성공일까?',
+          '펜과 북을 각각 거절하거나 승인하면 네 상태가 나온다. 각 상태에서 두 물건 모두 정답일 때만 초록 점을 찍는다. 초록 점끼리 선 하나로 연결된 경우만 변경 성공으로 센다.')
+    g.head(172,'가로로는 북만, 세로로는 펜만 판정을 바꾼다')
+    g.body(g.X,196,'숫자의 앞은 펜, 뒤는 북의 판정이다. 0은 거절, 1은 승인이다. 두 판정을 한꺼번에 바꾼 대각선은 평가하지 않는다.',z=10)
+    for n,(mask,cap,want) in enumerate([(3,'나란히 두 상태',1),(9,'대각선 두 상태',0),(7,'세 상태',2)]):
+        x=g.X+81+176*n
+        g.rect(x-81,233,162,213,g.cloud,6)
+        g.txt(x,259,cap,11.5,'B',g.navy,'center')
+        pts=[(x+(-39 if i%2==0 else 39),301+71*(i//2)) for i in range(4)]
+        valid=[bool(mask&(1<<i)) for i in range(4)]
+        e=b=0
+        for a,c in [(0,1),(0,2),(1,3),(2,3)]:
+            draw=valid[a] and valid[c]
+            e+=int(draw)
+            b+=int(valid[a]!=valid[c])
+            g.stroke(*pts[a],*pts[c],g.teal if draw else '#B1C5CE',3.5 if draw else 1.4)
+        assert e==want and 2*e+b==2*sum(valid)
+        for i,(u,v) in enumerate(pts):
+            g.circle(u,v,17.4,g.teal if valid[i] else g.white,g.teal if valid[i] else '#A2B4BF')
+            g.txt(u,v+3.7,f'{i:02b}',10.3,'B',g.white if valid[i] else g.slate,'center')
+        g.txt(x,425,f'변경 {e}개 성공',11.5,'B',g.teal if e else g.slate,'center')
+    g.body(g.X,474,'왼쪽과 가운데는 두 상태에서 두 물건을 맞혔다. 왼쪽은 펜이 거절된 채로 북 판정만 바뀐 한 선에서 성공한다. 가운데는 두 상태가 서로 대각선에 있어 성공한 선이 없다.')
+    g.head(540,'네 변경 중 정확히 세 개를 맞히는 경우는 없다')
+    g.body(g.X,565,'오른쪽에서 아직 틀린 점은 11 하나다. 이 점에 닿은 두 선이 한꺼번에 실패한다. 이 상태의 답을 모두 고치면 두 선이 함께 성공해 4개가 된다. 반대로 처음에 세 선을 모두 맞혔다고 가정하면 그 선들의 양 끝이 네 점 전부를 포함해 마지막 선도 맞게 된다.')
+    g.box(642,90,'논문에서 변경을 독립 표본으로 세지 않은 이유',
+          '한 답이 여러 변경에 들어간다. 같은 이력에 속한 판정 조합을 통째로 묶어서 차이를 비교해야 한다. 네 물건 문제에서는 답 하나가 최대 네 변경에 쓰인다.',g.sky,g.aqua)
+    g.finish('review_grid.py  ·  두 물건의 성공과 실패를 배치한 16가지 예 중 세 가지',
+             '그림은 점수 계산을 위한 예시다. 상태마다 성공한 물건 수가 한 개이거나 0개이면 둘 다 빈 점으로 표시한다. 실제 실험에서는 개별 정답 수도 별도로 보존했다.')
+
+
+def pages():return [axes,threshold,selective,squares]
