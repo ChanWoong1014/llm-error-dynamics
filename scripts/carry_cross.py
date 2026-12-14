@@ -41,7 +41,7 @@ def dated_prefix(text,day):
     lines[1]=f"Today's Date: December {day}, 2026.\n"
     return ''.join(lines)
 
-def check_prompts(tag,task,tr,tok):
+def check_prompts(tag,task,tr,tok,*,day=None):
     names={(s,q):r['name'] for (_,s,x,q),r in tr.items()}
     assert len(names)==192 and set(names.values())==set(SYN)
     suffix='The final color is' if task=='fixed' else ''
@@ -52,7 +52,7 @@ def check_prompts(tag,task,tr,tok):
         inputs=[tok.apply_chat_template([dict(role='user',content=reconstruct(r,names))],
                                         tokenize=False,add_generation_prompt=True)+suffix for r in part]
         if tag=='g2':
-            inputs=[dated_prefix(p,13 if task=='fixed' else 14) for p in inputs]
+            inputs=[dated_prefix(p,day if day is not None else (13 if task=='fixed' else 14)) for p in inputs]
         for r,seq in zip(part,tok(inputs,add_special_tokens=False)['input_ids'],strict=True):
             assert len(seq)==int(r['n_input'])
             assert hashlib.sha256(' '.join(map(str,seq)).encode()).hexdigest()[:24]==r['input_sha']

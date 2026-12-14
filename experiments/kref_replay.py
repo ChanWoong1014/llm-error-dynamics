@@ -10,6 +10,7 @@ import torch
 import korean as ko
 from korean_reference import BS,REFS,sets,vector,signature
 from scope_run import Decoder
+from granite_context import freeze,EARLIER,LATER
 from scope_data import OUT,save,read
 from head_test import load_spec
 
@@ -74,10 +75,16 @@ def probe():
 
 @torch.inference_mode()
 def paired():
+    m=Decoder(TAG,BS,granite_day=14)
+    for prefix,date in [('',LATER),('prior_',EARLIER)]:
+        print('Controlled date of the system message',date,freeze(m.t,date),flush=True)
+        collect(m,prefix)
+
+def collect(m,prefix):
     tag=TAG
     data=ko.pairs()
     refs=sets(data)
-    m=Decoder(tag,BS,granite_day=14)
+    assert m.tag==tag
     site=load_spec(tag)['other_top1'][0]
     ids=[m.t.encode(v,add_special_tokens=False) for v in ko.DIGITS]
     assert len({a[0] for a in ids})==8 and all(len(a)==1 for a in ids)
@@ -102,10 +109,10 @@ def paired():
             if (i+BS)%128==0:
                 print(tag,sp,i+BS,len(rows),len(extras),round(time.time()-m.start,1),flush=True)
                 for name,result in [('control',rows),('extra',extras)]:
-                    save(OUT/f'{tag}_kref_{name}.partial',result)
+                    save(OUT/f'{tag}_kref_{prefix}{name}.partial',result)
     assert (len(rows),len(extras))==(13312,3072)
     for name in ('control','extra'):
-        path=OUT/f'{tag}_kref_{name}.partial'
+        path=OUT/f'{tag}_kref_{prefix}{name}.partial'
         path.replace(path.with_suffix('.csv'))
 
 if __name__=='__main__':

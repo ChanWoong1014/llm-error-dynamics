@@ -16,11 +16,11 @@ PEERS=('same','alias')
 def index(r):
     return (r.get('cohort','dev'),r['group'],int(r['story']),r['status'],int(r['q']))
 
-def gather(study,tag):
+def gather(study,tag,*,fixed=None):
     points=defaultdict(dict)
     size=6144 if study=='carry' else 12288
     for task in FORM:
-        stem=f'{tag}_{study}_{task}'
+        stem=fixed if fixed and task=='fixed' else f'{tag}_{study}_{task}'
         for r in rows(stem+'_trace'):
             k=index(r)
             assert len(k[3])==4 and int(k[3][k[4]])==int(r['own']) and k[1] in PEERS
@@ -123,7 +123,7 @@ def illustration(data):
                         late_target=l[q],late_pants=l[0],mass=float(t['massL'])))
     return out
 
-def summary(tag,bank):
+def summary(tag,bank,*,anchor=True):
     groups=defaultdict(Counter)
     for k in sorted(bank):
         cohort,style,s,x,q=k
@@ -136,7 +136,7 @@ def summary(tag,bank):
         assert c['early_carry']<=c['joint_carry']<=c['joint']<=min(c['fixed'],c['free'])
         assert c['joint_both']<=min(c['joint_carry'],c['joint_uniform'])
         assert c['joint_carry']+c['joint_uniform']-c['joint_both']<=c['joint']
-        if (tag,cohort,style,own)==('g2','dev','same',1):assert c['early_carry']==62
+        if anchor and (tag,cohort,style,own)==('g2','dev','same',1):assert c['early_carry']==62
         table.append(dict(tag=tag,cohort=cohort,group=style,own=own,**c))
     return table
 
