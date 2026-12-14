@@ -641,6 +641,54 @@ const { chromium } = require('playwright');
       }
       await page.evaluate(()=>{location.hash='results'});
     }
+    const mass=await page.locator('nav button[data-tab="mass"]').isVisible();
+    if(mass){
+      await page.evaluate(()=>{location.hash='mass'});
+      await page.waitForSelector('#maScene');
+      assert.match(await read('#maCounts'),/269\s*→\s*310/);
+      assert.match(await read('#maTitle'),/19쌍/);
+      await screenshot('mass-wide');
+      const count=await page.evaluate(()=>{
+        const change=(k,v)=>{document.getElementById(k).value=v;document.getElementById(k).onchange()};
+        let total=0;
+        for(const t of ['q15','g2'])for(const f of ['plain','shop']){
+          change('maModel',t);change('maForm',f);
+          const expected=D.mass[t][f].rows;
+          const seen=new Set();
+          for(const b of document.querySelectorAll('#maCells button:not(:disabled)')){
+            b.click();
+            const options=document.getElementById('maExample').options;
+            const pool=expected.filter(r=>r[9]*4+r[10]===+b.dataset.cell);
+            if(pool.length!==options.length||pool.length!==+b.textContent)throw Error('mass counts');
+            for(let j=0;j<pool.length;j++){
+              change('maExample',String(j));
+              const r=pool[j];const txt=document.getElementById('maScene').textContent;
+              if(/undefined|NaN|null/.test(txt))throw Error('missing mass case');
+              const colors=Array.from(document.querySelectorAll('#maScene .maColor>div:not(:first-child) b'),e=>e.textContent);
+              for(let k=0;k<4;k++){
+                const answer=r[11+(k>>1)][k%2];
+                if(!colors[k].includes(col[r[5+answer]][0])||!colors[k].includes(r[2]===answer?'정답':'오답'))throw Error('wrong color '+[t,f,r[0],k,colors[k],r[5+answer]].join(' '));
+              }
+              seen.add(r.slice(0,3).join());total++;
+            }
+          }
+          if(seen.size!==512)throw Error('omitted mass cases');
+        }
+        document.getElementById('maReset').click();
+        return total;
+      });
+      assert.equal(count,2048);
+      const val=await read('#maScene');
+      await page.click('#maNext');assert.notEqual(await read('#maScene'),val);
+      await page.click('#maBack');assert.equal(await read('#maScene'),val);
+      for(const width of [1130,970,800,550,404,390,320]){
+        await page.setViewportSize({width,height:875});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth<=1),'mass width '+width);
+        if(width===390)await screenshot('mass-mobile');
+      }
+      await page.setViewportSize({width:1130,height:900});
+      console.log('Verified all',count,'peer-only decision pairs and all colors in the mass view');
+    }
     await page.click('button[data-tab="results"]');
     const count=await page.evaluate(()=>{
       let n=0;

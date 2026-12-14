@@ -18,7 +18,7 @@ nav{margin:21px 0;display:flex;gap:6px;border-bottom:1px solid var(--line);flex-
 button,select,input{font:inherit;color:var(--ink);background:var(--paper);border-radius:7px;border:1px solid #aabfc2;min-height:40px;padding:6px 10px;max-width:100%}
 button,select,canvas{cursor:pointer}
 button:hover,select:hover{background:var(--light)}
-nav button{padding:9px 13px 12px;border:none;background:transparent;border-radius:0;border-bottom:3px solid transparent;color:var(--sub)}
+nav button{padding:9px 8px 12px;letter-spacing:-.015em;border:none;background:transparent;border-radius:0;border-bottom:3px solid transparent;color:var(--sub)}
 nav button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal);font-weight:bold}
 button.selected,button[aria-pressed=true]:not(nav button){border-color:var(--teal);color:var(--teal);background:var(--light)}
 :focus-visible{outline:3px solid #2780ba;outline-offset:3px}
@@ -295,10 +295,38 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
  #phHeader{font-size:14px}#phHeader .pill{display:block;width:fit-content;margin-bottom:8px}
  #phrase .box{padding-inline:14px}
 }
+#mass .maGrid{display:grid;grid-template-columns:1fr 1.12fr;gap:15px}
+#mass .maGrid>.box{margin:0;min-width:0}
+#mass .cards b{font-size:23px}
+#mass .cards span,#mass .maNote,#mass .maFine{font-size:13px;color:var(--sub)}
+#mass .maNote{margin-bottom:13px}
+#maCells{margin:13px 0;display:grid;grid-template-columns:1.24fr repeat(4,minmax(0,1fr));gap:4px;text-align:center;align-items:center}
+#maCells span{color:var(--sub);font-size:12.5px;font-weight:600;line-height:1.4}
+#maCells button{font:600 16px/1.3 system-ui;padding:5px;min-height:44px;border-color:var(--line)}
+#maCells button:disabled{background:#f2f5f5;color:#9eaeb3;cursor:default}
+#maCells button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+#maCells button.gain:not([aria-pressed=true]){background:var(--light);color:var(--teal)}
+#maCells button.cost:not([aria-pressed=true]){background:var(--redbg);color:var(--rust)}
+#maInfo{padding:12px;background:#eff5f7;border-radius:8px;margin-top:14px}
+#maPick{flex:1 1 136px}
+#maScene{margin-top:15px}
+#maScene .rowhead{margin:8px 0;gap:6px}
+#maScene small{font-size:12.2px;display:block;font-weight:400;line-height:1.4;color:var(--sub)}
+#maScene .maColor{display:grid;grid-template-columns:1.06fr 1fr 1fr;gap:7px;padding:11px 0;border-bottom:1px solid var(--line);text-align:center;align-items:center}
+#maScene .maColor>div:first-child{text-align:left}
+#maScene .maColor b{display:block;margin-bottom:3px}
+#maScene .maColor strong{font-size:13px}
+#maScene p{margin-top:10px;font-size:13px}
+#maScene .maObj{font-weight:600;margin-right:6px}
+#maScene .maUnit{font-weight:500;color:var(--sub);font-size:12.5px}
+#maBack,#maNext{padding-inline:11px}
+#maDetail{margin-top:15px}
+@media(max-width:930px){#mass .maGrid{grid-template-columns:1fr}}
+@media(max-width:550px){#maCells{gap:3px}#maCells span{font-size:11.5px}#maCells button{min-height:38px;font-size:14px}#maScene .maColor{font-size:13.5px;gap:4px}#maScene small{font-size:11.5px}#mass .cards{grid-template-columns:1fr;gap:7px}#mass .cards>div{padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px}#mass .cards b{font-size:18px;white-space:nowrap}#maBack,#maNext{padding-inline:7px}#maScene .maColor strong{font-size:12px}#mass .maGrid>.box{padding:14px 12px}}
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
-<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="grid" aria-pressed="false">배분 실험</button><button data-tab="phrase" aria-pressed="false">문장 바꾸기</button><button data-tab="four" aria-pressed="false">네 물건</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
+<nav aria-label="실험 보기"><button data-tab="cases" aria-pressed="true">답변 비교</button><button data-tab="moves" aria-pressed="false">오답의 변화</button><button data-tab="binding" aria-pressed="false">두 질문 대조</button><button data-tab="cal" aria-pressed="false">한 질문 보정</button><button data-tab="offset" aria-pressed="false">점수 실험</button><button data-tab="grid" aria-pressed="false">배분 실험</button><button data-tab="mass" aria-pressed="false">판정의 합</button><button data-tab="phrase" aria-pressed="false">문장 바꾸기</button><button data-tab="four" aria-pressed="false">네 물건</button><button data-tab="decode" aria-pressed="false">실제 생성</button><button data-tab="paths" aria-pressed="false">내부 경로</button><button data-tab="results" aria-pressed="false">전체 결과</button></nav>
 </header>
 <main>
 <section id="cases">
@@ -477,6 +505,31 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <p class="tip">한 묶음에서 승인한 답은 모두 제안 색, 거절한 답은 모두 원래 색이어야 합니다. 그러려면 가장 낮은 승인 점수가 가장 높은 거절 점수보다 커야 합니다. 마지막 열은 각 묶음에 서로 다른 수까지 허용했을 때 이 조건을 만족하는 묶음 수입니다. 같은 답이 여러 묶음에 나타나므로 한꺼번에 달성할 수 있는 성능으로 해석할 수 없습니다.</p>
 <p class="info">저장한 네 후보 로짓으로 계산한 사후 분석입니다. 화면 표시만 반올림합니다. 모델을 다시 실행하지 않습니다. 근거 파일은 offset_sweep.csv와 각 모델의 writer.csv, preference.csv입니다.</p>
 </details></div>
+</section>
+<section id="mass" hidden>
+<div class="group"><label>모델<select id="maModel"><option value="q15">Qwen 1.5B</option><option value="g2">Granite 2B</option></select></label>
+<label>문장<select id="maForm"><option value="plain">원문</option><option value="shop">작업장</option></select></label>
+<button id="maReset">처음 보기</button></div>
+<div class="box"><h2>더 많이 맞히면서 옆 물건의 판정에 더 자주 흔들릴 수 있을까?</h2>
+<p id="maCaption"></p>
+<div class="cards" id="maCounts"></div>
+<p class="maFine">각 수는 기본 → 조정 순서입니다. 네 답 성공은 물건 두 개의 전후 답을 모두 맞힌 횟수입니다. 뒤의 두 지표는 그중 판정을 그대로 둔 물건의 답 두 개만 비교합니다. 각 지표의 분모는 512입니다.</p></div>
+<div class="maGrid">
+<div class="box"><h3>조정 전후의 같은 질문 쌍</h3>
+<p class="maNote">세로로 기본 상태를 찾고 가로로 조정 후 상태를 고르세요. 숫자를 누르면 해당 질문과 색을 볼 수 있습니다.</p>
+<div id="maCells" role="group" aria-label="기본 상태와 조정 후 상태별 질문 쌍"></div>
+<div id="maExplain"></div><p id="maInfo" role="status"></p>
+</div>
+<div class="box"><h3 id="maTitle"></h3>
+<div class="group"><label id="maPick">해당 사례<select id="maExample"></select></label><button id="maBack" aria-label="앞 사례">이전</button><button id="maNext" aria-label="다음 사례">다음</button></div>
+<div id="maScene" aria-live="polite"></div>
+</div>
+</div>
+<details class="box" id="maDetail"><summary>점수와 가중치를 읽는 법</summary>
+<p>두 판정이 한 헤드에서 받는 가중치의 합을 바꿨습니다. 두 판정 사이의 비율은 유지했고, 나머지 위치에 남는 몫은 기존 비율로 나눴습니다. 사례의 %는 질문별로 두 판정이 받은 합입니다.</p>
+<p>점수는 제안 색의 로짓에서 원래 색의 로짓을 뺀 값입니다. 부호가 양수면 제안을, 음수면 원래 색을 더 선호합니다. 최종 선택에는 다른 물건의 두 색도 포함합니다. 점수 변화의 크기와 실제 고른 색이 바뀌었는지를 함께 살펴보세요.</p>
+<p>새 이력 128개를 두 문체에서 공유했습니다. 구절을 고정하고 네 후보를 비교한 결과입니다. 전환의 종류는 결과를 본 후에 추가로 분석했습니다.</p>
+</details>
 </section>
 <section id="phrase" hidden>
 <div id="phNav" hidden><button id="phMain" aria-pressed="true">표현 64가지</button><button id="phMore" aria-pressed="false">두 질문 사이에서 계산 교체</button></div>
@@ -713,7 +766,7 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 <div class="box"><h2>비교 기준</h2><p>네 답은 바뀌는 물건을 두 번, 유지할 물건을 두 번 물은 결과입니다. ‘고정 전환’은 유지할 물건의 두 후보 사이에서 답이 바뀐 경우만 셉니다. ‘변경 정답’은 변경한 물건을 두 조건에서 모두 맞힌 비율입니다. 응답을 하나로 고정하면 전환은 사라져도 변경을 놓칠 수 있습니다.</p>
 <p class="hint">‘대상 기록만 유지’와 ‘두 입력 평균’은 다른 판정의 영향을 구조적으로 없앱니다. 같은 기준으로 필요한 변경을 처리하는지도 확인해야 합니다. 판정 재배치는 두 판정이 어느 물건에 속하는지와 문장 안의 위치가 필요합니다.</p></div>
 </section>
-</main><footer>개인 연구 작업본 · 2026.12.13 &nbsp; / &nbsp; 고정된 모델과 텍스트 과제의 결과입니다. 로봇 실험과 실제 고객 서비스 로그는 포함하지 않습니다. 원자료는 results/stage2에 있습니다.</footer>
+</main><footer>개인 연구 작업본 · 2026.12.14 &nbsp; / &nbsp; 고정된 모델과 텍스트 과제의 결과입니다. 로봇 실험과 실제 고객 서비스 로그는 포함하지 않습니다. 원자료는 results/stage2에 있습니다.</footer>
 <script id="payload" type="application/json">@@DATA@@</script>
 <script>
 'use strict';
@@ -1972,6 +2025,77 @@ function initPhrases(){
  for(const [id,n] of Object.entries({Old:0,Ratio:1,Head:7,Reverse:8,New:15}))e(id).onclick=()=>{bits=n;draw('subset')};
  reset(false);
 }
+function initMass(){
+ const b=document.querySelector('nav button[data-tab="mass"]');
+ if(!D.mass?.q15){b.hidden=true;return}
+ const control=s=>$('ma'+s), labels=['둘 다 정답','같은 오답','한쪽 정답','다른 오답'],caseName=['모두 맞음','같은 오답','하나 맞음','서로 다른 오답'];
+ const word=s=>noun[s]||s, flag=v=>v?'승인':'거절';
+ let data,pool,group;
+ function render(){
+  const k=control('Model').value,form=control('Form').value;
+  const area=D.mass[k][form];
+  data=area.rows;group=Array.from({length:16},()=>[]);
+  for(const r of data)group[4*r[9]+r[10]].push(r);
+  const pair=f=>[9,10].map(i=>data.filter(v=>f(v[i])).length);
+  control('Caption').textContent=(k==='q15'?'Qwen에서 두 판정에 주는 가중치의 합을 키웠습니다.':'Granite에서 두 판정에 주는 가중치의 합을 줄였습니다.')+' 나머지 물건의 판정만 바꿔서 같은 질문을 두 번 했을 때 모델의 답을 비교합니다.';
+  control('Counts').innerHTML=[['네 답 모두 정답',area.totals],['고정한 물건 두 번 정답',pair(x=>x===0)],['고정한 물건의 답이 바뀜',pair(x=>x>=2)]].map(([label,x])=>'<div><span>'+label+'</span><b>'+x[0]+' → '+x[1]+'</b></div>').join('');
+  const g=control('Cells');g.replaceChildren();
+  function label(x){const a=document.createElement('span');a.textContent=x;g.append(a)}
+  label('기본 ＼ 조정');labels.forEach(label);
+  for(let i=0;i<4;i++){
+   label(labels[i]);
+   for(let j=0;j<4;j++){
+    const id=4*i+j,count=group[id].length,z=document.createElement('button');
+    z.textContent=count;z.disabled=!count;z.dataset.cell=String(id);
+    z.setAttribute('aria-label',labels[i]+'에서 '+labels[j]+'으로 '+count+'쌍');
+    let gain=[2,0,1,0][j]-[2,0,1,0][i];
+    if(count&&gain)z.className=gain>0?'gain':'cost';
+    z.onclick=()=>{if(count)choose(id)};g.append(z);
+   }
+  }
+  const a=group[6].length+group[7].length,c=group[2].length+group[3].length;
+  const r=group[8].length+group[12].length,w=group[9].length+group[13].length;
+  control('Explain').innerHTML='<p class="maFine">같은 오답과 다른 오답은 두 번 모두 틀린 상태입니다. 답이 바뀐 쌍은 한쪽 정답과 다른 오답의 합입니다.</p><p style="margin-top:12px">조정으로 답이 새로 바뀐 '+(a+c)+'쌍 중 '+a+'쌍은 원래 같은 오답, '+c+'쌍은 원래 둘 다 정답이었습니다. 바뀌던 답이 같아진 '+(r+w)+'쌍 중 '+r+'쌍은 둘 다 맞게 됐습니다.</p>';
+  choose((k==='q15'?[6,8,2,0]:[8,2,6,0]).find(id=>group[id].length));
+ }
+ function choose(id){
+  for(const z of control('Cells').querySelectorAll('button'))z.setAttribute('aria-pressed',String(+z.dataset.cell===id));
+  pool=group[id];const a=Math.floor(id/4),b=id%4;
+  control('Title').textContent=caseName[a]+' → '+caseName[b]+'  ·  '+pool.length+'쌍';
+  const extra=(a===1&&b===2)?'하나만 고치면 맞힌 답은 늘고, 두 답은 서로 달라집니다.':(a===0&&b===2)?'처음에 맞던 두 답 중 한쪽이 틀리게 됐습니다.':(a===2&&b===0)?'원래 한쪽만 맞던 두 답을 모두 맞혔습니다.':(a===b)?'두 답의 정오 유형이 같습니다. 개별 점수의 변화도 확인해 보세요.':'두 답의 정오와 실제 고른 색을 비교해 보세요.';
+  control('Info').textContent=extra;
+  opts('maExample',Object.fromEntries(pool.map((v,j)=>[j,(j+1)+' / '+pool.length+'  ·  이력 '+v[0]+' '+word(v[3])])), '0');
+  for(const k of ['Back','Next'])control(k).disabled=pool.length<2;
+  example();
+ }
+ function example(){
+  const d=pool[+control('Example').value],q=word(d[3]),peer=word(d[4]),ans=d[2];
+  const sign=v=>(v>0?'+':'')+v.toFixed(2);
+  const expected=paint(d[5+ans]);
+  let msg='<div class="rowhead"><b class="maObj">'+q+'</b>'+paint(d[5])+' → '+paint(d[6])+'<span class="pill">'+flag(ans)+' 고정</span></div>';
+  msg+='<div class="rowhead"><b class="maObj">'+peer+'</b>'+paint(d[7])+' → '+paint(d[8])+'<span class="pill change">거절 → 승인</span></div>';
+  msg+='<div class="storyline"><b>'+q+'의 최종 색은?</b> <span>두 번 모두 '+expected+'</span></div>';
+  msg+='<div class="maColor maUnit"><div>'+peer+' 판정</div><div>기본</div><div>합 조정</div></div>';
+  for(let i=0;i<2;i++){
+   const w=d[11+i];
+   msg+='<div class="maColor"><div><b>'+flag(i)+'</b><small>제안 − 원래</small><small>두 판정의 합</small></div>';
+   for(let m=0;m<2;m++){
+    let yes=w[m]===ans;
+    msg+='<div><b>'+paint(d[5+w[m]])+' <strong class="'+(yes?'up':'down')+'">'+(yes?'정답':'오답')+'</strong></b><small>'+sign(w[2+m])+'</small><small>'+w[4+m].toFixed(1)+'%</small></div>';
+   }
+   msg+='</div>';
+  }
+  msg+='<p>'+peer+' 판정만 바꿨을 때 '+q+'의 점수 차가 움직인 크기 &nbsp;<b>'+Math.abs(d[11][2]-d[12][2]).toFixed(2)+' → '+Math.abs(d[11][3]-d[12][3]).toFixed(2)+'</b></p>';
+  control('Scene').innerHTML=msg;
+ }
+ function step(n){control('Example').selectedIndex=(control('Example').selectedIndex+n+pool.length)%pool.length;example()}
+ control('Model').onchange=control('Form').onchange=render;
+ control('Example').onchange=example;
+ control('Back').onclick=()=>step(-1);control('Next').onclick=()=>step(1);
+ control('Reset').onclick=()=>{control('Model').value='q15';control('Form').value='plain';render()};
+ render();
+}
+initMass();
 initPhrases();
 initGrid();
 initThreshold();
