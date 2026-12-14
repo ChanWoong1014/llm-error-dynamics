@@ -231,3 +231,53 @@ def projection(p):
     p.tab('rp_checks','llrrrr',['모델','비교','질문','선택 변화','평균 오차','최대 오차'],c,
           '각 위치에 독립적으로 가중치를 몰아준 계산과 앞 실험의 대조.',
           '위 세 행은 이전과 같은 입력·위치의 수치 비교다. 전체 순전파는 이력별로 한 물건의 네 형식, 16개 판정과 전달 위치 넷을 교차했다. 질문 수에는 같은 입력의 서로 다른 위치가 포함된다.',True)
+
+def four_offsets(p):
+    v=p.table('four_offsets')
+    scale=p.table('four_offsets_scale')
+    one=p.table('four_offsets_single')
+    two=p.table('four_offsets_witness')
+    assert len(v)==48 and len(scale)==384
+    settings=[('g2','dev','Granite 탐색'),('q15','dev','Qwen 탐색'),('g2','repeat','Granite 기존'),('g2','new','Granite 신규')]
+    methods={'base':'기본','uniform':'균등','carry':'전달'}
+    a=[];b=[];c=[];d=[]
+    for tag,cohort,which in settings:
+        if a:
+            for z in (a,b,c):z.append(None)
+        for g in ['same','alias']:
+            condition='동일' if g=='same' else '별칭'
+            meta=dict(tag=tag,cohort=cohort,group=g)
+            u=p.sel(scale,**meta)
+            assert len(u)==48
+            def paired(key):
+                return [p.fmt(sum(float(i[key+'_'+k]) for i in u)/48,2) for k in ('u','c')]
+            label=which if g=='same' else ''
+            a.append([label,condition,*paired('s'),*paired('t'),sum(int(i['improved']) for i in u),
+                      sum(int(i['questions']) for i in u)])
+            for m,name in methods.items():
+                prefix=[label if m=='base' else '',condition if m=='base' else '',name]
+                r,loose=[p.only(v,**meta,method=m,eps=eps) for eps in (0,10)]
+                assert int(r['carry'])==int(r['miss'])+int(r['cover'])
+                assert 0<=int(r['gain_miss'])<=int(r['miss'])
+                b.append(prefix+[r[k] for k in ('observed','zero','shared','story','ceiling','carry','cover','miss')])
+                if m!='carry':
+                    c.append(prefix+[r[k] for k in ('gains','gain_miss','miss','alone','miss_stories')]+
+                             [loose[k] for k in ('miss','alone','gain_miss')])
+                else:assert r['miss']=='0'
+    for bank,kind in [(two,'두 상태'),(one,'한 변경')]:
+        chosen=max(p.sel(bank,tag='g2',cohort='new',group='same',method='uniform'),key=lambda r:float(r['gap']))
+        assert chosen['s']==('43' if kind=='두 상태' else '44')
+        d.append([kind,chosen['s'],int(chosen['q'])+1,chosen['negative'],chosen['positive'],
+                  *[p.fmt(chosen[k],3,True) for k in ['reject','accept','c_reject','c_accept']]])
+    p.tab('fo_scale','llrrrrrr',['자료','표기','$S_1$ 균등','전달','$T$ 균등','전달','이력','물건'],a,
+          '같은 이력에서 상대 영향이 작아지고 자기 판정의 효과가 커지는 경우.',
+          '이력은 48개 중 두 조건을 동시에 만족한 수, 물건은 각 물건의 16개 질문만으로 같은 계산을 한 192개 중의 수다. 균등의 자기 효과가 양수인 조건도 함께 요구했다.')
+    p.tab('fo_cover','lll'+'r'*8,['자료','표기','점수','원래','0','공통','이력','물건','전달','포함','미포함'],b,
+          '자료별 1,536변경에서 각 방법의 점수에 문턱을 적용했을 때 얻을 수 있는 최대 성공 수.',
+          '원래는 여덟 후보의 선택이다. 나머지 문턱은 두 후보만 사용한다. 0은 문턱 고정, 공통은 48이력에 문턱 하나, 이력은 이력마다 하나, 물건은 이력마다 네 개다. 포함은 실제 전달의 성공만 놓고 물건별 문턱으로 최대한 맞힌 수다. 전달에서 포함을 빼면 미포함이다.',True)
+    p.tab('fo_issues','lll'+'r'*8,['자료','표기','점수','새 성공','누락','모두','단독','이력 수','완화','단독','새 누락'],c,
+          '전달의 성공 중 어느 물건별 문턱을 써도 동시에 유지하지 못하는 최소 개수.',
+          '새 성공은 해당 방식이 실패했으나 전달이 맞힌 수, 누락은 이들만 대상으로 할 때의 최솟값이다. 모두는 전달이 성공한 전체를 대상으로 했고 단독은 혼자서도 불가능한 변경이다. 끝 세 열은 색 점수를 정답 쪽으로 각각 0.10씩 움직인 후의 전체 누락, 단독 불가능, 새 성공의 누락이다.',True)
+    p.tab('fo_case','lrrrrrrrr',['선택','이력','물건','거절','승인','균등 거절','승인','전달 거절','승인'],d,
+          '신규 동일 이름에서 같은 물건의 판정을 구별하는 순서가 뒤집힌 사례.',
+          '거절과 승인은 질문한 물건의 상태다. 0은 거절, 1은 승인이다. 이력 번호는 0부터, 물건은 1부터 센다. 두 상태와 한 변경은 각각 균등에서 거절 점수가 승인보다 가장 높았던 사후 사례다.',True)
