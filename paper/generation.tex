@@ -1,6 +1,6 @@
 \clearpage
 \begingroup\renewcommand{\baselinestretch}{1.12}\selectfont
-\section{답변 첫머리부터 직접 생성할 때}
+\section{답변 첫머리부터 직접 생성할 때}\label{ch:generation}
 \subsection{답변 시작 구절을 없앤 영문 색상}
 앞의 네 후보 실험에서 모델에 선택지를 제시하지는 않았지만, 채점 시 네 후보 점수 중 가장 큰 것을 골랐다. 여기서는 모델이 무엇으로 문장을 시작할지도 직접 정하게 한다. 모델별 기본 대화 형식의 사용자 질문만 남기고, 탐욕적으로 끝 토큰을 내거나 12토큰이 될 때까지 생성한다. 유효 후보로 출력을 제한하지 않는다.
 

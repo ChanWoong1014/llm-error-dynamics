@@ -73,21 +73,23 @@ def manuscript(first):
     assert targets==set(sources['reference_links']),(targets-set(sources['reference_links']),set(sources['reference_links'])-targets)
     cited={x[2] for x in actions if x[1]=='local' and x[2].startswith('cite.')}
     assert len(cited)==sources['cited']
-    nav=[]
     if not first:
         assert set(d for d in doc.named_destinations if d.startswith('cite.'))==cited
-        assert '결과를검토하는순서' in compressed(pages[1])
-        nav=sorted({a[3] for a in actions if a[0]==1 and a[1]=='local'})
-        reader=(PAPER/'reading.tex').read_text(encoding='utf8')
-        ids=re.findall(r'\\tochap\{(\w+)\}',reader)
-        assert len(set(ids))==len(ids)==len(nav),(ids,nav)
-        for k,i in zip(ids,nav):
-            key='intro' if k=='design' else k
-            s=(PAPER/(key+'.tex')).read_text(encoding='utf8')
-            anchor=re.search(r'\\section\{([^{}]+)\}\\label\{ch:'+k+r'\}',s)
-            assert anchor,(key,i)
-            title=compressed(anchor[1].replace(r'\%','%').replace('~',''))
-            assert title in compressed(pages[i]),(k,i,title)
+    assert '결과를검토하는순서' in compressed(pages[1])
+    nav=sorted({a[3] for a in actions if a[0]==1 and a[1]=='local'})
+    reader=(PAPER/'reading.tex').read_text(encoding='utf8')
+    ids=re.findall(r'\\tochap\{(\w+)\}',reader)
+    assert len(set(ids))==len(ids)==len(nav),(ids,nav)
+    for k,i in zip(ids,nav):
+        key='intro' if k=='design' else k
+        s=(PAPER/(key+'.tex')).read_text(encoding='utf8')
+        anchor=re.search(r'\\section\{([^{}]+)\}\\label\{ch:'+k+r'\}',s)
+        assert anchor,(key,i)
+        title=compressed(anchor[1].replace(r'\%','%').replace('~',''))
+        assert title in compressed(pages[i]),(k,i,title)
+    backlinks={i for i,kind,_,j in actions if kind=='local' and j==1}
+    assert backlinks==set(range(len(pages)))-{1},backlinks
+    if not first:
         assert (OUT/'overleaf-source.zip').read_bytes()==archive(files)
     return dict(main_pages=len(pages),map_targets=len(nav),bibliography=len(targets),cited=len(cited),
                 sources=sources['sources'],uncited=sources['not_cited']),pages

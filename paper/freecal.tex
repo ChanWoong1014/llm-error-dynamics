@@ -1,6 +1,6 @@
 \clearpage
 \begingroup\renewcommand{\baselinestretch}{1.11}\selectfont
-\section{응답 시작을 주지 않고 한 질문으로 보정할 때}
+\section{응답 시작을 주지 않고 한 질문으로 보정할 때}\label{ch:freecal}
 \subsection{실제로 한 번만 질문해도 되는 조건}
 Granite와 Qwen 1.5B에서 앞에서 고른 헤드를 유지했다. 응답 구절을 뺀 상태에서 앞의 개발 자료 24이력, 질문·배치·두 판정을 교차한 384개 입력으로 회전 전 평균 질의를 다시 고정했다. 새 질문을 처리할 때 이 벡터를 현재 위치로 회전한다. 여기서 얻은 기준 점수가 두 판정 중 하나를 더 선호하면, 첫째 대 둘째의 로그 비율에서 그만큼 뺀다. 첫 생성 직전에 한 번만 개입한다.
 

@@ -48,7 +48,7 @@
 \makeatletter
 \def\ps@study{%
 \def\@oddhead{\hbox to\textwidth{\color{graytext}\sffamily\fontsize{8.2}{9}\selectfont
-\textbf{언어 모델의 판정 간섭}\hfill 독립 갱신과 보존\enspace /\enspace 연구 원고}}%
+\textbf{언어 모델의 판정 간섭}\hfill \ifnum\value{page}=2 독립 갱신과 보존\else\hyperref[studyread]{검토 순서}\fi\enspace /\enspace 연구 원고}}%
 \def\@oddfoot{\hbox to\textwidth{\color{graytext}\sffamily\fontsize{8.2}{9}\selectfont
 비공개 연구 초안\enspace\textperiodcentered\enspace 2026년 12월\hfill\textbf{\thepage}}}%
 \let\@evenhead\@oddhead \let\@evenfoot\@oddfoot}
