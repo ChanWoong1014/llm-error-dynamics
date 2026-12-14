@@ -755,6 +755,33 @@ def rewrite_slices():
         '두 물건의 판정이 같거나 다를 때 256답 중 정답 수. 개별 답을 세므로 네 답 동시 성공과 단위가 다르다.',
         '비율부터 전체까지는 A에서 해당 부분을 B의 것으로 바꾼다. 보정은 A의 평균 질의 보정이다. 끝 두 열은 반대로 B에서 합 또는 헤드 전체를 A로 되돌린다.',True)
 
+def answer_scope(study):
+    scores=table(study+'_scores')
+    s=table(study+'_scope')
+    rw=study=='rewrite'
+    assert len(s)==(12 if rw else 32)
+    modes=[('base','기본'),('uniform','균등'),('meanq_hard','비율')] if rw else [
+           ('base','기본'),('mass','합'),('meanq','비율'),('joint','결합')]
+    forms=[('old','A'),('new','B')] if rw else [('plain','A'),('shop','작업장')]
+    body=[]
+    for tag in ['g2','q15']:
+        for sp,form in forms:
+            if body:body.append(None)
+            for m,label in modes:
+                r=only(s,tag=tag,split=sp,mode=m)
+                orig=only(scores,tag=tag,task='free',split=sp,**{('mode' if rw else 'method'):m})
+                assert r['leading']==orig['answers'] and r['box_leading']==orig['bundles']
+                assert int(r['one_word'])+int(r['sentence'])==int(r['recognized'])
+                assert int(r['last_period'])<=int(r['cut'])
+                assert int(r['box_ended_literal'])<=int(r['box_literal'])<=int(r['box_anywhere'])
+                body.append([NAMES[tag] if sp==forms[0][0] and m=='base' else '',form if m=='base' else '',label,
+                             *[r[k] for k in ('starts','cut','sentence','last_period','literal','box_leading',
+                                              'box_period','box_unique','box_ended_literal','box_literal','box_anywhere')]])
+    tab('rw_scope' if rw else 'dm_scope','lll'+'r'*11,
+        ['모델','질문','방법','시작','한도','문장','끝점','정답','원래','한 단어','한 색','종료','명시','첫 색'],body,
+        '생성 답변을 다시 읽는 방법에 따른 결과. 시작부터 정답까지는 1,024답, 원래부터 첫 색까지는 512묶음이다.',
+        '시작은 색으로 시작, 한도는 종료 토큰 없이 12토큰, 문장은 대상까지 맞춘 세 문형, 끝점은 이 중 마지막 마침표에서 잘린 수다. 정답은 한 단어나 이 문형으로 명시한 색이 맞은 수다. 종료는 명시 중 종료 토큰도 요구한다.',True)
+
 def rewrites():
     tests=table('rewrite_tests')
     s=table('rewrite_scores')
@@ -2026,6 +2053,8 @@ def main():
                         ('prompt_choice.csv',prompt_control),
                         ('rewrite_tests.csv',rewrites),
                         ('rewrite_contrast.csv',rewrite_slices),
+                        ('rewrite_scope.csv',lambda:answer_scope('rewrite')),
+                        ('decision_mass_scope.csv',lambda:answer_scope('decision_mass')),
                         ('carry_joint.csv',carry),
                         ('withhold_tests.csv',withholding),
                         ('decision_mass_tests.csv',decision_mass),
