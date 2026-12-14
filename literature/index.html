@@ -76,28 +76,28 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
 <header><div>
 <div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
 <h1>모델의 판단과 행동은 언제 달라지는가?</h1>
-<p><strong>전체 148편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 148편 &nbsp; · &nbsp; 비교 주제 11개</p>
+<p><strong>전체 152편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 152편 &nbsp; · &nbsp; 비교 주제 12개</p>
 </div></header>
 <main>
 <noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
 <section class="controls" aria-label="문헌 검색과 필터">
-  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>148</span></button>
+  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>152</span></button>
 <button type="button" data-topic="S" aria-pressed="false">상태 추적과 지시 변경<span>25</span></button>
-<button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>31</span></button>
+<button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>35</span></button>
 <button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>47</span></button>
 <button type="button" data-topic="C" aria-pressed="false">조언과 지식 충돌<span>23</span></button>
 <button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>22</span></button></div>
   <div class="grid">
     <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
     <label>연도<select id="year"><option value="">전체 연도</option><option value="2026">2026년</option><option value="2025">2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2022">2022년</option><option value="2021">2021년</option><option value="2019">2019년</option><option value="2018">2018년</option></select></label>
-    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="withhold" data-guide="선택한 질문에만 개입해 손상이 줄었다면, 덜 바꾼 효과와 잘 고른 효과는 어떻게 가를까? 개입 빈도와 잘못 바뀐 답을 확인하자.">개입을 건너뛸 때 (4)</option><option value="consistency" data-guide="두 번 다 틀리던 답을 하나 고치면 일관성은 어떻게 될까? 틀린 답의 종류와 개입 뒤 잃은 정답도 비교해 보자.">일관성과 정답 (5)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="positions" data-guide="위치를 전달하거나 키와 값을 분리하는 연구가 이미 있다. 질문도 정답도 그대로일 때 한 자리의 무관한 신호가 어떻게 개입할 수 있을까?">위치와 값 (6)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (5)</option></select></label>
+    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="withhold" data-guide="선택한 질문에만 개입해 손상이 줄었다면, 덜 바꾼 효과와 잘 고른 효과는 어떻게 가를까? 개입 빈도와 잘못 바뀐 답을 확인하자.">개입을 건너뛸 때 (4)</option><option value="consistency" data-guide="두 번 다 틀리던 답을 하나 고치면 일관성은 어떻게 될까? 틀린 답의 종류와 개입 뒤 잃은 정답도 비교해 보자.">일관성과 정답 (5)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="roles" data-guide="이름이 두 번 등장해도 판정의 주인을 구분하는가? 표지와 순서를 어떻게 바꿨고, 처음에 틀린 쌍을 남겼는지 확인하자.">역할과 이름 (4)</option><option value="positions" data-guide="위치를 전달하거나 키와 값을 분리하는 연구가 이미 있다. 질문도 정답도 그대로일 때 한 자리의 무관한 신호가 어떻게 개입할 수 있을까?">위치와 값 (6)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (5)</option></select></label>
     <button id="reset" type="button">필터 초기화</button>
   </div>
   <p id="hint" role="status" hidden></p>
   <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
 </section>
 <div class="bar">
-  <output id="status" aria-live="polite" aria-atomic="true">전체 148편</output>
+  <output id="status" aria-live="polite" aria-atomic="true">전체 152편</output>
   <button id="selected" type="button" aria-pressed="false">선택만 보기 (0)</button>
   <button id="clear-picks" type="button">선택 해제</button>
 </div>
@@ -828,6 +828,58 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <dl>
     <div><dt>핵심 근거</dt><dd>기본 모델과 후속 모델에서 가져온 앞부분의 상태와 뒷부분의 층을 네 방식으로 조합했다. 뒷부분을 교체한 효과가 앞 상태에 따라 달라지는지 비교했다.</dd></div>
     <div><dt>한계와 후속 질문</dt><dd>교차 효과의 계산 자체는 알려져 있다. 우리는 동일 모델 내 판정 한 자리의 키와 값으로 교차 단위를 좁혀 다른 물건의 영향을 측정한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="roles" id="M32" data-topic="M" data-year="2019" data-level="body">
+  <div class="meta">
+    <span class="code">M32</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2019</span><span class="depth">본문(PDF 1–2, 5쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M32 비교 선택">비교</label>
+  </div>
+  <h2>어휘가 완전히 겹쳐도 달라지는 두 문장</h2>
+  <a class="paper" href="https://aclanthology.org/P19-1334/" target="_blank" rel="noopener noreferrer" lang="en"><span>Right for the Wrong Reasons: Diagnosing Syntactic Heuristics in Natural Language Inference</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>HANS는 어휘 중첩으로 함의를 판정하는 규칙이 실패하는 사례를 구성했다. 주어와 목적어를 교환한 경우를 별도로 채점했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>이름이 같아도 결과가 달라야 한다는 발상에는 선례가 있다. 네 건의 변경에서 어떤 판정을 읽고 개입으로 무엇을 잃었는지 확인한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="roles" id="M33" data-topic="M" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">M33</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">본문(PDF 1–3쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M33 비교 선택">비교</label>
+  </div>
+  <h2>개체의 연결 관계와 언급 순서의 구분</h2>
+  <a class="paper" href="https://aclanthology.org/2024.emnlp-main.967/" target="_blank" rel="noopener noreferrer" lang="en"><span>Representational Analysis of Binding in Language Models</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>한 대상에 한 속성만 있으면 개체를 묶는 번호와 순서가 일치할 수 있다. 저자들은 순서와 관련된 활성 성분을 바꾸고 상자 내용 질문에 대한 영향을 측정했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>여기서는 각 이름이 두 판정 줄에 다시 나온다. 같은 명사 배열에 표지만 바꾼 경우와 표지·이름을 함께 옮긴 경우의 답을 구분한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="roles" id="M34" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M34</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(PDF 2–3쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M34 비교 선택">비교</label>
+  </div>
+  <h2>역할 표지만 달라지는 최소 대조와 회로 탐색</h2>
+  <a class="paper" href="https://aclanthology.org/2026.findings-acl.1964/" target="_blank" rel="noopener noreferrer" lang="en"><span>Emergence and Localisation of Semantic Role Circuits in LLMs</span><b>ACL Anthology ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>COMPASS는 술어와 논항을 유지하고 단서에 따라 요구되는 역할을 바꿨다. 길이를 맞추고 양쪽의 다음 토큰을 모두 맞힌 쌍에서 계산 경로를 분석했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>판정의 역할을 교환하는 방법을 새로운 기여로 보지 않는다. 기본 모델의 오답까지 남겨 위치를 전달했을 때의 복구와 손상을 같은 분모에서 센다.</dd></div>
+  </dl>
+</article>
+<article data-lists="roles" id="M35" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M35</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(PDF 4–5쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M35 비교 선택">비교</label>
+  </div>
+  <h2>역할과 언급 위치를 교차한 대조</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.19176" target="_blank" rel="noopener noreferrer" lang="en"><span>A Bag of Concepts? Testing Role-Filler Binding in the Verbalizable Workspace</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>행위자와 피행위자 역할을 첫째·둘째 위치와 교차한 문장군을 만들었다. 내부 방향을 바꾸는 실험에서 무관한 개체, 무작위 방향, 섞은 표지를 비교했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>여기서 쓰는 역할은 문법적 논항이 아니라 변경 대상과 참고 이름이다. 같은 답을 지켜야 하는 표현 교환과 바꿔야 하는 역할 교환을 함께 본다.</dd></div>
   </dl>
 </article>
 <article data-lists="" id="I01" data-topic="I" data-year="2026" data-level="body">
