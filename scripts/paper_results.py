@@ -492,6 +492,56 @@ def axes():
         r'다른 단일 방향과 입력 분리를 포함한 추가 비교. 모두 네 답 성공률(\%)이다.',
         r'분리는 다른 물건의 사실과 판정 문장을 제거했다. 무작위 범위는 24개 대조 방향별 정답률의 최솟값과 최댓값이다.',True)
 
+def mass_sensitivity():
+    cap=table('mass_threshold');v=table('mass_effects')
+    a=table('mass_parts');pairs=table('mass_transitions')
+    assert [len(t) for t in (cap,v,a,pairs)]==[4,8,8,64]
+    threshold=[];effects=[];mix=[];move=[]
+    for tag in ('g2','q15'):
+        for sp,lab in [('plain','원문'),('shop','작업장')]:
+            k=dict(tag=tag,split=sp)
+            title=[NAMES[tag] if sp=='plain' else '',lab]
+            s=only(cap,**k)
+            assert int(s['impossible'])<=int(s['not_covered'])<=int(s['fixed'])
+            threshold.append([*title,s['original'],s['pair_zero'],fmt(s['trained_threshold'],2),s['trained_count'],
+                              s['peak_count'],s['mass'],s['fixed'],s['lost'],s['impossible'],s['not_covered']])
+            def n(x,y):return int(only(pairs,**k,before=x,after=y)['n'])
+            types=('right','wrong','mixed','both_wrong')
+            counts=np.array([[n(x,y) for y in types] for x in types])
+            assert counts.sum()==512
+            bef=counts.sum(1);aft=counts.sum(0)
+            for i,mode in enumerate(('base','mass')):
+                u=only(v,**k,mode=mode)
+                ref=only(table('decision_mass_scores'),tag=tag,split=sp,task='fixed',method=mode)
+                assert ref['answers']==u['answers'] and ref['bundles']==u['bundles']
+                q=[bef,aft][i]
+                assert int(u['answers'])==2*q[0]+q[2]
+                assert abs(float(u['self_change'])-float(u['peer_abs'])-float(u['min_gap']))<1.e-8
+                effects.append([*(title if not i else ['','']),'기본' if not i else '합',
+                                *[fmt(u[j],2) for j in ('mean','self_change','peer_abs','min_gap')],
+                                u['separable'],u['other'],u['answers']])
+            move.append([*title,bef[2:].sum(),aft[2:].sum(),bef[0],aft[0],bef[1],aft[1],
+                         counts[1,2:].sum(),counts[0,2:].sum(),counts[2:,0].sum(),counts[2:,1].sum()])
+            for i,unit in enumerate(('bundles','answers')):
+                w=only(a,**k,unit=unit)
+                part=[int(w[j]) for j in ('common','local','self','peer','rival')]
+                delta=int(w['mass'])-int(w['original'])
+                assert int(w['permutations'])==120 and sum(part)==120*delta
+                mix.append([*(title if not i else ['','']),'묶음' if not i else '답',delta,
+                            *[fmt(j/120,2,True) for j in part],w['common_only'],w['peer_only']])
+    tab('dm_threshold','llrrrrrrrrrr',['모델','문장','기본','둘만','문턱','개발','최대','합','복구','손상','불가','놓침'],threshold,
+        '제안 색과 원래 색만 알고 문턱을 조정한 결과와 네 후보에서 합만 조정한 결과. 512묶음 기준이다.',
+        '둘만은 문턱 0, 개발은 앞선 A에서 정한 문턱을 적용한 값이다. 최대는 평가 정답을 보고 고른 최고치다. 합이 맞힌 묶음 중 하나씩 봐도 불가능한 수와 같은 문턱 하나로는 최소 몇 개를 놓치는지 보였다.',True)
+    tab('dm_effects','lllrrrrrrr',['모델','문장','방법','평균','자기 변화','타인 변화','분리 폭','분리 가능','다른 색','정답'],effects,
+        '구절 조건의 판정별 점수 변화. 평균부터 분리 폭까지는 256개 물건, 분리 가능은 그중 폭이 양수인 수다.',
+        '자기 변화는 승인에서 거절을 뺀 점수 차의 평균, 타인 변화는 무관한 판정만 바꿨을 때 차이의 절댓값 평균이다. 마지막 두 열은 1,024답에서 센다.',True)
+    tab('dm_parts','lllrrrrrrrr',['모델','문장','단위','증감','공통','대상별','자기','타인','경쟁','공통만','타인만'],mix,
+        '기본에서 합만 조정한 상태로 바꿀 때 정답 증감과 120가지 교체 순서에서 평균한 몫. 단위는 개수다.',
+        '공통부터 경쟁까지의 합이 증감이다. 끝의 두 열은 각각 한 부분만 바꾸고 산술적으로 계산한 전체 성공 수다. 묶음은 512개, 답은 1,024개다.',True)
+    tab('dm_moves','llrrrrrrrrrr',['모델','문장','전환 전','전환 후','정 전','정 후','오 전','오 후','오→전','정→전','전→정','전→오'],move,
+        '무관한 판정만 바꾼 512쌍. 정은 둘 다 정답, 오는 같은 오답, 전은 답이 서로 달라진 경우다.',
+        '앞 여섯 열은 기본과 합 조정의 분포다. 마지막 네 열은 조정 전후 상태 사이에서 전환이 생기거나 사라진 수다. 두 답이 서로 다른 오답인 경우도 전환이다.',True)
+
 def decision_mass():
     summary=table('decision_mass_scores');outcomes=table('decision_mass_joint')
     tests=table('decision_mass_tests');checks=table('decision_mass_checks')
@@ -1156,7 +1206,7 @@ def sensitivity():
         if key:match['probability']=key
         r=only(rows,**match)
         return [diff(r['effect'],2),str(int(r['family_size'])),pv(r['local']),pv(r['wide']),pv(r['bonferroni'])]
-    assert len(rows)==605 and len(sources)==24
+    assert len(rows)==619 and len(sources)==25
     tests=[
       ['Granite','일치 항만 남김과 균등',*sample('binding_tests','g2','only_m','uniform')],
       ['','원래 계산과 일치 항 제거',*sample('binding_tests','g2','base','erase_m')],
@@ -1174,9 +1224,9 @@ def sensitivity():
       ['','대상 이동과 둘째 고정, 기본문',*sample('order_effects','','edit_vs_last','','plain')],
       ['','대상 이동과 둘째 고정, 작업장',*sample('order_effects','','edit_vs_last','','shop')]]
     tab('sensitivity','llrrrrr',['모델','앞 방법과 뒤 방법','차이','원래 수','원래 보정','전체 보정','일괄 곱'],tests,
-        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 605개 중 본문 해석과 관련된 예를 선택했다.',
-        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 605개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 605배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
-    assert sum(int(k['n']) for k in sources)==605 and sum(r['local']!='' for r in rows)==597
+        r'주요 네 답 성공률 차이(\%p)와 보정 범위에 따른 $p$값. 전체 619개 중 본문 해석과 관련된 예를 선택했다.',
+        r'원래 수는 기존 Holm 검정군의 크기다. 전체 보정은 619개에 한 번 적용한 Holm 값, 일괄 곱은 원 $p$값의 619배를 1에서 자른 값이다. 확인과 블록은 같은 비교다. 자유 생성은 색상 기본문의 첫 단어다.',True)
+    assert sum(int(k['n']) for k in sources)==619 and sum(r['local']!='' for r in rows)==611
 
 def thresholds():
     data=table('offset_sweep');reach=table('offset_reach')
@@ -1409,7 +1459,7 @@ def sources():
 def populations():
     a=table('population_index')
     b=table('population_overlap')
-    assert len(a)==25 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
+    assert len(a)==26 and len(b)==math.comb(len(a),2) and all(int(r['exact'])==0 for r in b)
     src=table('leave_one_range')
     def span(x):return interval(x,2,100,'low','high')
     rows=[]
@@ -2058,6 +2108,7 @@ def main():
                         ('carry_joint.csv',carry),
                         ('withhold_tests.csv',withholding),
                         ('decision_mass_tests.csv',decision_mass),
+                        ('mass_parts.csv',mass_sensitivity),
                         ('q3_wording_early_tests.csv',wording),
                         ('stem_scores.csv',stem_arithmetic),
                         ('rule_geometry.csv',axes),

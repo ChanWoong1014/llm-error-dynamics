@@ -36,6 +36,7 @@ SPECS=[
  ('rewrite_tests','p','holm24',24,'',24),
  ('withhold_tests','p','holm40',40,'',40),
  ('decision_mass_tests','p','holm48',48,'',48),
+ ('increment_tests','p','holm14',14,'',14),
 ]
 def correction(vals):
     count=Counter(vals)
@@ -89,7 +90,7 @@ def main():
     p.add_argument('--partial',action='store_true',help='test available files only without pooling')
     a=p.parse_args()
     assert [int(x*1000) for x in correction([Decimal(v)/1000 for v in (11,2,2,500,900)])]==[33,10,10,1000,1000]
-    assert sum(q[3] for q in SPECS)==605
+    assert sum(q[3] for q in SPECS)==619
     data={};rows=[]
     for spec in SPECS:
         f,key=spec[:2]
@@ -101,7 +102,7 @@ def main():
         print('Checked',len(rows),'raw comparisons and',sum(r['local']!='' for r in rows),
               'local adjustments. Missing sources intentionally not pooled.')
         return
-    assert len(rows)==605
+    assert len(rows)==619
     for r,pval in zip(rows,correction([v['raw'] for v in rows])):
         r['wide']=pval
         r['bonferroni']=min(ONE,len(rows)*r['raw'])
@@ -113,7 +114,7 @@ def main():
         for v in ('raw','local','wide','bonferroni'):
             line[v]=sum(z[v]<THRESHOLD for z in rs) if rs[0][v]!='' else ''
         report.append(line)
-    assert len(report)==24
+    assert len(report)==25
     save('multiplicity_detail',rows);save('multiplicity_by_file',report)
     print('Audited',len(rows),'p-value records, including',sum(r['local']!='' for r in rows),
           'local adjustments. Joint Holm and Bonferroni sensitivity computed.')
