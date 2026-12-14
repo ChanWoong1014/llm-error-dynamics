@@ -207,7 +207,7 @@ def run(tag,resume,probe):
     signature=digest(config)
     name=tag+'_site_swap'
     CACHE.mkdir(parents=True,exist_ok=True)
-    m=Decoder(tag,16)
+    m=Decoder(tag,16,granite_day=14)
     start=time.monotonic();total=dict(rows=[],features=[],checks=[])
     for s,q,data in input_set:
         code=digest((signature,s,q,data))

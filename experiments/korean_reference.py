@@ -107,7 +107,7 @@ def main():
     ref=sets(data)
     if a.tag:
         site=load_spec(a.tag)['other_top1'][0]
-        run(a.tag,Decoder(a.tag,BS),site,data,ref)
+        run(a.tag,Decoder(a.tag,BS,granite_day=14),site,data,ref)
     else:
         from mechanism_checks import tiny
         torch.set_num_threads(2);torch.manual_seed(141)

@@ -9,14 +9,19 @@ import torch
 from transformers import AutoTokenizer,AutoModelForCausalLM
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'results'
+from granite_context import freeze,EARLIER,LATER
 class Decoder:
-    def __init__(self,tag,bs=24):
+    def __init__(self,tag,bs=24,*,granite_day=13):
         self.tag=tag
         nf4=tag=='q7' or tag.endswith('nf4')
         p=ROOT/'models'/tag.removesuffix('nf4')
         self.device='cuda' if torch.cuda.is_available() else 'cpu'
         self.bs=bs
         self.t=AutoTokenizer.from_pretrained(str(p),local_files_only=True)
+        self.template_hash=None
+        if tag=='g2':
+            if granite_day not in (13,14):raise ValueError(granite_day)
+            self.template_hash=freeze(self.t,EARLIER if granite_day==13 else LATER)
         kw={}
         if nf4:
             if self.device!='cuda':raise RuntimeError('NF4 runner requires a local CUDA device')

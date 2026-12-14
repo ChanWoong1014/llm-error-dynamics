@@ -62,7 +62,7 @@ def probe():
     out=[]
     for inside,first in product((True,False),repeat=2):
         with torch.inference_mode(inside):
-            model=Decoder(TAG,BS)
+            model=Decoder(TAG,BS,granite_day=14)
         out.extend(probe_loaded(model,first,'inside' if inside else 'outside'))
         del model
         gc.collect()
@@ -77,7 +77,7 @@ def paired():
     tag=TAG
     data=ko.pairs()
     refs=sets(data)
-    m=Decoder(tag,BS)
+    m=Decoder(tag,BS,granite_day=14)
     site=load_spec(tag)['other_top1'][0]
     ids=[m.t.encode(v,add_special_tokens=False) for v in ko.DIGITS]
     assert len({a[0] for a in ids})==8 and all(len(a)==1 for a in ids)

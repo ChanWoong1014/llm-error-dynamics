@@ -231,7 +231,7 @@ def setup(tag,task,bs):
     site=SITE[tag]
     assert site==load_spec(tag)['other_top1'][0]
     saved=json.loads(FITS.read_bytes())[tag]
-    m=Decoder(tag,bs)
+    m=Decoder(tag,bs,granite_day=14)
     avg=reference(m,task,site)
     return m,site,saved['beta'],avg
 

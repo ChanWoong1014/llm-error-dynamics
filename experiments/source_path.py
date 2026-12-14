@@ -244,7 +244,7 @@ def run(tag,bs,items):
     assert load_spec(tag)['other_top1'][0]==[j,h]
     best=[r['component'] for r in read(OUT/f'{tag}_writer_dev.csv') if r['selected']=='1']
     assert best==['mlp'+str(a)]
-    m=Decoder(tag,bs)
+    m=Decoder(tag,bs,granite_day=14)
     rows=[];audit=[]
     for i in range(0,len(items),bs):
         new,info=run_batch(m,items[i:i+bs],(a,j,h))

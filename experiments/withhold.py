@@ -172,7 +172,7 @@ def run(task,bs,resume):
     cf=cm.config(tag,task)
     sites=cf['early'],cf['late']
     assert sites==((19,24),(20,18))
-    m=Decoder(tag,bs)
+    m=Decoder(tag,bs,granite_day=14)
     cfg=dict(tag=tag,task=task,bs=bs,sites=sites,seed=SEED,cutoff=CUTOFF,n=2*N,
              version=torch.__version__,methods=METHODS,source=LISTS)
     h=hashlib.sha256(json.dumps(cfg).encode())

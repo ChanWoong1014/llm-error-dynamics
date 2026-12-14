@@ -31,6 +31,16 @@ def reconstruct(trace,names):
         prompt.append(f'Change for the {obj}: {word}.')
     return '\n'.join([*prompt,f"What is the final color of the {names[s,q]}? Give only the color."])
 
+def dated_prefix(text,day):
+    # Independent reconstruction. Edit only the default assistant metadata,
+    # never the user text. The stored digest still needs to match exactly.
+    lines=text.splitlines(keepends=True)
+    hits=[i for i,v in enumerate(lines) if v.startswith("Today's Date: ")]
+    assert hits==[1] and '<|start_of_role|>system' in lines[0]
+    assert day in (13,14)
+    lines[1]=f"Today's Date: December {day}, 2026.\n"
+    return ''.join(lines)
+
 def check_prompts(tag,task,tr,tok):
     names={(s,q):r['name'] for (_,s,x,q),r in tr.items()}
     assert len(names)==192 and set(names.values())==set(SYN)
@@ -41,6 +51,8 @@ def check_prompts(tag,task,tr,tok):
         part=rows[u:u+96]
         inputs=[tok.apply_chat_template([dict(role='user',content=reconstruct(r,names))],
                                         tokenize=False,add_generation_prompt=True)+suffix for r in part]
+        if tag=='g2':
+            inputs=[dated_prefix(p,13 if task=='fixed' else 14) for p in inputs]
         for r,seq in zip(part,tok(inputs,add_special_tokens=False)['input_ids'],strict=True):
             assert len(seq)==int(r['n_input'])
             assert hashlib.sha256(' '.join(map(str,seq)).encode()).hexdigest()[:24]==r['input_sha']

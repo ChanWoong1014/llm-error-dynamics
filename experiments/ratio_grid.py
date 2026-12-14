@@ -8,6 +8,7 @@ import argparse,hashlib,json,time
 import torch
 from scope_data import OUT,save
 from scope_run import Decoder
+from granite_context import freeze,EARLIER
 from head_test import load_spec
 import preference as pr
 import free_calibration as fc
@@ -99,6 +100,10 @@ def run(tag,resume):
     assert list(site)=={'g2':[20,18],'q15':[16,7]}[tag]
     m=Decoder(tag,16)
     sig=digest(tag,site)
+    if tag=='g2':
+        # The binding, preference and free calibration anchors used this literal prefix.
+        sig.update(freeze(m.t,EARLIER).encode())
+        print('Granite system message date',EARLIER,flush=True)
     WORK.mkdir(exist_ok=True,parents=True)
     data={'binding':[],'preference':[],'free_cal':[]}
     checks=[]

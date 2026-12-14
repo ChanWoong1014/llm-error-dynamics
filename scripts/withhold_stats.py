@@ -101,7 +101,8 @@ def parse(task,tokens=False):
                 i=key(r);ref=tr[i]
                 assert all(str(val)==ref[k] for k,val in r.items())
                 text=tok.apply_chat_template([{'role':'user','content':p}],tokenize=False,add_generation_prompt=True)+s
-                ids=tok.encode(text,add_special_tokens=False)
+                from carry_cross import dated_prefix
+                ids=tok.encode(dated_prefix(text,14),add_special_tokens=False)
                 assert hashlib.sha256(' '.join(map(str,ids)).encode()).hexdigest()[:24]==ref['input_sha']
                 assert [ids[int(a)] for a in c.vector(ref,'pos')]==c.vector(ref,'tok')
                 seen.add(i)

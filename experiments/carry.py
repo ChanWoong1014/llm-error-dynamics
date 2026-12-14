@@ -379,7 +379,7 @@ def fixed(m,data,sites,avg,check=False):
 def run(tag,task,bs,resume):
     assert bs in (8,16,32)
     cfg=config(tag,task)
-    m=Decoder(tag,bs)
+    m=Decoder(tag,bs,granite_day=13 if task=='fixed' else 14)
     sites=(cfg['early'],cfg['late'])
     avg=torch.tensor(cfg['average'],dtype=torch.float32,device=m.device)
     assert avg.shape==(m.layers[0].self_attn.head_dim,)
