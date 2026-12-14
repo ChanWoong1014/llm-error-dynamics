@@ -2161,5 +2161,7 @@ def main():
             if not (D/'leave_one_range.csv').exists():continue
             if {r['tag'] for r in table('leave_one_range') if r['file']=='source'}!={'g2','q15'}:continue
         func()
+    from late_tables import generate
+    generate(sys.modules[__name__],a.partial)
     print('Manuscript tables and notes',len(written),', '.join(written))
 if __name__=='__main__':main()
