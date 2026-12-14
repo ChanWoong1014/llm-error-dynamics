@@ -542,6 +542,40 @@ def mass_sensitivity():
         '무관한 판정만 바꾼 512쌍. 정은 둘 다 정답, 오는 같은 오답, 전은 답이 서로 달라진 경우다.',
         '앞 여섯 열은 기본과 합 조정의 분포다. 마지막 네 열은 조정 전후 상태 사이에서 전환이 생기거나 사라진 수다. 두 답이 서로 다른 오답인 경우도 전환이다.',True)
 
+def parity():
+    data=table('decision_mass_parity')
+    body=[]
+    for tag in ('g2','q15'):
+        for own in [0,1]:
+            for peer in [0,1]:
+                a=sel(data,tag=tag,split='plain',own=own,peer=peer)
+                assert sum(int(r['n']) for r in a)==256 and only(a,source='tie')['n']=='0'
+                d=lambda group,key:sum(int(r[key]) for r in a if group=='all' or r['source']==group)
+                body.append([NAMES[tag] if own+peer==0 else '',['거절','승인'][own],['거절','승인'][peer],
+                    *[d('all',v) for v in ['errors','fix','harm']],
+                    *[d('peer',v) for v in ['n','errors','fix','harm']]])
+        if tag=='g2':body.append(None)
+    tab('dm_parity','lllrrrrrrr',['모델','자기','다른','오답','복구','손상','타인 우세','오답','복구','손상'],body,
+        '원문 구절에서 판정의 조합별로 본 합 조정의 효과. 한 행은 256개 단독 질문이다.',
+        '가운데 세 열은 전체 256개, 마지막 네 열은 질문하지 않은 판정에 더 많은 가중치를 준 질문 수와 그 안의 변화다. 오답은 개입 전의 수다. 사후 집계다.')
+    rows=[];raw={};obs={}
+    for t in table('q15_decision_mass_fixed_trace'):
+        if (t['story'],t['split'],t['q'],t['b'],t['mode'])==('8','plain','1','0','mass'):
+            raw[t['a']]=t
+    for r in table('q15_decision_mass_fixed'):
+        if (r['story'],r['split'],r['q'],r['b'])!=('8','plain','1','0'):continue
+        assert [r[k] for k in ['order','obj','second','old','new']]==['0','bag','box','red','blue']
+        obs[r['a'],r['mode']]=r
+    for i,name in enumerate(['거절','승인']):
+        t=raw[str(i)];a=obs[str(i),'base'];b=obs[str(i),'mass']
+        assert t['ratio']==t['after'] and a['own']==b['own']=='0'
+        m=float(t['mass']);r=float(t['ratio']);w=float(t['adjusted'])
+        rows.append([name,pct(1-r),pct(m*(1-r)),pct(w*(1-r)),pct(m*r),pct(w*r),
+                  fmt(a['margin'],2,True),fmt(b['margin'],2,True),['빨강','파랑'][int(b['choice'])]])
+    tab('dm_bag','lrrrrrrrl',['상자','가방 비율','가방 전','가방 후','상자 전','상자 후','$D$ 전','$D$ 후','답'],rows,
+        'Qwen 이력 8에서 가방의 판정은 거절이다. 두 행 모두 올바른 답은 빨강이다.',
+        '가방 비율은 두 판정 사이의 상대적 몫, 전후 가중치는 전체 입력 위치에서 차지한 비중이다. 다섯 열은 백분율이다. 파랑 점수에서 빨강 점수를 뺀 값이 $D$다.')
+
 def decision_mass():
     summary=table('decision_mass_scores');outcomes=table('decision_mass_joint')
     tests=table('decision_mass_tests');checks=table('decision_mass_checks')
@@ -2109,6 +2143,7 @@ def main():
                         ('withhold_tests.csv',withholding),
                         ('decision_mass_tests.csv',decision_mass),
                         ('mass_parts.csv',mass_sensitivity),
+                        ('decision_mass_parity.csv',parity),
                         ('q3_wording_early_tests.csv',wording),
                         ('stem_scores.csv',stem_arithmetic),
                         ('rule_geometry.csv',axes),

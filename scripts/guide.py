@@ -1037,10 +1037,97 @@ def sentence_reading():
     finish('rewrite_scope.csv  ·  q15_rewrite_free.csv  ·  첫 이력에서 접시를 묻고 컵은 거절로 고정',
         '기본 응답을 본 뒤 세 문형과 대상 이름까지 맞춰 보는 분석을 추가했다. 자유로운 문장의 의미 전체를 판별하는 규칙으로 사용하지 않는다.')
 
+def two_decisions():
+    top('두 판정의 합','더 많이 읽은 쪽은 누구의 판정일까?',
+        '가방의 빨강을 파랑으로 바꾸자는 요청은 거절됐다. 상자 요청의 판정만 바꿔도 가방의 정답은 늘 빨강이다. Qwen 1.5B에서 두 판정이 받는 가중치의 합을 늘렸다.')
+    controls=dict(story=8,split='plain',mode='mass',q=1,b=0)
+    head(169,'한 질문에서 두 판정에 더해진 양')
+    rect(X,186,11,11,teal,2);txt(X+17,196,'가방의 거절',10,'B',teal)
+    rect(X+110,186,11,11,lilac,2);txt(X+127,196,'상자의 판정',10,'B',plum)
+    txt(R,196,'기준은 전체 가중치 100%    ·    막대 한 칸 10%p',9,'R',slate,'right')
+    x=X+106;step=69
+    for j,(name,answer) in enumerate([('거절','red'),('승인','blue')]):
+        r=row('q15_decision_mass_fixed_trace',a=j,**controls)
+        v=row('q15_decision_mass_fixed',a=j,**controls)
+        assert r['after']==r['ratio'] and v['order']=='0' and v['obj']=='bag' and v['second']=='box'
+        assert (v['old'],v['new'],int(v['choice']))==('red','blue',j)
+        boxshare=float(r['ratio'])
+        y=218+j*109
+        rect(X,y,U,96,cloud,6)
+        txt(X+12,y+22,'상자 '+name,11,'B',navy)
+        txt(X+12,y+47,'기본',10,'R',slate)
+        txt(X+12,y+78,'조정',10,'B',ink)
+        for k in range(5):
+            xx=x+step*k
+            stroke(xx,y+30,xx,y+86,rule,.75)
+            txt(xx,y+20,str(10*k),8.6,'R',slate,'center')
+        for i,field in enumerate(['mass','adjusted']):
+            y0=y+32+31*i
+            m=float(r[field])
+            own=m*(1-boxshare);other=m*boxshare
+            delta=10*step*own
+            rect(x,y0,delta,20,teal,2)
+            rect(x+delta,y0,10*step*other,20,lilac,2)
+            txt(x+10*step*m+5,y0+14,pc(m),9.3,'B',navy)
+        txt(R-86,y+22,'가방 답',9,'R',slate)
+        shade(R-86,y+48,'blue');shade(R-86,y+79,answer)
+        txt(R-37,y+79,'정답' if j==0 else '오답',9.4,'B',teal if j==0 else red,'center')
+    body(X,447,'각 막대 오른쪽 숫자는 두 판정의 합이다. 두 판정 사이의 비율은 조정 전후에 같다. 나머지 단어에 남은 몫은 생략했다.',z=9.6,dy=15,col=slate)
+    head(504,'가방의 거절을 덜 읽은 쪽에서만 정답을 고쳤다')
+    body(X,530,'위에서는 가방에 간 비중이 1.7%에서 4.6%로 늘었다. 상자에도 같은 거절이 적혀 있었고 그 몫은 8.7%에서 24.1%가 됐다. 아래에서는 가방이 9.7%에서 24.9%로 늘었는데도 여전히 파랑이라고 답했다.')
+    box(619,96,'다음에 분리할 것',
+        '어느 판정에 힘을 실었는지 알아보려면 두 판정의 합을 똑같이 맞춘 뒤 늘어난 몫만 가방이나 상자로 보내야 한다. 이 사례만으로는 두 거절 중 어느 쪽 덕분에 답을 고쳤는지 알 수 없다.')
+    finish('q15_decision_mass_fixed.csv  ·  q15_decision_mass_fixed_trace.csv  ·  원문 이력 8',
+           '정해진 답변 구절에서 네 색을 비교했다. 한 헤드가 마지막 위치에서 읽은 가중치다. 이 숫자가 모델 전체의 확신이나 정답 확률을 뜻하지는 않는다.')
+
+def recover_one():
+    top('전환과 정답','두 번 다 틀리다 한 번만 고쳤다면',
+        '같은 가방에 파랑이라고 두 번 답하다 한 번은 빨강으로 고쳤다. 앞뒤 답이 다르다고 표시되는 질문이 하나 늘었다. 이런 일이 다른 물건에서도 일어났는지 512쌍을 전부 세었다.')
+    head(172,'같은 물건을 두 번 물은 결과')
+    key=dict(tag='q15',split='plain')
+    def count_move(a,b):
+        return int(row('mass_transitions',before=a,after=b,**key)['n'])
+    moves=[('wrong','mixed',19,'하나를 고침',1),('right','mixed',1,'하나를 잃음',-1),
+           ('mixed','right',10,'나머지도 고침',1),('wrong','right',1,'둘 다 고침',2)]
+    assert sum(x[2] for x in moves)==sum(int(r['n']) for r in read('mass_transitions')
+          if r['tag']=='q15' and r['split']=='plain' and r['before']!=r['after'])
+    txt(X+37,204,'기본',10,'B',slate,'center')
+    txt(X+159,204,'합 조정 뒤',10,'B',slate,'center')
+    txt(X+258,204,'쌍 수',10,'B',slate,'right')
+    txt(X+286,204,'어떤 변화인가',10,'B',slate)
+    txt(R-12,204,'정답 증감',10,'B',slate,'right')
+    for i,(a,b,n,label,value) in enumerate(moves):
+        assert count_move(a,b)==n
+        y=213+48*i
+        rect(X,y,U,43,cloud if i else mint,4)
+        for x,typ in [(X+36,a),(X+159,b)]:
+            for j in range(2):
+                good=typ=='right' or (typ=='mixed' and not j)
+                circle(x-14+28*j,y+21,11,teal if good else red)
+                txt(x-14+28*j,y+24.8,'정' if good else '오',9.5,'B',white,'center')
+        arrow(X+82,y+21,X+112)
+        txt(X+258,y+25,n,12,'B',navy,'right')
+        txt(X+286,y+25,label,10.5,'R')
+        txt(R-12,y+25,f'{n*value:+d}',12,'B',teal if value>0 else red,'right')
+    body(X,426,'정은 정답, 오는 오답이다. 두 답의 순서는 구분하지 않았다. 표에 없는 481쌍은 정답 개수가 그대로다. 두 번 다 틀린 답끼리는 같은 오답을 냈다.',z=9.6,dy=15,col=slate)
+    head(490,'정답 30개와 전환 10쌍이 함께 늘었다')
+    a,b=[row('mass_effects',mode=m,**key) for m in ('base','mass')]
+    data=[]
+    for label,col in [('맞힌 답  /  1,024개','answers'),('네 답 동시 성공  /  512묶음','bundles'),
+                      ('다른 판정에 따른 점수 차의 변동','peer_abs')]:
+        fmt=lambda r:f"{float(r[col]):.2f}" if col=='peer_abs' else r[col]
+        data.append([label,fmt(a),fmt(b)])
+    data.insert(2,['대답이 바뀐 쌍  /  512쌍','42','52'])
+    table(506,['측정 대상','기본','합 조정 뒤'],data,[292,101,120],[2],26,10)
+    box(654,78,'두 답이 다르다는 사실만으로 손상을 셀 수 없다',
+        '새로 답이 갈라진 20쌍의 대부분은 오답 하나를 고친 결과다. 한편 다른 판정에 따른 점수의 흔들림도 함께 커졌다. 정답이 늘어도 간섭이 줄었다고 단정할 수 없다.',rose,red)
+    finish('mass_transitions.csv  ·  mass_effects.csv  ·  Qwen 1.5B 원문 구절의 사후 분석',
+           '마지막 행은 제안 색과 원래 색의 점수 차가 다른 물건의 판정에 따라 얼마나 움직였는지를 절댓값으로 평균한 값이다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,transfer_wording,sentence_reading,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,transfer_wording,sentence_reading,two_decisions,recover_one,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
