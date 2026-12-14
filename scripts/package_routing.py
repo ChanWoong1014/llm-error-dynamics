@@ -19,7 +19,8 @@ CARRY=BASE+['here','route']
 SUMMARY=['carry_tests','carry_summary','carry_lookup']
 REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','withhold_tests',
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
-      'linked_rescue_paths','role_swap_locations','role_swap_scores','role_swap_tests','multiplicity_detail']
+      'linked_rescue_paths','role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
+      'projection_scores','projection_crossover','multiplicity_detail']
 
 
 def sha(blob):return hashlib.sha256(blob).hexdigest()
@@ -63,6 +64,8 @@ def contents(preview):
         cols=['tag','story','status','q','peer']
         yield place(stem+'_features.csv'),select(stem+'_features',cols+['colors','p','pk'],None,12288)
         yield place(stem+'.csv'),select(stem,cols+['variant','choice']+['z'+str(i) for i in range(8)],None,208896)
+        k=tag+'_role_projection.csv'
+        yield place(k),(DIR/k).read_bytes()
         for suffix in ['.csv','_config.json']:
             k=tag+'_role_swap'+suffix
             yield place(k),(DIR/k).read_bytes()

@@ -439,6 +439,80 @@ def roles():
     print('Role-only, label-preserving swaps and eight tests checked.')
 
 
+def projection():
+    # Different construction from the analysis code. Use stored row owners and
+    # states instead of sentence manipulation. Compute all contrasts as integers.
+    weights={'original':(1,0,0,0),'average':(1,0,1,0),'subtract':(1,-1,0,0),
+             'role':(1,-1,1,-1),'common':(1,1,1,1),'label':(1,-1,-1,1),
+             'noun':(1,1,-1,-1),'reverse':(-1,1,-1,1),'remove':(3,1,-1,1)}
+    styles=['inside_first','inside_last','inside_swap_first','inside_swap_last']
+    for tag in TAGS:
+        stem=tag+'_role_swap'
+        h=json.loads((DIR/(stem+'_config.json')).read_bytes())['histories']
+        raw={};forced={}
+        for r in rows(stem):
+            if r['style'] not in styles:continue
+            k=(styles.index(r['style']),*pair_of(r))
+            assert k not in raw
+            _,e=readmax(r,'e',4)
+            raw[k]=e,r['input_sha'],int(r['owner'])
+        for r in rows(tag+'_role_projection'):
+            k=(styles.index(r['style']),*pair_of(r))
+            assert k not in forced and raw[k][1]==r['input_sha']
+            forced[k]=[readmax(r,'row'+str(j)+'_')[0] for j in Q]
+        assert set(raw)==set(forced) and len(raw)==12288
+        acc=Counter()
+        def gold(k):
+            _,s,x,q=k
+            return int(h[s]['colors'][2*q+int(x[q])])
+        def flip(k):
+            i,s,x,q=k
+            return i^3,s,''.join(x[j] for j in h[s]['peers']),q
+        seq={};choices={}
+        for k,(e,_,owner) in raw.items():
+            i,s,x,q=k
+            b=flip(k)
+            c=(i^1,s,x,q)
+            d=flip(c)
+            assert flip(b)==k and raw[b][2]!=owner
+            bundle=[e,raw[b][0],raw[c][0],raw[d][0]]
+            den=max(z.as_integer_ratio()[1] for row in bundle for z in row)
+            num=[[int(z*den) for z in row] for row in bundle]
+            for m,wt in weights.items():
+                score=[sum(t*y for t,y in zip(wt,row)) for row in zip(*num)]
+                j=score.index(max(score))
+                acc[i,m,'hit']+=int(j==owner)
+                acc[i,m,'peer']+=int(j==raw[b][2])
+                acc[i,m,'larger']+=int(score[owner]>score[raw[b][2]])
+                acc[i,m,'tie']+=int(score[owner]==score[raw[b][2]])
+                seq[k,m]=forced[k][j]
+                choices[k,m]=j==owner
+        for m in weights:
+            for i,style in enumerate(styles):
+                info=dict(tag=tag,style=style,method=m)
+                confirm(one('projection_locations',**info),
+                        **{t:acc[i,m,t] for t in ('hit','peer','larger','tie')})
+                total=0
+                for s in N:
+                    total+=len(edge_set(lambda x,q:seq[(i,s,x,q),m]==gold((i,s,x,q))))
+                confirm(one('projection_scores',**info),edges=total)
+            for i,name in [(0,'main'),(2,'mirror')]:
+                agg=defaultdict(Counter)
+                for s,x,q in product(N,STATES,Q):
+                    k=(i,s,x,q);u=flip(k)
+                    cond='agree' if gold(k)==gold(u) else 'conflict'
+                    count=agg[cond]
+                    cnt=int(seq[k,m]==gold(k))+int(seq[u,m]==gold(u))
+                    count[('neither','mixed','both')[cnt]]+=1
+                    count['turn']+=int(seq[k,m]!=seq[u,m])
+                    count['locations']+=int(choices[k,m] and choices[u,m])
+                for kind,v in agg.items():
+                    assert sum(v[t] for t in ('neither','mixed','both'))==1536
+                    confirm(one('projection_crossover',tag=tag,method=m,orientation=name,kind=kind),
+                            **{t:v[t] for t in ('neither','mixed','both','locations','turn')})
+    print('Checked all nine projection rules with exact integer row scores, both models and both directions.')
+
+
 def multiple():
     data=table('multiplicity_detail')
     assert len(data)==641
@@ -458,7 +532,7 @@ def multiple():
 def main():
     if not __debug__:raise RuntimeError('Do not use -O.')
     options=dict(discovery=discovery,dates=dates,conditional=conditional,
-                 peers=peers,sites=sites,roles=roles,multiple=multiple)
+                 peers=peers,sites=sites,roles=roles,projection=projection,multiple=multiple)
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--only',nargs='+',choices=list(options))
     args=p.parse_args()
