@@ -76,28 +76,28 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
 <header><div>
 <div class="kicker">연구 문헌집 &nbsp; / &nbsp; LLM · VLA</div>
 <h1>모델의 판단과 행동은 언제 달라지는가?</h1>
-<p><strong>전체 142편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 142편 &nbsp; · &nbsp; 비교 주제 10개</p>
+<p><strong>전체 148편</strong> &nbsp; · &nbsp; 관련 본문 발췌 검토 148편 &nbsp; · &nbsp; 비교 주제 11개</p>
 </div></header>
 <main>
 <noscript><p>검색과 필터에는 자바스크립트가 필요합니다. 아래에서 전체 문헌을 읽을 수 있습니다.</p></noscript>
 <section class="controls" aria-label="문헌 검색과 필터">
-  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>142</span></button>
+  <div role="group" aria-label="주제" class="fieldset"><button type="button" data-topic="" aria-pressed="true">전체<span>148</span></button>
 <button type="button" data-topic="S" aria-pressed="false">상태 추적과 지시 변경<span>25</span></button>
-<button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>26</span></button>
+<button type="button" data-topic="M" aria-pressed="false">내부 표현과 답 선택<span>31</span></button>
 <button type="button" data-topic="I" aria-pressed="false">판정 간섭과 개입 대조<span>47</span></button>
 <button type="button" data-topic="C" aria-pressed="false">조언과 지식 충돌<span>23</span></button>
-<button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>21</span></button></div>
+<button type="button" data-topic="V" aria-pressed="false">VLA와 행동 신뢰성<span>22</span></button></div>
   <div class="grid">
     <label>문헌 검색<input type="search" id="query" placeholder="예) 지시 변경, activation patching, S01" autocomplete="off"></label>
     <label>연도<select id="year"><option value="">전체 연도</option><option value="2026">2026년</option><option value="2025">2025년</option><option value="2024">2024년</option><option value="2023">2023년</option><option value="2022">2022년</option><option value="2021">2021년</option><option value="2019">2019년</option><option value="2018">2018년</option></select></label>
-    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="withhold" data-guide="선택한 질문에만 개입해 손상이 줄었다면, 덜 바꾼 효과와 잘 고른 효과는 어떻게 가를까? 개입 빈도와 잘못 바뀐 답을 확인하자.">개입을 건너뛸 때 (4)</option><option value="consistency" data-guide="두 번 다 틀리던 답을 하나 고치면 일관성은 어떻게 될까? 틀린 답의 종류와 개입 뒤 잃은 정답도 비교해 보자.">일관성과 정답 (5)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (4)</option></select></label>
+    <label>논문과 비교하기<select id="level"><option value="">전체 문헌</option><option value="state" data-guide="기존 과제에서 복사나 억제라고 부른 오류가 여기에도 해당할까? 네 후보가 달라도 발생하는 오답과 필요한 갱신이 단서다.">상태 간섭 (6)</option><option value="path" data-guide="한 헤드에서 신호를 읽을 수 있으면 원인도 그곳일까? 앞에서 바꾼 신호를 뒤에서 되돌리는 검증을 살펴보자.">경로 검증 (8)</option><option value="carry" data-guide="다른 계산 단계가 찾은 위치를 쓰는 선례는 무엇인가? 선택한 위치와 질의 전체를 구분하고, 복구율에 원래 맞았던 질문도 들어가는지 확인하자.">헤드 간 전달 (5)</option><option value="score" data-guide="평균 질의로 키를 채점한 선례는 I17에서 볼 수 있다. 그 값을 어디서 빼며, 보정 뒤 모델이 어떤 답을 실제로 내는지 비교해 보자.">점수 보정 (9)</option><option value="order" data-guide="새 문구에서 성능이 떨어진 이유를 어느 수준까지 구분했을까? 사실과 판정의 순서, 채점 규칙에 주목하자.">문장과 순서 (6)</option><option value="rewrite" data-guide="질문을 바꿨을 때의 차이가 모델 안에서도 옮겨질까? 전체 헤드 출력, 두 단어의 합과 상대적인 몫을 나누어 보자.">질문과 내부 계산 (6)</option><option value="withhold" data-guide="선택한 질문에만 개입해 손상이 줄었다면, 덜 바꾼 효과와 잘 고른 효과는 어떻게 가를까? 개입 빈도와 잘못 바뀐 답을 확인하자.">개입을 건너뛸 때 (4)</option><option value="consistency" data-guide="두 번 다 틀리던 답을 하나 고치면 일관성은 어떻게 될까? 틀린 답의 종류와 개입 뒤 잃은 정답도 비교해 보자.">일관성과 정답 (5)</option><option value="decoding" data-guide="한 글자의 선택 점수와 실제 생성한 답을 구분하고, 네 답을 함께 맞혀야 하는 이유를 살펴보자.">답을 읽는 방법 (7)</option><option value="positions" data-guide="위치를 전달하거나 키와 값을 분리하는 연구가 이미 있다. 질문도 정답도 그대로일 때 한 자리의 무관한 신호가 어떻게 개입할 수 있을까?">위치와 값 (6)</option><option value="robot" data-guide="같은 장면에서 지시나 시범을 바꾼 연구가 이미 있다. 한 물건은 옮기고 다른 물건의 목적지는 지키는 과정을 어떻게 검증할까?">로봇 확장 (5)</option></select></label>
     <button id="reset" type="button">필터 초기화</button>
   </div>
   <p id="hint" role="status" hidden></p>
   <p class="help">여러 단어는 모두 포함해야 합니다. 비교할 논문을 표시하면 주제가 달라도 모아 볼 수 있습니다. 검색은 오프라인에서 작동하며 원문 링크는 새 탭에서 열립니다.</p>
 </section>
 <div class="bar">
-  <output id="status" aria-live="polite" aria-atomic="true">전체 142편</output>
+  <output id="status" aria-live="polite" aria-atomic="true">전체 148편</output>
   <button id="selected" type="button" aria-pressed="false">선택만 보기 (0)</button>
   <button id="clear-picks" type="button">선택 해제</button>
 </div>
@@ -115,7 +115,7 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
     <div><dt>한계와 후속 질문</dt><dd>값이 전혀 안 겹칠 때 타인 승인으로 내 두 값 사이 선택이 변하는지 따져야 한다.</dd></div>
   </dl>
 </article>
-<article data-lists="path" id="S02" data-topic="S" data-year="2026" data-level="body">
+<article data-lists="path positions" id="S02" data-topic="S" data-year="2026" data-level="body">
   <div class="meta">
     <span class="code">S02</span><span class="topic">상태 추적과 지시 변경</span>
     <span>2026</span><span class="depth">본문(관련 절 발췌)</span>
@@ -763,6 +763,71 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <dl>
     <div><dt>핵심 근거</dt><dd>여섯 과제와 다섯 모델에서 한 과제를 위해 찾은 모듈과 다른 과제용 모듈을 제거한 효과를 비교했다. 부록 표 5에서는 0으로 두는 방법과 평균값으로 대체하는 방법을 나눴다.</dd></div>
     <div><dt>한계와 후속 질문</dt><dd>판정 과제에서 큰 효과를 주는 MLP나 헤드가 승인·거절만을 담당한다는 결론은 별도 과제와 대조해야 한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="positions" id="M27" data-topic="M" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">M27</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">본문(PDF 4·7쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M27 비교 선택">비교</label>
+  </div>
+  <h2>위치를 찾고 넘기는 헤드와 값을 읽는 헤드</h2>
+  <a class="paper" href="https://arxiv.org/abs/2402.14811" target="_blank" rel="noopener noreferrer" lang="en"><span>Fine-Tuning Enhances Existing Mechanisms: A Case Study on Entity Tracking</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>물건과 상자 연결을 추적하는 과제에서 위치를 찾고 전달한 뒤 값을 읽는 계산을 경로 교체와 대조 입력으로 구분했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>앞의 위치 정보를 뒤에서 이용한다는 설명에 선례가 있다. 우리 실험은 인위적으로 순번 하나를 건넸을 때 원치 않는 이웃 판정 영향이 바뀌는지 묻는다.</dd></div>
+  </dl>
+</article>
+<article data-lists="positions" id="M28" data-topic="M" data-year="2024" data-level="body">
+  <div class="meta">
+    <span class="code">M28</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2024</span><span class="depth">본문(PDF 2·6쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M28 비교 선택">비교</label>
+  </div>
+  <h2>규칙을 찾는 과정과 옮기는 과정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2411.04105" target="_blank" rel="noopener noreferrer" lang="en"><span>A Implies B: Circuit Analysis in LLMs for Propositional Logical Reasoning</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>물어보는 규칙을 바꾸고 질의·키·값을 따로 교체했다. 규칙을 찾을 때 질의가 중요한 헤드와 관련 내용을 옮길 때 값이 중요한 헤드를 구분했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>질의·키·값을 구별하는 방법은 알려져 있다. 같은 질문과 같은 정답을 유지한 채 무관한 승인·거절의 키와 값을 한 위치에서 교차할 수 있다.</dd></div>
+  </dl>
+</article>
+<article data-lists="positions" id="M29" data-topic="M" data-year="2025" data-level="body">
+  <div class="meta">
+    <span class="code">M29</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2025</span><span class="depth">본문(PDF 1·5쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M29 비교 선택">비교</label>
+  </div>
+  <h2>개체 추적을 위한 모델 간 계산 전달</h2>
+  <a class="paper" href="https://arxiv.org/abs/2509.25002" target="_blank" rel="noopener noreferrer" lang="en"><span>Circuit Distillation</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>교사와 학생의 대응 모듈을 정렬하고 내부 표현이 가까워지도록 학생 모형의 일부 파라미터를 학습했다. 개체 추적과 마음 이론 과제에서 실험했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>하나의 모형에서 질문마다 선택한 순번을 다른 헤드에서 사용하는 추론 시 개입과 구별한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="positions" id="M30" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M30</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(PDF 7–8쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M30 비교 선택">비교</label>
+  </div>
+  <h2>값을 유지하면서 위치 단서를 교환</h2>
+  <a class="paper" href="https://arxiv.org/abs/2608.18419" target="_blank" rel="noopener noreferrer" lang="en"><span>Mechanistic Interpretability of Structure-Aware Numerical Reasoning in LLaMA 3.1 8B</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>수열 추론에서 두 위치의 키를 맞바꾸고 값은 원래 실행에서 가져와 유지했다. 시작 층부터 이후 여러 층에 걸쳐 적용했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>선택과 내용의 분리는 기존 방법이다. 한 개의 무관한 단어에 대해 두 입력에서 얻은 키와 값을 네 조합으로 만들고 교정 전후의 누출을 비교한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="positions" id="M31" data-topic="M" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">M31</span><span class="topic">내부 표현과 답 선택</span>
+    <span>2026</span><span class="depth">본문(PDF 2–3쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="M31 비교 선택">비교</label>
+  </div>
+  <h2>두 계산을 교차하고 차이의 차이를 구하는 진단</h2>
+  <a class="paper" href="https://arxiv.org/abs/2605.07284" target="_blank" rel="noopener noreferrer" lang="en"><span>Same Targets, Different Computation: How Post-Training Divides Work Across Model Layers</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>기본 모델과 후속 모델에서 가져온 앞부분의 상태와 뒷부분의 층을 네 방식으로 조합했다. 뒷부분을 교체한 효과가 앞 상태에 따라 달라지는지 비교했다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>교차 효과의 계산 자체는 알려져 있다. 우리는 동일 모델 내 판정 한 자리의 키와 값으로 교차 단위를 좁혀 다른 물건의 영향을 측정한다.</dd></div>
   </dl>
 </article>
 <article data-lists="" id="I01" data-topic="I" data-year="2026" data-level="body">
@@ -1946,6 +2011,19 @@ footer{font-size:13px;color:var(--muted);padding-block:8px 60px}
   <dl>
     <div><dt>핵심 근거</dt><dd>질문 장면은 그대로 두고 시범에서 목표나 경로를 바꾼 쌍을 구성해 실제 행동이 시범에 따라 바뀌는지 평가했다.</dd></div>
     <div><dt>한계와 후속 질문</dt><dd>로봇 확장에서도 시범 하나를 바꾸는 비교 자체에 새로움을 두기 어렵다. 한 지시에서 두 독립 상태를 유지하고 갱신하는 문제와의 차이를 검증해야 한다.</dd></div>
+  </dl>
+</article>
+<article data-lists="robot" id="V22" data-topic="V" data-year="2026" data-level="body">
+  <div class="meta">
+    <span class="code">V22</span><span class="topic">VLA와 행동 신뢰성</span>
+    <span>2026</span><span class="depth">본문(PDF 1·5·7쪽)</span>
+    <label class="pick"><input type="checkbox" aria-label="V22 비교 선택">비교</label>
+  </div>
+  <h2>지시와 기존 선호의 경쟁 및 행동 교정</h2>
+  <a class="paper" href="https://arxiv.org/abs/2611.27401" target="_blank" rel="noopener noreferrer" lang="en"><span>Beyond Linear Decodability: Understanding and Improving Instruction Following in World Action Models</span><b>arXiv ↗</b></a>
+  <dl>
+    <div><dt>핵심 근거</dt><dd>시각 관측을 고정하고 지시를 바꾼 쌍으로부터 신호를 구해 기존 선호를 옮기거나 지시를 강화했다. LingBot-VA의 한 배치 과제에서는 목적지 식별이 좋아져도 완수율이 낮아졌다.</dd></div>
+    <div><dt>한계와 후속 질문</dt><dd>행동 모델의 지시 개입에도 선례가 있다. 한 요청을 갱신할 때 다른 물건의 목적지까지 지켰는지와 최종 수행을 함께 검증해야 한다.</dd></div>
   </dl>
 </article></section>
 </main>
