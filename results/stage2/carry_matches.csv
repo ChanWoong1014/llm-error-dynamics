@@ -1,0 +1,9 @@
+tag,task,group,n,matched,reading_diff,choice_diff
+g2,fixed,same,3072,11300,0,0
+g2,fixed,alias,3072,9803,0,0
+g2,free,same,3072,11051,0,0
+g2,free,alias,3072,9079,0,0
+q15,fixed,same,3072,9214,0,0
+q15,fixed,alias,3072,8627,0,0
+q15,free,same,3072,9481,0,0
+q15,free,alias,3072,8720,0,0
