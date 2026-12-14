@@ -121,6 +121,9 @@ def commands(tags,phases,small=False):
                 yield kind(phase,'experiments/korean.py',f'--tag {tag} --bs 16')
             elif phase=='korean_reference' and tag in ('g2','q15','k21'):
                 yield kind(phase,'experiments/korean_reference.py',f'--tag {tag}')
+                if tag=='g2':
+                    yield kind(phase,'experiments/kref_replay.py','--probe')
+                    yield kind(phase,'experiments/kref_replay.py','--paired')
             elif phase=='writer' and tag in ('g2','q15'):
                 yield kind(phase,'experiments/writer.py',f'--tag {tag}')
             elif phase=='ratio_grid' and tag in ('g2','q15'):

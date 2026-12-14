@@ -95,10 +95,51 @@ def measure(tag,sp,mode,x,prior,scores,data,subsets):
             ties=int((s==0).sum()) if clear else '',near=int((np.abs(s)<1.e-5).sum()) if clear else '',
             min_abs=float(np.abs(s).min()) if clear else ''))
 
+def compare_runs(tag,sp,kind,method,old,new):
+    assert len(old)==len(new)==512
+    for a,b in zip(old,new):
+        assert ident(a)==ident(b)
+        for k in ('tag','old','new','other_old','other_new','order','ntok','width1','width2'):
+            assert a[k]==b[k],(k,a[k],b[k])
+    ca,za=joint(old);cb,zb=joint(new)
+    output=dict(tag=tag,split=sp,kind=kind,method=method,n=len(old),
+        **{k:sum(a[k]!=b[k] for a,b in zip(old,new)) for k in ('token','choice','closed','share')},
+        **{'max_'+k:float(np.abs(col(old,k)-col(new,k)).max()) for k in ('mass','raw','budget','share')},
+        original=int(ca.sum()),repeated=int(cb.sum()),ok_before=int(za.sum()),ok_after=int(zb.sum()),
+        added=int((zb&~za).sum()),lost=int((za&~zb).sum()))
+    assert output['ok_after']-output['ok_before']==output['added']-output['lost']
+    return output
+
+def compare_all(t):
+    # Compare stored endpoints under the branch actually chosen in the separate run.
+    prior=read(t+'_korean')
+    addon=read(t+'_kref')
+    if t=='g2':
+        replay=read(t+'_kref_control')
+        extra=read(t+'_kref_extra')
+    rows=[]
+    for sp in SPLITS:
+        entries={m:seq([v for v in prior if v['mode']==m],t,sp) for m in sorted({v['mode'] for v in prior})}
+        for k,m in MODE.items():
+            v=seq([r for r in addon if r['reference']==k],t,sp)
+            prefix='up_' if m.startswith('up_') else ''
+            chosen=reconstruct(entries,prefix,col(v,'cal_logit'))
+            assert all(x['share']==y['share'] for x,y in zip(v,chosen))
+            rows.append(compare_runs(t,sp,'lookup',k,chosen,v))
+            if t=='g2':
+                y=seq([r for r in extra if r['reference']==k],t,sp)
+                rows.append(compare_runs(t,sp,'extra',k,v,y))
+        if t=='g2':
+            for k,v in entries.items():
+                y=seq([r for r in replay if r['mode']==k],t,sp)
+                rows.append(compare_runs(t,sp,'control',k,v,y))
+    return rows
+
 def analyze(tag,full,data,checks):
-    native=read(tag+'_korean')
+    replay=full and tag=='g2'
+    native=read(tag+('_kref_control' if replay else '_korean'))
     assert len(native)==13312
-    results=read(tag+'_kref') if full else []
+    results=read(tag+('_kref_extra' if replay else '_kref')) if full else []
     assert len(results)==(3072 if full else 0)
     if full:
         assert len({r['english_hash'] for r in results})==1
@@ -157,12 +198,20 @@ def main():
     for t in (a.baseline or TAGS):analyze(t,not a.baseline,data,checks)
     if not a.baseline:
         assert len(data)==3*2*(9+22)*3 and len(checks)==9
+        original=[]
+        analyze('g2',False,original,[])
         k=read('korean_metrics')
         for a in k:
             if a['score']!='vocab':continue
             mode=a['mode'].replace('meanq','color_avg').replace('raw','raw_sum')
-            r,=[b for b in data if b['tag']==a['tag'] and b['split']==a['split'] and b['subset']=='all' and b['mode']==mode]
+            r,=[b for b in (original if a['tag']=='g2' else data) if b['tag']==a['tag'] and b['split']==a['split'] and b['subset']=='all' and b['mode']==mode]
             assert r['success']==int(a['success']) and r['fixed']==int(a['fixed']) and r['lost']==int(a['lost'])
+        replay=[r for t in TAGS for r in compare_all(t)]
+        assert len(replay)==50
+        for tag in TAGS:
+            rows=[r for r in replay if r['tag']==tag and r['kind']=='lookup']
+            print(tag,'original vs separate',sum(r['token'] for r in rows),sum(r['closed'] for r in rows),'of',sum(r['n'] for r in rows))
+        save('kref_drift',replay)
         save('kref_checks',checks)
         save('kref_summary',data)
 if __name__=='__main__':main()
