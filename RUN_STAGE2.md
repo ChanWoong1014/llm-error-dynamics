@@ -1,4 +1,4 @@
-# 두 물건의 독립 갱신 실험 재현
+# 여러 물건의 독립 갱신 실험 재현
 
 Windows의 저장소 루트에서 PowerShell을 사용한다. 모델 추론에는 이 PC의 NVIDIA RTX 5060 8GB 한 장만 썼다. 실험용 Python은 3.14.2, torch는 2.14.1+cu130, transformers는 4.57.6이다. 필요한 패키지와 버전은 [requirements.txt](requirements.txt)에 기록했다. 주 실험은 FP16이고, GPU가 없는 환경에서 같은 수치나 속도를 보장하지 않는다. 모델별 리비전과 파일 SHA-256은 `results/*_model.json`에 있다. 소스 내려받기와 실험 실행은 분리했다.
 
@@ -222,6 +222,55 @@ $py = '.\.venv\Scripts\python.exe'
 
 부분 실행은 `experiments/decision_mass.py --tag q15 --task fixed --bs 16 --resume`처럼 요청한다. 명시한 배치, 입력, 실행 코드와 상수가 동일한 경우 저장된 계산을 재사용한다. 직접 생성은 `--task free`, Granite는 `--tag g2`로 실행한다. `scripts/decision_mass_stats.py --inspect q15 fixed`는 집계표를 저장하지 않고 한 조건만 확인한다.
 
+## 같은 실행을 복구하고 날짜를 통제하는 방법
+
+Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [입력 날짜 기록](notes/prefix_dates.md)에 맞춰 템플릿을 고정한다. 날짜를 바꾸면 동일 사용자 문장을 다시 넣어도 모델 입력이 달라진다. 실험별 날짜를 임의로 오늘 날짜로 바꾸면 과거 토큰 해시가 맞지 않는다. 원래 자료는 변경하지 않고 비교용 결과를 별도로 쓴다.
+
+긴 단계는 한 번에 하나의 추론 프로세스만 사용한다. 각 단계 명령은 `scripts/reproduce_stage2.py --phases 단계이름`으로 미리 확인할 수 있다. 단독 실행에서 아래 `--resume` 옵션은 완료되어 입력·설정·코드 서명이 맞는 묶음을 재사용한다. 계산 중인 묶음은 다시 실행할 수 있다. 소스가 바뀌었다면 같은 이름의 보관 파일이라도 다시 계산할 수 있다. 각 스크립트의 최종 CSV와 진행 중인 `runs` 파일은 서로 다르다. 운영체제에서 날짜가 넘어가도 재시작 전후에 한 단계의 템플릿은 고정된다.
+
+```powershell
+& $py -X utf8 experiments/date_check.py
+& $py -X utf8 experiments/date_check.py --run --resume
+& $py -X utf8 scripts/check_context.py --carry-only
+& $py -X utf8 experiments/kref_replay.py --probe
+& $py -X utf8 experiments/kref_replay.py --paired
+& $py -X utf8 scripts/kref_stats.py
+& $py -X utf8 scripts/check_context.py --korean-only
+```
+
+날짜 비교는 13일 구절을 같은 날짜로 반복하고 14일의 동일한 구절과 비교한다. 첫 명령은 로컬 토크나이저와 입력만 확인한다. 뒤의 한국어 재실행에는 원래 한국어 예약과 기준 질의 세 개의 결과가 필요하다. 하나의 Granite 체크포인트에서 두 날짜에 대해 13개의 원래 조건과 세 개의 추가 조건을 실행한다. `lookup`은 날짜가 섞였던 비교다. `within_13`과 `within_14`는 날짜를 맞춘 검산이다. 원래 표를 재실행 값으로 바꾸지 않는다.
+
+## 질문은 고정하고 무관한 결정을 바꾸는 비교
+
+[고정한 질문의 점수 변화](notes/peer_effect_plan.md)는 `carry`와 `withhold`의 구절·생성 모두가 필요하다. [키·값 교체](notes/site_swap_plan.md)는 `withhold`의 신규 어휘 48이력에서 판정 줄의 이름을 유지한 조건만 쓴다. 두 계획에서 공유한 이력을 별개 증거로 더하지 않는다. 원래 진행한 순서를 아래에 적었다.
+
+```powershell
+& $py -X utf8 scripts/peer_effects.py
+& $py -X utf8 scripts/purse_case.py
+& $py -X utf8 experiments/site_swap.py --tag g2 --resume
+& $py -X utf8 experiments/site_swap.py --tag q15 --resume
+& $py -X utf8 scripts/site_swap_stats.py
+```
+
+[지갑 사례 선정 기준](notes/format_agreement.md)은 모델 결과를 본 후 정했다. `scripts/purse_case.py --demo`는 이미 저장한 구절 및 생성 결과만으로 이 사례를 다시 찾는다. 네 판정의 질문별 점수, 교체 방향과 선택 결과는 `*_site_swap_features.csv`와 `*_site_swap.csv`에서 `story, q, status, peer`로 연결한다. `n000`은 같은 문맥의 기준이고 `n111`은 반대 문맥에서 한 자리의 키·값을 함께 가져온 경우다. 0과 1은 원래 계산을 유지하거나 바꿨는지를 의미한다. 승인과 거절의 절대 표기를 얻으려면 승인 수신 문맥의 순서를 뒤집는다.
+
+## 추가한 판정 비중의 배분과 전체 이력 검산
+
+[증가분 배분](notes/increment_plan.md)은 Qwen 1.5B에서 총량 조정과 같은 크기로 증가시키되 어느 판정에 추가할지를 달리한다. 모델과 개발 평균은 앞선 실험 파일을 그대로 쓴다. 아래 검산은 해당 데이터가 모두 생성된 시점에 수행한다.
+
+```powershell
+& $py -X utf8 experiments/increment.py --task fixed --bs 16 --resume
+& $py -X utf8 experiments/increment.py --task free --bs 16 --resume
+& $py -X utf8 scripts/increment_stats.py
+& $py -X utf8 scripts/parity_audit.py
+& $py -X utf8 scripts/review_grid.py --decode --save
+& $py -X utf8 scripts/review_grid.py
+& $py -X utf8 scripts/population_audit.py
+& $py -X utf8 scripts/multiplicity.py
+```
+
+[이력 전체의 검산](notes/grid_audit.md)은 정답인 상태가 같은 수라도 어떤 변경이 동시에 맞는지에 따라 성공 수가 달라짐을 확인한다. 점수 상한 계산과 독립 재구성을 구분한다. `--save`는 검산표를 쓰고, 옵션 없이 호출하면 디스크의 값과 재계산값이 일치하는지 비교한다. 미리 지정한 검정군과 633개 기록 전체를 하나로 묶은 보조 보정 모두 보고한다.
+
 ## 문서와 조회 도구
 
 ```powershell
@@ -230,6 +279,9 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -X utf8 scripts/paper_results.py
 tectonic -C --untrusted --keep-logs --outdir output/pdf paper/main.tex
 & $py -X utf8 scripts/package_paper.py --extract
+& $py -X utf8 scripts/focus_results.py
+tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing.tex
+& $py -X utf8 scripts/focus_results.py --package
 & $py -X utf8 scripts/review_followup.py --cross-check
 & $py -X utf8 scripts/package_review.py
 & $py -X utf8 scripts/check_release.py

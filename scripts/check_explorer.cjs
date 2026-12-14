@@ -438,6 +438,89 @@ const { chromium } = require('playwright');
       await page.click('#cbScan');
       await page.evaluate(()=>{location.hash='paths'});
     }
+    if(await page.evaluate(()=>!!D.sites)){
+      await page.evaluate(()=>{location.hash='site'});
+      await page.waitForSelector('#ssWork');
+      const checks=await page.evaluate(()=>{
+        let cases=0,slices=0,sampled=0;
+        const e=k=>document.getElementById('ss'+k),call=(k,v)=>{e(k).value=v;e(k).onchange();};
+        for(const [tag,run] of Object.entries(D.sites)){
+          if(run.data.length!==12288)throw Error('missing site inputs');
+          call('Model',tag);
+          for(let target of ['held_yes','held_no','self']){
+            call('Target',target);
+            for(let [m,pol] of ['native','uniform','carry'].entries()){
+              call('Policy',pol);
+              let sums={joint:0,h:0,n:0,flips:0,copied:0,only_patch:0,input_diff:0};
+              let expected={full:0,local:0,both:0,stable:0,other:0};
+              for(let [id,r] of run.data.entries()){
+                const story=id>>8,q=(id>>6)&3,v=(id>>2)&15,j=id&3,own=(v>>(3-q))%2;
+                if((q===j?'self':own?'held_yes':'held_no')!==target)continue;
+                if(r.length!==18||!/^[0-7]{12}$/.test(r[5]))throw Error('unknown site layout');
+                let k=6+4*m;
+                const rr=r[k],ra=r[k+1],ar=r[k+2],aa=r[k+3];
+                sums.n++;sums.joint+=aa-rr;sums.h+=ra-rr-aa+ar;
+                const current=v.toString(2).padStart(4,'0'),a=current[j]==='1'?3:0;
+                const alt=current.slice(0,j)+(a?'0':'1')+current.slice(j+1);
+                let peer=run.data[story*256+q*64+parseInt(alt,2)*4+j];
+                const y=r[5][4*m+a],z=r[5][4*m+3-a],w=peer[5][4*m+3-a];
+                sums.flips+=Number(z!==y);sums.input_diff+=Number(w!==y);
+                sums.copied+=Number(w!==y&&z===w);sums.only_patch+=Number(w===y&&z!==y);
+                expected[y===w?(z===y?'stable':'local'):z===w?'both':z===y?'full':'other']++;
+                cases++;
+              }
+              const summary=run.summary[pol+'_'+target];
+              for(let [k,s] of Object.entries(sums)){
+                const stat=['joint','h'].includes(k)?s/sums.n:s;
+                if(Math.abs(stat-summary[k])>.000003)throw Error('site '+tag+'/'+target+'/'+pol+'/'+k);
+              }
+              for(let [key,count] of Object.entries({all:sums.n,...expected})){
+                call('Filter',key);
+                const found=Number(e('Count').textContent.replace(/\D/g,''));
+                if(count!==found||e('Live').hidden!==!count||e('Empty').hidden!==!!count)throw Error('site list '+key);
+                slices++;
+                if(!count)continue;
+                call('Index',count);
+                e('After').click();
+                if(e('Index').value!=='1')throw Error('site wrap');
+                e('Before').click();
+                if(Number(e('Index').value)!==count)throw Error('site reverse');
+                for(let btn of e('Matrix').querySelectorAll('button')){
+                  btn.click();
+                  if(btn.getAttribute('aria-pressed')!=='true'||!e('Clicked').textContent.includes('가중치'))throw Error('missing cell explanation');
+                  sampled++;
+                }
+              }
+              call('Filter','all');
+              const start=e('Story').textContent;
+              e('Opposite').click();
+              if(e('Story').textContent===start)throw Error('same donor');
+              e('Opposite').click();
+              if(e('Story').textContent!==start)throw Error('opposite not symmetric');
+            }
+          }
+        }
+        e('Demo').click();
+        return {cases,slices,sampled};
+      });
+      assert.equal(checks.cases,73728);
+      assert.equal(checks.slices,108);
+      console.log('Key-by-value site recomputation',checks);
+      await screenshot('site');
+      await page.selectOption('#ssPolicy','carry');
+      await page.click('#ssMatrix button[data-cell="2"]');
+      await page.click('#ssLive summary');
+      for(let width of [760,390,320]){
+        await page.setViewportSize({width,height:800});
+        const spill=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+        assert.ok(spill<=1,'site overflow '+width+' '+spill);
+        if(width===390)await screenshot('site-mobile');
+      }
+      await page.setViewportSize({width:1130,height:900});
+      await page.click('#cbScan');
+      assert.equal(await page.locator('#ssWork').isVisible(),false);
+      await page.evaluate(()=>{location.hash='paths'});
+    }
     const phrases=await page.locator('button[data-tab="phrase"]').isVisible();
     if(phrases){
       await page.click('button[data-tab="phrase"]');

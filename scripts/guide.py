@@ -396,6 +396,102 @@ def korean():
     finish('intact_wos.csv 및 모델별 hybrid_stats.csv  ·  KLUE (Park 외, 2021)',
            '조합 문항에서 자연어 발화는 공개 자료에서 왔지만 계정, 원래 인원, 판정과 질문은 실험에서 구성했다.')
 
+def loss_recovery():
+    top('오류의 재현과 복구','틀리게 만든 자리에서 바로 고칠 수 있을까?',
+        '앞층을 바꿨더니 정답이 오답으로 바뀌었다. 그 변화 중 키만 가져오면 같은 오답이 날까? 반대로 키만 원래대로 복구하면 다시 맞힐까? Granite의 두 실제 답으로 확인했다.')
+    r=row('source_overlap',tag='g2',unit='bundle',path='K',group='loss',subset='all')
+    assert [int(r[k]) for k in ['count','forward','both','reverse','neither']]==[38,18,0,2,18]
+    rect(X,169,U,66,cloud,6)
+    txt(X+14,193,'앞층의 일부를 바꿨을 때 성공에서 실패로 바뀐 38묶음',12,'B',navy)
+    txt(X+14,217,'묶음 하나는 승인·거절 한 건을 바꾸기 전후에 두 물건을 각각 물은 네 답이다.',10,'R',slate)
+    for j,(num,tag,bg,fg) in enumerate([('18','키 이식만 통과',sky,aqua),('0','두 검사 모두 통과',mint,teal),
+                                            ('2','키 복원만 통과',rose,red),('18','둘 다 미통과',cloud,slate)]):
+        w=(U-3*8)/4;x=X+j*(w+8)
+        rect(x,246,w,75,bg,5)
+        txt(x+w/2,278,num+'개',17,'B',fg,'center')
+        txt(x+w/2,302,tag,9.45,'B',fg,'center',w-12)
+    head(360,'한 답씩 보면 두 검사의 차이가 드러난다')
+    txt(X,386,'열쇠와 모자는 모두 변경을 승인했다. 제안 색을 골라야 맞는다.',10.3,'R',ink)
+    raw=read('g2_source');out=[]
+    for story,thing,target in [(10,'모자','white'),(74,'열쇠','blue')]:
+        x=[]
+        for m in ('base','key','mixed','restore_key'):
+            v,=[a for a in raw if int(a['story'])==story and a['mode']==m and
+                a['obj']==('hat' if story==10 else 'key') and a['own']=='1' and a['a']!=a['b']]
+            assert v['new']==target and v['choice'] in ('0','1')
+            x.append(ko[v['new' if v['choice']=='1' else 'old']])
+        out.append([thing+' · 정답 '+ko[target],*x])
+    assert [x[1:] for x in out]==[['흰색','갈색','갈색','갈색'],['파랑','파랑','초록','파랑']]
+    table(403,['질문과 정답','기본','키 이식','앞층 조작','키 복원'],out,[150,77,89,98,91],height=32,z=10.6)
+    body(X,528,'모자는 기본에서 키만 바꾸자 갈색으로 잘못 답했다. 그런데 앞층을 조작한 상태에서 키를 돌려놓아도 여전히 갈색이었다. 열쇠는 반대로 키만 이식해도 맞았고, 앞층 조작 뒤에는 키를 복원하면 다시 파랑이 됐다.')
+    box(617,99,'고쳤다고 말할 때 꼭 확인할 점','오류를 만들 수 있는지와 실제로 그 오류를 되돌릴 수 있는지는 다른 질문이다. 한쪽에서만 관찰한 효과를 근거로 그 자리가 유일한 원인이라고 판단하면 오답의 일부를 놓친다.')
+    finish('source_overlap.csv, g2_source.csv  ·  Granite 2B, 독립 영문 이력 10번과 74번',
+        '기본에서 바뀐 앞층의 키를 넣는 쪽이 이식이고, 앞층을 바꾼 채 원래 키를 넣는 쪽이 복원이다. 이후 층은 다시 계산한다.')
+
+def purse():
+    top('네 물건에 대한 질문','바지를 거절하자 지갑도 노랑이 됐다',
+        '바지는 흰색에서 파랑으로, 지갑은 노랑에서 초록으로 바꾸자는 요청이다. 지갑의 변경은 계속 승인한 채 바지만 거절했다. 손댄 적 없는 지갑의 답은 그대로일까?')
+    if (D/'purse_example.csv').exists():raw=read('purse_example')
+    else:
+        from purse_case import gather,illustration
+        raw=illustration(gather('carry','g2'))
+    def case(status,q):
+        r,=[v for v in raw if str(v['q'])==str(q) and v['task']=='fixed' and v['status']==status]
+        return r
+    data=[]
+    for q,label in enumerate(['바지','우편함','여행 가방','지갑']):
+        a=case('1011',q);b=case('0011',q)
+        data.append([label,ko[a['base']],ko[b['base']],ko[b['target']],ko[b['carry']]])
+    assert data[-1][1:]==['초록','노랑','초록','초록']
+    head(175,'바지의 판정만 바뀐 두 문장의 답')
+    table(195,['질문 대상','승인 때의 답','거절 때의 답','거절 때 정답','전달 후 답'],data,[102,106,106,107,96],[3],30,10.2)
+    head(385,'지갑을 물었는데 왜 바지의 거절이 눈에 띄었을까?')
+    txt(X,410,'뒤쪽 헤드가 네 판정 안에서 바지와 지갑에 나눈 비율을 살펴봤다.',10.5,'R',ink)
+    for i,(status,name) in enumerate([('1011','바지 승인'),('0011','바지 거절')]):
+        z=case(status,3);y=441+i*63
+        txt(X,y+14,name,10.4,'B',navy)
+        for k,(title,field,tone) in enumerate([('바지','late_pants',red),('지갑','late_target',teal)]):
+            yy=y+22*k;p=float(z[field])
+            txt(X+80,yy,title,10,'B',tone)
+            rect(X+118,yy-10,U-190,11,cloud,3)
+            rect(X+118,yy-10,(U-190)*p,11,tone,2)
+            txt(R,yy,f'{p*100:.2f}%',10.3,'B',tone,'right')
+    b=case('0011',3)
+    body(X,574,'거절 뒤 앞쪽 헤드는 네 판정 중 지갑에 %.2f%%를 보냈다. 이 헤드가 고른 지갑의 위치 하나를 뒤쪽 헤드에서 읽게 하면 지갑을 다시 초록이라고 답한다.'%(100*float(b['early_target'])))
+    box(639,89,'바지는 어떻게 됐을까?','거절된 바지는 실제로 바뀌면 안 된다. 바지에는 흰색이라고 답했고 우편함과 여행 가방의 답도 지켰다. 같은 문맥에서 각각 물어 얻은 결과다.')
+    finish('g2_carry_fixed.csv, g2_carry_fixed_trace.csv  ·  Granite 2B, 같은 이름으로 묻는 46번 이력',
+        '뒤쪽 헤드는 L20H18, 앞쪽은 L19H24다. 설명하기 좋은 사례를 결과에서 골랐다. 다음 쪽에서 전체 분모와 실패를 확인한다.')
+
+def carry_results():
+    top('위치 전달의 손익','어느 모델에서 얼마나 고쳤을까?',
+        '한 판정을 바꾸기 전과 후에 물건 네 개를 각각 묻는다. 여덟 답이 모두 맞아야 성공이다. 전달할 위치를 고를 때는 그 질문만 보고 나머지 세 질문의 답을 사용하지 않는다.')
+    head(179,'Granite에서 1,536개 변경을 다시 분류했다')
+    def pull(t,g,m,tag='g2'):
+        return row('carry_summary',tag=tag,task=t,group=g,method=m,metric='choice')
+    z=pull('fixed','same','carry')
+    assert (int(z['added']),int(z['lost']))==(450,18)
+    nums=[int(z['retained']),int(z['added']),int(z['lost'])]
+    nums.append(1536-sum(nums))
+    for j,(num,title,bg,fg) in enumerate(zip(nums,['계속 성공','새로 성공','새로 실패','계속 실패'],
+                                         [sky,mint,rose,cloud],[aqua,teal,red,slate])):
+        w=(U-27)/4;x=X+j*(w+9)
+        rect(x,201,w,83,bg,5)
+        txt(x+w/2,229,title,10.4,'B',fg,'center')
+        txt(x+w/2,263,f'{num:,}개',17,'B',fg,'center')
+    body(X,314,'구절을 주고 같은 이름으로 물었을 때다. 원래 성공한 745개에 새로 고친 450개를 더한 뒤 놓친 18개를 빼면 1,177개다. 뒤에서 네 곳에 균등하게 보내면 934개다.')
+    head(379,'물건을 다르게 부르거나 모델이 바뀌면')
+    data=[]
+    for tag,model,t,g,label in [('g2','Granite','fixed','same','구절 · 동일'),('g2','Granite','free','same','생성 · 동일'),
+        ('g2','Granite','fixed','alias','구절 · 별칭'),('g2','Granite','free','alias','생성 · 별칭'),
+        ('q15','Qwen','fixed','same','구절 · 동일'),('q15','Qwen','free','same','생성 · 동일')]:
+        vals=[pull(t,g,m,tag) for m in ['base','uniform','carry']]
+        data.append([model+'    '+label,*[format(int(v['all_edits']),',') for v in vals],
+                     vals[-1]['added']+' / '+vals[-1]['lost']])
+    table(396,['모델과 조건','기본','균등','전달','고침 / 손상'],data,[199,65,65,65,104],[0,1],27.5,10)
+    box(623,99,'Qwen에서 0은 무슨 뜻인가?','같은 이름에서 답의 첫 단어가 색이어야 한다는 조건을 만족하지 못했다. 문장 안에서 처음 나오는 색으로 채점하면 기본과 전달 모두 여덟 답을 맞힌 변경이 166개였다.',sky,aqua)
+    finish('carry_summary.csv  ·  Granite 2B, Qwen 1.5B 각 행은 동일한 48이력',
+        'Granite의 기본 시스템 날짜는 구절에서 12월 13일, 생성에서 14일이다. 이 표는 각 행 안에서 기본과 개입을 비교한다.')
+
 def last_page():
     top('13    연구의 범위','이 논문에서 주장할 수 있는 범위',
         '어떤 단어를 많이 봤다는 관찰에서 출발해 계산을 직접 바꾸고, 바뀌어야 하는 답과 유지해야 하는 답을 함께 측정했다. 다음 세 문장에는 각각 확인 가능한 조건이 있다.')
@@ -1127,7 +1223,7 @@ def recover_one():
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,transfer_wording,sentence_reading,two_decisions,recover_one,last_page]
+           trace_relay,loss_recovery,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,purse,carry_results,three_phrasings,transfer_wording,sentence_reading,two_decisions,recover_one,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)

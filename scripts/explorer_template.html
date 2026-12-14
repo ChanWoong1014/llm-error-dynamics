@@ -323,6 +323,39 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #maDetail{margin-top:15px}
 @media(max-width:930px){#mass .maGrid{grid-template-columns:1fr}}
 @media(max-width:550px){#maCells{gap:3px}#maCells span{font-size:11.5px}#maCells button{min-height:38px;font-size:14px}#maScene .maColor{font-size:13.5px;gap:4px}#maScene small{font-size:11.5px}#mass .cards{grid-template-columns:1fr;gap:7px}#mass .cards>div{padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px}#mass .cards b{font-size:18px;white-space:nowrap}#maBack,#maNext{padding-inline:7px}#maScene .maColor strong{font-size:12px}#mass .maGrid>.box{padding:14px 12px}}
+#ssWork{font-variant-numeric:tabular-nums}
+#ssWork .ssTop,#ssWork h3{margin-top:20px}
+#ssWork .ssStep{display:flex;flex-wrap:wrap;gap:9px;align-items:end}
+#ssWork #ssIndex{width:84px;min-height:39px;font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;background:white}
+#ssCount{line-height:40px}
+#ssWork button{font-size:14px}
+#ssWork #ssOverall,#ssLineup,#ssNumbers{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:17px 10px}
+#ssOverall>div,#ssLineup>div,#ssNumbers>div{border:1px solid var(--line);border-radius:9px;background:white;padding:13px 14px;overflow-wrap:anywhere;min-width:0}
+#ssWork strong,#ssNumbers b,#ssLineup small,#ssOverall b,#ssMatrix span,#ssMatrix small{display:block}
+#ssOverall b,#ssNumbers b{font-size:21px;margin:5px 0}
+#ssOverall small,#ssNumbers small,#ssLineup small{font-size:13px}
+#ssWork .hint{margin-top:8px}
+#ssLineup>div[data-target="1"]{box-shadow:inset 0 3px #00796b;background:#edf8f6}
+#ssLineup>div[data-edit="1"]{border-color:#ad6042}
+#ssLineup em{display:block;font-weight:bold;font-style:normal;margin:5px 0}
+#ssTest{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}
+#ssMatrix{display:grid;grid-template-columns:minmax(45px,.62fr) repeat(2,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:16px}
+#ssMatrix>div{align-self:center;text-align:center;font-size:13px;line-height:1.4}
+#ssMatrix button{padding:9px 3px;line-height:1.7}
+#ssMatrix span{font-size:15px}#ssMatrix small{font-size:12px}
+#ssMatrix button[aria-pressed=true]{outline:2px solid #0f736a;outline-offset:-2px}
+#ssComparison>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 12px;border-bottom:1px solid var(--line);padding:13px 0}
+#ssComparison b{font-size:16px}
+#ssClicked{border-left:3px solid #00796b;padding:7px 12px;margin-top:16px;background:#f2f7f6;line-height:1.7;font-size:14px}
+#ssLogic{padding:12px 0;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}
+#ssCaption{margin-bottom:20px}#ssWork .box{margin-top:18px}
+#ssWork input{display:block;margin-top:4px}
+#ssWork select{max-width:100%}
+#ssWork .group>label,#ssWork .ssStep{min-width:0;max-width:100%}
+#ssLive details{margin-top:15px}
+@media(max-width:815px){#ssWork #ssOverall,#ssLineup,#ssNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}#ssTest{grid-template-columns:1fr;gap:8px}}
+@media(max-width:445px){#ssOverall>div,#ssLineup>div,#ssNumbers>div{padding:10px 9px;font-size:14px}#ssOverall b,#ssNumbers b{font-size:17px}#ssWork .ssStep{gap:7px}#ssWork #ssIndex{width:68px}#ssWork .ssStep button{padding-inline:8px}#ssWork .bubble{width:10px;height:10px}}
+
 </style></head>
 <body><header><div class="tag">LLM ERROR DYNAMICS &nbsp; / &nbsp; 02 &nbsp; · &nbsp; LOCAL STUDY</div>
 <h1>판정 하나가 바뀌면</h1><p>한 물건의 변경만 승인했을 때, 다른 물건의 답이 그대로인지 확인합니다. 이 컴퓨터에서 실행한 모델의 기록입니다. 이력 번호는 원고와 같이 0부터 시작합니다.</p>
@@ -377,7 +410,48 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
  </div>
 </section>
 <section id="paths" hidden>
-<div id="branchTabs" hidden><button id="cbScan" aria-pressed="true" aria-controls="headMap">층과 헤드 지도</button><button id="cbExperiment" aria-pressed="false" aria-controls="cbWork">키와 값 교체</button></div>
+<div id="branchTabs" hidden><button id="cbScan" aria-pressed="true" aria-controls="headMap">층과 헤드 지도</button><button id="cbExperiment" aria-pressed="false" aria-controls="cbWork">앞층 신호 교체</button><button id="ssTab" aria-pressed="false" aria-controls="ssWork" hidden>판정 한 자리의 키와 값</button></div>
+<div id="ssWork" hidden>
+ <h2>다른 판정 한 자리에서 일어난 변화</h2>
+ <p>네 물건의 변경 요청을 따로 처리합니다. 한 판정의 키와 값만 다른 문맥에서 가져와 같은 질문에 대한 답을 다시 계산했습니다. 숫자는 여덟 색을 비교한 실제 실행 결과입니다.</p>
+ <div class="group ssTop">
+ <label>모델<select id="ssModel"><option value="g2">Granite 2B</option><option value="q15">Qwen 1.5B</option></select></label>
+ <label>바꿀 판정<select id="ssTarget"><option value="held_yes">다른 물건 · 질문 물건 승인</option><option value="held_no">다른 물건 · 질문 물건 거절</option><option value="self">질문한 물건 자체</option></select></label>
+ <label>네 자리에 나누는 방법<select id="ssPolicy"><option value="native">원래 배분</option><option value="uniform">균등 배분</option><option value="carry">앞에서 고른 한 위치에 전달</option></select></label>
+ <button type="button" id="ssDemo">첫 전환 사례</button>
+ </div>
+ <div id="ssOverall"></div>
+ <p class="hint" id="ssCaption"></p>
+ <div class="box">
+  <div class="group">
+   <label>사례를 고르는 기준<select id="ssFilter"><option value="all">모든 수신 문맥</option><option value="both">단어와 내부 교체에서 같은 답으로 바뀜</option><option value="full">단어를 바꿔야만 답이 바뀜</option><option value="local">내부 교체에서만 답이 바뀜</option><option value="stable">두 경우 모두 원래 답 유지</option><option value="other">각각 다른 답으로 바뀜</option></select></label>
+   <div class="ssStep"><button id="ssBefore">이전</button><label>사례 번호<input id="ssIndex" type="number" min="1" step="1"></label><span id="ssCount"></span><button id="ssAfter">다음</button></div>
+  </div>
+  <p id="ssEmpty" hidden>현재 조건에서 해당하는 사례가 없습니다. ‘모든 수신 문맥’을 선택해서 다른 경우를 볼 수 있습니다.</p>
+  <div id="ssLive">
+   <p class="storyline" id="ssStory"></p>
+   <div id="ssLineup"></div>
+   <div id="ssTest">
+    <div>
+     <h3>한 자리의 네 가지 조합</h3>
+     <p class="info">행에서 키, 열에서 값을 고릅니다. 각 칸은 최종 답과 ‘제안 색 점수 − 원래 색 점수’입니다.</p>
+     <div id="ssMatrix" role="group" aria-label="키와 값 조합"></div>
+     <div id="ssClicked" aria-live="polite"></div>
+    </div>
+    <div>
+     <h3>무엇을 바꿨을 때 답이 달라졌나</h3>
+     <div id="ssComparison"></div>
+     <p id="ssOwn" class="hint"></p>
+     <button id="ssOpposite">반대 문장을 기준으로</button>
+    </div>
+   </div>
+   <div id="ssNumbers"></div>
+   <p id="ssRule" class="hint"></p>
+   <details><summary>두 문장의 차이와 계산 방법</summary><div id="ssLogic"></div></details>
+  </div>
+ </div>
+ <div class="box"><h3>해석 범위</h3><p>‘내부 교체’에서는 뒤쪽 헤드가 한 위치에서 쓰는 키와 값만 바꿉니다. 같은 위치를 읽는 다른 헤드와 다른 모든 토큰이 가진 키와 값은 그대로 둡니다. ‘단어 변경’은 문장을 처음부터 다시 계산합니다. 내부 교체와 단어 변경에서 답이 같이 바뀌어도 그 경로만이 원인이라고 할 수 없습니다.</p><p class="hint">신규 어휘 48이력 · 같은 이름 · 고정 구절 · 네 판정 · 여덟 색. 두 방향을 모두 집계한 값입니다. 한 이력의 여러 수신 문맥은 독립 표본이 아닙니다. 화면의 사례 필터는 아래 예시만 바꾸며 상단은 항상 전체 조건의 값입니다.</p></div>
+</div>
 <div id="cbWork" hidden>
 <h2>어느 계산을 바꾸면 같은 오답이 고쳐질까?</h2>
 <p id="cbIntro"></p>
@@ -677,8 +751,8 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 </div>
 </div>
 <div class="box"><h3>동일한 48이력을 다시 읽는 방법</h3>
-<p>응답 구절과 별칭만 바꾸더라도 각 물건과 색은 같습니다. ‘모든 변경’을 선택하고 조건을 바꿔 같은 질문에서 차이를 확인해 보세요. 앞에서 뒤로 위치를 보낼 때는 네 판정의 가중치 합과 내용 벡터를 고정했습니다.</p>
-<p class="info">각 상태를 여러 변경에서 공유합니다. 답 3,072개, 네 답 4,608묶음, 여덟 답 1,536변경을 독립 표본 수로 해석하지 않습니다. 자유 생성은 대소문자와 바깥 공백을 무시하고 첫 단어를 채점했습니다.</p>
+<p>응답 구절이나 별칭을 바꾸어도 각 물건과 색은 같습니다. ‘모든 변경’을 선택하고 조건을 바꿔 같은 질문에서 차이를 확인해 보세요. 앞에서 뒤로 위치를 보낼 때는 네 판정의 가중치 합과 내용 벡터를 고정했습니다.</p>
+<p class="info">각 상태를 여러 변경에서 공유합니다. 답 3,072개, 네 답 4,608묶음, 여덟 답 1,536변경을 독립 표본 수로 해석하지 않습니다. 자유 생성은 대소문자와 바깥 공백을 무시하고 첫 단어를 채점했습니다. Granite의 기본 시스템 날짜는 구절에서 12월 13일, 생성에서 14일이었습니다. 같은 입력 형식 안에서 방법을 비교하세요.</p>
 </div>
 </div>
 </section>
@@ -1425,6 +1499,7 @@ function initBranch(){
  };
  let db,r,ix,obj,keep=0;
  const arrange=active=>{
+  $('ssWork').hidden=true;$('ssTab').setAttribute('aria-pressed','false');
   $('headMap').hidden=active;e('Work').hidden=!active;
   e('Scan').setAttribute('aria-pressed',String(!active));e('Experiment').setAttribute('aria-pressed',String(active));
   if(!active)heat();
@@ -1506,6 +1581,98 @@ function initBranch(){
  e('Demo').click();
 }
 initBranch();
+function initSites(){
+ if(!D.sites||!D.withhold)return;
+ const e=n=>$('ss'+n),v=n=>e(n).value;
+ const stories=D.withhold.stories.new,words=D.four.words;
+ const word=x=>paint(words[x]), yes=b=>b?'승인':'거절';
+ const human={truck:'트럭',wrench:'렌치',pacifier:'공갈젖꼭지',diaper:'기저귀',windshield:'앞유리','flash drive':'USB 메모리',thumbtack:'압정',suspenders:'멜빵','cotton swab':'면봉',nightstand:'침대 협탁',bathrobe:'목욕 가운','license plate':'번호판'};
+ const policy=['native','uniform','carry'];
+ const pp=n=>(n>=0.0005?'+':'')+fmt(n,3),pct4=n=>fmt(100*n,3)+'%';
+ const label=(i,t,l)=>'<div><small>'+i+'</small><b>'+t+'</b><small>'+l+'</small></div>';
+ const count=n=>n.toLocaleString('ko-KR');
+ const bit=(b,i)=>(b>>(3-i))&1;
+ const unpack=id=>[id>>8,(id>>6)&3,(id>>2)&15,id&3];
+ const target=id=>{const [,q,z,j]=unpack(id);return q===j?'self':bit(z,q)?'held_yes':'held_no';};
+ let run,m,pool=[],selected=null;
+ const pair=(id,j)=>id^(4*(8>>j));
+ const choice=(id,cell)=>+run.data[id][5][4*m+cell];
+ function changes(id){
+   const [s,q,z,j]=unpack(id),a=bit(z,j)*3,b=3-a;
+   const x=choice(id,a),y=choice(id,b),other=choice(pair(id,j),b);
+   return x===y?(x===other?'stable':'full'):(x===other?'local':y===other?'both':'other');
+ }
+ function showSummary(){
+   const t=run.summary[v('Policy')+'_'+v('Target')];
+   e('Overall').innerHTML=label('한 자리의 결합 효과 J',pp(t.joint),'키와 값을 함께 바꾼 차이')+
+      label('키에 따른 차이 H',pp(t.h),'거절 키 효과 − 승인 키 효과')+
+      label('내부 교체로 바뀐 답',count(t.flips)+' / '+count(t.n),'여덟 후보 중 선택한 색')+
+      label('단어 변경과 일치',count(t.copied)+' / '+count(t.input_diff),'단어 변경이 바꾼 답 중');
+   e('Caption').textContent='모든 문맥에서 검사한 단어의 가중치는 거절 키일 때 평균 '+pct4(t.p_r)+', 승인 키일 때 '+pct4(t.p_a)+'였습니다. J와 H는 같은 자리의 네 조합으로 계산해 이력별로 평균한 값입니다.';
+ }
+ function detail(id,cell=null){
+   selected=id;
+   const [s,q,z,j]=unpack(id),[order,colors,en]=stories[s],names=en.map(k=>human[k]||k);
+   const r=run.data[id],b=bit(z,j),a=b*3,opp=3-a,c=cell===null?a:cell;
+   const focus=+order[r[0]],mask=(q===j),owner=bit(z,q),proper=+colors[2*q+owner];
+   const targetColor=+colors[2*q],proposal=+colors[2*q+1];
+   const score=r.slice(6+4*m,10+4*m);
+   const head=v('Model')==='g2'?'L20H18':'L16H7';
+   const sameAnswer=choice(id,a),both=choice(id,opp),other=choice(pair(id,j),opp);
+   const activity=m===0?'원래 배분':m===1?'균등 배분':'앞에서 고른 '+names[focus]+'에만 전달';
+   function percent(k){return m===0?r[1+k]:r[3+k]*(m===1 ? .25 : Number(j===focus));}
+   e('Index').value=pool.indexOf(id)+1;
+   e('Story').innerHTML='이력 '+s+' · <b>'+names[q]+'</b>의 최종 색은? &nbsp; 정답은 '+word(proper)+'입니다. <b>'+names[j]+'</b>의 '+yes(b)+' 자리를 검사합니다.';
+   e('Lineup').innerHTML=Array.from(order,n=>+n).map(i=>'<div data-target="'+Number(q===i)+'" data-edit="'+Number(j===i)+'"><small>'+en[i]+'</small><strong>'+names[i]+'</strong>'+word(+colors[i*2])+' → '+word(+colors[i*2+1])+'<em>'+yes(bit(z,i))+'</em><small>'+(i===q?'질문 대상 ':'')+(i===j?'교체 위치':'')+'</small></div>').join('');
+   const cellButton=k=>'<button type="button" data-cell="'+k+'" aria-pressed="'+(k===c)+'" aria-label="'+yes(k>>1)+' 키와 '+yes(k&1)+' 값, '+col[words[choice(id,k)]][0]+', 점수 차이 '+pp(score[k])+'"><b>'+word(choice(id,k))+'</b><span>'+pp(score[k])+'</span><small>'+(k===a?'원래 조합':k===opp?'둘 다 교체':(k>>1)===b?'값만 교체':'키만 교체')+'</small></button>';
+   e('Matrix').innerHTML='<div>키 ↓ 값 →</div><div>거절 값</div><div>승인 값</div>'+[0,1].map(k=>'<div><b>'+yes(k)+' 키</b><br>'+pct4(percent(k))+'</div>'+cellButton(2*k)+cellButton(2*k+1)).join('');
+   const explain=k=>{
+     const x=choice(id,k);
+     for(let btn of e('Matrix').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(+btn.dataset.cell===k));
+     e('Clicked').innerHTML='<strong>'+yes(k>>1)+' 키 · '+yes(k&1)+' 값</strong>'+names[j]+' 위치의 가중치는 전체의 '+pct4(percent(k>>1))+'입니다. 답은 '+word(x)+'이며 '+(x===proper?'현재 문장의 정답과 같습니다.':'현재 문장의 정답과 다릅니다.')+(x!==targetColor&&x!==proposal?' 다른 물건의 색이 선택됐습니다.':'');
+   };
+   for (let btn of e('Matrix').querySelectorAll('button'))btn.onclick=()=>explain(+btn.dataset.cell);
+   explain(c);
+   e('Comparison').innerHTML=[['수신 문장 그대로',sameAnswer],['한 자리의 키와 값만 교체',both],['단어를 바꿔 문장 전체 재계산',other]].map(([title,w])=>'<div><span>'+title+'</span><b>'+word(w)+'</b></div>').join('');
+   e('Own').textContent=mask?'자기 판정을 바꿨으므로 단어가 바뀐 문장의 정답도 바뀝니다. 내부 교체의 채점 기준은 수신 문장입니다.':'다른 물건만 바뀌므로 단어를 바꿔도 질문한 물건의 정답은 그대로여야 합니다.';
+   const vr=score[1]-score[0],va=score[3]-score[2];
+   e('Numbers').innerHTML=label('거절 키에서 값 교체',pp(vr),'윗줄 오른쪽 − 왼쪽')+label('승인 키에서 값 교체',pp(va),'아랫줄 오른쪽 − 왼쪽')+label('이 문맥의 H',pp(vr-va),'두 줄의 차이')+label('이 문맥의 J',pp(score[3]-score[0]),'오른쪽 아래 − 왼쪽 위');
+   e('Rule').textContent=head+' · '+activity+'. '+(m===2&&j!==focus?'선택하지 않은 자리의 값은 계산상 출력에 들어가지 않습니다. 키를 바꾸면 네 판정의 가중치 합이 달라질 수 있습니다.':'각 행의 비율은 문장 전체에서 이 단어가 차지하는 가중치입니다. 점수 차이는 두 색을 비교하며 답은 여덟 색에서 고릅니다.');
+   e('Logic').textContent='수신 문장   Change for the '+en[j]+': '+(b?'accepted':'rejected')+'.\n다른 문장   Change for the '+en[j]+': '+(b?'rejected':'accepted')+'.\n공통 질문   What is the final color of the '+en[q]+'? Give only the color.\n\n다른 위치와 질의는 고정한 채 각 조합을 '+head+'에 넣고 이후 연산을 다시 실행했습니다. 점수 차이는 '+col[words[proposal]][0]+' 점수에서 '+col[words[targetColor]][0]+' 점수를 뺀 값입니다. H가 양수이면 거절 키일 때 값을 바꾼 효과가 더 큽니다. J가 양수이면 승인 키와 값을 함께 사용했을 때 제안 색을 더 선호합니다. 네 조건 가운데 두 개는 서로 다른 문장의 키와 값을 합친 인공 조합입니다.';
+ }
+ function list(keep=true){
+   const g=v('Target'),k=v('Filter');
+   run=D.sites[v('Model')];m=policy.indexOf(v('Policy'));
+   showSummary();
+   pool=[];
+   for(let id=0;id<run.data.length;id++)if(target(id)===g&&(k==='all'||changes(id)===k))pool.push(id);
+   e('Count').textContent='/ '+count(pool.length);
+   e('Index').max=Math.max(1,pool.length);
+   e('Live').hidden=!pool.length;e('Empty').hidden=!!pool.length;
+   for(const key of ['Index','Before','After'])e(key).disabled=!pool.length;
+   if(!pool.length){e('Index').value='';return;}
+   detail(keep&&pool.includes(selected)?selected:pool[0]);
+ }
+ function step(d){detail(pool[(pool.indexOf(selected)+d+pool.length)%pool.length]);}
+ e('Before').onclick=()=>step(-1);e('After').onclick=()=>step(1);
+ e('Index').onchange=()=>detail(pool[Math.min(pool.length-1,Math.max(0,Math.floor(Number(v('Index'))||1)-1))]);
+ e('Filter').onchange=()=>list(false);
+ e('Target').onchange=()=>{e('Filter').value='all';list(false);};
+ for (let k of ['Model','Policy'])e(k).onchange=()=>{e('Filter').value='all';list();};
+ e('Opposite').onclick=()=>{selected=pair(selected,selected&3);e('Filter').value='all';list();};
+ e('Demo').onclick=()=>{
+   e('Model').value='g2';e('Target').value='held_yes';e('Policy').value='native';e('Filter').value='both';
+   list(false);if(!pool.length){e('Filter').value='all';list(false);}
+ };
+ e('Tab').hidden=false;
+ e('Tab').onclick=()=>{
+   for(const key of ['cbScan','cbExperiment'])$(key).setAttribute('aria-pressed','false');
+   e('Tab').setAttribute('aria-pressed','true');e('Work').hidden=false;
+   $('headMap').hidden=true;$('cbWork').hidden=true;
+ };
+ e('Demo').click();
+}
+initSites();
 function initGrid(){
  const data=D.grid,button=document.querySelector('nav button[data-tab="grid"]');
  if(!data?.g2?.binding){button.hidden=true;return;}
@@ -2112,6 +2279,7 @@ window.addEventListener('resize',heat);initView();initPath();scope();
 function entry(){
  const key=window.location.hash.slice(1);
  if(key==='purse'&&D.four){show('four');if(D.withhold)$('whMain').click();$('foPurse').click();return;}
+ if(key==='site'&&D.sites){show('paths');$('ssTab').click();$('ssDemo').click();return;}
  if(key==='gate'&&D.four&&D.withhold){show('four');$('whMore').click();return;}
  if(key==='four'&&D.four&&D.withhold){show('four');$('whMain').click();return;}
  if(key==='cross'&&D.rewrite){show('phrase');$('phMore').click();return;}

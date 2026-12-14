@@ -6,6 +6,7 @@ from answer_view import pack
 from mass_view import pack_mass
 from common_view import pack_grid
 from source_view import pack_source
+from site_view import pack_sites
 from carry_view import pack_four
 from withhold_view import pack_withhold
 from phrase_view import pack_forms,pack_rewrites
@@ -199,7 +200,8 @@ def generate():
         assert all(seq) and all(abs((seq[k]['logodds']+seq[k+1]['logodds'])/2-seq[k]['paired'])<.0001 for k in range(0,len(seq),2))
         pref[tag]=seq
         assert all(len(s['c'])==len(seq) for s in view['scores'][tag].values())
-    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),mass=pack_mass(),grid=pack_grid(),branches=pack_source(),four=pack_four(),withhold=pack_withhold(),forms=pack_forms(),rewrite=pack_rewrites(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
+    hold=pack_withhold()
+    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),mass=pack_mass(),grid=pack_grid(),branches=pack_source(),four=pack_four(),withhold=hold,sites=pack_sites(hold),forms=pack_forms(),rewrite=pack_rewrites(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
                 methods=METHODS,defs=defs,views=views,heads=prof,tables=tables)
 if __name__=='__main__':
     data=generate()
