@@ -84,7 +84,7 @@ def finish(src,caption=''):
     if caption:body(X,751,caption,z=8.5,dy=12.1,col=slate)
     stroke(X,781,R,781)
     txt(X,800,'근거  /  '+src,8.3,'R',slate,limit=U-54)
-    txt(X,816,'원자료는 results/stage2에 보관    ·    2026.12.13    ·    비공개 연구 초안',8.0,'R',slate)
+    txt(X,816,'원자료는 results/stage2에 보관    ·    2026.12.14    ·    비공개 연구 초안',8.0,'R',slate)
     txt(R,811,str(c.getPageNumber()).rjust(2,'0'),14,'B',teal,'right')
     c.showPage()
 def box(y,h,title,s,bg=mint,fg=teal):
@@ -973,10 +973,74 @@ def three_phrasings():
     finish('모델별 wording_summary.csv  ·  wording_thresholds.csv  ·  여섯 부분을 조합한 64가지 표현 중 네 가지',
         '질문과 구절에 따라 어휘와 길이도 달라진다. 이 비교에서 얻은 최선의 문장이 다른 물건이나 모델에서도 가장 좋다는 보장은 없다.')
 
+def transfer_wording():
+    top('질문과 헤드의 계산','두 판정의 비율과 합은 어떻게 다를까?',
+        '컵과 접시의 색을 정하는 두 판정은 그대로 뒀다. 질문을 원문 A에서 B로 바꾼 효과가 헤드의 어느 계산을 따라오는지, 새 128이력에서 살펴봤다.')
+    head(174,'한 헤드가 가진 100을 나누는 가상 예')
+    for i,(label,a,b) in enumerate([('질문 A',30,10),('질문 B',10,40),('A에서 비율만 B로',8,32),('A에서 합만 B로',37.5,12.5)]):
+        y=190+i*34
+        txt(X,y+18,label,10,'B',teal if i==3 else navy)
+        x=X+114
+        for size,col in [(a,teal),(b,plum),(100-a-b,sky)]:
+            w=(U-114)*size/100
+            rect(x,y,w,25,col)
+            txt(x+w/2,y+16.5,f'{size:g}',9.5,'B',navy if col==sky else white,'center')
+            x+=w
+    for j,(caption,col) in enumerate([('컵 판정',teal),('접시 판정',plum),('나머지 모든 위치',sky)]):
+        x=X+114+j*126
+        rect(x,336,10,10,col)
+        txt(x+16,345,caption,9.3,'R',slate)
+    head(386,'실제 실험에서 네 답을 모두 맞힌 횟수')
+    values=[]
+    for tag in ('g2','q15'):
+        def n(mode='base',sp='old'):
+            return row('rewrite_scores',tag=tag,task='fixed',split=sp,mode=mode)['bundles']
+        values.append([names[tag],n(),n('ratio'),n('mass'),n('head'),n('base','new')])
+    assert values[1][1:]==['283','283','340','335','141']
+    table(402,['모델','원래 A','비율만 B','합만 B','헤드 전체 B','실제 B'],values,[109,74,85,77,99,73],[1],29,9.9)
+    body(X,512,'각 칸은 512묶음 중 성공 수다. 중간 세 열은 A를 실행하면서 지정한 계산만 B에서 가져왔다. 맨 끝은 실제로 질문 전체를 B로 바꿔서 물었다.',z=10,dy=16.5,col=slate)
+    box(568,83,'나쁜 질문도 쓸모 있는 변화를 담고 있을까?',
+        'Qwen에서는 B로 질문하면 성공이 142묶음 줄었다. 그런데 A에 B의 합만 가져오면 57개가 늘었다. 질문을 바꿨을 때 여러 계산이 서로 반대 방향으로 움직일 수 있다.')
+    f=row('rewrite_overlap',tag='g2',task='fixed',unit='bundle',side='repaired',mode='head')
+    g=row('rewrite_overlap',tag='g2',task='fixed',unit='bundle',side='repaired',mode='ratio')
+    assert (f['n'],f['both'],g['both'])==('173','76','0')
+    body(X,681,'Granite에서 B를 쓰며 새로 맞힌 173개 중 A에 B의 계산을 넣어 고치고, B에 A의 계산을 넣어 다시 실패하게 만든 묶음은 비율을 바꾸면 0개, 헤드 전체를 바꾸면 76개였다.',dy=16.3)
+    finish('rewrite_scores.csv  ·  rewrite_overlap.csv  ·  128이력, 답변 시작 구절 고정',
+        '위 막대는 연산 설명용 수치다. 실제 교체에서는 기여 벡터와 비율을 각 답에서 따로 계산했다. A와 B는 질문 문구와 출력 지시가 함께 다르다.')
+
+def sentence_reading():
+    top('자유 생성 채점','네 답 성공이 0이면 아무것도 못 맞혔을까?',
+        'Qwen 1.5B에 색만 쓰라고 한 뒤 최대 12토큰을 기다렸다. 첫 단어부터 색을 쓰는지와 문장 속에서 실제로 어떤 물건에 무슨 색을 답했는지는 다른 질문이다.')
+    head(176,'첫 이력의 접시를 물었을 때')
+    for j,(v,label) in enumerate([('거절','내용 오답'),('승인','내용 정답')]):
+        y=194+j*72
+        rect(X,y,U,64,cloud,5)
+        txt(X+12,y+25,'변경 '+v,11,'B',navy)
+        txt(X+12,y+46,'정답은',9.6,'R',slate)
+        shade(X+55,y+46,'blue' if not j else 'green')
+        txt(X+124,y+26,'The final color of the plate is green.',11,'B',navy)
+        txt(X+124,y+47,'첫 단어 The',10,'R',red)
+        txt(X+210,y+47,'형식 실패',10,'B',red)
+        txt(R-14,y+37,label,11,'B',teal if j else red,'right')
+    head(370,'같은 출력에 세 가지 기준을 적용하면')
+    vals=[]
+    for sp,name in [('old','A 원문'),('new','B 변경')]:
+        r=row('rewrite_scope',tag='q15',split=sp,mode='base')
+        vals.append([name,*[r[k] for k in ('starts','literal','box_leading','box_ended_literal','box_literal')]])
+    assert vals[0][1:]==['0','865','0','267','267'] and vals[1][-2:]==['0','230']
+    table(387,['질문','색 시작','내용 정답','첫 단어','종료 필수','마침표 허용'],vals,[85,73,91,80,88,98],[0],30,10)
+    body(X,502,'왼쪽 두 열은 1,024답 중 색으로 시작한 수와 대상을 명시하며 색을 맞힌 수다. 오른쪽 세 열은 512묶음 중 네 답 모두 맞힌 수다. 색 한 단어로 끝난 답도 내용 정답에 포함했다.',z=9.8,dy=16,col=slate)
+    head(565,'마침표에서 생성을 멈추면 생기는 차이')
+    body(X,591,'B의 기본 응답 중 851개는 정해 둔 세 가지 문형 중 하나를 썼고 마지막 마침표가 12번째 토큰이었다. 다음에 끝맺을지 확인할 수 없으므로 종료 기호를 요구하면 이 문장들은 탈락한다.')
+    box(645,90,'형식도 지표의 일부다',
+        '첫 단어 기준은 지시대로 바로 답했는지를 보여 준다. 별도로 문장을 읽어 보면 형식에서 실패한 답이 전부 내용 오답은 아니었다. 채점 방식을 바꾼 값은 원래 결과와 구분해 적었다.')
+    finish('rewrite_scope.csv  ·  q15_rewrite_free.csv  ·  첫 이력에서 접시를 묻고 컵은 거절로 고정',
+        '기본 응답을 본 뒤 세 문형과 대상 이름까지 맞춰 보는 분석을 추가했다. 자유로운 문장의 의미 전체를 판별하는 규칙으로 사용하지 않는다.')
+
 def main():
     global c
     pages=[intro,pairing,inside,contrast,binding,calibrate,who_decides,uniform_followup,threshold,what_changed,check_score,applied,policy,bridge,receiver,
-           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,last_page]
+           trace_relay,crossed_order,failures,first_answer,generated_case,generated_summary,action_timing,common_pair,compare_formats,korean,korean_budget,seven,four_items,three_phrasings,transfer_wording,sentence_reading,last_page]
     OUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUT.with_suffix('.tmp')
     c=canvas.Canvas(str(temp),pagesize=A4,invariant=1)
