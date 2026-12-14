@@ -2,7 +2,7 @@
 from itertools import product
 
 def generate(p,partial):
-    for marker,render in [('format_agreement',same_case),('peer_effect_tests',peer),('site_swap_tests',sites),
+    for marker,render in [('source_overlap',loss_control),('format_agreement',same_case),('peer_effect_tests',peer),('site_swap_tests',sites),
                           ('increment_parity',increment),('review_grid_tests',grid)]:
         if partial and not (p.D/(marker+'.csv')).exists():continue
         render(p)
@@ -297,3 +297,35 @@ def same_case(p):
     p.tab('pu_both','lll'+'r'*10,['자료','이름','자기','구절','생성','공통','앞 적중','균등','전달','둘 다','기본','균등','전달'],c,
           '다른 판정을 따라 자기 색을 고른 쌍과 두 입력 형식에서 모두 정답인 쌍. 행마다 2,304쌍이다.',
           '구절과 생성은 각각 뒤따른 쌍 수, 공통은 교집합이다. 앞 적중부터 둘 다까지는 공통 중 두 형식의 전후 위치를 모두 맞힌 수와 두 방법의 복구 수 및 교집합이다. 끝 세 열은 전체에서 두 형식의 전후 답을 모두 맞힌 수다.',True)
+
+def loss_control(p):
+    """Both directions and the first keyed example of each single-direction pattern."""
+    x=p.table('source_overlap');rows=[]
+    for unit,term in [('answer','한 답'),('bundle','네 답')]:
+        for path,part in [('K','키'),('V','값'),('KV','키와 값'),('R','나머지'),('H','헤드 전체')]:
+            def pick(subset):
+                return p.only(x,tag='g2',group='loss',unit=unit,path=path,subset=subset)
+            r=pick('all');v=pick('gap')
+            assert int(r['count'])==sum(int(r[k]) for k in ('forward','reverse','both','neither'))
+            rows.append([term if path=='K' else '',part,*[r[k] for k in ('count','forward','reverse','both','neither')],
+                         v['both']+'/'+v['count']])
+        if unit=='answer':rows.append(None)
+    p.tab('src_loss','llrrrrrr',['단위','부분','손상','이식만','복원만','둘 다','둘 다 아님','여유'],rows,
+        'Granite 2B에서 앞층을 바꿔 잃은 답 중 같은 부분의 이식으로 손상이 나타나거나 복원으로 손상이 사라진 수.',
+        '여유는 여덟 조건에서 상위 두 색이 0.1점 이상 떨어진 손상 중 양방향 검사를 통과한 수와 분모다. Qwen은 손상된 묶음이 없었다.',True)
+    z=p.table('source_cases');out=[]
+    for t,group in [('g2','loss'),('q15','fix')]:
+        raw=p.table(t+'_source')
+        for mark,label in [('forward','이식만'),('reverse','복원만')]:
+            found=p.sel(z,unit='answer',group=group,tag=t,test_K=mark)
+            rec=min(found,key=lambda v:tuple(int(v[k]) for k in ['story','u','v','q']))
+            def get(m):
+                a=p.only(raw,story=rec['story'],a=rec['u'],b=rec['v'],q=rec['q'],mode=m)
+                assert a['choice'] in ('0','1') and rec[m]==str(int(a['choice']==a['own']))
+                assert abs(float(a['margin'])-(float(a['logit1'])-float(a['logit0'])))<1.e-4
+                return p.fmt(a['margin'],3,True)
+            out.append([p.NAMES[t] if mark=='forward' else '',label,rec['story'],rec['obj'],
+                        '승인' if int(rec['own']) else '거절',*[get(m) for m in ('base','key','mixed','restore_key')]])
+    p.tab('src_sign','lllllrrrr',['모델','키 검사','이력','물건','판정','기본 B','키 이식','앞층 W','키 복원'],out,
+        'Granite의 손상과 Qwen의 복구에서 한 방향의 키 검사만 통과한 첫 사례. 각 칸은 제안 색에서 원래 색을 뺀 점수다.',
+        '유형별로 이력 번호, 첫 판정, 둘째 판정, 질문 순서로 첫 답을 뽑았다. 이 네 사례에서 가장 높은 점수는 모두 자기 물건의 두 색 중 하나였다.',True)
