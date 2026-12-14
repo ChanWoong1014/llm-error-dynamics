@@ -21,7 +21,9 @@ REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','w
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
       'linked_rescue_paths','role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
       'projection_scores','projection_crossover','multiplicity_detail','four_offsets','four_offsets_stories',
-      'four_offsets_scale','four_offsets_single','four_offsets_witness']
+      'four_offsets_scale','four_offsets_single','four_offsets_witness',
+      'natural_path_terms','natural_path_scores','natural_path_endpoints','natural_path_checks',
+      'natural_path_term_stories','natural_path_score_stories','natural_path_endpoint_stories']
 
 
 def sha(blob):return hashlib.sha256(blob).hexdigest()
@@ -46,6 +48,7 @@ def select(name,keys,keep,n):
 def contents(preview):
     def place(name):return 'results/stage2/'+name
     yield READER,(ROOT/READER).read_bytes()
+    if not preview:yield 'scripts/natural_stats.py',(ROOT/'scripts/natural_stats.py').read_bytes()
     if not preview:yield 'scripts/four_offsets.py',(ROOT/'scripts/four_offsets.py').read_bytes()
     yield 'README.md',(ROOT/'notes/routing_readme.md').read_bytes()
     for k in SUMMARY+([] if preview else REST):
@@ -66,6 +69,9 @@ def contents(preview):
         cols=['tag','story','status','q','peer']
         yield place(stem+'_features.csv'),select(stem+'_features',cols+['colors','p','pk'],None,12288)
         yield place(stem+'.csv'),select(stem,cols+['variant','choice']+['z'+str(i) for i in range(8)],None,208896)
+        for suffix in ['.csv','_config.json','_checks.csv']:
+            k=tag+'_natural_path'+suffix
+            yield place(k),(DIR/k).read_bytes()
         k=tag+'_role_projection.csv'
         yield place(k),(DIR/k).read_bytes()
         for suffix in ['.csv','_config.json']:
@@ -94,6 +100,7 @@ def write(target,preview):
             subprocess.run(cmd,cwd=folder,check=True)
             if not preview:
                 subprocess.run(cmd[:-1]+['scripts/four_offsets.py','--verify'],cwd=folder,check=True)
+                subprocess.run(cmd[:-1]+['scripts/natural_stats.py','--verify'],cwd=folder,check=True)
     return hashes
 
 
