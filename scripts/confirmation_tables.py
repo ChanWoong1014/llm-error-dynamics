@@ -4,7 +4,8 @@
 def generate(p,partial):
     for stamp,analysis in [('linked_rescue_paths',linked),('role_swap_tests',roles),
                            ('calendar_formats',calendar),('kref_calendar',korean),
-                           ('withhold_scores',cost)]:
+                           ('withhold_scores',cost),('four_offsets',four_offsets),
+                           ('projection_scores',projection),('natural_path_terms',natural)]:
         if partial and not (p.D/(stamp+'.csv')).exists():continue
         if partial and stamp=='role_swap_tests' and not (p.D/'multiplicity_detail.csv').exists():continue
         analysis(p)
