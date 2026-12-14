@@ -20,7 +20,8 @@ SUMMARY=['carry_tests','carry_summary','carry_lookup']
 REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','withhold_tests',
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
       'linked_rescue_paths','role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
-      'projection_scores','projection_crossover','multiplicity_detail']
+      'projection_scores','projection_crossover','multiplicity_detail','four_offsets','four_offsets_stories',
+      'four_offsets_scale','four_offsets_single','four_offsets_witness']
 
 
 def sha(blob):return hashlib.sha256(blob).hexdigest()
@@ -45,6 +46,7 @@ def select(name,keys,keep,n):
 def contents(preview):
     def place(name):return 'results/stage2/'+name
     yield READER,(ROOT/READER).read_bytes()
+    if not preview:yield 'scripts/four_offsets.py',(ROOT/'scripts/four_offsets.py').read_bytes()
     yield 'README.md',(ROOT/'notes/routing_readme.md').read_bytes()
     for k in SUMMARY+([] if preview else REST):
         yield place(k+'.csv'),(DIR/(k+'.csv')).read_bytes()
@@ -90,6 +92,8 @@ def write(target,preview):
             cmd=[sys.executable,'-I','-S','-X','utf8',READER]
             if preview:cmd+=['--only','discovery']
             subprocess.run(cmd,cwd=folder,check=True)
+            if not preview:
+                subprocess.run(cmd[:-1]+['scripts/four_offsets.py','--verify'],cwd=folder,check=True)
     return hashes
 
 
