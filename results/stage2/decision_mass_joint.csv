@@ -1,0 +1,17 @@
+tag,task,split,unit,together,only_mass,only_ratio,neither,hurt_both,mass_hurts,ratio_hurts,both_keep,only_joint,missed_joint,gain_joint,loss_joint
+g2,fixed,plain,bundle,60,0,78,61,4,2,3,304,4,16,126,9
+g2,fixed,plain,answer,31,0,39,30,3,2,2,917,2,8,64,7
+g2,fixed,shop,bundle,0,0,4,37,2,3,2,464,0,4,0,7
+g2,fixed,shop,answer,0,0,2,19,2,2,1,998,0,2,0,5
+g2,free,plain,bundle,14,0,77,75,0,6,2,338,0,29,62,9
+g2,free,plain,answer,7,0,39,41,0,5,1,931,0,15,31,7
+g2,free,shop,bundle,0,0,0,52,0,0,2,458,0,0,0,2
+g2,free,shop,answer,0,0,0,30,0,0,1,993,0,0,0,1
+q15,fixed,plain,bundle,0,41,0,202,0,0,5,264,3,10,34,0
+q15,fixed,plain,answer,0,31,0,123,1,0,3,866,3,6,28,2
+q15,fixed,shop,bundle,0,35,0,270,0,6,5,196,0,23,12,13
+q15,fixed,shop,answer,0,26,1,174,0,6,5,812,2,15,14,12
+q15,free,plain,bundle,0,0,0,512,0,0,0,0,0,0,0,0
+q15,free,plain,answer,0,0,0,1024,0,0,0,0,0,0,0,0
+q15,free,shop,bundle,0,6,5,374,10,18,5,94,3,1,13,51
+q15,free,shop,answer,0,11,8,280,15,33,4,673,5,1,23,70

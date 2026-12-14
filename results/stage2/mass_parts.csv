@@ -1,0 +1,9 @@
+tag,split,unit,original,mass,permutations,common,local,self,peer,rival,common_only,peer_only
+g2,plain,answers,924,950,120,210,570,590,1750,0,925,940
+g2,plain,bundles,313,367,120,440,1100,1300,3640,0,318,347
+g2,shop,answers,1003,999,120,-70,-130,-150,-130,0,1002,1001
+g2,shop,bundles,471,466,120,-120,-120,-200,-160,0,471,469
+q15,plain,answers,870,900,120,1130,250,2310,-90,0,874,871
+q15,plain,bundles,269,310,120,1900,260,3120,-360,0,279,270
+q15,shop,answers,823,843,120,730,420,2140,-880,-10,826,814
+q15,shop,bundles,207,236,120,1002,612,2972,-1248,142,211,196
