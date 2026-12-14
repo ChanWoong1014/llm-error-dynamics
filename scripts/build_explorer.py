@@ -8,6 +8,7 @@ from common_view import pack_grid
 from source_view import pack_source
 from site_view import pack_sites
 from role_view import pack_roles,include_roles
+import boundary_view
 from carry_view import pack_four
 from withhold_view import pack_withhold
 from phrase_view import pack_forms,pack_rewrites
@@ -202,12 +203,12 @@ def generate():
         pref[tag]=seq
         assert all(len(s['c'])==len(seq) for s in view['scores'][tag].values())
     hold=pack_withhold()
-    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),mass=pack_mass(),grid=pack_grid(),branches=pack_source(),four=pack_four(),withhold=hold,sites=pack_sites(hold),roles=pack_roles(),forms=pack_forms(),rewrite=pack_rewrites(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
+    return dict(trace=traces,pref=pref,decoded=pack(),offset=offset_view(),mass=pack_mass(),grid=pack_grid(),branches=pack_source(),four=pack_four(),withhold=hold,sites=pack_sites(hold),roles=pack_roles(),boundary=boundary_view.pack(),forms=pack_forms(),rewrite=pack_rewrites(),names={**TAGS,'q15nf4':'Qwen 1.5B NF4','q3nf4':'Qwen 3B NF4','q7':'Qwen 7B NF4'},
                 methods=METHODS,defs=defs,views=views,heads=prof,tables=tables)
 if __name__=='__main__':
     data=generate()
     src=(ROOT/'scripts/explorer_template.html').read_text(encoding='utf8')
-    src=include_roles(src)
+    src=boundary_view.include_boundary(include_roles(src))
     assert src.count('@@DATA@@')==1
     raw=json.dumps(data,separators=(',',':'),ensure_ascii=False,allow_nan=False).replace('</','<\\/')
     OUT.write_text(src.replace('@@DATA@@',raw),encoding='utf8',newline='\n')

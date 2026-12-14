@@ -281,3 +281,66 @@ def four_offsets(p):
     p.tab('fo_case','lrrrrrrrr',['선택','이력','물건','거절','승인','균등 거절','승인','전달 거절','승인'],d,
           '신규 동일 이름에서 같은 물건의 판정을 구별하는 순서가 뒤집힌 사례.',
           '거절과 승인은 질문한 물건의 상태다. 0은 거절, 1은 승인이다. 이력 번호는 0부터, 물건은 1부터 센다. 두 상태와 한 변경은 각각 균등에서 거절 점수가 승인보다 가장 높았던 사후 사례다.',True)
+
+def natural(p):
+    path=p.table('natural_path_terms')
+    final=p.table('natural_path_scores')
+    stats=p.table('natural_path_endpoints')
+    checks=p.table('natural_path_checks')
+    assert tuple(map(len,[path,final,stats,checks]))==(45,60,6,18)
+    parts={'residual':'입력','verdict':'판정','rest_e':'나머지','other':'다른 헤드','prefix':'앞 토큰',
+           'sum_e':'두 항의 합','group_e':'한 묶음','all':'전체'}
+    labels={'base':'기본','early_a':'앞 판정','early_all':'앞 전체','identity':'비율 그대로',
+            'late_a':'비율·판정','late_e':'비율·앞 전체','late_rest':'비율·앞 제외','late_all':'비율·모두',
+            'own_index':'번호 전달','donor_index':'번호 교환'}
+    controls={'hf':'모델 기본','replay':'재생','identity':'비율 그대로','early_a':'앞 판정','early_all':'앞 전체',
+              'late_all':'비율·모두','own_index':'번호 전달','matched_base':'종전 기본','matched_carry':'종전 전달'}
+    a=[];b=[];c=[];d=[];e=[];f=[]
+    for tag in ('g2','q15'):
+        if a:
+            for v in (a,b,c,d,e,f):v.append(None)
+        name=p.NAMES[tag]
+        for part,label in parts.items():
+            if tag=='g2' and part=='prefix':continue
+            u=p.only(path,tag=tag,kind='all',part=part)
+            assert int(u['n'])==9216
+            z=['phi','absolute','first','first_abs','last','last_abs']
+            a.append([name if part=='residual' else '',label,*[p.fmt(u[k],6) for k in z],
+                    u['phi_pos'],u['phi_neg']])
+        total=p.only(path,tag=tag,kind='all',part='all')
+        v=sum(float(t['phi']) for t in path if t['tag']==tag and t['kind']=='all'
+              and t['part'] not in ('all','sum_e','group_e'))
+        assert abs(v-float(total['phi']))<1.e-8
+        for kind,n in [('all','전체'),('different','다름'),('same','같음')]:
+            u=p.only(stats,tag=tag,kind=kind)
+            assert int(u['n'])==(9216 if kind=='all' else 4608)
+            prefix=[name if kind=='all' else '',n]
+            b.append(prefix+[u[k] for k in ('n','chosen','top_correct','top_a','top_e','top_rest','top_all','reindexed')])
+            c.append(prefix+[p.fmt(u[k],6) for k in ('mass_e','mass_l','norm_a','rounded','norm_e')]+[u['a_exact'],u['a_zero']])
+        for method,title in labels.items():
+            for kind,arr in [('different',d),('same',e)]:
+                u=p.only(final,tag=tag,kind=kind,method=method)
+                assert int(u['start'])+int(u['repaired'])-int(u['harmed'])==int(u['end'])
+                assert sum(int(u[k]) for k in ('to_wrong','to_donor','to_other','repaired'))==int(u['changed'])
+                arr.append([name if method=='base' else '',title,*(u[k] for k in
+                      ('start','end','changed','repaired','harmed','to_wrong','to_donor','to_other')),
+                        p.fmt(u['lost_margin'],5),p.fmt(u['absolute'],5)])
+        for m,title in controls.items():
+            r=p.only(checks,method=m,tag=tag)
+            f.append([name if m=='hf' else '',title,r['n'],r['different'],p.fmt(r['mean'],7),p.fmt(r['peak'],7)])
+    p.tab('np_terms','ll'+'r'*8,['모델','교체','평균','절대','처음','절대','마지막','절대','양','음'],a,
+          '다른 질문의 정보를 넣었을 때 뒤 헤드에서 두 판정의 점수 차가 감소한 정도.',
+          '평균은 모든 순서에 걸친 기여다. 처음과 마지막은 해당 요소를 첫 번째와 마지막에 바꿨을 때의 효과다. 절대는 각 질문 방향별 절댓값의 평균, 양과 음은 평균 기여의 부호별 이력 수다. 두 항의 합과 한 묶음은 중복이므로 전체에 다시 더하지 않는다.',True)
+    p.tab('np_top','ll'+'r'*8,['모델','판정','방향','앞 적중','뒤 적중','판정만','앞만','앞 제외','모두','번호 교환'],b,
+          '앞 헤드의 판정 부분과 나머지 계산을 따로 바꿨을 때 뒤 헤드가 다른 위치를 고른 수.',
+          '적중 열은 원래 질문에서 맞는 위치를 고른 수다. 판정만과 앞만은 각각 앞 헤드의 판정 부분과 헤드 전체를 바꿨다. 맨 뒤는 두 질문의 앞 헤드가 서로 다른 판정 위치를 고른 수다.',True)
+    p.tab('np_norm','ll'+'r'*7,['모델','판정','앞 합','뒤 합','판정 이동','반올림 뒤','전체 이동','원래 0','반올림 0'],c,
+          '앞 헤드가 읽은 판정 부분과 전체 출력의 차이 벡터 크기.',
+          '합은 네 판정의 가중치 합이다. 이동은 같은 질문에서 다른 물건을 물었을 때 두 벡터 차이의 유클리드 길이다. 반올림은 앞 헤드 원래 출력에 판정 이동 벡터를 더한 뒤 모델 수치 형식으로 저장하면서 발생한다.',True)
+    for k,v,cap in [('np_different',d,'판정이 서로 다른'),('np_same',e,'판정이 서로 같은')]:
+        p.tab(k,'ll'+'r'*10,['모델','교체','전','후','변화','복구','손상','반대','상대','기타','하락','절대'],v,
+              cap+' 4,608방향에서의 답 변화와 점수 하락.',
+              '변화는 여덟 색 중 응답이 달라진 수다. 새로 정답을 낸 복구, 질문한 물건의 오답으로 간 반대, 다른 질문의 두 색으로 간 상대, 나머지 색으로 간 기타로 분해했다. 하락은 정답에서 자기 물건의 오답을 뺀 점수 차의 감소다. 번호 교환만 번호 전달과 비교한다.',True)
+    p.tab('np_audit','llrrrr',['모델','대조','입력','선택 변화','평균 오차','최대 오차'],f,
+          '질문 한 단어를 바꾼 대조에서 완전한 순전파, 무변경과 종전 실행 비교.',
+          '종전 두 행은 한 이름 실험에서 같은 입력을 묶는 방법을 바꾸기 전과의 비교다. 오차는 여덟 색 로짓 차이의 절댓값이다.')

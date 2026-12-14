@@ -154,12 +154,111 @@ def sites():
     tblock('SiteTests','llll'+'r'*5,r'모델 효과 위치 비교 평균 95\%구간 양/동/음 국소 전체',b,
        '사전에 정한 키와 값의 열 가지 비교. 상대 위치는 질문 물건이 승인된 경우다.',
        r'국소와 전체는 각각 10개, 641개 검정으로 보정했다. 양/동/음은 평균에 앞서 각 이력에서 구한 차이의 부호다. 양쪽 문맥으로 교체한 결과를 이력 안에서 먼저 평균했다.')
+def overlap():
+    a=[];b=[]
+    for tag,model in TAGS.items():
+        if a:a.append(None);b.append(None)
+        for x in (1,0):
+            meta=dict(tag=tag,own=x)
+            r=only(table('linked_rescue_summary'),**meta)
+            v=only(table('linked_rescue_gains'),**meta)
+            def pathway(d):return only(table('linked_rescue_paths'),**meta,path=d)
+            j=pathway('both')
+            assert r['n']=='2304' and r['follows']==j['n']==v['n']
+            assert int(r['c'])+int(r['uc'])==int(j['carry'])
+            cols=[model if x else '','승인' if x else '거절']
+            a.append(cols+[r['follows'],r['stories'],r['early'],r['uc'],r['c'],r['u'],r['neither'],
+                           r['base'],r['c_lost']])
+            b.append(cols+[pathway(k)['two'] for k in ('key','value','both','head')]+
+                     [j[k] for k in ('repair','repeat','carry','intersection','u_intersection')])
+    tblock('Following','ll'+'r'*9,'모델 자기 따라감 이력 앞적중 둘다 전달만 균등만 둘다실패 기존정답 손상',a,
+           '다른 물건의 결정을 따라간 쌍과 교정 후의 결과. 각 행은 2,304쌍이다.',
+           '이력은 따라간 쌍이 있는 이력 수다. 앞적중은 그중 앞 헤드가 전후 모두 자기 위치를 고른 쌍이다. 둘다부터 둘다실패까지는 균등과 전달이 두 답을 모두 고쳤는지에 따른 분류다. 기존정답은 기본에서 두 답이 맞던 쌍, 손상은 그중 전달로 한 답 이상 잃은 수다.')
+    tblock('Overlap','ll'+'r'*9,'모델 자기 키 값 동시 헤드 복구 재현 전달 교집합 균등과',b,
+           '다른 결정을 따라간 경우에서 한 자리 교체와 실제 교정의 일치.',
+           '키부터 헤드까지는 오답 복구와 재현이 모두 가능한 쌍 수다. 동시는 한 자리의 키와 값을 같이 교체한 경우다. 복구와 재현은 동시 교체의 각 방향이다. 전달은 두 답이 모두 맞게 된 경우, 교집합은 동시와 전달을 함께 충족한 수다. 끝 열은 동시와 균등의 교집합이다.')
+
+
+def roles():
+    a=[];b=[];c=[]
+    title={'location':'위치의 외부 $-$ 내부','interaction':'전달 이득의 외부 $-$ 내부',
+           'role':'충돌에서 전달 $-$ 균등','stable':'내부에서 일치 $-$ 전달'}
+    for tag,model in TAGS.items():
+        if a:a.append(None);b.append(None);c.append(None)
+        for j,(style,word) in enumerate([('single','한 이름'),('outside_first','외부 앞'),
+                    ('outside_last','외부 뒤'),('inside_first','내부 앞'),('inside_last','내부 뒤')]):
+            meta=dict(tag=tag,style=style)
+            q=only(table('role_swap_locations'),**meta)
+            def z(m):return only(table('role_swap_scores'),method=m,**meta)['edges']
+            assert q['n']=='3072'
+            a.append([model if j==0 else '',word,q['correct'],q['peer'],q['confident'],q['confident_hit'],
+                      z('base'),z('uniform'),z('carry'),z('route'),z('stable') if j else '--'])
+        for j,(m,w) in enumerate(title.items()):
+            r=only(table('role_swap_tests'),tag=tag,metric=m)
+            b.append([model if j==0 else '',w,*direction('role_swap_tests',r,8,100)])
+        labels={'base':'기본','uniform':'균등','original':'앞 원점수','average':'두 순서 평균','subtract':'표지 차이',
+                'role':'대상 성분','remove':'대상 제거','reverse':'부호 반대','route':'주인 제공'}
+        for m,w in labels.items():
+            meta=dict(tag=tag,method=m,orientation='main')
+            x,y=[only(table('projection_crossover'),kind=t,**meta) for t in ('conflict','agree')]
+            assert x['n']==y['n']=='1536'
+            c.append([model if m=='base' else '',w,x['locations'] or '--',x['turn'],x['both'],x['mixed'],
+                     x['neither'],x['fix_original'],x['loss_original'],y['both']])
+    tblock('Roles','ll'+'r'*9,'모델 형식 위치 상대 고비중 적중 기본 균등 전달 주인 일치',a,
+           '한 판정에 이름을 두 개 적은 실험. 앞과 뒤는 대상 이름이 나오는 순서다.',
+           '처음 네 수는 3,072질문 중 자기 위치 선택, 짝 물건 위치 선택, 최고 비중이 95\\%를 넘긴 수와 그중 위치 적중이다. 그다음은 1,536변경 중 여덟 답 성공이다. 일치는 앞과 뒤에서 같은 줄을 고른 경우에만 전달했다.')
+    tblock('RoleTests','ll'+'r'*5,r'모델 비교 평균 95\%구간 양/동/음 국소 전체',b,
+           '두 이름 과제의 이력별 방향과 평균의 차이. 단위는 \\%p다.',
+           '역할 충돌은 주 방향만 사용했다. 다른 항목은 두 순서의 비율을 같은 비중으로 평균했다. 국소는 8개, 전체는 641개 검정을 보정했다.')
+    tblock('Projection','ll'+'r'*8,'모델 선택 두위치 변경 두답 하나 둘다실패 복구 손상 일치',c,
+           '대상 표지만 바꾼 1,536개 충돌쌍에서의 위치와 정답. 마지막 열만 일치 1,536쌍에 해당한다.',
+           '두위치는 앞 헤드가 주인 행을 두 번 모두 찾은 수다. 변경은 색이 달라진 수다. 두답부터 둘다실패까지는 정답 수에 따른 분류다. 복구와 손상은 앞 원점수로 전달했을 때와 비교했다. 일치는 두 판정이 같을 때 두 답이 모두 맞는 쌍이다.')
+
+
+def score_bound():
+    a=[]
+    for m,nm in OPS.items():
+        v,w=[only(table('four_offsets'),tag='g2',cohort='new',group='same',method=m,eps=e) for e in (0,10)]
+        assert int(v['cover'])+int(v['miss'])==int(v['carry'])==1288
+        a.append([nm]+[num(v[k]) for k in ('observed','shared','story','ceiling','cover','miss','alone')]+[w['miss']])
+    tblock('Offsets','l'+'r'*8,'점수 원래 공통 이력 물건 포함 누락 단독 완화',a,
+           '신규 동일 이름에서 정답을 미리 보고 문턱을 골랐을 때의 최대 성공 수.',
+           '공통은 전체에 하나, 이력은 이력별 하나, 물건은 이력별 네 개다. 포함은 물건별 문턱을 다시 최적화해서 전달의 1,288개 중 맞힌 수다. 누락은 나머지, 단독은 하나만 보아도 불가능한 수다. 완화는 점수를 정답에 유리하게 각 색당 0.10씩 옮긴 후의 누락이다.')
+
+
+def natural():
+    a=[];b=[]
+    factors={'residual':'잔차','verdict':'앞 판정','rest_e':'앞 나머지','other':'다른 헤드',
+             'prefix':'중간층','group_e':'앞을 묶음','all':'전체'}
+    policies={'early_a':'앞 판정','early_all':'앞 전체','late_a':'비율·판정','late_e':'비율·앞 전체',
+              'late_all':'비율·모두','donor_index':'외부 인덱스'}
+    for tag,model in TAGS.items():
+        if a:a.append(None);b.append(None)
+        for m,label in factors.items():
+            if m=='prefix' and tag=='g2':continue
+            u=only(table('natural_path_terms'),tag=tag,kind='all',part=m)
+            assert int(u['n'])==9216
+            a.append([model if m=='residual' else '',label,*[fmt(u[k],5,k in ('phi','first','last')) for k in
+                      ['phi','absolute','first','last','first_abs','last_abs']]])
+        for m,label in policies.items():
+            u=only(table('natural_path_scores'),tag=tag,kind='different',method=m)
+            assert int(u['n'])==4608 and int(u['start'])-int(u['harmed'])+int(u['repaired'])==int(u['end'])
+            b.append([model if m=='early_a' else '',label,*[num(u[k]) for k in ['changed','start','end','harmed','repaired']],
+                     fmt(u['lost_margin'],4,True),fmt(u['absolute'],4)])
+    tblock('Native','llrrrrrr','모델 교환 순서평균 절댓값 처음 마지막 처음절대 마지막절대',a,
+           '질문을 다른 물건으로 바꿀 때 뒤 헤드의 상대 점수가 이동한 정도. 모델별 9,216방향이다.',
+           '처음과 마지막은 해당 요소를 가장 먼저 또는 가장 늦게 바꾼 효과다. 절댓값은 방향을 없앤 평균이다. 앞을 묶음은 두 요소를 처음부터 한 묶음으로 취급했다. 전체 효과를 더할 때 중복해서 넣지 않는다.')
+    tblock('NativeAnswers','llrrrrrrr','모델 교환 변화 전 후 손상 복구 점수하락 절댓값',b,
+           '서로 다른 판정을 받은 두 물건 사이의 4,608방향에서 여덟 색 중 선택과 점수 변화.',
+           '변화는 답이 달라진 수, 전과 후는 정답 수다. 비율은 뒤 헤드의 네 위치 안의 상대 비중만 바꿨다. 외부 인덱스는 전달에 사용한 앞 헤드의 선택을 바꿨다. 점수하락은 정답과 같은 물건의 오답 사이 로짓 차의 감소량이다.')
+
+
 def save(path,s):
     raw=(s.strip()+'\n').encode()
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
 def build():
     assert len(table('multiplicity_detail'))==641
-    example();carry();withhold();peer();sites()
+    example();carry();withhold();peer();sites();overlap();roles();score_bound();natural()
     main=(DIR/'decision-routing.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for g in re.findall(r'\\cite\{([^}]+)\}',main) for k in g.split(',')))
     src=(ROOT/'paper'/'refs.tex').read_text(encoding='utf8')
@@ -182,7 +281,7 @@ def package():
     log=pdf.with_suffix('.log').read_text(encoding='utf8')
     assert not re.search(r'(?i)Overfull|Missing character|undefined references|multiply defined|unrecoverable error',log)
     assert f'({len(doc.pages)} pages,' in log
-    assert len(doc.pages) in range(6,11)
+    assert len(doc.pages) in range(10,14)
     assert '다른물건의판정이' in ''.join(doc.pages[0].extract_text().split())
     names=set()
     for page in doc.pages:

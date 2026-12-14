@@ -167,6 +167,8 @@ footer{margin-top:22px;padding-bottom:24px;border-top:1px solid var(--line);padd
 #grFaces h3{margin-bottom:3px}
 #grCompare th,#grCompare td{white-space:nowrap}
 #grPolicy{max-width:92ch}
+@media(min-width:661px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 8px}nav button{padding:8px 4px}nav button[aria-pressed=true]{background:var(--light);border-radius:5px 5px 0 0}}
+@media(min-width:930px){nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:660px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}nav button{padding:8px 2px;font-size:14px}}
 @media(max-width:800px){.grControls{grid-template-columns:1fr;gap:4px;margin:16px 0}#grPicks{gap:5px}#grPicks button{padding:5px 7px;min-width:50px}}
 #branchTabs:not([hidden]){display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}#branchTabs button{font-size:14px;font-weight:600}
