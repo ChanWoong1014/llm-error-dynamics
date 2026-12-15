@@ -107,6 +107,7 @@ $py = '.\.venv\Scripts\python.exe'
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | role_projection | 같은 네 입력에서 표지와 이름 순서를 제거한 점수로 위치 선택 | [설계](notes/role_projection.md), projection_crossover.csv |
 | natural_path | 질문 교체에 따른 앞 헤드 출력과 뒤 헤드 반응의 분해 | [설계](notes/natural_path.md), natural_path_terms.csv |
+| word_cross | 같은 문장에서 상대 판정의 키에 따라 값 교체가 얼마나 자주 답을 바꾸는가 | [설계](notes/word_cross.md), word_cross_terms.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
 ```powershell
@@ -351,3 +352,18 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 - WoS 원문에서 호텔과 식당의 인원 한 자리만 바꾸는 조건과, 서로 다른 두 예약 발화에 과거 인원·판정을 부여한 조건은 다른 실험이다. SGD 정정 과제는 원래의 부정·정정 발화를 다른 대화의 동의 발화로 교체한 합성 대조를 포함한다. 편집한 결과는 원 데이터셋의 공식 점수가 아니다.
 - [ARC-Easy](https://huggingface.co/datasets/allenai/ai2_arc) 시험 분할의 고정된 300문항은 게이트의 부작용 점검에만 썼다. 다른 과제 전반에서 효과가 없음을 입증하지 않는다. 원문 내용은 공유 결과에 포함하지 않는다.
 - [설계](STAGE2.md), [헤드 개입](notes/head_protocol.md), [점수 정의](notes/scope_metrics.md), [추가 확인](notes/confirmation_plan.md), [전이 설정](notes/stage2_extension.md), [게이트](notes/gate_recipe.md), [소유자 교환](notes/address_plan.md), [위치 선택](notes/site_selection.md), [판정 방향](notes/polarity_plan.md), [추가 경로](notes/path_extension.md), [다중 대상](notes/load_plan.md)을 구분해 읽는다. 이 문서들은 진행 중 작성한 기록이다. 외부 사전등록이나 독립 시험기관의 검증을 뜻하지 않는다.
+
+## 승인과 거절 표현을 교차한 검증
+
+새 물건 12개를 쓰는 48이력은 기존 실험의 위치와 설정을 고정한다. 하나의 입력에 대해서도 질문 대상과 다른 물건이 세 개이므로, 한 모델과 한 표현에서 자기 판정이 같은 1,536입력으로 4,608개 대조를 만든다. [설계와 판정 기준](notes/word_cross.md)은 새 결과를 열기 전에 저장했다. 앞의 641개 확률값에 이 기술 분석을 추가하지 않는다.
+
+```powershell
+& $py -X utf8 experiments/word_encoding.py
+& $py -X utf8 scripts/word_cross_stats.py --check
+& $py -X utf8 scripts/reproduce_stage2.py --phases word_cross --execute
+& $py -X utf8 experiments/word_encoding.py --scores
+& $py -X utf8 scripts/word_cross_stats.py
+& $py -X utf8 scripts/word_cross_stats.py --verify
+```
+
+`ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다.

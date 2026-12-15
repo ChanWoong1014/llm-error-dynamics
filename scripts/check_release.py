@@ -156,6 +156,7 @@ def verify_bundle():
 
 def focus():
     from package_routing import verify
+    from package_word import verify as verify_words
     doc,text,actions=inspect_pdf(OUT/'pdf'/'decision-routing.pdf')
     with ZipFile(OUT/'decision-routing-source.zip') as z:
         assert z.testzip() is None
@@ -173,7 +174,7 @@ def focus():
     assert keys==cited
     assert {s for s in doc.named_destinations if s.startswith('cite.')}=={'cite.'+k for k in keys}
     assert not SAFE.search(src)
-    return dict(focus_pages=len(text),focus_refs=len(cited),**verify())
+    return dict(focus_pages=len(text),focus_refs=len(cited),**verify(),**verify_words())
 
 def main():
     if not __debug__:raise RuntimeError('Enable assertions.')
@@ -193,7 +194,7 @@ def main():
     outputs=['output/ASK-short.docx','output/pdf/ASK-short.pdf','output/pdf/main.pdf',
              'output/explorer.html','output/pdf/interference-guide.pdf','literature/index.html']
     if not a.preview:outputs+=['output/overleaf-source.zip','output/verification.zip',
-                               'output/decision-routing-source.zip','output/pdf/decision-routing.pdf','output/routing-evidence.zip']
+                               'output/decision-routing-source.zip','output/pdf/decision-routing.pdf','output/routing-evidence.zip','output/word-cross-evidence.zip']
     report['preview']=a.preview
     print('Release structure',report)
     for rel in ('output/explorer.html','literature/index.html'):
