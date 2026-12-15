@@ -12,6 +12,10 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 
 [후속 결과와 근거](followup/RESULTS.md)에서 기준판 뒤의 실험만 확인한다. 첫 Granite 주 비교에서 조건부 교정은 6,144질문 중 2,732개에 적용됐다. 자기 거절 손상이 50개에서 8개로 줄었고, 변경 전후 여덟 답을 모두 맞힌 수는 두 방식 모두 2,097/3,072건이었다. 허용 손실 3%p는 충족했고 2%p는 충족하지 못했다. 같은 횟수에서 첫 일치 행을 쓰면 2,180건이었다. **Qwen과 Kanana에서는 G를 각각 96회, 8회 적용했지만 1위 답은 한 번도 바뀌지 않았다.** Kanana에서 항상 교정하면 얻을 수 있었던 변경 성공 67개도 포기했다. SmolLM2에서는 G가 89번 적용돼 오답 한 개를 다른 오답으로 바꿨다. `decision.json`의 기준 충족만으로 교정 효과를 판정하지 않는다. `benefit.csv`에서 기본 계산과의 차이와 실제로 바뀐 답 수를 함께 본다.
 
+[표본과 중복 사용](followup/README.md) · [기계가 읽는 표본 목록](results/followup/cohorts.json) · [사례 조회](followup/case.py)
+
+후속 19조건은 19개의 독립 표본이 아니다. 합성 이력 240개를 네 묶음으로 나눴고 별도로 237개 대화를 썼다. 모델, 단어, 개입을 바꾸거나 같은 자료를 다시 실행했다고 표본 수를 늘리지 않는다. `scripts/project_status.py --json`의 `cohort`와 `result`가 같은 자료를 추적하는 출발점이다.
+
 ## 현재 할 일
 
 - [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다.

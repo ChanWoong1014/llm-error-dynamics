@@ -1,0 +1,74 @@
+"""Audit reuse of experimental units. Standard library, no local tokenizers."""
+import argparse
+from collections import Counter
+
+import panel as p
+import confirm_data as cd
+import dialogue_data as dd
+import rule_data as rd
+import offset_data as od
+
+
+def catalog():
+    groups={}
+    claims={}
+    used=set()
+    units=set()
+    ids=set()
+    def add(key,name,bank,tasks,role):
+        vocab=Counter(x for h in bank for x in h["names"])
+        seeds=sorted({h["seed"] for h in bank})
+        for h in bank:
+            assert len(h["names"])==4 and set(h["order"])==set("0123")
+            assert set(h["colors"])==set("01234567")
+            assert (h["seed"],h["story"]) not in ids
+            ids.add((h["seed"],h["story"]))
+            signature=p.fingerprint({k:v for k,v in h.items() if k not in ("seed","story")})
+            assert signature not in units
+            units.add(signature)
+        assert set(vocab.values())=={16} and used.isdisjoint(vocab)
+        used.update(vocab)
+        assert not set(claims).intersection(tasks)
+        claims.update({k:key for k in tasks})
+        groups[key]=dict(title=name,unit="synthetic history",n=len(bank),seeds=seeds,
+              nouns=sorted(vocab),reuse=tasks,role=role,input_design_sha256=p.fingerprint(bank))
+    add("G96","Gate and its direct replay",p.histories(),
+         [f"gate_{m}_{style}" for m,style in p.PANELS]+["confirm_repeat"],
+         "Test for the frozen G policy. Development for offset and Z. Replaying does not add units.")
+    add("C48","Fixed-prefix and unprefixed generation",cd.bank(),["confirm_fixed","confirm_free"],
+         "Single-pass comparison. Only fixed joins the new Z analysis.")
+    add("R48","Rule timing and direction",rd.bank(),["rule_"+k for k in rd.TAGS],
+         "Repeated measurements within history. Inspect the unique single-object sensitivity table.")
+    add("O48","Forced destinations",od.bank(),["offset_"+k for k in p.HEADS],
+         "New test for four-row offsets and an additional Z sample.")
+    assert len(used)==60 and len(units)==len(ids)==240
+    assert len({x for item in groups.values() for x in item["seeds"]})==5
+    sample=list(p.read_csv(dd.SAMPLE))
+    previous={r[k] for r in p.read_csv(dd.PREVIOUS) for k in ("correction_id","agreement_id")}
+    new={r["uid"] for r in sample}
+    assert len(new)==len(sample)==237 and len(previous)==96 and previous.isdisjoint(new)
+    assert sum(int(bool(r["cue"])) for r in sample)==146
+    assert sum(int(r["spoken"]) for r in sample)==227
+    tasks=["dialogue_"+k for k in p.HEADS]
+    groups["D237"]=dict(title="Schema-Guided Dialogue",unit="dialogue ID",n=len(sample),reuse=tasks,
+        source="results/followup/"+dd.SAMPLE.name,source_sha256=p.filehash(dd.SAMPLE),
+        role="Paired correction and confirmation. S and T are edited controls. No new human labels.")
+    claims.update({k:"D237" for k in tasks})
+    assert len(claims)==19
+    return dict(groups=groups,panel_to_group=claims,
+         within_followup_only=True,synthetic_histories=240,dialogue_ids=237,
+         secondary_uses=dict(transition="Gate, confirm_fixed, offset. No added sample.",
+                     anchor_dev="G96",anchor_primary="C48 + O48 in Granite only"),
+         warning="Counts identify reused units, not IID guarantees. Never sum over models or interventions.")
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--write",action="store_true")
+    args=ap.parse_args()
+    if not __debug__:
+        raise RuntimeError("Keep assertions on")
+    result=catalog()
+    p.export(p.OUT/"cohorts.json",p.json_bytes(result),args.write)
+    print("Mapped",len(result["panel_to_group"]),"panels to",len(result["groups"]),
+          "cohorts. Verified 240 distinct synthetic histories and 237 dialogue IDs.")

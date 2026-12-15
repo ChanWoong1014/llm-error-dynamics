@@ -160,6 +160,13 @@ def more_progress():
 
 def instructions(reports):
     """Identify missing artifacts without reading local weights or starting a job."""
+    try:
+        catalog = json.loads((ROOT/"results"/"followup"/"cohorts.json").read_bytes())
+        mapping=catalog["panel_to_group"]
+        if not isinstance(mapping,dict):
+            raise ValueError("Expected cohort mapping")
+    except (OSError,KeyError,ValueError,TypeError):
+        mapping={}
     ready = 0
     missing = []
     prefix = "python -S -X utf8 followup/"
@@ -177,6 +184,8 @@ def instructions(reports):
             else:
                 options = f" --tag {label}"
             job["id"] = key
+            job["cohort"] = mapping.get(key)
+            job["result"] = "results/followup/"+key+("_check.json" if key=="confirm_repeat" else "_summary.csv")
             job["plan"] = "followup/"+study+"_plan.md"
             job["analysis"] = [prefix+study+"_stats.py"+options]
             if study=="gate":
@@ -190,7 +199,9 @@ def instructions(reports):
                 ready+=1
             else:
                 missing.append(key)
+    mapped=set(mapping)=={job["id"] for job in jobs} and all(job["cohort"] for job in jobs)
     return dict(total=len(jobs), ready=ready, missing=missing,
+                units="results/followup/cohorts.json", mapped=mapped,
                 scope="Presence of raw exports and main summaries. No numerical verification or live process check.",
                 check="python -S -X utf8 followup/verify.py --complete --baseline")
 
@@ -207,6 +218,8 @@ def main():
     gate = gate_progress()
     more = more_progress()
     overview = instructions({"gate":gate,**more})
+    if not overview["mapped"]:
+        errors.append("Missing or incomplete results/followup/cohorts.json")
     output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True, git=state, local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json:
