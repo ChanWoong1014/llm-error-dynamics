@@ -1,6 +1,6 @@
 # 한 항목을 정정하면 왜 다른 항목도 바꾸는가
 
-[인수인계](../HANDOFF.md) · [기본 계획](dialogue_plan.md) · [분리 진단](dialogue_gap.md) · [표본](../results/followup/dialogue_sample.csv) · [실행 방법](README.md)
+[인수인계](../HANDOFF.md) · [기본 계획](dialogue_plan.md) · [분리 진단](dialogue_gap.md) · [표본](../results/followup/dialogue_sample.csv) · [유사 연구와 비교](positioning.md) · [실행 방법](README.md)
 
 ## 어떤 답을 맞혀야 하는가
 
