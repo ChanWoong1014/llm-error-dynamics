@@ -4,6 +4,8 @@
 
 [최신 3쪽 원고](../output/pdf/selective-transfer.pdf) · [편집 ZIP](../output/selective-transfer-source.zip) · [새 이력·값 교체·자유 생성의 직접 검증](CONFIRMATION.md)
 
+[거절 키와 실제 답이 향하는 색](MECHANISM.md) · Granite의 규칙 뒤집기에서 단독 정답 대조에 실패한 경우와 내부 점수·답의 부호가 갈린 경우를 확인한다.
+
 [대화 실험으로 이동](DIALOGUE.md) · 237개 대화에서 무엇을 바꿀지 물었다. 두 항목에 공통으로 나타나는 점수 변화와 항목 간 구별을 나누어 본다.
 
 ## 보수적으로 골라서 개입하면 무엇을 잃고 얻는가
