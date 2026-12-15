@@ -16,7 +16,7 @@ def inventory_tests():
     # Simulate a complete copy, then drop a less visible file in each family.
     # Never move current outputs or mutate the working directory.
     collections=list(verify.comparisons())
-    assert len(collections)==len({r[0] for r in collections})==9
+    assert len(collections)==len({r[0] for r in collections})==13
     names={key+part for key,parts,_ in verify.checks() for part in parts}
     names.update("offset_"+tag+"_lookup.json" for tag in p.HEADS)
     for _,deps,files,cmd in collections:
@@ -113,7 +113,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 27 panels, 9 CPU comparisons, 8 reading copies and simulated missing files agree")
+    print("Compact handoff, 27 panels, 13 CPU comparisons, 8 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

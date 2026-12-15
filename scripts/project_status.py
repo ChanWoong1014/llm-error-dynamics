@@ -307,6 +307,7 @@ def brief(output):
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","pathway":"followup/PATHWAY.md","transfer":"followup/TRANSFER.md",
         "dialogue":"followup/DIALOGUE.md","failure":"followup/CANCELLATION.md","balance":"followup/BALANCE.md",
+        "development":"followup/ORBIT.md",
     }
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]

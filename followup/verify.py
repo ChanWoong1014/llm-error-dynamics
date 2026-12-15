@@ -43,6 +43,8 @@ def main():
     execute("followup/pathway_review.py","--self-test")
     execute("followup/cancellation.py","--self-test")
     execute("followup/test_balance.py")
+    execute("followup/test_orbit_dev.py")
+    execute("followup/contrast.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_pathway","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:

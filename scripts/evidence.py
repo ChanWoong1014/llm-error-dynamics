@@ -336,7 +336,7 @@ def highlights():
 def check_contract(results):
     queue=(ROOT/"HANDOFF.md").read_text(encoding="utf8")
     index=queue.split("## 질문에서 수치까지 바로 찾기",1)[1].split("\n## ",1)[0]
-    listed=[k for line in index.splitlines() if line.startswith("|") for k in re.findall(r"`([a-z_]+)`",line)]
+    listed=[k for line in index.splitlines() if line.startswith("|") for k in re.findall(r"`([a-z][a-z0-9_]*)`",line)]
     if sorted(listed)!=sorted(catalog()):
         raise ValueError("Update the HANDOFF question table once per topic")
     if set(highlights())!={t for t in HIGHLIGHTS if evidence(catalog()[t])["ready"]}:

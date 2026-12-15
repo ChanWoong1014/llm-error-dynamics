@@ -15,7 +15,7 @@ LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",of
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
            value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f",pathway="9ed93f4",
-           pathway_cases="9666524",cancellation="8641fb3",balance="875878c")
+           pathway_cases="9666524",cancellation="8641fb3",balance="875878c",orbit_dev="1d8b3c3",contrast_dev="c0f3769")
 
 
 def git(*args):
@@ -68,7 +68,7 @@ def check(complete=False,fetched=False):
         plan={"gap":"dialogue_gap.md","donor":"donor_note.md","scope_checks":"scope_checks.md",
               "value_pairs":"value_pairs.md","scope_vote":"scope_vote.md",
               "donor_patterns":"donor_patterns.md","value_margins":"value_margins.md",
-              "pathway_cases":"pathway_cases.md"}.get(study,study+"_plan.md")
+              "pathway_cases":"pathway_cases.md","orbit_dev":"orbit_dev.md","contrast_dev":"contrast_dev.md"}.get(study,study+"_plan.md")
         path="followup/"+plan
         if lock!=head and not precedes(lock,head):
             raise ValueError("Missing plan ancestry "+key)
@@ -106,6 +106,9 @@ def check(complete=False,fetched=False):
     record("paired_signs","pathway_cases","pathway_g2.csv")
     # Retrospective on P48. Only the first tracked derived table followed this plan.
     record("cancel_recount","cancellation","cancel_terms.csv")
+    for bank in ("p48","n48"):
+        for family in ("orbit","contrast"):
+            record(family+"_"+bank,family+"_dev",family+"_"+bank+"_summary.csv")
     record("anchor_first","anchor","confirm_fixed.csv")
     record("anchor_second","anchor","offset_g2.csv")
     record("robustness_extra","robustness","offset_g2.csv")

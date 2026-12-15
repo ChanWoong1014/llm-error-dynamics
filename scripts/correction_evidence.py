@@ -25,3 +25,21 @@ def extend(add,rows):
             code="ab ar",order="both",method="B Z1 Z2 Z3 Z4 Z8 Z15 M K L LP C F"),
         rows("balance_g2_contributions","pp low high order_min order_max",code="ab ar",order="both",
             metric="first_switch edits",term="V W D T"))
+
+    for bank in ("p48","n48"):
+        stage=bank.upper()
+        add("quartet_"+bank,stage,"무관한 세 판정을 바꾼 네 입력 평균은 다른 조합과 어떻게 다른가",
+            "교정 개발, 앞 헤드가 질문 행을 추정한다.",
+            "에너지 분해는 실제 행, 답의 손익은 추정한 행 기준이다. each는 35개 정책의 평균이다.",
+            "ORBIT.md",rows("orbit_"+bank+"_summary","questions edges correct lost vs_F_fix vs_F_lose hits switch edits",
+            code="ab ar",order="both",method="B C F B_even C_even F_even F_pair F_full F_shift F_known_even"),
+            rows("orbit_"+bank+"_energy","groups total frac1 frac2 frac3",code="ab ar",order="both",method="B C F"),
+            rows("orbit_"+bank+"_quad_family","n edits edits_min edits_max switch",code="ab ar",order="both",
+                  method="F",family="each face paired moves_all"))
+        add("counts_"+bank,stage,"같은 단어의 수를 맞추면 자신이 받은 판정에 제대로 반응하는가",
+            "2차 개발. 같은 자료를 본 뒤 세운 가설",
+            "cost_avg는 원문 포함 서로 다른 문장 수다. response와 bias는 두 후보, 맞힌 수는 여덟 색 기준이다.",
+            "ORBIT.md",rows("contrast_"+bank+"_summary",
+                "cost_avg edges questions correct fixed lost vs_F_fix vs_F_lose switch edits own_both response bias weak_response constant inverse",
+                code="ab ar",order="both",
+                method="F_src B_match1 C_match1 F_match0 F_match1 F_match2 F_match3 F_match1_both F_match1_sub F_match3_both"))

@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-16 · 기존 26조건 및 CPU 집계 9묶음 완료 · N48 원인 검증 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 기존 26조건 및 CPU 집계 11묶음 완료 · N48 원인 검증 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -23,7 +23,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **P48 실패 분석** · [전환과 정답 손익](followup/CANCELLATION.md). A/B에서 새 전환 135쌍, 없앤 전환 68쌍이었다. 이 중 새 전환 117쌍은 두 끝의 출력 점수를 평균해도 생겼다. [개발 계획](followup/cancellation_plan.md)과 교정 후보는 사후 분석이다.
 - [ ] **N48 원인 검증** · [내부 계획](followup/balance_plan.md)에 따라 첫 값 차이 제거와 양쪽에 공통인 이동을 분리한다. [실행 코드](followup/balance_run.py)와 [작은 모형 검산](followup/test_balance_native.py)을 확인하고 소유자 PC에서 추론을 시작했다. 검산용 입력 해시는 `c3898b20`으로 시작한다. 진행 파일은 `runs/balance/g2/` 아래에 있다. 실행 도중 종료하려면 `runs/balance/STOP`으로 다음 묶음 진입을 막는다.
 - [x] **P48 네 문장 개발** · [첫 계획](followup/orbit_dev.md)과 [방법 대조](followup/ORBIT.md). A/B에서 F 한 문장 1,258건, 네 문장 1,552건, 여덟 문장 1,609건이었다. 영어에서는 48·66·74건으로, 모든 단어를 맞춘 353건에 못 미쳤다. 검증용 결과가 아니다.
-- [ ] **여러 입력을 묶는 대안** · [추가 개발](followup/contrast_dev.md). P48·N48에서 고정 배열과 자기 판정 반전의 효과를 비교한다. 별도 H96에서는 그 전까지 고정한 하나의 주 방법과 대조를 평가한다.
+- [ ] **여러 입력을 묶는 대안** · [추가 개발](followup/contrast_dev.md). P48에서 판정 수를 2대2로 맞춘 F가 1,669건을 맞혔다. 영어에서는 F 한 입력보다 114답을 더 잃었다. N48에서도 개발 분석을 재계산한다. 별도 H96에서는 그 전까지 고정한 하나의 주 방법과 대조를 평가한다.
 
 - [ ] **재개 후 원고 검토** · P48을 후속 연구로 유지할지, 현재 원고에서 조건부 교정의 한계를 설명하는 예로 사용할지 연구자와 검토한다. 기존 3쪽과 5쪽의 원고·분모에는 P48을 섞지 않았다. 새 검증이 필요하다면 설명 순서별 결과와 영어 대조에서 주장이 유지되는 범위부터 확인한다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
@@ -55,6 +55,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 | 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `exchange` · `patterns` · `isolated` · `dialogue` · `scope` · `scope_models` · `vote` |
 | A/B 반례 재검증, 첫 값과 뒤쪽 값의 분해, 첫 값을 평균했을 때의 손익, 입력쌍별 방향 | `pathway` · `midpoint` · `pair_signs` |
 | 값 평균으로 생긴 문제, 여덟 색의 점수 변화, 공통 이동과 차이 제거 구분, 네 성분 조작 | `mid_failure` · `energy` · `center` · `head_parts` |
+| 세 판정의 네 입력 평균, 표지 개수와 자기 판정 대조 | `quartet_p48` · `counts_p48` · `quartet_n48` · `counts_n48` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
@@ -72,7 +73,7 @@ python -S -X utf8 followup/verify.py --baseline
 | [상태 명령](scripts/project_status.py)의 항목 | 다음 작업 |
 |---|---|
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
-| `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 27조건, 별도 집계 9묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
+| `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 27조건, 별도 집계 13묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
 | `missing_materials` | PDF·편집 ZIP 두 쌍, 오프라인 사례 화면 세 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
 | `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |

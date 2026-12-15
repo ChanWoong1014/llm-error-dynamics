@@ -66,6 +66,10 @@ def comparisons():
     """Yield unique stem, dependencies, CSV names and read-only command."""
     def bundle(stem,requires,parts,*cmd):
         return stem,list(requires),[stem+"_"+k+".csv" for k in parts.split()],list(cmd)
+    for bank,prior in (("p48","pathway_g2"),("n48","balance_g2")):
+        yield bundle("orbit_"+bank,[prior],"summary energy quad quad_family histories",
+                     "followup/orbit_development.py","--bank",bank)
+        yield bundle("contrast_"+bank,[prior],"summary histories","followup/contrast.py","--bank",bank)
     yield "cancel",["pathway_g2"],["cancel_"+part for part in ("terms.csv","terms_histories.csv","by_sign.csv",
          "changes.csv","policies.csv","policy_histories.csv","examples.json")],["followup/cancellation.py"]
     yield bundle("donor",["confirm_fixed"],"examples paired rows summary","followup/donor.py")
