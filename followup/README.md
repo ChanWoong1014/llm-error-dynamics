@@ -82,3 +82,18 @@ python -S -X utf8 followup/rule_stats.py --tag g2
 ## 세 실험의 공통 동작 시험
 
 `& $py -X utf8 followup/test_native.py`는 로컬 토크나이저와 설정만 사용해 작은 임의 가중치 모형을 CPU에 만든다. 모델 가중치를 읽거나 원본 결과를 저장하지 않는다. 네 계열에서 후크의 모양, 그대로 넣은 값의 일치, 질의 교체와 첫 단어 제외를 검사한다. 연구 결과를 검산하는 검증기와 구별한다.
+
+## 실제 단일 실행과 접두어가 없는 생성
+
+[추가 계획](confirm_plan.md)은 60aab88에서 동결했다. [입력 목록](confirm_data.py), [한 번의 순전파에 넣는 코드](single_pass.py), [실행기](confirm_run.py), [결과 집계](confirm_stats.py)를 사용한다. G, GF, V, V2는 한 입력만 있어도 실행할 수 있다. E와 S는 다른 입력의 값이 필요해 코드가 명시적인 진단 모드를 요구한다.
+
+```powershell
+& $py -X utf8 followup/test_pass.py
+& $py -X utf8 -u followup/confirm_run.py all
+python -S -X utf8 followup/confirm_stats.py
+& $py -X utf8 followup/confirm_decode.py
+```
+
+- 첫 줄은 작은 CPU 모형에 로컬 토크나이저만 쓰는 검사다. 두 번째 줄은 GPU를 쓴다. `all` 대신 repeat, fixed, free 중 하나를 고르고 중간부터 이어갈 수 있다. 해당 자료가 끝난 뒤 셋째 줄에 `--task fixed`처럼 지정해 검산한다. 최초 집계에만 `--write`를 붙인다. 마지막은 원래 가중치를 불러오지 않고 로컬 토크나이저로 21,504개 응답을 다시 판독한다.
+- repeat는 Granite 기본 표현의 기존 96이력, fixed와 free는 새 48이력의 두 가지 채점이다. 세 자료를 합쳐 192개의 독립 이력으로 세면 안 된다. `runs/confirm_gate/<조건>/<해시>/`에 이력당 한 파일이 남고 `runs/confirm_gate/STOP`이 있으면 이력 사이에서 중단한다.
+- free의 lead는 응답 앞 부분이 정답 색으로 시작하는지 본다. strict는 그 색 하나와 선택적 마침표로 끝나고 종료 토큰이 있어야 한다. 잘못된 형식도 분모에 남긴다. 후보 점수와 직접 생성 성능을 분리한다. 생성 토큰 ID는 이 합성 과제에서만 남긴다. SGD 대화 원문이나 임의의 모델 생성 문장은 공개 자료에 넣지 않는다.

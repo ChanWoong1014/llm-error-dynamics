@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 12
+Default mode can be used on a mid-run checkpoint. --complete requires all 15
 panels. --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -35,6 +35,14 @@ def checks():
             "followup/rule_stats.py","--tag",tag]
 
 
+    for task in ("repeat","fixed","free"):
+        key="confirm_"+task
+        files=[".csv",".json","_check.json"]
+        if task!="repeat":
+            files.extend(["_summary.csv","_paired.csv","_histories.csv"])
+        yield key,files,["followup/confirm_stats.py","--task",task]
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--complete",action="store_true")
@@ -62,7 +70,7 @@ def main():
         if name.startswith("gate_"):
             execute("followup/recount.py",*cmd[1:])
         complete+=1
-    print("Follow-up panels verified",complete,"/ 12","| missing",todo)
+    print("Follow-up panels verified",complete,"/ 15","| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)
 

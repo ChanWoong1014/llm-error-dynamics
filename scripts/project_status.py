@@ -143,6 +143,17 @@ def more_progress():
                              summary=(ROOT/"results"/"followup"/(key+"_summary.csv")).is_file(),
                              command=f"python -X utf8 -u followup/{name}_run.py {tag}"))
         reports[name]=dict(jobs=jobs, stop_file=(folder/"STOP").is_file(), checked_running_processes=False)
+    jobs = []
+    folder = ROOT / "runs" / "confirm_gate"
+    for task in ("repeat", "fixed", "free"):
+        counts = {f.name[:12]:len(list(f.glob("[0-9][0-9][0-9].json")))
+                  for f in sorted((folder / task).glob("*")) if f.is_dir()}
+        files = [(ROOT/"results"/"followup"/("confirm_"+task+ext)).is_file() for ext in (".csv",".json")]
+        jobs.append(dict(model="g2 "+task, expected_checkpoints=96 if task=="repeat" else 48,
+                         local_cached_by_stamp=counts, exported=all(files), incomplete_pair=any(files) and not all(files),
+                         summary=(ROOT/"results"/"followup"/("confirm_"+task+"_check.json")).is_file(),
+                         command=f"python -X utf8 -u followup/confirm_run.py {task}"))
+    reports["confirm"]=dict(jobs=jobs, stop_file=(folder/"STOP").is_file(), checked_running_processes=False)
     return reports
 
 
