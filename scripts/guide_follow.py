@@ -378,4 +378,6 @@ def role_signal(g):
              '같은 위치에서 소프트맥스를 취하기 전의 점수다. 반올림 전 가장 큰 행을 표시했다. 알려진 문장 구조로 네 입력을 구성하므로 자연 대화의 일반적인 역할 이해를 입증하지 않는다.')
 
 
-def pages():return [axes,threshold,selective,squares,site,joint_rescue,toggle,extra,names_twice,role_signal]
+def pages():
+    from guide_results import matched,actual,synonyms,receivers,one_bit,sign
+    return [axes,threshold,selective,squares,site,joint_rescue,toggle,extra,names_twice,role_signal,matched,actual,synonyms,receivers,one_bit,sign]
