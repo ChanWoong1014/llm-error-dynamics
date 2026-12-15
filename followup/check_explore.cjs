@@ -61,6 +61,26 @@ const {chromium}=require("playwright")
     return {panels:data.panels.length,checks,examples}
   })
   if(!preview)assert.equal(report.panels,6)
+  const restore=await pg.evaluate(()=>{
+    const checks=[]
+    for(const p of data.panels){
+      const key=p.tag+"-"+p.code+"/GF/90/95/15/3"
+      if(!restoreCase(key)||el("ref").value!==key||el("bookmark").hash!=="#"+key)throw Error("End case")
+      if(hits[cursor].state!==15||hits[cursor].q!==3||hits[cursor].index!==95)throw Error("Wrong case")
+      checks.push(key)
+    }
+    for(const bad of ["g2-ar/G/95/96/0/0","g2-ar/G/95/0/16/0","bad","g2-ar/A/2/0/0/0","g2-ar/G/2/0/0/4"]){
+      if(restoreCase(bad)||el("failure").textContent.length===0)throw Error("Invalid case")
+    }
+    return checks.length
+  })
+  assert.equal(restore,report.panels)
+  await pg.goto(url+"#g2-ar/G/95/47/9/2")
+  await pg.waitForFunction(()=>document.querySelector("#ref").value==="g2-ar/G/95/47/9/2")
+  assert.equal(await pg.locator("#filter").inputValue(),"damage")
+  assert.match(await pg.locator("#casename").innerText(),/block/)
+  assert.match(await pg.locator("#why").innerText(),/keyboard/)
+  report.caseLinks=restore+1
   await pg.locator("#next").click()
   await pg.locator("#filter").selectOption("fix")
   await pg.locator("#detail summary").click()

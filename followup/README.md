@@ -120,6 +120,8 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 
 ## 결과 탐색기와 짧은 원고의 작업 중 검사
 
+사례를 주고받을 때는 `g2-ar/G/95/47/9/2`처럼 모델과 표현, 방식, 백분율 문턱, 이력, 상태, 질문을 쓴다. 마지막 세 숫자는 0부터 센 십진수다. 탐색기에서 이 코드를 입력하거나 `python -S -X utf8 followup/case.py g2-ar/G/95/47/9/2 --json`을 실행하면 같은 질문으로 이동한다. [명령행 조회](case.py)는 원시 점수의 해시, 실제 입력과 후보 점수, 각 위치의 앞뒤 비중, 한 판정만 다른 네 이웃 사례 코드와 전후 여덟 답의 성공 여부도 반환한다. 입력은 모델용 사용자 프롬프트이며 전체 채팅 포맷은 실행기의 토크나이저 설정에 있다.
+
 열려 있는 조건만 확인할 때 `python -S -X utf8 followup/explore.py --preview`는 이 PC의 `runs/decision-gate.html`을 만든다. [브라우저 검사](check_explore.cjs)는 로컬 Node.js, Playwright와 Chromium이 있을 때 `node followup/check_explore.cjs --preview`로 실행한다. 별도 설치된 브라우저 경로는 QA_CHROMIUM으로 지정할 수 있다. 로컬 파일을 오프라인으로만 연다. 탐색기 안에서 조절한 값은 사후 분석이다.
 
 `python -S -X utf8 followup/short_paper.py --preview`는 검토용 XeLaTeX 파일을 `runs/short-check`에 쓴다. 해당 폴더의 selective-transfer.tex을 조판한 뒤 `python -X utf8 followup/check_short.py --preview`로 본문·참조·그림·링크와 로그를 대조한다. 검산에는 pypdf가 필요하다. 완료 전 미리보기 파일에는 진행 중 문구가 나올 수 있으며, 이 임시본은 저장소에 넣지 않는다.

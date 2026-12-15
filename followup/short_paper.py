@@ -117,6 +117,13 @@ def example(fields):
             break
     assert (i,b,q)==(47,9,2) and (gold,top(row,"C"))==(0,1)
     assert h["names"][int(h["order"][j])]=="keyboard" and h["names"][q]=="block"
+    import case
+    picks=[case.query(f"g2-ar/G/95/{i}/{b}/{nth}") for nth in range(4)]
+    assert [r["object"] for r in picks]==["keyboard","bench","block","bin"]
+    assert [r["answers"]["gold"] for r in picks]==["white","brown","red","black"]
+    assert [r["answers"]["base"] for r in picks]==["white","brown","red","gray"]
+    assert [r["answers"]["selected"] for r in picks]==["white","brown","blue","black"]
+    assert not any(any(e["eight_correct"].values()) for e in picks[2]["edits"])
     colors="빨강 파랑 초록 노랑 검정 흰색 갈색 회색".split()
     nouns=dict(block="블록",keyboard="키보드",bench="벤치",bin="통")
     lines=[]

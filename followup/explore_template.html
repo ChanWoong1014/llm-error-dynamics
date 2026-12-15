@@ -14,7 +14,12 @@ tbody tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(-
 td{padding:4px;border:0;text-align:left;font-size:14px;white-space:normal}td:first-child{grid-column:1/-1;font-weight:700;border-bottom:1px solid var(--line)}
 td:not(:first-child):before{content:attr(data-key);display:block;color:var(--muted);font-size:11px;font-weight:500}
 #filters{display:grid;grid-template-columns:auto auto 1fr}#filters select{grid-column:1/-1}
-}</style></head>
+}#jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+#ref{width:218px;max-width:100%;font:14px ui-monospace,Consolas,monospace;border:1px solid #8ba5b7;border-radius:7px;color:var(--ink);background:white;padding:10px}
+#bookmark{color:var(--teal);font-weight:650;font-size:14px;text-underline-offset:3px}
+#failure{color:var(--rust);font-size:14px}
+#caseHelp{font-size:13px;color:var(--muted)}
+</style></head>
 <body><header><small>비공개 연구 자료 · 네 물건의 독립 판정</small>
 <h1>언제 개입하면 정답을 지킬 수 있을까?</h1>
 <p>네 물건의 색을 각각 바꾸거나 유지한다. 한 물건의 판정이 바뀔 때 나머지 세 물건의 답까지 흔들리지 않는지 확인한다.</p></header>
@@ -31,6 +36,8 @@ td:not(:first-child):before{content:attr(data-key);display:block;color:var(--mut
 <p id="insight"></p><p class="help" id="interval"></p>
 <details><summary>개입은 무엇을 바꾸나?</summary><p class="help">앞 헤드가 각 판정에 준 주의량을 네 판정 안에서 다시 나눠 1위 비중을 구한다. 뒤 헤드는 원래 네 판정에 준 총량을 유지한다. C는 그 총량을 앞 헤드가 선택한 행으로, F는 그 행과 같은 단어를 쓴 첫 행으로 보낸다. U는 균등 분배한다. D는 각 키를 두 판정어 키의 중점으로 바꿔 네 위치의 비율만 다시 계산한 대조다. G와 GF는 승인이고 비중 기준을 넘을 때만 각각 C와 F를 적용한다. H는 비중만 본다. D의 계산에는 다른 입력이 필요하다.</p></details></section>
 <section><h2>어떤 질문에서 달라졌나?</h2><p class="help">이력 번호, 판정 상태, 질문 번호 순으로 나열한다. 이전과 다음 버튼으로 사례를 바꿀 수 있다.</p>
+<form id="jump"><label for="ref">사례 코드</label><input id="ref" maxlength="42" spellcheck="false" autocomplete="off" aria-describedby="caseHelp"><button type="submit">찾기</button><a id="bookmark">이 사례 링크</a><span id="failure" role="status"></span></form>
+<p id="caseHelp">모델과 표현 / 방법 / 비중 기준(%) / 이력 / 상태 / 질문 순서다. 뒤 세 번호는 원자료의 index, state, q와 같고 0부터 시작한다.</p>
 <div class="line" id="filters"><select id="filter" aria-label="사례 분류"></select><button id="prev">이전</button><button id="next">다음</button><b id="status" aria-live="polite"></b></div>
 <div id="detail"><div class="line"><b id="casename"></b><span id="badge"></span></div>
 <div class="person"><div class="facts"><h3>앞 헤드가 읽은 네 판정</h3><div id="bars"></div>
@@ -90,7 +97,7 @@ function update(reset){
  const x=metrics.selected,y=metrics.C,b=metrics.B,d=x[5]-b[5];
  el('stats').innerHTML=card('개입한 질문',x[0],pct(x[0],6144)+' 적용','',x[0]*100/6144)+card('실제 답 전환',x[6],'다른 오답으로 '+fmt(x[6]-x[2]-x[3])+'개')+card('복구한 정답',x[2],'정답 수 차이 '+(x[1]-b[1]>=0?'+':'')+fmt(x[1]-b[1])+'개','pos')+card('잃은 정답',x[3],'자기 거절에서 '+fmt(x[4])+'개','neg');
  el('summary').innerHTML=Object.entries(metrics).map(([k,a])=>'<tr><td>'+(label[k]||'선택 설정 · '+pol)+'</td>'+a.slice(0,6).map((v,i)=>'<td data-key="'+names[i]+'">'+fmt(v)+'</td>').join('')+'</tr>').join('');
- const msg=x[6]===0?'현재 설정은 기본 응답의 1위를 한 번도 바꾸지 않았다.':('기본보다 '+(d===0?'변경 성공 수가 같다.':'변경 '+fmt(Math.abs(d))+'건을 '+(d>0?'더 맞혔다.':'덜 맞혔다.')));
+ const msg=x[6]===0?'현재 설정은 기본 응답의 1위를 한 번도 바꾸지 않았다.':((d===0?'기본과 변경 성공 수가 같다.':'기본보다 변경 '+fmt(Math.abs(d))+'건을 '+(d>0?'더 맞혔다.':'덜 맞혔다.')));
  el('insight').textContent=msg+' 항상 전달 C와 비교하면 자기 거절 정답 손상은 '+(x[4]===y[4]?'같다.':fmt(Math.abs(x[4]-y[4]))+'개 '+(x[4]<y[4]?'적다.':'많다.'))+(locked&&packet.trivial?' 이 조건에서는 아예 개입하지 않아도 C 대비 수치 기준을 통과한다.':'');
  const ci=packet.pairs['G-C_edits'];
  el('interval').textContent=locked?'G와 C의 변경 성공률 차이에 대한 이력 재표집 95% 구간은 '+ci[0].toFixed(2)+'~'+ci[1].toFixed(2)+'%p다.':'표시는 저장된 후보 점수로 계산한 탐색 결과다. 슬라이더로 고른 기준은 별도 이력에서 다시 검증해야 한다.';
@@ -137,7 +144,9 @@ function display(){
  const actor=h.names[+h.order[r.pick]];
  const sentence=actor===name?'질문한 물건의 행을 가장 강하게 읽었다.':('1위가 '+actor+'의 행이었다. 두 행의 판정은 '+(r.form[r.pick]===String(r.own)?'같다.':'다르다.'));
  el('diagnosis').textContent=sentence+' '+(r.used?(r.B===r.selected?'개입 후에도 가장 높은 점수의 답은 그대로였다.':r.selected===r.right?'개입으로 정답을 회복했다.':r.B===r.right?'개입해서 원래 정답을 잃었다.':'다른 오답을 골랐다.'):'기준을 충족하지 않았다. 항상 전달 C의 답은 '+answer[r.C]+'이다.');
- el('prompt').textContent=promptText(r)
+ el('prompt').textContent=promptText(r);
+ const key=[packet.tag+'-'+packet.code,pol,el('cutoff').value,r.index,r.state,r.q].join('/');
+ el('ref').value=key;el('bookmark').href='#'+key;el('failure').textContent=''
 }
 el('panel').replaceChildren(...data.panels.map((p,i)=>new Option(p.name+' · '+p.code,i)));
 el('panel').onchange=selectPanel;
@@ -146,5 +155,25 @@ el('filter').onchange=()=>prepareFilters(false);
 el('prev').onclick=()=>{cursor=(cursor+hits.length-1)%hits.length;display()};
 el('next').onclick=()=>{cursor=(cursor+1)%hits.length;display()};
 el('reset').onclick=()=>{el('cutoff').value='95';el('policy').value='G';update(true)};
-selectPanel()
+function restoreCase(value){
+ const parts=value.trim().replace(/^#/,'').split('/');
+ const [which,policy,n,i,s,q]=parts;
+ const panel=data.panels.findIndex(p=>p.tag+'-'+p.code===which);
+ if(parts.length!==6||panel<0||!['G','GF','H'].includes(policy)||
+    ![n,i,s,q].every((v,k)=>/^(0|[1-9][0-9]{0,2})$/.test(v)&&+v<=[100,95,15,3][k])){
+    el('failure').textContent='사례 코드를 확인해 주세요.';return false;
+ }
+ el('panel').value=panel;el('policy').value=policy;el('cutoff').value=n;
+ selectPanel();
+ const target=rows[Number(i)*64+Number(s)*4+Number(q)];
+ if(!hits.includes(target)){el('filter').value='all';prepareFilters(false)}
+ cursor=hits.indexOf(target);display();return true
+}
+el('jump').onsubmit=e=>{e.preventDefault();restoreCase(el('ref').value)};
+el('ref').onfocus=e=>e.target.select();
+function jumpFromLink(){
+ if(location.hash&&restoreCase(location.hash))el('jump').scrollIntoView({block:'center'})
+}
+window.addEventListener('hashchange',jumpFromLink);
+selectPanel();jumpFromLink()
 </script></body></html>
