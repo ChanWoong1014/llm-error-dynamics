@@ -42,7 +42,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **첫 행의 값** · [Granite의 R48을 보고 정한 개입](followup/carrier_plan.md)에서 수신 입력과 비중을 그대로 두고 첫 판정어 위치의 값만 다른 규칙의 값과 교환한다. 같은 표본의 추가 탐색이다. 뒤집힌 규칙에서 G와 GF의 선택 기준도 대조한다.
 - [ ] **답변 시작의 대조** · 같은 C48에서 [후보와 문맥을 따로 바꾸는 진단](followup/prefix_plan.md)을 추가한다. 고정 구절, 여덟 후보, 전체 어휘 첫 토큰, 종료까지의 생성을 구별한다.
 - [ ] **별도 대화 검증** · [변경 개수가 다른 546개 대화](followup/scope_plan.md)에서 항목 점수의 평균을 빼는 방법과 질문 자체를 더 구체화하는 방법을 비교한다. 앞의 19조건을 설계한 뒤 추가한 자료다.
-- [ ] **보정과 한계** · [위치 보정 계획](followup/offset_plan.md)의 새 48이력에서 판정어 배열별로 반복되는 점수를 빼면 해당 행을 더 잘 찾고 답도 고치는지 본다. 원래 15개 조건 이후의 별도 실험이다. Granite에서 [기존 기준의 반복](followup/robustness_plan.md)도 따로 확인한다.
+- [ ] **보정과 한계** · [Kanana 위치 보정](followup/TRANSFER.md)에서 행 적중이 274개 늘었지만 변경은 5개만 증가했다. 차이는 한 이력에 집중돼 계획한 판단 기준을 통과하지 못했다. 다른 세 모델을 확인하고 Granite에서 [기존 기준의 반복](followup/robustness_plan.md)을 검산한다.
 - [ ] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 기본과 항상 교정은 각각 안정적인데 G만 답이 바뀐 26쌍을 찾았다. [두 보조 입력을 쓰는 Z](followup/anchor_plan.md)를 새 이력에서 확인한다. 추가 모델 추론 없이 두 기존 실험에서 계산한 점수를 사용한다.
 - [x] **원고** · [익명 검토본](output/pdf/selective-transfer.pdf)에 G96과 C48의 복구·손상, 내부 값 교체, 표현·모델·자유 생성의 실패를 실었다. [후속 연구와의 대조](followup/positioning.md)와 [원고 검산](followup/check_short.py)을 참고한다.
 - [ ] **외부 제출 전** · [학회 준비표](followup/submission.md)에 따라 다음 회차 공고, 연구자·지도교수 검토, 저자·소속·사사와 투고 승인을 확인한다. 외부 전송은 별도 결정이다.

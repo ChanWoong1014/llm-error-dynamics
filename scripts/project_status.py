@@ -214,6 +214,7 @@ def instructions(reports):
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":
+                job["analysis"].append(prefix+"offset_cases.py"+options)
                 job["calibration"] = job["analysis"][0]+" --prepare"
                 job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()
             if job["exported"] and job["summary"]:

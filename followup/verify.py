@@ -53,7 +53,7 @@ def checks():
     for tag in p.HEADS:
         key="offset_"+tag
         yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
-                   "_decision.json"],["followup/offset_stats.py","--tag",tag]
+                   "_decision.json","_overlap.csv","_cases.csv"],["followup/offset_stats.py","--tag",tag]
 
 
 def main():
@@ -93,6 +93,8 @@ def main():
             needed=[name+ext for ok,ext in zip(found,files) if not ok]
             raise ValueError("Incomplete export: "+", ".join(needed))
         execute(*cmd)
+        if name.startswith("offset_"):
+            execute("followup/offset_cases.py",*cmd[1:])
         if name=="confirm_fixed":
             execute("followup/donor.py")
         if name.startswith("rule_"):

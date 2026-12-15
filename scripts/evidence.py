@@ -96,10 +96,11 @@ def catalog():
          outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"))
     add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
         "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
-        "offset_plan.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",
+        "TRANSFER.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",
                               method="B C P N T O UB"),
         rows("offset_k21_paired","denominator delta pp low high",contrast="T-C",metric="owner edits"),
-        rows("offset_k21_paired","denominator delta pp low high",contrast="T-N T-B",metric="edits"))
+        rows("offset_k21_paired","denominator delta pp low high",contrast="T-N T-B",metric="edits"),
+        rows("offset_k21_overlap","answers_first answers_second answers_different_histories edits_first edits_second edits_shared",contrast="T-C T-J O-T UB-B"))
     add("anchor","C48+O48","두 보조 문장으로 교정을 정하면 무관한 전환이 줄어드는가","G96 개발 후 별도 이력",
         "Granite, 고정 구절. 두 추가 계산을 쓴다. 전환은 G−Z, 갱신과 변경 성공은 Z−G다. 다른 실험과 표본을 더하지 않는다.",
         "anchor_plan.md",rows("anchor_held_summary","n applied lost kept_flip kept_static_wrong update_ok edits",

@@ -221,6 +221,8 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 - summary와 histories의 owner·label은 선택한 행과 그 단어가 질문 대상의 행·단어에 맞은 건수다. 개입을 건너뛰면 두 건수에 포함되지 않는다. B는 선택한 행이 없고 US, U4, UB의 빈칸은 답변을 고르는 정책이 없어 계산하지 않았다는 뜻이다. changes는 원래 첫 행 선택과 전체 배열 보정의 선택이 같은 위치, 다른 위치의 같은 단어, 다른 단어인 경우를 분리한다. O는 실제 행을 지정한 진단, US·U4·UB는 각각 같은 판정어의 행, 강제한 네 행, 기본까지 포함해 정답이 가능한지 본 사후 경계다.
 - paired의 owner·label·correct·lost·fixed 분모는 전체 3,072개 질문, edits는 1,536개 변경이다. lost와 fixed의 각각은 원래 모델에서 손상되거나 복구한 수다. 방식 간 대응 차이에서 어느 방향을 뺐는지 확인한다. 이 비교는 모델 간 합산하지 않는다.
 
+[Kanana 결과](TRANSFER.md)를 확인한 뒤 [답과 변경 집합을 대조](offset_cases.py)했다. `python -S -X utf8 followup/offset_cases.py --tag k21`은 1위가 다른 T와 C의 전 사례와 각 방법의 정답 교집합을 재계산한다. 첫 집계 때만 `--write`를 붙인다. cases의 c, t와 owner는 0부터 시작하는 물리적인 행 번호다. overlap에서 first와 second는 contrast의 왼쪽과 오른쪽 방식만 성공한 수이고 shared는 둘 다 성공한 수다. 이력 단위의 구간은 별도 paired 표에 있다.
+
 ## 결과 탐색기와 짧은 원고 확인하기
 
 [저장된 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)에는 여섯 조건의 질문 36,864개가 들어 있다. 깃허브에서는 HTML을 내려받아 열면 된다. 사례 코드 `g2-ar/G/95/47/9/2`에서 벤치의 판정만 바꾸면 블록의 정답은 빨강으로 그대로인데 G의 답은 파랑에서 빨강으로 돌아온다. `python -S -X utf8 followup/explore.py`로 생성 결과와 파일의 바이트를 대조한다. `node followup/check_explore.cjs`는 배포 파일의 화면과 결과 계산, 사례 링크를 검사한다.

@@ -1,0 +1,14 @@
+tag,contrast,answers_first,answers_second,answers_shared,answers_different_histories,edits_first,edits_second,edits_shared,edits_different_histories
+k21,T-C,3,0,2332,1,5,0,306,1
+k21,T-B,56,6,2279,34,41,0,270,20
+k21,O-T,4,0,2335,2,0,0,311,0
+k21,J-K,0,0,2332,0,0,0,311,0
+k21,T-J,6,3,2329,7,0,0,311,0
+k21,T-K,6,3,2329,7,0,0,311,0
+k21,T-N,9,0,2326,6,13,0,298,3
+k21,T-P,8,4,2327,9,11,2,300,5
+k21,T-X,5,8,2330,10,6,2,305,3
+k21,US-O,25,0,2339,16,15,0,311,7
+k21,U4-US,0,0,2364,0,0,0,326,0
+k21,UB-U4,0,0,2364,0,0,0,326,0
+k21,UB-B,79,0,2285,36,56,0,270,22
