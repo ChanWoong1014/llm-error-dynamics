@@ -1,0 +1,5 @@
+tag,bank,primary,n,targets,agree,wrong,down_hit,up_hit,reference_n,different_use,different_choice,reduced,preserve_3,joint,joint_2,joint_0
+g2,dev,False,96,384,364,2,375,369,0,0,0,True,True,True,True,False
+q15,dev,False,96,384,361,259,108,105,0,0,0,False,True,False,False,False
+k21,dev,False,96,384,293,4,365,304,0,0,0,True,True,True,True,False
+s17,dev,False,96,384,275,171,140,133,0,0,0,False,True,False,False,False

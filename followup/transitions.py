@@ -61,10 +61,10 @@ def gold(h,b,q):
     return int(h["colors"][2*q+((b>>(3-q))&1)])
 
 
-def tally(h,answers,flags):
+def tally(h,answers,flags,branches=MIX):
     assert set(answers)==set(flags)==set(product(range(16),range(4)))
     methods=list(answers[0,0])
-    policy=[m for m in methods if m in MIX]
+    policy=[m for m in methods if m in branches]
     stats={m:Counter() for m in methods}
     examples=[]
     for ix in answers:
@@ -72,7 +72,7 @@ def tally(h,answers,flags):
         assert set(flags[ix])==set(policy)
         assert all(x in range(8) for x in answers[ix].values())
         for m in policy:
-            expected=answers[ix][MIX[m] if flags[ix][m] else "B"]
+            expected=answers[ix][branches[m] if flags[ix][m] else "B"]
             assert answers[ix][m]==expected,("Action disagrees with a single branch",ix,m)
     for a,b,changed in EDITS:
         assert gold(h,a,changed)!=gold(h,b,changed)
@@ -101,7 +101,7 @@ def tally(h,answers,flags):
                 c["oppose"]+=(x,y)==(new,old)
                 c["other_flip"]+=x!=y and (x not in (old,new) or y not in (old,new))
                 if m in policy:
-                    arm=MIX[m]
+                    arm=branches[m]
                     switched=flags[a,q][m]!=flags[b,q][m]
                     pure=x!=y and left["B"]==right["B"] and left[arm]==right[arm]
                     c["switch"]+=switched

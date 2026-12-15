@@ -135,3 +135,17 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 [분해 메모](transition_note.md)에 따라 [독립 집계](transitions.py)를 실행한다. `python -S -X utf8 followup/test_transitions.py`로 예제를 검사하고, `python -S -X utf8 followup/transitions.py --panel gate_g2_ar`로 한 조건을 검산한다. 모델별 gate, offset 및 confirm_fixed가 대상이다. 처음 파생표를 만들 때만 `--write`를 붙인다.
 
 `_transitions.csv`에서 update_ok는 바뀐 물건의 전후 모두 정답, kept_ok는 유지할 물건의 전후 모두 정답이다. kept_flip은 유지할 물건인데 1위 답이 변한 쌍, follow는 그중 다른 물건의 거절·승인을 따라 자기 원래 색·제안 색으로 전환한 쌍이다. mix_only는 기본과 항상 적용이 각각 안정적인데 조건 선택만 바뀌어 답이 달라진 경우다. `_switches.json`은 해당 질문, 전후 상태, 색 후보 번호, 적용 여부를 남긴다. `_transition_pairs.csv`는 방법 간 차이와 구간이다. 원래 방식의 여덟 답 성공은 모두 이력 단위로 대조한다.
+
+## 두 보조 문장에서 일치한 행으로 교정 여부 정하기
+
+[고정한 설계](anchor_plan.md)는 d45fb6c에서 저장했다. 추가 모델 실행은 없다. [집계기](anchors.py)의 choose는 세 입력의 앞 헤드 점수와 현재 네 표지만 읽는다. Z는 두 보조 문장의 1위가 같고 그 행이 실제로 승인일 때 C를 고른다. ZF는 같은 조건에서 F를 고른다. 개입할 행 자체는 현재 입력의 방법대로 고른다.
+
+```powershell
+python -S -X utf8 followup/test_anchors.py
+python -S -X utf8 followup/anchors.py --set dev
+python -S -X utf8 followup/anchors.py --set held
+```
+
+dev는 네 모델의 gate 기본 표현 96이력이다. held는 confirm_fixed와 네 모델의 offset이 모두 준비된 뒤 계산한다. 처음 집계할 때만 `--write`를 붙인다. summary의 D95와 U95는 모두 거절 또는 승인인 문장의 앞 1위 비중을 쓴다. M95는 두 문장의 점수 평균을 내고 비중을 구한다. Y는 승인 문장의 1위만 쓰고 A는 현재 입력의 1위만 쓴다. 이 네 방식과 A 모두 현재 입력에서 고른 위치가 승인인지 검사한다. checks에서 agree는 두 보조 문장의 1위가 일치한 물건 수, wrong은 일치하면서 두 번 다 그 물건의 행을 잘못 고른 수다. 계산 비용은 입력 하나마다 실제 문장 외에 보조 문장 두 개다.
+
+held의 Granite만 fixed와 forced, 둘을 합친 both가 있다. 같은 이력을 합계에 두 번 넣지 않는다. 주 비교는 checks의 primary가 True인 행이다. histories에는 겹친 both를 넣지 않는다. paired는 무관한 전환 감소만 G−Z로, 갱신과 전체 성공 증가는 Z−G로 쓴다. 다른 대조의 경우도 contrast 열을 확인한다. 조건부 방식의 switch는 적용 판단이 바뀐 횟수이지 1위 답 변화 횟수가 아니다.

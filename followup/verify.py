@@ -57,7 +57,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Enable assertions")
     execute("scripts/project_status.py")
-    for name in ("records","development","test_gate","test_dialogue","test_rule","test_offset","test_transitions"):
+    for name in ("records","development","test_gate","test_dialogue","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):
@@ -85,6 +85,10 @@ def main():
         if name.startswith(("gate_","offset_")) or name=="confirm_fixed":
             execute("followup/transitions.py","--panel",name)
         complete+=1
+    for stage in ("dev","held"):
+        pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
+        if args.complete or any(x.exists() for x in pieces):
+            execute("followup/anchors.py","--set",stage)
     print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)
