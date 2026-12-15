@@ -45,6 +45,7 @@ Qwen2.5 1.5B에서 나온 반례를 본 뒤 이 질문을 추가했다. 원래 �
 | [Qwen ar](../results/followup/gate_q15_ar_benefit.csv) | 96 | 96 | 0 | 0 / 0 | 282 → 276 → 282 | 둘 다 |
 | [Kanana ar](../results/followup/gate_k21_ar_benefit.csv) | 8 | 8 | 0 | 0 / 0 | 457 → 524 → 457 | 둘 다 실패 |
 | [SmolLM2 ar](../results/followup/gate_s17_ar_benefit.csv) | 89 | 89 | 1 | 0 / 0 | 123 → 59 → 123 | 둘 다 |
+| [Granite pd](../results/followup/gate_g2_pd_benefit.csv) | 2,548 | 2,548 | 745 | 736 / 2 | 757 → 2,221 → 1,969 | 둘 다 실패 |
 
 Qwen은 [표](../results/followup/gate_q15_ar_summary.csv)에서 G로 복구·손상이 모두 0이고, B의 4,204개 정답이 그대로 남는다. C는 자기 거절 75개를 고치고 45개를 잃는 한편 자기 승인 15개를 고치고 39개를 잃었다. G가 C 대비 자기 거절 손상을 줄이고 변경 성공률도 유지했다는 숫자만 보면 이득이 있는 듯 보인다. 같은 모델에서 기본 B도 두 조건과 적용량 조건을 모두 충족한다. G의 개선으로 해석하지 않는다. [원시 점수](../results/followup/gate_q15_ar.csv) · [대응 차이](../results/followup/gate_q15_ar_paired.csv)
 
@@ -55,6 +56,12 @@ SmolLM2 1.7B의 [결과](../results/followup/gate_s17_ar_summary.csv)는 이 문
 **기본 표현에서 네 모델 중 원래 틀린 답을 고친 모델은 Granite뿐이다.** 같은 96개 이력과 같은 규칙으로 얻은 결과다. 세 모델의 미개선만으로 모든 모델에서 조건부 교정이 실패한다고 결론 내리지는 않는다. 위치 적중과 그 위치를 알려 줬을 때 가능한 교정을 따로 확인하기 위해 [새 비교](offset_plan.md)를 추가했다.
 
 Granite G의 631개 전환 중 여섯 개는 오답에서 다른 오답으로의 전환이다. [추가 대조](benefit.py)에서 D−U의 변경 성공률 차이 구간은 −1.17~1.79%p였다. 균등하게 읽는 조작과 키 중점의 차이는 이 표본에서 뚜렷하지 않다.
+
+## 같은 이력에서 판정어를 바꾸면
+
+ar은 accepted/rejected, pd는 approved/denied다. 지시문과 실제 판정 줄의 두 표현이 함께 바뀐다. 한 단어의 개별 효과로 해석할 수 없다. [Granite pd](../results/followup/gate_g2_pd_summary.csv)에서 G가 C보다 자기 거절 손상을 29개에서 1개로 줄였으나 변경 성공은 252건 낮았다. 차이는 −8.20%p, [구간](../results/followup/gate_g2_pd_paired.csv)은 −11.23~−5.27%p다. 같은 모델, 같은 96이력에서 표현만 바꿔도 허용 손실 기준을 넘었다. 기본 B보다는 1,212건을 더 성공했다.
+
+[어느 행을 읽었나](../results/followup/gate_g2_pd_sources.csv)를 보면 본인 승인에서 앞 헤드가 실제 판정 행을 맞히고도 비중이 문턱 이하인 332개 질문이 있었다. C가 이 중 94개를 고쳤고 원래 정답을 잃은 경우는 0개였다. G는 이 94개를 모두 놓쳤다. 0.95 조건을 빼고 승인만 요구한 A의 변경 성공은 2,214건이지만 자기 거절 손상은 18개였다. [전환 분해](../results/followup/gate_g2_pd_transitions.csv)에서도 무관한 전환은 C 412쌍, G 542쌍이었다. 이 중 42쌍은 선택 조건에서만 생긴 전환이다.
 
 ## 무엇이 바뀌어야 하고 무엇은 그대로 남아야 하나
 
