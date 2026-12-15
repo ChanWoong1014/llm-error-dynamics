@@ -1,0 +1,69 @@
+"""Offline audit of the available follow-up exports. Uses the standard library.
+
+Default mode can be used on a mid-run checkpoint. --complete requires all 12
+panels. --baseline additionally replays five original aggregate checks.
+"""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+import os
+
+import panel as p
+
+
+def execute(rel,*args):
+    cmd=[sys.executable,"-B","-S","-X","utf8",rel,*args]
+    print(">",rel,*args,flush=True)
+    subprocess.run(cmd,cwd=p.ROOT,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES="-1",
+                   HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",PYTHONNOUSERSITE="1"))
+
+
+def checks():
+    for tag,style in p.PANELS:
+        key=f"gate_{tag}_{style}"
+        yield key,[".csv",".json","_summary.csv","_decision.json","_histories.csv","_paired.csv",
+                   "_diagnostics.csv"], ["followup/gate_stats.py","--panel",tag,style]
+    for tag in p.HEADS:
+        key="dialogue_"+tag
+        yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv"],[
+            "followup/dialogue_stats.py","--tag",tag]
+    for tag in ("g2","q15"):
+        key="rule_"+tag
+        yield key,[".json","_multi.csv","_single.csv","_summary.csv","_decision.json",
+                   "_multi_histories.csv","_single_histories.csv","_unique.csv"],[
+            "followup/rule_stats.py","--tag",tag]
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--complete",action="store_true")
+    parser.add_argument("--baseline",action="store_true")
+    args=parser.parse_args()
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
+    execute("scripts/project_status.py")
+    for name in ("development","test_gate","test_dialogue","test_rule"):
+        execute(f"followup/{name}.py")
+    if args.baseline:
+        for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):
+            execute(f"scripts/{name}.py","--verify")
+    complete=0
+    todo=[]
+    for name,files,cmd in checks():
+        found=[(p.OUT/(name+ext)).is_file() for ext in files]
+        if not any(found):
+            todo.append(name)
+            continue
+        if not all(found):
+            needed=[name+ext for ok,ext in zip(found,files) if not ok]
+            raise ValueError("Incomplete export: "+", ".join(needed))
+        execute(*cmd)
+        complete+=1
+    print("Follow-up panels verified",complete,"/ 12","| missing",todo)
+    if args.complete and todo:
+        raise SystemExit(1)
+
+
+if __name__=="__main__":
+    main()

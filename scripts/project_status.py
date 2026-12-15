@@ -120,9 +120,30 @@ def gate_progress():
         exports = [(ROOT / "results" / "followup" / (key + suffix)).is_file()
                    for suffix in (".csv", ".json")]
         jobs.append(dict(panel=pair, exported=all(exports), incomplete_pair=any(exports) and not all(exports),
+                         summary=(ROOT/"results"/"followup"/(key+"_summary.csv")).is_file(),
                          local_cached_by_stamp=counts, expected_histories=96,
                          command="python -X utf8 -u followup/gate_run.py " + pair))
     return dict(jobs=jobs, stop_file=(cache / "STOP").is_file(), checked_running_processes=False)
+
+
+def more_progress():
+    reports = {}
+    for name, tags, need, cache, filenames in [
+            ("dialogue", ["g2","q15","k21","s17"], 215, "dialogue_pairs", [".csv",".json"]),
+            ("rule", ["g2","q15"], 384, "rule_timing", ["_multi.csv","_single.csv",".json"])]:
+        folder = ROOT / "runs" / cache
+        jobs = []
+        for tag in tags:
+            key = f"{name}_{tag}"
+            counts = {p.name[:12]:len(list(p.glob("[0-9][0-9][0-9].json")))
+                      for p in sorted((folder/tag).glob("*")) if p.is_dir()}
+            exports = [(ROOT / "results" / "followup" / (key + ext)).is_file() for ext in filenames]
+            jobs.append(dict(model=tag, expected_checkpoints=need, local_cached_by_stamp=counts,
+                             exported=all(exports), incomplete_pair=any(exports) and not all(exports),
+                             summary=(ROOT/"results"/"followup"/(key+"_summary.csv")).is_file(),
+                             command=f"python -X utf8 -u followup/{name}_run.py {tag}"))
+        reports[name]=dict(jobs=jobs, stop_file=(folder/"STOP").is_file(), checked_running_processes=False)
+    return reports
 
 
 def main():
@@ -135,7 +156,8 @@ def main():
     state = repo_state()
     local = local_presence()
     gate = gate_progress()
-    output = dict(gate=gate, ok=not errors, errors=errors, offline=True, git=state, local=local,
+    more = more_progress()
+    output = dict(gate=gate, **more, ok=not errors, errors=errors, offline=True, git=state, local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json:
         print(json.dumps(output, ensure_ascii=False, indent=2))
@@ -149,9 +171,16 @@ def main():
         print("Model files present / expected (names only)", local["model_files_present_expected"])
         for job in gate["jobs"]:
             label = "exported" if job["exported"] else "incomplete pair" if job["incomplete_pair"] else "no export"
-            print(job["panel"], label, "| local cache counts / 96", job["local_cached_by_stamp"])
+            print("gate", job["panel"], label, "| summary", job["summary"], "| local cache counts / 96", job["local_cached_by_stamp"])
         if gate["stop_file"]:
             print("runs/gate/STOP exists")
+        for name, report in more.items():
+            for job in report["jobs"]:
+                label = "exported" if job["exported"] else "incomplete files" if job["incomplete_pair"] else "no export"
+                print(name, job["model"], label, "| summary", job["summary"], "| local runs /",
+                      job["expected_checkpoints"], job["local_cached_by_stamp"])
+            if report["stop_file"]:
+                print(name, "STOP exists")
         for item in tasks:
             print("[x]" if item["done"] else "[ ]", item["text"])
         for issue in errors:
