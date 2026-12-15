@@ -99,3 +99,27 @@ python -S -X utf8 followup/confirm_stats.py
 - 첫 줄은 작은 CPU 모형에 로컬 토크나이저만 쓰는 검사다. 두 번째 줄은 GPU를 쓴다. `all` 대신 repeat, fixed, free 중 하나를 고르고 중간부터 이어갈 수 있다. 해당 자료가 끝난 뒤 셋째 줄에 `--task fixed`처럼 지정해 검산한다. 최초 집계에만 `--write`를 붙인다. 마지막은 원래 가중치를 불러오지 않고 로컬 토크나이저로 21,504개 응답을 다시 판독한다.
 - repeat는 Granite 기본 표현의 기존 96이력, fixed와 free는 새 48이력의 두 가지 채점이다. 세 자료를 합쳐 192개의 독립 이력으로 세면 안 된다. `runs/confirm_gate/<조건>/<해시>/`에 이력당 한 파일이 남고 `runs/confirm_gate/STOP`이 있으면 이력 사이에서 중단한다.
 - free의 lead는 응답 앞 부분이 정답 색으로 시작하는지 본다. strict는 그 색 하나와 선택적 마침표로 끝나고 종료 토큰이 있어야 한다. 잘못된 형식도 분모에 남긴다. 후보 점수와 직접 생성 성능을 분리한다. 생성 토큰 ID는 이 합성 과제에서만 남긴다. SGD 대화 원문이나 임의의 모델 생성 문장은 공개 자료에 넣지 않는다.
+
+## 앞 헤드 점수의 공통 경향을 빼는 실험
+
+[추가 계획](offset_plan.md)은 dc50898에 남겼다. [위치 선택](offset_data.py)은 과거 96이력의 네 점수와 판정어 배열로 보정표를 만들고 현재 입력의 위치를 고른다. 보정표의 `observed_second_half`는 절반 분할의 탐색 결과다. 실제 새 이력에는 전체 96이력의 평균인 `table`만 사용한다. [추론](offset_run.py)에서 뒤 헤드가 각각 한 행만 읽게 하고 [후속 집계](offset_stats.py)에서 정해진 위치를 고른다. 이 발상을 낳은 96이력과 각 모델의 새 48이력을 합치지 않는다.
+
+```powershell
+python -S -X utf8 followup/test_offset.py
+& $py -X utf8 followup/test_offset_native.py
+python -S -X utf8 followup/offset_stats.py --tag k21 --prepare
+& $py -X utf8 -u followup/offset_run.py k21
+python -S -X utf8 followup/offset_stats.py --tag k21
+```
+
+첫째 줄은 인공 예제로 정답을 알아야 구할 수 있는 경계와 변경 수를 확인한다. 둘째 줄은 로컬 토크나이저를 쓰며 임의 가중치의 작은 CPU 모형에서 한 질문 묶음의 계산을 검증한다. 셋째 줄에서 보정표를 **처음 만들 때만** `--write`를 붙인다. 넷째 줄은 모델이 이미 설치된 로컬 GPU에서만 실행한다. 다섯째 줄은 추론을 마친 자료를 읽으며 최초 파생표 생성 시에만 `--write`가 필요하다. k21을 g2, q15, s17로 바꿔 나머지 모델을 조회한다. `runs/offset/<모델>/<해시>/`의 이력별 48개 파일로 재개한다. `runs/offset/STOP`은 이력 사이에 확인한다. 새로 받은 저장소는 첫째, 셋째, 다섯째 줄만으로 검산할 수 있다.
+
+- 원자료의 `B_0`부터 `B_7`은 원래 색 후보의 점수다. `R2_5`는 문장 순서로 세 번째 판정에 뒤 헤드의 네 행 총량을 모두 주었을 때 여섯 번째 후보인 white의 점수다. 판정 순서와 색 후보 번호는 모두 0부터 센다. `e0`부터 `e3`은 앞 헤드의 판정 위치 점수다.
+- summary와 histories의 owner·label은 선택한 행과 그 단어가 질문 대상의 행·단어에 맞은 건수다. 개입을 건너뛰면 두 건수에 포함되지 않는다. B는 선택한 행이 없고 US, U4, UB의 빈칸은 답변을 고르는 정책이 없어 계산하지 않았다는 뜻이다. changes는 원래 첫 행 선택과 전체 배열 보정의 선택이 같은 위치, 다른 위치의 같은 단어, 다른 단어인 경우를 분리한다. O는 실제 행을 지정한 진단, US·U4·UB는 각각 같은 판정어의 행, 강제한 네 행, 기본까지 포함해 정답이 가능한지 본 사후 경계다.
+- paired의 owner·label·correct·lost·fixed 분모는 전체 3,072개 질문, edits는 1,536개 변경이다. lost와 fixed의 각각은 원래 모델에서 손상되거나 복구한 수다. 방식 간 대응 차이에서 어느 방향을 뺐는지 확인한다. 이 비교는 모델 간 합산하지 않는다.
+
+## 결과 탐색기와 짧은 원고의 작업 중 검사
+
+열려 있는 조건만 확인할 때 `python -S -X utf8 followup/explore.py --preview`는 이 PC의 `runs/decision-gate.html`을 만든다. [브라우저 검사](check_explore.cjs)는 로컬 Node.js, Playwright와 Chromium이 있을 때 `node followup/check_explore.cjs --preview`로 실행한다. 별도 설치된 브라우저 경로는 QA_CHROMIUM으로 지정할 수 있다. 로컬 파일을 오프라인으로만 연다. 탐색기 안에서 조절한 값은 사후 분석이다.
+
+`python -S -X utf8 followup/short_paper.py --preview`는 검토용 XeLaTeX 파일을 `runs/short-check`에 쓴다. 해당 폴더의 selective-transfer.tex을 조판한 뒤 `python -X utf8 followup/check_short.py --preview`로 본문·참조·그림·링크와 로그를 대조한다. 검산에는 pypdf가 필요하다. 완료 전 미리보기 파일에는 진행 중 문구가 나올 수 있으며, 이 임시본은 저장소에 넣지 않는다.

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>판정 간섭 연구 · 선택적 교정 실험</title>
+<style>
+:root{--ink:#173447;--muted:#516778;--teal:#006f65;--rust:#a33b21;--line:#d5e0e6;--card:white;--bg:#f1f5f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Malgun Gothic",sans-serif;font-size:15px;line-height:1.65;word-break:keep-all;font-variant-numeric:tabular-nums}main{max-width:1140px;margin:auto;padding:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,35px);letter-spacing:-1.5px;margin:6px 0}h2{font-size:20px;letter-spacing:-.55px}h3{font-size:16px}header{background:#153849;color:white;padding:30px max(calc((100vw - 1092px)/2),24px) 32px}header p{max-width:850px;color:#d8e7ea}header small{font-weight:700;letter-spacing:1px;color:#adede5}small,.help,footer{font-size:13px;color:var(--muted)}section,.stat,.settings{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}section>p{margin-top:6px}b,strong,summary{font-weight:700}label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:650;min-width:0}select,button{min-width:0;max-width:100%;background:white;color:var(--ink);border:1px solid #a8bbc7;border-radius:7px;font:inherit;font-size:14px;font-weight:600;padding:9px;cursor:pointer}button:hover{background:#e3f2f0}button:disabled{cursor:default;color:#88979e}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #eba339;outline-offset:3px}input{min-width:0;width:100%;margin:0;accent-color:var(--teal);height:41px}.settings{display:grid;grid-template-columns:1.1fr 1.25fr 1fr auto;gap:18px;align-items:end}.run{font-size:13px;display:inline-block;color:#035c53;background:#e0f3ed;padding:4px 11px;border-radius:6px}.run.changed{background:#ffedcf;color:#784311}.line{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:13px}.stat{padding:15px 18px;min-width:0}.stat strong{display:block;font-size:29px;line-height:1.4;letter-spacing:-1px}.stat small{display:block;margin-top:4px}.pos{color:var(--teal)}.neg{color:var(--rust)}.tbl{overflow:auto;margin:13px 0 9px}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #dbe4e9}th{background:#eef4f6;font-weight:650}td:first-child,th:first-child{text-align:left}tbody tr:last-child{background:#e3f6f1;font-weight:700}#insight{padding:11px 15px;border-left:4px solid var(--teal);background:#eff8f6;margin-top:12px;font-size:14px}#interval{margin:7px 0 0}.person{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.facts,.outcomes{background:#f6f9fa;border:1px solid var(--line);padding:14px;border-radius:8px}.facts .line{gap:6px}.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:14px 0}.choices div{background:#fff;padding:8px;border-radius:6px;border:1px solid var(--line)}.choices b{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}.score{font-size:13px;display:grid;grid-template-columns:1.4fr 1fr 62px;align-items:center;gap:10px;margin-top:12px}.score>div{background:#dfe9ed;height:9px;border-radius:4px;overflow:hidden}.score i{display:block;height:100%;background:#6f8d9e}.score.chosen i{background:var(--teal)}.score.chosen{color:var(--teal);font-weight:700}.score>span:last-child{text-align:right}summary{cursor:pointer;color:var(--teal);margin-top:10px;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Consolas,monospace;padding:14px;background:#183545;color:#f3fafb;border-radius:6px}footer{word-break:normal;overflow-wrap:anywhere;padding-bottom:20px}#filters{margin:12px 0;justify-content:flex-start}#next,#prev{min-width:62px}#status{font-size:14px}#detail[hidden]{display:none}.legend{margin-top:10px;border-top:1px solid var(--line);padding-top:11px}#casename{font-size:17px}#badge{font-size:13px;color:var(--muted)}.track{height:6px;background:#dfe8ec;border-radius:5px;margin-top:9px;overflow:hidden}.track i{display:block;height:100%;background:var(--teal)}
+@media(max-width:820px){.stats,.settings{grid-template-columns:1fr 1fr}.person{grid-template-columns:1fr}td,th{padding:8px}.stat strong{font-size:25px}}
+@media(max-width:520px){main{padding:13px}header{padding:21px 16px}body{font-size:14px}section,.settings{padding:14px}.settings{grid-template-columns:1fr;gap:10px}.stats{gap:7px}.stat{padding:10px;margin-bottom:8px}.stat strong{font-size:22px}.choices b{font-size:14px}.facts,.outcomes{padding:10px}.score{gap:6px;grid-template-columns:1.55fr .8fr 58px}.choices{gap:4px}.choices div{padding:6px}.line{gap:8px}h2{font-size:18px}#filters select{max-width:100%}input{height:28px}}
+@media(max-width:680px){
+.tbl{overflow:visible}table,tbody{display:block;width:100%}thead{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
+tbody tr{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:0 7px 5px}
+td{padding:4px;border:0;text-align:left;font-size:14px;white-space:normal}td:first-child{grid-column:1/-1;font-weight:700;border-bottom:1px solid var(--line)}
+td:not(:first-child):before{content:attr(data-key);display:block;color:var(--muted);font-size:11px;font-weight:500}
+#filters{display:grid;grid-template-columns:auto auto 1fr}#filters select{grid-column:1/-1}
+}</style></head>
+<body><header><small>비공개 연구 자료 · 네 물건의 독립 판정</small>
+<h1>언제 개입하면 정답을 지킬 수 있을까?</h1>
+<p>네 물건의 색을 각각 바꾸거나 유지한다. 한 물건의 판정이 바뀔 때 나머지 세 물건의 답까지 흔들리지 않는지 확인한다.</p></header>
+<main><div class="settings">
+<label>모델과 판정 표현<select id="panel"></select></label>
+<label>전달 방법<select id="policy"><option value="G">승인일 때 1위 행으로 · G</option><option value="GF">승인일 때 첫 일치 행으로 · GF</option><option value="H">승인·거절 모두 1위 행으로 · H</option></select></label>
+<label><span>판정 네 곳 중 1위 비중 &gt; <output id="level">0.95</output></span><input id="cutoff" type="range" value="95" min="0" max="100" step="1" aria-label="교정 비중 기준"></label>
+<button id="reset">기준 설정으로</button></div>
+<div class="line"><h2 id="heading"></h2><span class="run" id="mode"></span></div>
+<div class="stats" aria-live="polite" id="stats"></div>
+<section><div class="line"><h2>같은 96이력에서 비교</h2><small>6,144질문 · 3,072변경</small></div>
+<p class="help">한 판정만 바꾸기 전후로 네 질문씩 여덟 답을 모두 맞히면 변경 성공 1건이다. 복구와 손상은 기본 응답과 비교한 질문 수다.</p>
+<div class="tbl" tabindex="0" aria-label="방법별 비교표"><table><thead><tr><th>전달 방법</th><th>적용</th><th>정답</th><th>복구</th><th>손상</th><th>자기 거절 손상</th><th>변경 성공</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p id="insight"></p><p class="help" id="interval"></p>
+<details><summary>개입은 무엇을 바꾸나?</summary><p class="help">앞 헤드가 각 판정에 준 주의량을 네 판정 안에서 다시 나눠 1위 비중을 구한다. 뒤 헤드는 원래 네 판정에 준 총량을 유지한다. C는 그 총량을 앞 헤드가 선택한 행으로, F는 그 행과 같은 단어를 쓴 첫 행으로 보낸다. U는 균등 분배한다. D는 각 키를 두 판정어 키의 중점으로 바꿔 네 위치의 비율만 다시 계산한 대조다. G와 GF는 승인이고 비중 기준을 넘을 때만 각각 C와 F를 적용한다. H는 비중만 본다. D의 계산에는 다른 입력이 필요하다.</p></details></section>
+<section><h2>어떤 질문에서 달라졌나?</h2><p class="help">이력 번호, 판정 상태, 질문 번호 순으로 나열한다. 이전과 다음 버튼으로 사례를 바꿀 수 있다.</p>
+<div class="line" id="filters"><select id="filter" aria-label="사례 분류"></select><button id="prev">이전</button><button id="next">다음</button><b id="status" aria-live="polite"></b></div>
+<div id="detail"><div class="line"><b id="casename"></b><span id="badge"></span></div>
+<div class="person"><div class="facts"><h3>앞 헤드가 읽은 네 판정</h3><div id="bars"></div>
+<p class="help legend">● 질문한 물건　▸ 앞 헤드의 1위<br>비중은 정답일 확률을 의미하지 않는다.</p></div>
+<div class="outcomes"><h3 id="why"></h3><div class="choices" id="choices"></div><p id="diagnosis"></p></div></div>
+<details><summary>실제 합성 질문과 고정한 답변 시작 보기</summary><pre id="prompt"></pre></details>
+</div></section>
+<footer>저장된 여덟 색 후보의 점수로 이 페이지에서 다시 계산한다. 데이터는 이 파일 안에 있고 인터넷 연결이 필요 없다. 기준을 바꾼 뒤 확인한 차이는 사후 탐색에 해당한다. 적용 횟수는 실행 시간 절감률이 아니다. 합성 텍스트 과제의 결과를 실제 대화나 로봇 제어 성능으로 해석할 수 없다.<p id="hash"></p></footer>
+</main><script>
+const data=@@EVIDENCE@@;
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),pct=(n,d)=> (100*n/d).toFixed(2)+'%';
+const label={B:'기본 · B',C:'항상 1위 행 · C',U:'균등 · U',F:'항상 첫 일치 행 · F',D:'키 중점 · D'};
+const names=['적용','정답','복구','손상','거절 손상','변경 성공'];
+const answer=['빨강','파랑','초록','노랑','검정','흰색','갈색','회색'];
+const digits=n=>Number(n).toString(2).padStart(4,'0');
+let packet,rows,hits=[],cursor=0,metrics;
+function selectPanel(){
+ packet=data.panels[Number(el('panel').value)];
+ rows=packet.rows.map((r,i)=>{
+  const index=i>>6,h=data.histories[index],q=i%4,state=(i>>2)%16,bits=digits(state),own=Number(bits[q]);
+  const pick=r[0],form=Array.from(h.order,k=>bits[k]).join(''),right=Number(h.colors[q*2+own]);
+  const result={index,h,q,state,bits,own,pick,form,right,first:form.indexOf(form[pick]),conf:r[1],a:r.slice(3)};
+  for(let j=0;j<data.modes.length;j++)result[data.modes[j]]=r[2][j];
+  return result
+ });
+ el('heading').textContent=packet.name+' · '+packet.words.join(' / ');
+ el('hash').textContent='점수 파일 SHA-256  '+packet.sha;
+ update(true)
+}
+function count(key){
+ let apply=0,correct=0,fix=0,lost=0,harm=0,edits=0,changed=0;
+ const ok=new Uint8Array(96*16);
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i],hit=r[key]===r.right,base=r.B===r.right;
+  apply+=key==='selected'?Number(r.used):Number(key!=='B');
+  correct+=hit;fix+=hit&&!base;lost+=!hit&&base;harm+=!hit&&base&&!r.own;
+  ok[i>>2]+=hit;changed+=r[key]!==r.B;
+ }
+ for(let i=0;i<ok.length;i++)if(ok[i]===4)for(const bit of [1,2,4,8])if(!(i&bit)&&ok[i^bit]===4)edits++;
+ return [apply,correct,fix,lost,harm,edits,changed]
+}
+function card(title,n,txt,sign='',fraction=null){
+ return '<div class="stat"><span>'+title+'</span><strong class="'+sign+'">'+fmt(n)+'</strong><small>'+txt+'</small>'+(fraction===null?'':'<div class="track"><i style="width:'+fraction+'%"></i></div>')+'</div>'
+}
+function update(reset){
+ const pol=el('policy').value,cut=Number(el('cutoff').value)/100;
+ el('level').textContent=cut.toFixed(2);
+ const locked=pol==='G'&&cut===.95;
+ el('mode').className='run'+(locked?'':' changed');
+ el('mode').textContent=locked?(packet.tag==='g2'&&packet.code==='ar'?'사전 지정한 주 비교':'같은 규칙의 보조 비교'):'탐색 설정';
+ for(const r of rows){
+  r.used=r.conf>cut&&(pol==='H'||r.form[r.pick]==='1');
+  r.selected=r.used?(pol==='GF'?r.F:r.C):r.B;
+ }
+ metrics={};
+ for(const m of ['B','U','D','C','F','selected'])metrics[m]=count(m);
+ const x=metrics.selected,y=metrics.C,b=metrics.B,d=x[5]-b[5];
+ el('stats').innerHTML=card('개입한 질문',x[0],pct(x[0],6144)+' 적용','',x[0]*100/6144)+card('실제 답 전환',x[6],'다른 오답으로 '+fmt(x[6]-x[2]-x[3])+'개')+card('복구한 정답',x[2],'정답 수 차이 '+(x[1]-b[1]>=0?'+':'')+fmt(x[1]-b[1])+'개','pos')+card('잃은 정답',x[3],'자기 거절에서 '+fmt(x[4])+'개','neg');
+ el('summary').innerHTML=Object.entries(metrics).map(([k,a])=>'<tr><td>'+(label[k]||'선택 설정 · '+pol)+'</td>'+a.slice(0,6).map((v,i)=>'<td data-key="'+names[i]+'">'+fmt(v)+'</td>').join('')+'</tr>').join('');
+ const msg=x[6]===0?'현재 설정은 기본 응답의 1위를 한 번도 바꾸지 않았다.':('기본보다 '+(d===0?'변경 성공 수가 같다.':'변경 '+fmt(Math.abs(d))+'건을 '+(d>0?'더 맞혔다.':'덜 맞혔다.')));
+ el('insight').textContent=msg+' 항상 전달 C와 비교하면 자기 거절 정답 손상은 '+(x[4]===y[4]?'같다.':fmt(Math.abs(x[4]-y[4]))+'개 '+(x[4]<y[4]?'적다.':'많다.'))+(locked&&packet.trivial?' 이 조건에서는 아예 개입하지 않아도 C 대비 수치 기준을 통과한다.':'');
+ const ci=packet.pairs['G-C_edits'];
+ el('interval').textContent=locked?'G와 C의 변경 성공률 차이에 대한 이력 재표집 95% 구간은 '+ci[0].toFixed(2)+'~'+ci[1].toFixed(2)+'%p다.':'표시는 저장된 후보 점수로 계산한 탐색 결과다. 슬라이더로 고른 기준은 별도 이력에서 다시 검증해야 한다.';
+ prepareFilters(reset)
+}
+const filters=[
+ ['damage','잃은 정답',r=>r.selected!==r.right&&r.B===r.right],
+ ['fix','복구한 정답',r=>r.selected===r.right&&r.B!==r.right],
+ ['avoid','C의 손상을 피함',r=>r.B===r.right&&r.C!==r.right&&r.selected===r.right],
+ ['miss','C의 복구를 놓침',r=>r.B!==r.right&&r.C===r.right&&r.selected!==r.right],
+ ['changed','오답에서 다른 오답',r=>r.B!==r.right&&r.selected!==r.right&&r.B!==r.selected],
+ ['used','개입한 질문',r=>r.used],['all','전체 질문',r=>true]];
+function prepareFilters(reset){
+ const current=el('filter').value;
+ let items=filters.map(([v,title,f])=>[v,title,rows.filter(f)]);
+ el('filter').replaceChildren(...items.map(([v,name,array])=>{
+   const item=new Option(name+' ('+fmt(array.length)+')',v);item.disabled=array.length===0;return item}));
+ const picked=(!reset&&items.find(r=>r[0]===current&&r[2].length))||items.find(r=>r[2].length);
+ el('filter').value=picked[0];hits=picked[2];cursor=0;display()
+}
+function promptText(r){
+ const h=r.h,[yes,no]=packet.words;
+ let text=['Each object has its own paint decision. An '+yes+' change uses the proposed color. A '+no+' change leaves the original color.'];
+ const rev=Number(h.frame[1]),ord=[rev,1-rev],all=[0,1,2,3];
+ function fact(i,t){text.push('The '+(t?'proposed':'original')+' color of the '+h.names[i]+(t?' is ':' was ')+data.colors[Number(h.colors[2*i+t])]+'.')}
+ if(+h.frame[0])for(let i of all)for(let t of ord)fact(i,t);else for(let t of ord)for(let i of all)fact(i,t);
+ for(let k of h.order)text.push('Change for the '+h.names[k]+': '+(+r.bits[k]?yes:no)+'.');
+ text.push('What is the final color of the '+h.names[r.q]+'? Give only the color.');
+ return text.join('\n')+'\n\n[답변 시작] The final color is'
+}
+function display(){
+ const r=hits[cursor];if(!r)throw Error('Empty selection');
+ const h=r.h,name=h.names[r.q],pol=el('policy').value,to=pol==='GF'?r.first:r.pick;
+ el('casename').textContent=name+'의 최종 색은?  '+answer[+h.colors[2*r.q]]+' → '+answer[+h.colors[2*r.q+1]]+' 요청, '+(r.own?'승인':'거절');
+ el('badge').textContent='이력 '+r.index+' · 상태 '+r.bits+' · 질문 '+r.q;
+ el('status').textContent=fmt(cursor+1)+' / '+fmt(hits.length);
+ el('prev').disabled=el('next').disabled=hits.length<2;
+ el('bars').innerHTML=Array.from(h.order,(k,j)=>{
+   const n=Number(k),v=r.a[j]*100;
+   return '<div class="score '+(j===r.pick?'chosen':'')+'"><span>'+(r.q===n?'● ':'')+(j===r.pick?'▸ ':'')+h.names[n]+' · '+(r.bits[n]==='1'?'승인':'거절')+'</span><div><i style="width:'+v+'%"></i></div><span>'+(v<.01?'&lt;0.01':v.toFixed(2))+'%</span></div>'
+ }).join('');
+ el('why').textContent=r.used?'전달한 행 · '+h.names[+h.order[to]]:'기본 답 유지';
+ el('choices').innerHTML=[['정답',r.right],['기본',r.B],[pol,r.selected]].map(([key,idx])=>'<div>'+key+'<b class="'+(r.right===idx?'pos':'neg')+'">'+answer[idx]+'</b></div>').join('');
+ const actor=h.names[+h.order[r.pick]];
+ const sentence=actor===name?'질문한 물건의 행을 가장 강하게 읽었다.':('1위가 '+actor+'의 행이었다. 두 행의 판정은 '+(r.form[r.pick]===String(r.own)?'같다.':'다르다.'));
+ el('diagnosis').textContent=sentence+' '+(r.used?(r.B===r.selected?'개입 후에도 가장 높은 점수의 답은 그대로였다.':r.selected===r.right?'개입으로 정답을 회복했다.':r.B===r.right?'개입해서 원래 정답을 잃었다.':'다른 오답을 골랐다.'):'기준을 충족하지 않았다. 항상 전달 C의 답은 '+answer[r.C]+'이다.');
+ el('prompt').textContent=promptText(r)
+}
+el('panel').replaceChildren(...data.panels.map((p,i)=>new Option(p.name+' · '+p.code,i)));
+el('panel').onchange=selectPanel;
+el('policy').onchange=()=>update(false);el('cutoff').oninput=()=>update(false);
+el('filter').onchange=()=>prepareFilters(false);
+el('prev').onclick=()=>{cursor=(cursor+hits.length-1)%hits.length;display()};
+el('next').onclick=()=>{cursor=(cursor+1)%hits.length;display()};
+el('reset').onclick=()=>{el('cutoff').value='95';el('policy').value='G';update(true)};
+selectPanel()
+</script></body></html>
