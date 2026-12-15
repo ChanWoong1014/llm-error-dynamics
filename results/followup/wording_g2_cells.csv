@@ -1,0 +1,5 @@
+tag,response,choice,hybrid,applied,correct,fixed,lost,loss0,edits,edits_vs_C,correct_vs_C,loss0_vs_C
+g2,ar,ar,False,2732,5767,616,9,8,2097,0,4,-42
+g2,ar,pd,True,2548,5750,591,1,0,2059,-38,-13,-50
+g2,pd,ar,True,2732,5790,796,8,8,2098,-123,-46,-21
+g2,pd,pd,False,2548,5736,736,2,1,1969,-252,-100,-28

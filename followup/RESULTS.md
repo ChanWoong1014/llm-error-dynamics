@@ -63,6 +63,19 @@ ar은 accepted/rejected, pd는 approved/denied다. 지시문과 실제 판정 �
 
 [어느 행을 읽었나](../results/followup/gate_g2_pd_sources.csv)를 보면 본인 승인에서 앞 헤드가 실제 판정 행을 맞히고도 비중이 문턱 이하인 332개 질문이 있었다. C가 이 중 94개를 고쳤고 원래 정답을 잃은 경우는 0개였다. G는 이 94개를 모두 놓쳤다. 0.95 조건을 빼고 승인만 요구한 A의 변경 성공은 2,214건이지만 자기 거절 손상은 18개였다. [전환 분해](../results/followup/gate_g2_pd_transitions.csv)에서도 무관한 전환은 C 412쌍, G 542쌍이었다. 이 중 42쌍은 선택 조건에서만 생긴 전환이다.
 
+### 교정을 고르는 단계만 달라졌을까
+
+[같은 질문의 대조표](../results/followup/wording_g2_changes.csv)에서 판정어를 바꾸자 242개 질문에서 G의 적용 여부가 바뀌었다. 그중 232개는 1위 행이 그대로였다. B가 고른 색은 433개, C가 고른 색은 256개 질문에서 달랐다. [사후 교차표](../results/followup/wording_g2_cells.csv)는 선택 단계와 선택할 답을 분리한다.
+
+| B와 C의 후보 답 | 적용 여부 출처 | 변경 성공 | 같은 표현의 C 대비 |
+|---|---|---:|---:|
+| ar | ar | 2,097 | 0 |
+| ar | pd | 2,059 | −38 |
+| pd | ar | 2,098 | −123 |
+| pd | pd | 1,969 | −252 |
+
+pd의 B와 C에서 ar의 적용 조건만 쓰면 129건을 되찾지만 123건은 여전히 부족하다. 두 순서의 평균으로 차이 −252건을 나누면 선택 변경에 −83.5건, B와 C 응답 변경에 −168.5건이 해당한다. [대응 구간](../results/followup/wording_g2_paired.csv)에서 전체 차이의 차이는 −8.20%p, 구간은 −11.62~−5.08%p였다. 앞에서 보고한 pd에서의 G−C와는 추정 대상이 다르다. [산술 분해와 가정](README.md)을 확인한다.
+
 ## 무엇이 바뀌어야 하고 무엇은 그대로 남아야 하나
 
 [분해 정의](transition_note.md) · [Granite 기본 표현](../results/followup/gate_g2_ar_transitions.csv) · [대응 구간](../results/followup/gate_g2_ar_transition_pairs.csv) · [조건 선택 사례](../results/followup/gate_g2_ar_switches.json)

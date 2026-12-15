@@ -51,8 +51,7 @@ def commands(preview):
           NEdges=t["edges"],NSuccess=t["edits"],HarmGap=int(c["loss0"])-int(t["loss0"]),
           LostLess=int(c["lost"])-int(t["lost"]),Missed=int(c["fixed"])-int(t["fixed"]),
           CEFixed=c["edit_fix"],CELost=c["edit_loss"],GEFixed=t["edit_fix"],GELost=t["edit_loss"],
-          TopEdits=g["Top"]["edits"],TopLoss=g["Top"]["loss0"],ExtraGF=int(f["edits"])-int(t["edits"]),
-          DEdits=g["D"]["edits"],PEdits=g["P"]["edits"],XEdits=g["X"]["edits"])
+          TopEdits=g["Top"]["edits"],TopLoss=g["Top"]["loss0"],ExtraGF=int(f["edits"])-int(t["edits"]))
     risk,=[x for x in read("gate_g2_ar_sources") if x["own"]=="0" and x["relation"]=="opposite" and x["high"]=="1"]
     assert risk["G_lost"]==t["loss0"]
     values["RiskN"]=risk["n"]
@@ -63,7 +62,6 @@ def commands(preview):
     store("EditCI",ci("G-C_edits"))
     store("TopCI",ci("G-Top_edits"))
     store("TopPP",percent(pair["all","G-Top_edits"]["pp"]))
-    store("DUCI",interval(benefit["D_U_edits_low"],benefit["D_U_edits_high"]))
     store("ApplyPct",percent(100*int(t["applied"])/int(t["questions"])))
     for i,key in enumerate(("BankOne","BankTwo")):
         store(key,"$"+percent(pair["bank"+str(i),"G-C_edits"]["low"])+"$")
@@ -96,6 +94,17 @@ def commands(preview):
     if preview and "SmolGap" not in fields:
         store("SmolGap","?")
     store("OtherRows","\n".join(other))
+    pd={r["method"]:r for r in read("gate_g2_pd_summary") if r["group"]=="all"}
+    change,=read("wording_g2_changes")
+    loss,=[r for r in read("gate_g2_pd_paired") if r["group"]=="all" and r["comparison"]=="G-C_edits"]
+    misses,=[x for x in read("gate_g2_pd_sources") if x["own"]=="1" and x["relation"]=="target" and x["high"]=="0"]
+    assert float(loss["high"])< -3 and misses["G_fixed"]=="0"
+    for name,value in dict(PdLossC=pd["C"]["loss0"],PdLossG=pd["G"]["loss0"],
+                            PdEditsC=pd["C"]["edits"],PdEditsG=pd["G"]["edits"],
+                            FlipPolicy=int(change["ar_only"])+int(change["pd_only"]),
+                            SamePeak=change["same_row_switch"],BelowPeak=misses["n"],BelowFix=misses["C_fixed"]).items():
+        store(name,number(value))
+    store("PdCI",interval(loss["low"],loss["high"]))
     tr={r["method"]:r for r in read("gate_g2_ar_transitions")}
     gt=tr["G"]
     assert int(gt["mix_only"])==int(gt["mix_from_base_ok"])+int(gt["mix_from_arm_ok"])

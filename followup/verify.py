@@ -85,6 +85,9 @@ def main():
         if name.startswith(("gate_","offset_")) or name=="confirm_fixed":
             execute("followup/transitions.py","--panel",name)
         complete+=1
+    for tag in ("g2","q15"):
+        if f"gate_{tag}_pd" not in todo:
+            execute("followup/wording.py","--tag",tag)
     for stage in ("dev","held"):
         pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
         if args.complete or any(x.exists() for x in pieces):

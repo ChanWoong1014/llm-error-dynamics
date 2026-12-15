@@ -55,7 +55,7 @@ def pdf(path,parts,preview=False):
     for index,words in enumerate((
                 [TITLE,"키보드","블록","97.09%","전블록83.99","전키보드6.55","+4.98","−3.22","92.59%"],
                 ["개입 방법","0.95","20,000","2,732","2,097","1,174","1,132","−2.64,2.73","9,216","895쌍","445쌍","26쌍"],
-                ["Qwen","Granite","참고문헌","생성형 AI"])):
+                ["Qwen","Granite","참고문헌","생성형 AI","2,221","1,969","242개", "232개"])):
         for word in words:
             assert squeeze(word) in texts[index],(index+1,word)
     if not preview:
