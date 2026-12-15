@@ -22,7 +22,7 @@ REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','w
       'linked_rescue_paths','site_margin_counts','site_margin_example','site_margin_effects',
       'site_margin_single','site_margin_cross','site_margin_policies','site_margin_toggles',
       'role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
-      'projection_scores','projection_crossover','role_bounds','multiplicity_detail','four_offsets','four_offsets_stories',
+      'projection_scores','projection_crossover','role_bounds','matched_roles','matched_roles_stories','multiplicity_detail','four_offsets','four_offsets_stories',
       'four_offsets_scale','four_offsets_single','four_offsets_witness',
       'natural_path_terms','natural_path_scores','natural_path_endpoints','natural_path_checks',
       'natural_path_term_stories','natural_path_score_stories','natural_path_endpoint_stories']
@@ -50,6 +50,7 @@ def select(name,keys,keep,n):
 def contents(preview):
     def place(name):return 'results/stage2/'+name
     yield READER,(ROOT/READER).read_bytes()
+    if not preview:yield 'scripts/matched_roles.py',(ROOT/'scripts/matched_roles.py').read_bytes()
     if not preview:yield 'scripts/role_bounds.py',(ROOT/'scripts/role_bounds.py').read_bytes()
     if not preview:yield 'scripts/natural_stats.py',(ROOT/'scripts/natural_stats.py').read_bytes()
     if not preview:yield 'scripts/site_margin.py',(ROOT/'scripts/site_margin.py').read_bytes()
@@ -104,6 +105,7 @@ def write(target,preview):
             subprocess.run(cmd,cwd=folder,check=True)
             if not preview:
                 subprocess.run(cmd[:-1]+['scripts/four_offsets.py','--verify'],cwd=folder,check=True)
+                subprocess.run(cmd[:-1]+['scripts/matched_roles.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/role_bounds.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/natural_stats.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/site_margin.py','--verify'],cwd=folder,check=True)

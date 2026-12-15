@@ -305,6 +305,7 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 & $py -X utf8 scripts/reproduce_stage2.py --phases role_projection --execute
 & $py -X utf8 scripts/projection_stats.py
 & $py -X utf8 scripts/role_bounds.py
+& $py -X utf8 scripts/matched_roles.py
 & $py -X utf8 scripts/reproduce_stage2.py --phases natural_path --execute
 & $py -X utf8 scripts/natural_stats.py
 ```
@@ -355,6 +356,8 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 - [설계](STAGE2.md), [헤드 개입](notes/head_protocol.md), [점수 정의](notes/scope_metrics.md), [추가 확인](notes/confirmation_plan.md), [전이 설정](notes/stage2_extension.md), [게이트](notes/gate_recipe.md), [소유자 교환](notes/address_plan.md), [위치 선택](notes/site_selection.md), [판정 방향](notes/polarity_plan.md), [추가 경로](notes/path_extension.md), [다중 대상](notes/load_plan.md)을 구분해 읽는다. 이 문서들은 진행 중 작성한 기록이다. 외부 사전등록이나 독립 시험기관의 검증을 뜻하지 않는다.
 
 [역할 점수의 범위](notes/role_bounds.md)는 표지만 교환한 두 입력의 위치 선택을 함께 계산한다. 재현은 `scripts/role_bounds.py --check`의 경계 검사와 두 모형의 위치별 추론이 끝난 뒤 `scripts/role_bounds.py --verify`를 구분한다.
+
+[같은 판정의 다른 물건](notes/matched_roles.md)은 두 물건씩 묶은 양쪽 짝이 모두 충돌하는 768쌍에서 네 행을 비교한다. `scripts/matched_roles.py --check`는 잘못된 이름을 허용하는 경우와 허용하지 않는 경우, 위치를 무시하는 경우를 검사한다. `--verify`는 두 모델의 `matched_roles.csv`와 `matched_roles_stories.csv`를 다시 계산한다.
 
 ## 승인과 거절 표현을 교차한 검증
 

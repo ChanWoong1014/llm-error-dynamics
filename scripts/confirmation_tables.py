@@ -7,7 +7,7 @@ def generate(p,partial):
     for stamp,analysis in [('linked_rescue_paths',linked),('role_swap_tests',roles),
                            ('calendar_formats',calendar),('kref_calendar',korean),
                            ('withhold_scores',cost),('four_offsets',four_offsets),
-                           ('projection_scores',projection),('role_bounds',projection_range),('natural_path_terms',natural),
+                           ('projection_scores',projection),('role_bounds',projection_range),('matched_roles',matched),('natural_path_terms',natural),
                            ('site_margin_example',margin),('word_cross_terms',spelling)]:
         if partial and not (p.D/(stamp+'.csv')).exists():continue
         if partial and stamp=='role_swap_tests' and not (p.D/'multiplicity_detail.csv').exists():continue
@@ -380,3 +380,31 @@ def projection_range(p):
     p.tab('rp_range_methods','llrrrrrr',['모델','선택',*header],b,
           r'앞 헤드 점수의 허용폭 $\delta=1/64$에서 대조 방법의 결과.',
           '방법별로 가능한 범위다. 방법 사이에 같은 문장과 점수를 재사용하므로 서로 다른 끝점이 동시에 달성된다고 가정할 수 없다.',True)
+
+
+def matched(p):
+    src=p.table('matched_roles')
+    assert len(src)==4
+    a=[];b=[];c=[]
+    for tag in ('g2','q15'):
+        if a:a.append(None);b.append(None);c.append(None)
+        for j,side in enumerate(('main','other')):
+            x=p.only(src,tag=tag,orientation=side)
+            assert int(x['n'])==768
+            head=['' if j else p.NAMES[tag],('앞','뒤')[j]]
+            def get(keys):
+                return [x[k] for k in keys.split()]
+            def band(k):
+                return '['+x['low_'+k]+', '+x['high_'+k]+']'
+            a.append(head+get('both_I both_S common only_i only_s neither both_P both_D'))
+            b.append(head+get('any_rows impossible same_row same_choices')+[band('I'),band('S'),'/'.join(get('pos tie neg'))])
+            c.append(head+[p.fmt(v,3) for v in get('margin_I margin_P margin_S margin_D near far interaction')])
+    p.tab('rp_matched','ll'+'r'*8,['모델','시작','I','S','공통','I만','S만','실패','P','D'],a,
+          '다른 물건의 판정과 질문한 물건의 판정을 정확히 짝지었을 때.',
+          '이름과 판정이 모두 일치하는 I와 판정만 일치하는 S를 비교한다. 공통부터 실패까지의 네 열은 두 방법의 교집합, 차집합과 둘 다 실패한 수다. P와 D는 반대 판정이다. 행마다 768쌍이다.',True)
+    p.tab('rp_capacity','llrrrrrrr',['모델','시작','가능','불가','같은 행','출력 일치','I 범위','S 범위','증/동/감'],b,
+          '각 입력에서 한 위치를 직접 지정할 때 두 답이 모두 맞을 수 있는 수.',
+          '가능은 양쪽 행 선택 16가지를 모두 허용했다. 같은 행은 표지 교환 전후에 똑같은 행 하나로 맞힐 수 있는 쌍이다. 출력 일치는 I와 S의 답이 전후 모두 같았던 쌍이다. 증·동·감은 I가 S보다 많이 맞힌 이력, 동률과 적게 맞힌 이력의 수다.',True)
+    p.tab('rp_contrast','llrrrrrrr',['모델','시작','I','P','S','D','I−P','S−D','두 차이'],c,
+          '질문한 물건의 정답 점수에서 그 물건의 나머지 색 점수를 뺀 값.',
+          '같은 이름이 있을 때의 판정 차이에서 이름이 없을 때의 판정 차이를 뺀 값이 맨 끝 열이다. 전후 두 질문을 먼저 평균했다.',True)
