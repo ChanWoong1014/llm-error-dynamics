@@ -26,18 +26,28 @@ def unpack(rev,base):
     count=0
     with subprocess.Popen(["git","archive","--format=tar",rev],cwd=ROOT,
                           stdout=subprocess.PIPE) as proc:
-        with tarfile.open(fileobj=proc.stdout,mode="r|") as stream:
-            for entry in stream:
-                out=(base/entry.name).resolve()
-                if not out.is_relative_to(base) or not (entry.isfile() or entry.isdir()):
-                    raise ValueError("Expected regular tracked files only")
-                if entry.isdir():
-                    out.mkdir(parents=True,exist_ok=True)
-                else:
-                    out.parent.mkdir(parents=True,exist_ok=True)
-                    with stream.extractfile(entry) as src,out.open("xb") as dst:
-                        shutil.copyfileobj(src,dst)
-                    count+=1
+        # The tar iterator stops at the first end marker. On Windows the
+        # remaining tar block padding can exceed the pipe capacity. Read to
+        # EOF before waiting. Close the read end on exceptions as well.
+        with proc.stdout as pipe:
+            with tarfile.open(fileobj=pipe,mode="r|") as stream:
+                for entry in stream:
+                    out=(base/entry.name).resolve()
+                    if not out.is_relative_to(base) or not (entry.isfile() or entry.isdir()):
+                        raise ValueError("Expected regular tracked files only")
+                    if entry.isdir():
+                        out.mkdir(parents=True,exist_ok=True)
+                    else:
+                        out.parent.mkdir(parents=True,exist_ok=True)
+                        with stream.extractfile(entry) as src,out.open("xb") as dst:
+                            shutil.copyfileobj(src,dst)
+                        count+=1
+            trailing=0
+            for chunk in iter(lambda:pipe.read(65536),b""):
+                if any(chunk):
+                    raise ValueError("Unexpected nonzero data after the tar terminator")
+                trailing+=len(chunk)
+        print("Consumed trailing archive padding",trailing,"bytes",flush=True)
         if proc.wait()!=0:
             raise RuntimeError("Failed to read git archive")
     for name in (".git",".venv","models","cache","runs"):
