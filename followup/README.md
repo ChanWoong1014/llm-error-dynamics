@@ -43,3 +43,19 @@ python -S -X utf8 followup/gate_stats.py --panel g2 ar
 최초 집계 때만 마지막 줄에 `--write`를 추가한다. 추론 결과는 바꾸지 않는다. summary는 원래 정답과 비교한 수정·손상·상태·변경 수, paired는 대응 차이와 이력 재표집 구간(%p), diagnostics는 이력별 근접 동점 경계·순열 합, histories는 방법별 이력 집계, decision은 미리 정한 세 조건의 충족 여부를 담는다. paired의 G-perm 행은 분자와 분모 모두 24배로 표기해 정수로 보존한다.
 
 가까운 동점은 그 질문의 정오를 어느 쪽으로도 바꿀 수 있다고 둔다. G가 C를 적용하는 상태의 질문은 두 방법의 정오가 함께 바뀐다. 두 방법이 다른 계산을 하는 나머지 질문의 경계는 단조성을 이용한다. 상태별 공통 부분이 불확실한 경우만 가능한 조합을 열거해, 같은 질문이 여러 변경에 속해도 정오가 하나가 되도록 한다. [작은 전수검사](test_gate.py)는 이 계산을 직접 모든 질문 조합을 열거한 결과와 대조한다.
+
+## 공개 대화의 수정 범위
+
+[계획](dialogue_plan.md)은 473594a에서 동결했다. [원본 추출기](dialogue_data.py)는 로컬에 이미 있는 SGD 파일을 읽는다. [표본 목록](../results/followup/dialogue_sample.csv)의 대화 ID와 위치로 재현하며 원문은 기록하지 않는다. 실제로 등장하는 두 발화씩을 E와 A에, 인위적으로 만든 대조를 S와 T에 둔다. `spoken`은 주석 문자열이 모두 보이는지 검사한 값이다. 품질이나 사람의 재판정을 보증하지 않는다.
+
+```powershell
+python -S -X utf8 followup/test_dialogue.py
+python -S -X utf8 followup/dialogue_data.py
+& $py -X utf8 followup/dialogue_tokens.py
+& $py -X utf8 -u followup/dialogue_run.py g2
+python -S -X utf8 followup/dialogue_stats.py --tag g2
+```
+
+첫째 줄과 마지막 집계는 원문과 가중치 없이 동작한다. 마지막 줄은 최종 점수 및 표를 받은 다음 사용한다. 최초 집계에는 `--write`를 한 번 붙인다. 둘째 줄은 [SGD 원본 해시](../results/stage2/corrections_source.json)와 [과거 96개 대화](../results/stage2/corrections_selection.csv)를 대조한다. 원본 복원은 [기준판 재현 절차](../RUN_STAGE2.md)를 참고한다. 셋째 줄은 로컬 토크나이저가 필요하다. 넷째 줄은 기존 GPU 환경에서 모델 하나씩만 실행한다. 모델 이름은 g2, q15, k21, s17이다. `runs/dialogue_pairs/<모델>/<해시>/`에 배치마다 저장하며 같은 명령으로 재개한다. `runs/dialogue_pairs/STOP`은 배치 사이에 확인한다.
+
+[순전파 코드](dialogue_run.py)와 [집계 코드](dialogue_stats.py)에서 B는 기본, H는 연구 대상 헤드를 끈 결과, L과 R은 좌우 이웃 헤드를 끈 결과다. W와 N은 각각 첫 거절 단어와 그 다음 단어를 해당 헤드의 마지막 위치에서만 제외한다. `top`은 전체 어휘 1순위가 No(0), Yes(1), 그 외(2) 중 무엇인지 나타낸다. 파일에 다른 생성 토큰은 남기지 않는다. `EB-AB`는 E와 A의 기본 응답 차이다. `dual`은 바꿀지와 유지할지 반대로 묻는 두 점수의 차이다. `stable_fp`는 그대로 남아야 하는 항목을 바꿨다고 답한 횟수다. 첫 답과 다음 답의 발화가 모두 다르므로 이 수치로 단어 하나의 인과 효과를 추정하지 않는다.
