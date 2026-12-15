@@ -1,0 +1,5 @@
+bank,histories,contrast,metric,delta,divisor,pp,low,high,positive,zero,negative,unit
+O48,48,C-G,loss0,13,1536,0.846354,0.390625,1.367188,10,38,0,rejected
+O48,48,G-C,edits,6,1536,0.390625,-2.408854,3.059896,10,29,9,edges
+O48,48,GF-G,edits,34,1536,2.213542,0.976562,3.580729,11,36,1,edges
+O48,48,GF-F,edits,-2,1536,-0.130208,-3.125,2.734375,7,32,9,edges

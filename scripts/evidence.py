@@ -54,6 +54,12 @@ def catalog():
         "G와 GF의 차이, 항상 첫 행을 쓰는 F와 GF의 차이를 분리한다. B 대비 손상과 G 대비 손상도 다르다.",
         "CONFIRMATION.md",rows("confirm_fixed_summary",fields,method="B C G GF F"),
         rows("confirm_fixed_paired","delta pp lo hi pos neg",method="GF",reference="G F",metric="edits"))
+    add("repeat","G96+C48+O48","같은 기준과 첫 일치 효과가 별도 명사 묶음에서도 유지되는가","Granite, O48에서 기준 반복",
+        "G96과 C48을 본 뒤 별도 점검을 정했다. C48의 이 표는 공통 시드 재집계다. 원래 계획의 구간은 first에서 읽는다.",
+        "CONFIRMATION.md",rows("robustness_extra_summary","histories questions edges applied fixed lost loss0 edits",
+           method="B C G GF F",bank="O48"),
+        *[rows("robustness_"+part+"_paired","histories metric delta divisor pp low high positive zero negative",
+            bank=bank,contrast="C-G G-C GF-G GF-F") for part,bank in (("seen","G96 C48"),("extra","O48"))])
     add("value","C48","행을 그대로 두고 앞선 판정이 다른 문장의 값만 가져오면","보조 개입",
         "owner는 질문 대상의 행을 맞혔고 같은 판정어가 앞서 나온 부분집합이다. 단일 질의 해결책으로 쓰지 않는다.",
         "CONFIRMATION.md",rows("donor_summary","histories n E_changed C E F S EC_up EC_down",group="all owner"),
