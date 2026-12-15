@@ -201,6 +201,8 @@ def instructions(reports):
                 job["analysis"].append(prefix+"transitions.py --panel "+key)
             if study=="gate" and label.endswith(" pd"):
                 job["analysis"].append(prefix+"wording.py --tag "+label.split()[0])
+            if key=="confirm_fixed":
+                job["analysis"].append(prefix+"donor.py")
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":

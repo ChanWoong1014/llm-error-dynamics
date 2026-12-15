@@ -64,6 +64,7 @@ def main():
     execute("scripts/project_status.py")
     execute("scripts/check_sync.py","--self-test")
     execute("followup/dialogue_gap.py","--self-test")
+    execute("followup/donor.py","--self-test")
     for name in ("records","cohorts","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
@@ -86,6 +87,8 @@ def main():
             needed=[name+ext for ok,ext in zip(found,files) if not ok]
             raise ValueError("Incomplete export: "+", ".join(needed))
         execute(*cmd)
+        if name=="confirm_fixed":
+            execute("followup/donor.py")
         if name.startswith("dialogue_"):
             execute("followup/dialogue_gap.py",*cmd[1:])
         if name.startswith("gate_"):
