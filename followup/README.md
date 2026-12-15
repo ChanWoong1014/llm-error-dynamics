@@ -231,6 +231,8 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 
 [Kanana 결과](TRANSFER.md)를 확인한 뒤 [답과 변경 집합을 대조](offset_cases.py)했다. `python -S -X utf8 followup/offset_cases.py --tag k21`은 1위가 다른 T와 C의 전 사례와 각 방법의 정답 교집합을 재계산한다. 첫 집계 때만 `--write`를 붙인다. cases의 c, t와 owner는 0부터 시작하는 물리적인 행 번호다. overlap에서 first와 second는 contrast의 왼쪽과 오른쪽 방식만 성공한 수이고 shared는 둘 다 성공한 수다. 이력 단위의 구간은 별도 paired 표에 있다.
 
+[판정어가 같은 두 행의 사후 대조](row_role.md)는 `python -S -X utf8 followup/row_role.py --tag k21`로 재계산한다. roles의 left와 right는 각각 질문 대상이 앞·뒤일 때 자기 행을 강제로 읽은 이득이다. owner와 earlier는 두 질문을 교차한 뒤 질문한 행과 앞쪽 행을 기준으로 두고 계산한 별도의 차이다. targets의 OF와 OL은 실제로 정답에 필요한 표지를 알고 있는 조건이다. 자기 행 O와 비교한다.
+
 ## 결과 탐색기와 짧은 원고 확인하기
 
 [저장된 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)에는 여섯 조건의 질문 36,864개가 들어 있다. 깃허브에서는 HTML을 내려받아 열면 된다. 사례 코드 `g2-ar/G/95/47/9/2`에서 벤치의 판정만 바꾸면 블록의 정답은 빨강으로 그대로인데 G의 답은 파랑에서 빨강으로 돌아온다. `python -S -X utf8 followup/explore.py`로 생성 결과와 파일의 바이트를 대조한다. `node followup/check_explore.cjs`는 배포 파일의 화면과 결과 계산, 사례 링크를 검사한다.

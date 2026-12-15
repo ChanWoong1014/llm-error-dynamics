@@ -58,6 +58,7 @@ def main():
         execute(*cmd)
         if name.startswith("offset_"):
             execute("followup/offset_cases.py",*cmd[1:])
+            execute("followup/row_role.py",*cmd[1:])
         if name.startswith("rule_"):
             execute("followup/propagation.py",*cmd[1:])
             execute("followup/rule_order.py",*cmd[1:])

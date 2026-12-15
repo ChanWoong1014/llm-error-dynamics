@@ -40,7 +40,8 @@ def _panels():
     for tag in p.HEADS:
         key="offset_"+tag
         yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
-                   "_decision.json","_overlap.csv","_cases.csv"],["followup/offset_stats.py","--tag",tag]
+                   "_decision.json","_overlap.csv","_cases.csv","_roles.csv","_targets.csv"],[
+             "followup/offset_stats.py","--tag",tag]
 
 
 def checks():

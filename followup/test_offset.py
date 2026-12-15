@@ -4,6 +4,7 @@ import unittest
 import panel as p
 import offset_stats as s
 import offset_data as d
+import row_role as role
 
 
 def constant(preferred):
@@ -70,6 +71,40 @@ class Tests(unittest.TestCase):
         self.assertFalse(decision["both"])
         row,=[x for x in records["paired"] if x["contrast"]=="C-B" and x["metric"]=="edits"]
         self.assertEqual((row["low"],row["high"]),(12.5,12.5))
+
+    def test_same_word_crossing(self):
+        self.assertEqual(role.block(1,0,0,1)["owner"],2)
+        self.assertEqual(role.block(1,0,0,1)["earlier"],0)
+        self.assertEqual(role.block(1,0,1,0)["earlier"],2)
+        self.assertEqual(role.block(0,1,0,1)["earlier"],-2)
+        h=d.bank()[3]
+        order=[int(t) for t in h["order"]]
+        # Physical row zero is in 24 matched blocks and helps both queries each time.
+        for strategy,expected in (("owner",(96,0)),("other",(-96,0)),
+                                  ("only_first",(0,48)),("all",(0,0))):
+            obs={}
+            for b in range(16):
+                bits=format(b,"04b")
+                for q in range(4):
+                    ok=int(h["colors"][2*q+int(bits[q])])
+                    flags=[dict(owner=q==o,other=q!=o,only_first=j==0,all=True)[strategy]
+                           for j,o in enumerate(order)]
+                    scores=[ok]+[ok if choice else (ok+1)%8 for choice in flags]
+                    obs[b,q]=dict(constant(scores),bits="".join(bits[i] for i in order))
+            groups,stats=role.history(h,obs)
+            c=groups["all"]
+            self.assertEqual((c["owner"],c["earlier"]),expected)
+            self.assertEqual(c["blocks"],48)
+            if strategy=="owner":
+                self.assertEqual(stats["O"]["edits"],32)
+                self.assertEqual(stats["OF"]["correct"],30)
+                self.assertEqual(stats["OL"]["lost"],34)
+            if strategy=="all":
+                self.assertTrue(all(row["edits"]==32 for row in stats.values()))
+                totals={name:{k:48*v for k,v in one.items()} for name,one in stats.items()}
+                first,last=role.collect("test",[(groups,stats)]*48,totals)
+                self.assertEqual((len(first),len(last)),(12,6))
+                self.assertTrue(all(x["low"]==x["high"]==0 for x in first+last))
 
     def test_names(self):
         bank=d.bank()

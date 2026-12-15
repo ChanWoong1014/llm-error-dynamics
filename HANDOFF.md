@@ -27,7 +27,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 | 확인할 내용 | 조회할 ID |
 |---|---|
 | 교정의 이득과 손상, 다른 모델, 판정어를 바꿨을 때 | `gate` · `models` · `words` |
-| 조건이 일으킨 전환, 두 보조 문장, 위치 보정 | `switch` · `anchor` · `offset` |
+| 조건이 일으킨 전환, 두 보조 문장, 위치 보정, 같은 단어의 두 행 | `switch` · `anchor` · `offset` · `role` · `examples` |
 | 첫 일치 행, 명사 묶음 반복, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `repeat` · `value` · `free` · `budget` · `prefix` |
 | 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `dialogue` · `scope` |
 
@@ -42,7 +42,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **첫 행의 값** · [Granite의 R48을 보고 정한 개입](followup/carrier_plan.md)에서 수신 입력과 비중을 그대로 두고 첫 판정어 위치의 값만 다른 규칙의 값과 교환한다. 같은 표본의 추가 탐색이다. 뒤집힌 규칙에서 G와 GF의 선택 기준도 대조한다.
 - [ ] **답변 시작의 대조** · 같은 C48에서 [후보와 문맥을 따로 바꾸는 진단](followup/prefix_plan.md)을 추가한다. 고정 구절, 여덟 후보, 전체 어휘 첫 토큰, 종료까지의 생성을 구별한다.
 - [ ] **별도 대화 검증** · [변경 개수가 다른 546개 대화](followup/scope_plan.md)에서 항목 점수의 평균을 빼는 방법과 질문 자체를 더 구체화하는 방법을 비교한다. 앞의 19조건을 설계한 뒤 추가한 자료다.
-- [ ] **보정과 한계** · [Kanana 위치 보정](followup/TRANSFER.md)에서 행 적중이 274개 늘었지만 변경은 5개만 증가했다. 차이는 한 이력에 집중돼 계획한 판단 기준을 통과하지 못했다. [Granite의 O48 반복](followup/CONFIRMATION.md)에서 자기 거절 손상 15→2, G−C 변경 +6, GF−G +34였다. 주 기준을 통과했으며 허용 손실을 2%p로 좁히면 통과하지 못했다. 다른 두 모델의 위치 보정을 이어서 확인한다.
+- [ ] **보정과 한계** · [Kanana 위치 보정](followup/TRANSFER.md)에서 행 적중이 274개 늘었지만 변경은 5개만 증가했다. 차이는 한 이력에 집중돼 계획한 판단 기준을 통과하지 못했다. [Granite의 O48 반복](followup/CONFIRMATION.md)에서 자기 거절 손상 15→2, G−C 변경 +6, GF−G +34였다. 주 기준을 통과했으며 허용 손실을 2%p로 좁히면 통과하지 못했다. Qwen은 보정 뒤 정답 −8개, 변경 +18건이었고 두 구간 모두 0을 포함했다. [같은 단어 두 행을 교차한 사후 진단](followup/row_role.md)에서는 Granite가 실제 행을 읽는 것보다 같은 판정어의 첫 행으로 이동했을 때 49개 변경을 더 맞혔다. SmolLM2까지 확인한다.
 - [ ] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 기본과 항상 교정은 각각 안정적인데 G만 답이 바뀐 26쌍을 찾았다. [두 보조 입력을 쓰는 Z](followup/anchor_plan.md)를 새 이력에서 확인한다. 추가 모델 추론 없이 두 기존 실험에서 계산한 점수를 사용한다.
 - [x] **원고** · [익명 검토본](output/pdf/selective-transfer.pdf)에 G96과 C48의 복구·손상, 내부 값 교체, 표현·모델·자유 생성의 실패를 실었다. [후속 연구와의 대조](followup/positioning.md)와 [원고 검산](followup/check_short.py)을 참고한다.
 - [ ] **외부 제출 전** · [학회 준비표](followup/submission.md)에 따라 다음 회차 공고, 연구자·지도교수 검토, 저자·소속·사사와 투고 승인을 확인한다. 외부 전송은 별도 결정이다.

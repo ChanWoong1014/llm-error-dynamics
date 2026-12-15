@@ -247,6 +247,7 @@ def instructions(reports):
             if study=="offset":
                 job["requires"]=["gate_"+label+"_ar"]
                 job["analysis"].append(prefix+"offset_cases.py"+options)
+                job["analysis"].append(prefix+"row_role.py"+options)
                 job["calibration"] = job["analysis"][0]+" --prepare"
                 job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()
             job["has_panel_files"]=key in started

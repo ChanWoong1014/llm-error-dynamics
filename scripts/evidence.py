@@ -107,6 +107,15 @@ def catalog():
         rows("offset_k21_paired","denominator delta pp low high",contrast="T-C",metric="owner edits"),
         rows("offset_k21_paired","denominator delta pp low high",contrast="T-N T-B",metric="edits"),
         rows("offset_k21_overlap","answers_first answers_second answers_different_histories edits_first edits_second edits_shared",contrast="T-C T-J O-T UB-B"))
+    add("role","O48","판정어가 같을 때 질문 대상의 행과 앞 행 중 어디가 유리한가","사후 교차 대조",
+        "같은 단어의 두 물건 모두를 질문한 비교이며 같은 질문이 여러 쌍에 들어간다. OF와 OL에는 정답 쪽 판정어를 준다.",
+        "row_role.md",*[source for tag in TAGS for source in (
+            rows("offset_"+tag+"_roles","blocks denominator delta pp low high",group="all",term="owner earlier"),
+            rows("offset_"+tag+"_targets","O OF OL US denominator delta pp low high",metric="edits",contrast="OF-O OL-O"))])
+    add("examples","O48","실제 판정어를 알려 주고 첫 행으로 보내 고친 답과 잃은 답은","Granite, 최초의 두 반대 사례",
+        "R0~R3은 위에서부터 네 행이다. 색은 빨강 파랑 초록 노랑 검정 흰색 갈색 회색 순이며 두 예의 정답은 초록, 검정이다.",
+        "row_role.md",rows("offset_g2","bits B_1 B_2 R2_1 R2_2 R0_1 R0_2",index="0",state="13",q="3"),
+        rows("offset_g2","bits B_2 B_4 R2_2 R2_4 R1_2 R1_4",index="34",state="3",q="2"))
     add("anchor","C48+O48","두 보조 문장으로 교정을 정하면 무관한 전환이 줄어드는가","G96 개발 후 별도 이력",
         "Granite, 고정 구절. 두 추가 계산을 쓴다. 전환은 G−Z, 갱신과 변경 성공은 Z−G다. 다른 실험과 표본을 더하지 않는다.",
         "anchor_plan.md",rows("anchor_held_summary","n applied lost kept_flip kept_static_wrong update_ok edits",
