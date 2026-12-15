@@ -55,7 +55,7 @@ def catalog():
         "New histories after P48. AB reversed. Development only for the multi-input correction.")
     assert len(used)==84 and len(units)==len(ids)==336
     assert len({x for item in groups.values() for x in item["seeds"]})==7
-    add("H96","Held-out balanced triple, crop and downstream interventions",hd.bank(),[name+"_"+k for name in ("orbit","online") for k in hd.TAGS],
+    add("H96","Held-out balanced triple, crop and downstream interventions",hd.bank(),[name+"_"+k for name in ("orbit","online","later") for k in hd.TAGS],
         "Granite AB reversed is primary. All label, model, branch and method comparisons reuse the same histories.")
     assert len(used)==108 and len(units)==len(ids)==432
     assert len({x for item in groups.values() for x in item["seeds"]})==9
@@ -70,17 +70,17 @@ def catalog():
         source="results/followup/"+dd.SAMPLE.name,source_sha256=p.filehash(dd.SAMPLE),
         role="Paired correction and confirmation. S and T are edited controls. No new human labels.")
     claims.update({k:"D237" for k in tasks})
-    assert len(claims)==27
+    assert len(claims)==29
     extra=sm.validate()
     tasks=["scope_"+k for k in p.HEADS]
     groups["D546"]=dict(title="Matched multi-field confirmations",unit="matched pair",n=273,dialogues=len(extra),reuse=tasks,
         source="results/followup/"+sm.sc.SAMPLE.name,source_sha256=p.filehash(sm.sc.SAMPLE),
         role="Additional generalization test. One assent and one correction from two disjoint IDs per pair.")
     claims.update({k:"D546" for k in tasks})
-    assert len(claims)==31
+    assert len(claims)==33
     return dict(groups=groups,panel_to_group=claims,
          within_followup_only=True,synthetic_histories=432,dialogue_ids=len(new)+len(extra),
-         secondary_uses=dict(rescue="H96, within each model. Online checks reuse H96.",
+         secondary_uses=dict(rescue="H96, within each model. Online and later controls reuse H96.",
                      transition="Gate, confirm_fixed, offset. No added sample.",
                      cancel="P48",orbit_and_contrast="P48 and N48. Development only.",anchor_dev="G96",anchor_primary="C48 + O48 in Granite only"),
          warning="Counts identify reused units, not IID guarantees. Never sum over models or interventions.")

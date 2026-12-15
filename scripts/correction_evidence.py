@@ -100,3 +100,21 @@ def extend(add,rows):
         "ONLINE.md",*[rows("online_"+t+"_summary",
             "n position set_exact views same_logits pooled_logits f t s max_t t_correct ref_t_correct",
             batch="16 1") for t in ("g2","q15")])
+    add("later_terms","H96","첫 값 평균 뒤 세 판정의 값과 비중 중 어느 쪽에서 전환이 줄어드는가",
+        "같은 A/B 역규칙의 추가 원인 대조",
+        "관측된 크기의 차이를 없앤다. 단위 크기의 민감도나 주의 분포 자체의 효과가 아니다.",
+        "LATER.md",*[rows("later_"+t+"_paired","denominator delta pp low high cycle_low cycle_high bank0 bank1",
+            contrast="D-B MD-M MP-M MD-MW MW-M MD-MP MP-MW MP_avg MW_avg MD-D-M+B",
+            metric="first_switch edits") for t in ("g2","q15")])
+    add("prefix_values","H96","선택한 표지의 첫 행과 마지막 행의 차이는 앞 문맥 값 평균 후에도 남는가",
+        "같은 A/B 역규칙의 추가 설명",
+        "같은 위치와 표지 안에서만 평균한다. 값의 크기와 분포도 달라질 수 있다.",
+        "LATER.md",*[rows("later_"+t+"_paired","pp low high cycle_low cycle_high",
+            contrast="F-Last F-Equal F-Head F0-F Last0-Last F0-Last0 F-Last_reduction T-TLast T-TEqual T-THead TF0-T TLast0-TLast TF0-TLast0 T-TLast_reduction",
+            metric="edits") for t in ("g2","q15")])
+    add("matched_damage","H96","같은 문장에서 첫 값 교정이 만든 손상과 없앤 전환은 어떻게 변했는가",
+        "원래 답과 교정 후 답으로 나눈 조건부 빈도",
+        "두 답 모두 맞음, 같은 오답, 전환으로 분리한다. 네 자리는 B, Z1, K, M 순서다.",
+        "LATER.md",*[rows("later_"+t+"_pairs","n both wrong split",
+            group="all",part="born_clean removed_clean",method="B M MP MW MD F T") for t in ("g2","q15")],
+        *[rows("later_"+t+"_profiles","n",group="all",b_z_k_m="0001 0011 0101 0111") for t in ("g2","q15")])
