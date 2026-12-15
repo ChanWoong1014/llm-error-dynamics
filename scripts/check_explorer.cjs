@@ -864,6 +864,7 @@ const { chromium } = require('playwright');
     await page.selectOption('#source','dialogue');
     await page.selectOption('#which','g2');
     await screenshot('tables');
+    await require('./check_words.cjs')(page,screenshot);
     await require('./check_boundary.cjs')(page,screenshot);
     for(let width of [780,390,320]){
       await page.setViewportSize({width,height:900});
