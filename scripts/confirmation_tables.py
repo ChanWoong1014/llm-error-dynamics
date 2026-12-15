@@ -4,10 +4,11 @@
 def generate(p,partial):
     from margin_tables import margin
     from word_tables import generate as spelling
+    from position_tables import verdict
     for stamp,analysis in [('linked_rescue_paths',linked),('role_swap_tests',roles),
                            ('calendar_formats',calendar),('kref_calendar',korean),
                            ('withhold_scores',cost),('four_offsets',four_offsets),
-                           ('projection_scores',projection),('role_bounds',projection_range),('matched_roles',matched),('natural_path_terms',natural),
+                           ('projection_scores',projection),('role_bounds',projection_range),('matched_roles',matched),('natural_path_terms',natural),('verdict_path_terms',verdict),
                            ('site_margin_example',margin),('word_cross_terms',spelling)]:
         if partial and not (p.D/(stamp+'.csv')).exists():continue
         if partial and stamp=='role_swap_tests' and not (p.D/'multiplicity_detail.csv').exists():continue

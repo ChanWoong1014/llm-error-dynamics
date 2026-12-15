@@ -272,6 +272,48 @@ def spelling():
            '자기 승인 2,304쌍 중 따라간 경우를 골라 값만 바꾼 복구·재현과 동시 교체 재현을 센다. 필요는 동시 교체에서만 오답을 재현한 수다. 끝 세 열은 1,536개 변경에서 여덟 답이 모두 맞은 수다.')
 
 
+def bit_choice():
+    import paper_results as p
+    from word_tables import bit_content
+    choices=[];answers=[]
+    for sep,h,a,b,c in bit_content(p):
+        if sep:choices.append(None);answers.append(None)
+        def band(lo,hi):
+            return '['+', '.join(pct(int(a[k])/1536,2,True) for k in (lo,hi))+']'
+        head=[TAGS[a['tag']] if h[0] else '',h[1]]
+        choices.append(head+[num(a[k]) for k in ('base','uniform','C','F','L','reverse','zero','consistent','any')])
+        answers.append(head+[pct(int(a['delta'])/1536,2,True),band('low','high'),
+                      *[num(a[k]) for k in ('beyond','z_only','c_only','f_only')],
+                      num(b['moved']),num(b['changed'])])
+    tblock('BitChoice','ll'+'r'*9,'모델 표현 기본 균등 C F L 반대 Z 일치 따로',choices,
+           '1,536개 변경에서 여덟 답에 모두 맞은 수와 한 행만 읽는 여러 규칙의 상한.',
+           '반대는 선택한 단어와 다른 첫 행을 읽는다. 한 단어뿐이면 첫 행이다. 일치는 같은 비트의 질문마다 그 비트와 일치하는 임의의 한 곳을, 따로는 질문마다 임의의 한 곳을 정답을 보고 고른 상한이다.')
+    tblock('BitOutcomes','ll'+'r'*8,'모델 표현 F−Z 재표집 F만 Z만 C승 F승 행변화 답변화',answers,
+           r'질문 공통 상한 Z와의 차이(\%p), 번호 전달 C와의 비교.',
+           'F만과 Z만은 F와 Z 사이, C승과 F승은 C와 F 사이에 한쪽만 성공한 변경 수다. 맨 끝 두 열은 3,072질문에서 C 대신 F를 쓸 때의 변화다.')
+
+
+def verdict_sign():
+    terms=table('verdict_path_terms');scores=table('verdict_path_scores')
+    rows=[];gains=[]
+    for b,title in [('old','기존'),('new','신규')]:
+        for k,name in [('different','다름'),('same','같음')]:
+            z=only(terms,bank=b,kind=k)
+            rows.append([title if k=='different' else '',name,*[fmt(z[x],4,True) for x in
+                     ('all','a','mass','class','within','direct','mlp')],z['a_neg']])
+        for first,second,label in [('word','uniform','전체 재계산'),('late_word','late_uniform','뒤 비율만')]:
+            z=only(scores,bank=b,base=first,method=second)
+            gains.append([title if first=='word' else '',label,*[num(z[v]) for v in
+                    ('answers_start','answers_end','answers_gain','answers_lost',
+                     'edges_start','edges_end','edges_gain','edges_lost')]])
+    tblock('VerdictSign','ll'+'r'*8,'이력 판정 전체 A M D W 잔차 신경망 음수',rows,
+           '판정 부분을 읽은 성분과 경로에 따라 나눈 기여. 마지막 열은 A가 음수인 이력의 수다.',
+           '각 행은 두 물건의 판정이 다르거나 같은 4,608방향이다. 전체는 네 요소를 모두 교체했을 때의 평균이다.')
+    tblock('VerdictFix','ll'+'r'*8,'이력 범위 단어별 네곳 복구 손실 단어별 네곳 복구 손실',gains,
+           '같은 단어 안에서 고르게 나누다가 전부 고르게 나눌 때의 이득과 손실.',
+           '왼쪽 네 열은 3,072답에서, 오른쪽 네 열은 1,536개 변경에서 성공한 수와 복구·손실이다.')
+
+
 def save(path,s):
     raw=(s.strip()+'\n').encode()
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
@@ -334,7 +376,7 @@ def visuals():
 
 def build():
     assert len(table('multiplicity_detail'))==641
-    visuals();example();carry();withhold();peer();sites();overlap();spelling();roles();score_bound();natural()
+    visuals();example();carry();withhold();peer();sites();overlap();spelling();roles();score_bound();natural();bit_choice();verdict_sign()
     main=(DIR/'decision-routing.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for g in re.findall(r'\\cite\{([^}]+)\}',main) for k in g.split(',')))
     src=(ROOT/'paper'/'refs.tex').read_text(encoding='utf8')
@@ -357,7 +399,7 @@ def package():
     log=pdf.with_suffix('.log').read_text(encoding='utf8')
     assert not re.search(r'(?i)Overfull|Missing character|undefined references|multiply defined|unrecoverable error',log)
     assert f'({len(doc.pages)} pages,' in log
-    assert len(doc.pages)==14
+    assert len(doc.pages)==16
     assert '다른물건의판정이' in ''.join(doc.pages[0].extract_text().split())
     names=set()
     for page in doc.pages:
@@ -375,7 +417,7 @@ def package():
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w') as z:
         for k,v in sorted(files.items()):
-            i=zipfile.ZipInfo(k,date_time=(2026,12,14,0,0,0))
+            i=zipfile.ZipInfo(k,date_time=(2026,12,15,0,0,0))
             z.writestr(i,v,compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(stream) as z:
         assert z.testzip() is None and {k:z.read(k) for k in z.namelist()}==files
