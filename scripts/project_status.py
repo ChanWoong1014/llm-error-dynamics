@@ -164,6 +164,7 @@ def more_progress():
             ("prefix", ["g2"], 48, "prefix_check", [".csv",".json"]),
             ("carrier", ["g2"], 768, "carrier", [".csv",".json"]),
             ("pathway", ["g2"], 768, "pathway", [".csv",".json"]),
+            ("online", ["g2","q15"], 816, "online", [".csv",".json"]),
             ("orbit", ["g2","q15"], 3072, "orbit", [".csv","_cropped.csv","_trace.csv",".json"]),
             ("balance", ["g2"], 768, "balance", [".csv",".json"]),
             ("scope", ["g2","q15","k21","s17"], 602, "scope_size", [".csv",".json"]),
@@ -241,6 +242,8 @@ def instructions(reports):
                 job["requires"]=["gate_g2_ar"]
             if study=="prefix":
                 job["analysis"].append(prefix+"prefix_words.py")
+            if study=="online":
+                job["requires"]=["orbit_"+label]
             if study=="orbit":
                 job["requires"]=["rule_"+label]
             if study=="balance":
@@ -290,7 +293,7 @@ def brief(output):
     needs_analysis = []
     missing_files = {}
     stop = []
-    for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit"):
+    for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit","online"):
         groups = output[study]
         if groups["stop_file"]:
             stop.append(study)
@@ -310,7 +313,7 @@ def brief(output):
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","pathway":"followup/PATHWAY.md","transfer":"followup/TRANSFER.md",
         "dialogue":"followup/DIALOGUE.md","failure":"followup/CANCELLATION.md","balance":"followup/BALANCE.md",
-        "development":"followup/ORBIT.md","heldout":"followup/TRIPLES.md",
+        "development":"followup/ORBIT.md","heldout":"followup/TRIPLES.md","implementation":"followup/ONLINE.md",
     }
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]
@@ -335,7 +338,7 @@ def brief(output):
         exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
         missing_files=missing_files, cpu_comparisons=f"{complete}/{len(derived)}",
         pending_comparisons=pending, missing_materials=reading["missing"],
-        partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit")
+        partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit","online")
                           for j in output[study]["jobs"] if j["exported"] and j["summary"] and j["missing_files"]},
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
         topics="python -S -X utf8 scripts/evidence.py --json",

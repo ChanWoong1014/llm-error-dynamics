@@ -18,11 +18,11 @@
 | D237 | SGD 대화 237개 | [정정 및 동의](dialogue_plan.md) 4모델 | 편집한 S와 T는 새 대화에 포함하지 않음 |
 | D546 | SGD 대화 546개, 273쌍 | [변경 수를 바꾼 추가 검증](scope_plan.md) 4모델 | D237 및 이전 96개와 ID가 겹치지 않음 |
 
-후속 실험 29조건에서 서로 구별되는 합성 이력은 432개이고, 아홉 난수 시드에 배정한 명사 108개는 서로 다르다. 대화 단위는 이 합계에 더하지 않는다. [전환 분석](transition_note.md)과 [두 보조 입력 비교](anchor_plan.md)는 위 결과를 다시 읽는다. Z의 주 비교에서 C48의 fixed와 O48을 Granite에 한해서만 합친다. 이 설계가 모든 자료의 통계적 독립을 보장하지는 않는다.
+후속 검증 31개 실행에서 서로 구별되는 합성 이력은 432개이고, 아홉 난수 시드에 배정한 명사 108개는 서로 다르다. 대화 단위는 이 합계에 더하지 않는다. [전환 분석](transition_note.md)과 [두 보조 입력 비교](anchor_plan.md)는 위 결과를 다시 읽는다. Z의 주 비교에서 C48의 fixed와 O48을 Granite에 한해서만 합친다. 이 설계가 모든 자료의 통계적 독립을 보장하지는 않는다.
 
 ## 계획과 근거가 처음 기록된 위치
 
-전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 26개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
+전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 31개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
 
 | 자료 | 계획을 처음 기록한 커밋 | 사후 분석 또는 해석 제한 |
 |---|---|---|
@@ -32,6 +32,9 @@
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. [불일치 조합 19a524c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/19a524c)은 Granite 결과를 본 뒤 새 조합을 계산하기 전에 기록한 사후 탐색이다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
 | P48 | [네 요소와 첫 값 평균 9ed93f4](https://github.com/ChanWoong1014/llm-error-dynamics/commit/9ed93f4) | 새 명사에서 A/B 역규칙의 두 부호가 주 확인이다. [쌍별 부호 9666524](pathway_cases.md)는 추론 도중 점수를 읽기 전에 추가했다. |
+| N48 | [첫 값 차이와 공통 이동 875878c](balance_plan.md) | [기존 실패 사후 분석 8641fb3](cancellation_plan.md) 다음의 새 이력이다. |
+| P48·N48의 교정 개발 | [네 입력 1d8b3c3](orbit_dev.md) · [추가 개발 c0f3769](contrast_dev.md) | P48을 본 뒤에 정한 분석이다. |
+| H96 | [세 문장과 내부 경로 9f55555](orbit_plan.md) · [직접 검산 417fef6](online_plan.md) | 같은 96이력으로 2모델에 대해 본 실행과 직접 구현을 대조한다. |
 | R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정했다. [응답 쌍 28dc7f1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28dc7f1)은 개입 실행 전, [네 기증 조건 6251db7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6251db7)은 실행 중 개입 결과를 열기 전에 추가했다. [동점 검사 97fd51f](https://github.com/ChanWoong1014/llm-error-dynamics/commit/97fd51f)도 실행 도중 같은 자료에 추가했다. |
 | G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
@@ -39,12 +42,12 @@
 
 ## 새로 받은 파일의 검산 범위
 
-[결과 목록](export_manifest.py)을 상태 조회와 수치 검산이 같이 쓴다. `scripts/project_status.py --brief`의 `exports`는 26개 실행별 원점수·메타데이터·통계표가 모두 있을 때만 올라간다. `cpu_comparisons`는 별도 이름으로 묶은 8가지 분석이다. 순서대로 기증 문장, 두 모델의 표현 변경, 답변 문맥, 보조 문장의 개발·평가, 명사 제외의 기존·추가 집계다. 총 34개의 독립 실험으로 세지 않는다.
+[결과 목록](export_manifest.py)을 상태 조회와 수치 검산에 같이 쓴다. `scripts/project_status.py --brief`의 `exports`는 31개 실행 중 원점수·메타데이터·통계표가 모두 있는 수다. `cpu_comparisons`는 원래 8가지 분석, P48의 실패 재집계, P48과 N48의 교정 개발 각 두 가지, H96 두 모델의 [같은 오답 회복](ONLINE.md)을 합친 15묶음이다. 이 수를 독립 실험 횟수로 해석하지 않는다.
 
 - `missing`은 필요한 파일이 하나 이상 없는 실행이다. `missing_files`는 일부 파일이 보이는 실행에서 빠진 파일명만 적는다. 경로 기준은 `results/followup/`이다. `pending_comparisons`는 입력 표가 갖춰졌는데 출력 표가 덜 갖춰진 CPU 분석이다. 전체 의존 관계와 명령은 `--json`의 `progress.comparisons`와 각 실행의 `analysis`, `requires`에 있다.
 - 먼저 같은 커밋의 Git 파일과 비교한다. 실수로 지운 추적 파일을 다시 받는 일과 새로운 결과를 만드는 일을 구분한다. 수치 검산 명령에는 쓰기 옵션이 없다. 저장된 원점수가 온전하면 누락된 집계 때문에 GPU를 다시 돌릴 필요가 없다. 요약 상태는 내용과 해시가 옳다는 뜻이 아니다.
 
-`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48·N48 각 1조건, H96 2조건을 합한 29개 조건, CPU 13묶음, 세 탐색기, P48 그림과 두 PDF·편집 ZIP을 요구한다. 두 PDF와 ZIP을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
+`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48·N48 각 1조건, H96 2조건과 직접 검산 2개를 합한 31개 실행, CPU 15묶음, 세 탐색기, P48 그림과 두 PDF·편집 ZIP을 요구한다. 두 PDF와 ZIP을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
 
 ## 보수적인 승인 교정
 

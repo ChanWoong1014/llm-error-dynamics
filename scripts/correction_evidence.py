@@ -80,3 +80,23 @@ def extend(add,rows):
             code="ab ar",rule="1 0",group="all",method="B F TB T All") for tag in ("g2","q15")],
         rows(hs+"_transitions","n switch both stable_wrong born removed",code="ab ar",rule="1",group="all",
             method="F T",anchor="right_position wrong_same wrong_flip moved"))
+
+    add("rescued","H96","첫 값을 평균해 잃은 정답을 되찾는가",
+        "A/B 역규칙에서 관측된 결과로 정한 기술 통계",
+        "born_clean은 원래 둘 다 맞은 쌍, 10은 B만 맞은 답, 11은 B와 M이 모두 맞은 답이다.",
+        "ONLINE.md",*[rows("rescue_"+t+"_pairs","n both stable_wrong switch",group="born born_clean",method="F TB TC T S") for t in ("g2","q15")],
+        *[rows("rescue_"+t+"_endpoints","n right wrong",group="01 10 11",method="F TB T S") for t in ("g2","q15")])
+    add("unanimous","H96","세 문장이 동의할 때만 바꾸면 손상과 복구는 어떻게 달라지는가",
+        "동일 이력에 대한 추가 대조",
+        "불일치 때 원래 F로 되돌린다. 구조상 S는 F에 대해 T가 바꾼 답의 일부만 바꾼다.",
+        "ONLINE.md",*[rows("rescue_"+t+"_summary",
+            "questions correct fixed lost vs_F_fix vs_F_lose edits switch unanimous S_changed",
+            code="ab ar",rule="1 0",method="F T S") for t in ("g2","q15")],
+        *[rows("rescue_"+t+"_paired","denominator delta pp low high",code="ab",rule="1",
+            contrast="S-T S-F",metric="edits correct switch") for t in ("g2","q15")])
+    add("online","H96","표를 읽지 않고 원문과 세 변형만 계산해도 같은 결과가 나오는가",
+        "A/B 역규칙의 구현 검산. 배치 크기 1은 48개만 검사한다.",
+        "position·t·s는 각각 위치·세 입력 평균·보류 규칙의 일치 수다. 최고점과 정답 수를 구별한다.",
+        "ONLINE.md",*[rows("online_"+t+"_summary",
+            "n position set_exact views same_logits pooled_logits f t s max_t t_correct ref_t_correct",
+            batch="16 1") for t in ("g2","q15")])

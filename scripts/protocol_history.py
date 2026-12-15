@@ -15,7 +15,7 @@ LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",of
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
            value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f",pathway="9ed93f4",
-           pathway_cases="9666524",cancellation="8641fb3",balance="875878c",orbit_dev="1d8b3c3",contrast_dev="c0f3769",orbit="9f55555")
+           pathway_cases="9666524",cancellation="8641fb3",balance="875878c",orbit_dev="1d8b3c3",contrast_dev="c0f3769",orbit="9f55555",online="417fef6")
 
 
 def git(*args):
@@ -98,7 +98,7 @@ def check(complete=False,fetched=False):
             if entries[-1]["first"]!=added.get("results/followup/"+key+"_single.csv"):
                 raise ValueError("The two rule tests were not stored together")
     n=len(mapping)
-    if n!=29 or len(entries)!=n:
+    if n!=31 or len(entries)!=n:
         raise ValueError("Panel catalog has changed")
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")
@@ -113,6 +113,8 @@ def check(complete=False,fetched=False):
     for bank in ("p48","n48"):
         for family in ("orbit","contrast"):
             record(family+"_"+bank,family+"_dev",family+"_"+bank+"_summary.csv")
+    for tag in ("g2","q15"):
+        record("rescue_"+tag,"online","rescue_"+tag+"_pairs.csv")
     record("anchor_first","anchor","confirm_fixed.csv")
     record("anchor_second","anchor","offset_g2.csv")
     record("robustness_extra","robustness","offset_g2.csv")

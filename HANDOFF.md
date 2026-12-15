@@ -12,7 +12,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 1. [세 쪽 익명 검토본](output/pdf/selective-transfer.pdf) · [편집 ZIP](output/selective-transfer-source.zip) · [다섯 쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 ZIP과 재현](followup/appendix/README.md) · [결과표와 한계](followup/RESULTS.md)에서 주 비교를 본다. 이전 `ASK-short`는 두 물건 연구다.
 2. [교정 사례](output/decision-gate.html#g2-ar/G/95/47/9/2)를 로컬에서 열거나 `python -S -X utf8 followup/case.py g2-ar/G/95/47/9/2 --json`을 실행한다. [선행연구와 차이](followup/positioning.md)도 함께 읽는다.
-3. [표본 목록](results/followup/cohorts.json)에서 묶음이 같은 결과를 찾는다. 기존 25조건에 쓰인 합성 이력은 G96·C48·R48·O48의 240개다. 별도 P48을 합치면 26조건에 288이력이다. [N48](followup/BALANCE.md)까지 27조건에 336이력이다. [H96의 2모델](followup/TRIPLES.md)까지 포함한 설계는 29조건에 432이력이다. D237은 대화 237개, D546은 대화 546개를 묶은 273쌍이다. 같은 자료에서 모델·판정어·방법만 바꾼 결과는 독립 표본으로 더하지 않는다.
+3. [표본 목록](results/followup/cohorts.json)에서 묶음이 같은 결과를 찾는다. 기존 25조건에 쓰인 합성 이력은 G96·C48·R48·O48의 240개다. 별도 P48을 합치면 26조건에 288이력이다. [N48](followup/BALANCE.md)까지 27조건에 336이력이다. [H96의 2모델](followup/TRIPLES.md)까지 포함한 설계는 29조건에 432이력이다. [실행 방식 검산 2개](followup/ONLINE.md)를 포함한 31개 실행에도 이력은 432개다. D237은 대화 237개, D546은 대화 546개를 묶은 273쌍이다. 같은 자료에서 모델·판정어·방법만 바꾼 결과는 독립 표본으로 더하지 않는다.
 
 **채점과 개입**  판정 한 곳을 바꾸기 전후에 네 질문씩 여덟 답이 모두 맞아야 변경 한 건이 성공한다. B는 원래 계산이다. C는 앞 헤드가 가장 강하게 본 행에 뒤 헤드의 네 판정 몫을 모은다. G는 그 행이 승인이고 네 행 안에서 비중이 0.95를 넘을 때만 C를 쓴다. GF는 G와 같은 질문에서 그 단어가 처음 나온 판정 행으로 보낸다. 행과 판정어를 정확히 찾을 수 있다고 가정한다.
 
@@ -59,6 +59,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 | 값 평균으로 생긴 문제, 여덟 색의 점수 변화, 공통 이동과 차이 제거 구분, 네 성분 조작 | `mid_failure` · `energy` · `center` · `head_parts` |
 | 세 판정의 네 입력 평균, 표지 개수와 자기 판정 대조 | `quartet_p48` · `counts_p48` · `quartet_n48` · `counts_n48` |
 | H96의 두 모델과 후속 층 경로, 같은 입력 수와 축약 문장 | `triple` · `transfer_h` · `later` · `ranks` · `crops` · `target_words` |
+| 첫 값을 평균해 손상된 답의 회복, 만장일치, 원문에서 직접 계산 | `rescued` · `unanimous` · `online` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
@@ -76,7 +77,7 @@ python -S -X utf8 followup/verify.py --baseline
 | [상태 명령](scripts/project_status.py)의 항목 | 다음 작업 |
 |---|---|
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
-| `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 29조건, 별도 집계 13묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
+| `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 31개 실행, 별도 집계 15묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
 | `missing_materials` | PDF·편집 ZIP 두 쌍, 오프라인 사례 화면 세 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
 | `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
