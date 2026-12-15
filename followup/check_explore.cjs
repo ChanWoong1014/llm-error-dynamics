@@ -34,6 +34,9 @@ const {chromium}=require("playwright")
       for(const key of ["G","GF","H"]){
         el("policy").value=key;el("cutoff").value="95";update(true)
         expect(same(metrics.selected.slice(0,6),p.expected[key]),key)
+        expect(same(edgeSummary,p.edges[key]),"paired changes "+key);checks++
+        expect(el("mixNext").hidden===(mixed.length===0),"example visibility")
+        if(mixed.length){el("mixNext").click();expect(el("neighbors").querySelector(".trigger"),"case marker")}
         if(key==="G")expect(metrics.selected[6]===p.delta,"top change")
         for(const f of Array.from(el("filter").options).map(o=>[o.value,o.disabled])){
           if(f[1])continue
@@ -61,6 +64,17 @@ const {chromium}=require("playwright")
     return {panels:data.panels.length,checks,examples}
   })
   if(!preview)assert.equal(report.panels,6)
+  for(let i=0;i<report.panels;i++){
+    const res=await pg.evaluate(async index=>{
+      el("panel").value=index;selectPanel()
+      const prompts=rows.map(r=>promptText(r)+"\n").join("")
+      const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(prompts))
+      const actual=Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,"0")).join("")
+      return {actual,expected:packet.prompts}
+    },i)
+    assert.equal(res.actual,res.expected)
+  }
+  report.prompts=report.panels*6144
   const restore=await pg.evaluate(()=>{
     const checks=[]
     for(const p of data.panels){
@@ -81,6 +95,13 @@ const {chromium}=require("playwright")
   assert.match(await pg.locator("#casename").innerText(),/block/)
   assert.match(await pg.locator("#why").innerText(),/keyboard/)
   report.caseLinks=restore+1
+  assert.equal(await pg.locator("#neighbors .own").count(),1)
+  assert.match(await pg.locator("#neighbors .trigger").first().innerText(),/bench/)
+  await pg.getByRole("button",{name:/bench/}).click()
+  assert.equal(await pg.locator("#ref").inputValue(),"g2-ar/G/95/47/13/2")
+  assert.match(await pg.locator("#why").innerText(),/기본/)
+  await pg.getByRole("button",{name:/bench/}).click()
+  assert.equal(await pg.locator("#ref").inputValue(),"g2-ar/G/95/47/9/2")
   await pg.locator("#next").click()
   await pg.locator("#filter").selectOption("fix")
   await pg.locator("#detail summary").click()

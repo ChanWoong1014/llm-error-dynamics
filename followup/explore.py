@@ -4,6 +4,7 @@ Standard library, offline. --preview writes incomplete work only to runs/.
 Without flags, regenerate in memory and compare with the shipped file.
 """
 import argparse
+import hashlib
 import json
 import math
 import panel as p
@@ -36,10 +37,19 @@ def packet(tag,code,bank):
               for r in p.read_csv(p.OUT/f"{stem}_summary.csv") if r["group"]=="all"}
     pairs={r["comparison"]:[float(r["low"]),float(r["high"])]
            for r in p.read_csv(p.OUT/f"{stem}_paired.csv") if r["group"]=="all"}
+    edges={r["method"]:[int(r[k]) for k in ("update_ok","kept_ok","kept_flip","switch","mix_only")]
+           for r in p.read_csv(p.OUT/f"{stem}_transitions.csv") if r["method"] in ("G","GF","H")}
     benefit,=p.read_csv(p.OUT/f"{stem}_benefit.csv")
-    return dict(tag=tag,code=code,name=LABEL[tag],words=p.WORDS[code],sites=p.sites(tag),
+    check=hashlib.sha256()
+    for h in bank:
+        batches=[p.prompts(h,q,p.WORDS[code]) for q in range(4)]
+        for s in range(16):
+            for q in range(4):
+                _,prompt,suffix,_=batches[q][s]
+                check.update((prompt+"\n\n[답변 시작] "+suffix+"\n").encode("utf8"))
+    return dict(tag=tag,code=code,prompts=check.hexdigest(),name=LABEL[tag],words=p.WORDS[code],sites=p.sites(tag),
                 sha=meta["rows"],rows=rows,expected=expected,pairs=pairs,delta=int(benefit["top_changed"]),
-                trivial=benefit["meets_B_vs_C"]=="True")
+                edges=edges,trivial=benefit["meets_B_vs_C"]=="True")
 
 
 def main():
@@ -51,7 +61,7 @@ def main():
     bank=p.histories()
     results=[]
     for tag,code in p.PANELS:
-        if args.preview and not (p.OUT/f"gate_{tag}_{code}_benefit.csv").exists():
+        if args.preview and not (p.OUT/f"gate_{tag}_{code}_transitions.csv").exists():
             continue
         results.append(packet(tag,code,bank))
     assert results

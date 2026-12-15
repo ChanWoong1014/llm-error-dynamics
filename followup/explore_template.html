@@ -19,6 +19,19 @@ td:not(:first-child):before{content:attr(data-key);display:block;color:var(--mut
 #bookmark{color:var(--teal);font-weight:650;font-size:14px;text-underline-offset:3px}
 #failure{color:var(--rust);font-size:14px}
 #caseHelp{font-size:13px;color:var(--muted)}
+.edges{border-top:1px solid var(--line);margin:14px 0;padding-top:14px}
+#mixText{color:var(--muted);font-size:14px;max-width:900px}
+#neighbors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+#neighbors button{font-size:14px;color:var(--ink);height:auto;display:block;text-align:left;line-height:1.5;padding:12px;white-space:normal;word-break:keep-all}
+#neighbors b,#neighbors strong,#neighbors span{display:block}
+#neighbors strong{font-weight:650;margin:4px 0}
+#neighbors span{font-size:13px}
+#neighbors .trigger{background:#fef3eb;border-color:#e79665}
+#neighbors .own{background:#eff6fc;border-color:#96b8ce}
+#neighbors button:hover{border-color:var(--teal);color:var(--teal)}
+#mixNext[hidden]{display:none}
+@media(max-width:900px){#neighbors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#neighbors button{padding:8px;font-size:13px}}
 </style></head>
 <body><header><small>비공개 연구 자료 · 네 물건의 독립 판정</small>
 <h1>언제 개입하면 정답을 지킬 수 있을까?</h1>
@@ -43,6 +56,9 @@ td:not(:first-child):before{content:attr(data-key);display:block;color:var(--mut
 <div class="person"><div class="facts"><h3>앞 헤드가 읽은 네 판정</h3><div id="bars"></div>
 <p class="help legend">● 질문한 물건　▸ 앞 헤드의 1위<br>비중은 정답일 확률을 의미하지 않는다.</p></div>
 <div class="outcomes"><h3 id="why"></h3><div class="choices" id="choices"></div><p id="diagnosis"></p></div></div>
+<div class="edges"><div class="line"><h3>한 판정만 뒤집어 보기</h3><button id="mixNext" hidden>조건 전환 사례 보기</button></div>
+<p class="help">아래 물건 하나를 누르면 그 물건의 판정만 바뀐다. 파란 칸에서만 질문의 정답이 바뀌어야 한다. 주황 칸은 기본과 항상 전달이 각자 답을 유지했는데 선택 조건이 달라져서 답이 바뀐 경우다.</p>
+<div id="neighbors"></div><p id="mixText"></p></div>
 <details><summary>실제 합성 질문과 고정한 답변 시작 보기</summary><pre id="prompt"></pre></details>
 </div></section>
 <footer>저장된 여덟 색 후보의 점수로 이 페이지에서 다시 계산한다. 데이터는 이 파일 안에 있고 인터넷 연결이 필요 없다. 기준을 바꾼 뒤 확인한 차이는 사후 탐색에 해당한다. 적용 횟수는 실행 시간 절감률이 아니다. 합성 텍스트 과제의 결과를 실제 대화나 로봇 제어 성능으로 해석할 수 없다.<p id="hash"></p></footer>
@@ -53,7 +69,43 @@ const label={B:'기본 · B',C:'항상 1위 행 · C',U:'균등 · U',F:'항상 
 const names=['적용','정답','복구','손상','거절 손상','변경 성공'];
 const answer=['빨강','파랑','초록','노랑','검정','흰색','갈색','회색'];
 const digits=n=>Number(n).toString(2).padStart(4,'0');
-let packet,rows,hits=[],cursor=0,metrics;
+let packet,rows,hits=[],cursor=0,metrics,mixed=[],mixIndex=0,edgeSummary;
+function arm(){return el('policy').value==='GF'?'F':'C'}
+function other(r,k){return rows[64*r.index+(r.state^(8>>k))*4+r.q]}
+function mixOnly(r,y,m){
+ return r.right===y.right&&r.selected!==y.selected&&r.B===y.B&&r[m]===y[m]
+}
+function comparePairs(){
+ const m=arm();
+ mixed=[];mixIndex=0;
+ let updateOk=0,kept=0,flips=0,base=0,switched=0;
+ for(const r of rows)for(let k=0;k<4;k++)if(r.bits[k]==='0'){
+    const y=other(r,k),ok=r.selected===r.right&&y.selected===y.right;
+    if(k===r.q){updateOk+=ok;continue}
+    kept+=ok;flips+=r.selected!==y.selected;base+=r.B!==y.B;switched+=r.used!==y.used;
+    if(mixOnly(r,y,m))mixed.push(r)
+ }
+ edgeSummary=[updateOk,kept,flips,switched,mixed.length];
+ el('mixText').textContent='현재 설정에서 바뀌어야 할 답은 3,072쌍 중 '+fmt(updateOk)+'쌍, 유지할 답은 9,216쌍 중 '+fmt(kept)+'쌍에서 양쪽 모두 맞혔다. 유지할 답이 바뀐 횟수는 기본 '+fmt(base)+'쌍, 현재 '+fmt(flips)+'쌍이다. 이 중 '+fmt(mixed.length)+'쌍은 조건 선택만으로 바뀌었다.';
+ el('mixNext').hidden=!mixed.length
+}
+function see(r){
+ if(!hits.includes(r)){el('filter').value='all';prepareFilters(false)}
+ cursor=hits.indexOf(r);display()
+}
+function neighbors(r){
+ const m=arm();
+ el('neighbors').replaceChildren(...r.h.names.map((word,k)=>{
+   const y=other(r,k),node=document.createElement('button');
+   const trig=mixOnly(r,y,m),changing=k===r.q;
+   node.className=changing?'own':trig?'trigger':'';
+   const answerLine=(r.used?'켬':'끔')+' → '+(y.used?'켬':'끔');
+   const cue=trig?'조건만 달라져 전환':changing?'정답도 바뀌는 질문':r.selected===y.selected?'답 유지':'무관한 전환';
+   node.innerHTML='<b>'+word+' · '+(y.bits[k]==='1'?'승인으로':'거절로')+'</b><strong>'+answer[r.selected]+' → '+answer[y.selected]+'</strong><span>'+cue+'</span><span>개입 '+answerLine+'</span><span>1위 비중 '+(r.conf*100).toFixed(2)+' → '+(y.conf*100).toFixed(2)+'%</span>';
+   node.onclick=()=>{see(y);el('neighbors').children[k].focus({preventScroll:true})};
+   return node
+ }))
+}
 function selectPanel(){
  packet=data.panels[Number(el('panel').value)];
  rows=packet.rows.map((r,i)=>{
@@ -101,7 +153,7 @@ function update(reset){
  el('insight').textContent=msg+' 항상 전달 C와 비교하면 자기 거절 정답 손상은 '+(x[4]===y[4]?'같다.':fmt(Math.abs(x[4]-y[4]))+'개 '+(x[4]<y[4]?'적다.':'많다.'))+(locked&&packet.trivial?' 이 조건에서는 아예 개입하지 않아도 C 대비 수치 기준을 통과한다.':'');
  const ci=packet.pairs['G-C_edits'];
  el('interval').textContent=locked?'G와 C의 변경 성공률 차이에 대한 이력 재표집 95% 구간은 '+ci[0].toFixed(2)+'~'+ci[1].toFixed(2)+'%p다.':'표시는 저장된 후보 점수로 계산한 탐색 결과다. 슬라이더로 고른 기준은 별도 이력에서 다시 검증해야 한다.';
- prepareFilters(reset)
+ comparePairs();prepareFilters(reset)
 }
 const filters=[
  ['damage','잃은 정답',r=>r.selected!==r.right&&r.B===r.right],
@@ -144,7 +196,7 @@ function display(){
  const actor=h.names[+h.order[r.pick]];
  const sentence=actor===name?'질문한 물건의 행을 가장 강하게 읽었다.':('1위가 '+actor+'의 행이었다. 두 행의 판정은 '+(r.form[r.pick]===String(r.own)?'같다.':'다르다.'));
  el('diagnosis').textContent=sentence+' '+(r.used?(r.B===r.selected?'개입 후에도 가장 높은 점수의 답은 그대로였다.':r.selected===r.right?'개입으로 정답을 회복했다.':r.B===r.right?'개입해서 원래 정답을 잃었다.':'다른 오답을 골랐다.'):'기준을 충족하지 않았다. 항상 전달 C의 답은 '+answer[r.C]+'이다.');
- el('prompt').textContent=promptText(r);
+ neighbors(r);el('prompt').textContent=promptText(r);
  const key=[packet.tag+'-'+packet.code,pol,el('cutoff').value,r.index,r.state,r.q].join('/');
  el('ref').value=key;el('bookmark').href='#'+key;el('failure').textContent=''
 }
@@ -169,6 +221,7 @@ function restoreCase(value){
  if(!hits.includes(target)){el('filter').value='all';prepareFilters(false)}
  cursor=hits.indexOf(target);display();return true
 }
+el('mixNext').onclick=()=>{if(mixed.length){see(mixed[mixIndex]);mixIndex=(mixIndex+1)%mixed.length}};
 el('jump').onsubmit=e=>{e.preventDefault();restoreCase(el('ref').value)};
 el('ref').onfocus=e=>e.target.select();
 function jumpFromLink(){

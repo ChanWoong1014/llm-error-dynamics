@@ -96,6 +96,14 @@ def commands(preview):
     if preview and "SmolGap" not in fields:
         store("SmolGap","?")
     store("OtherRows","\n".join(other))
+    tr={r["method"]:r for r in read("gate_g2_ar_transitions")}
+    gt=tr["G"]
+    assert int(gt["mix_only"])==int(gt["mix_from_base_ok"])+int(gt["mix_from_arm_ok"])
+    for k,v in dict(OtherPairs=gt["unrelated"],MixCount=gt["mix_only"],
+              BaseFlip=tr["B"]["kept_flip"],AlwaysFlip=tr["C"]["kept_flip"],
+              GateFlip=gt["kept_flip"],MixBase=gt["mix_from_base_ok"],
+              MixAlways=gt["mix_from_arm_ok"]).items():
+        store(k,number(v))
     example(fields)
     if not preview or (p.OUT/"confirm_free_summary.csv").is_file():
         store("GenerationText",generation())
@@ -132,6 +140,13 @@ def example(fields):
     assert [r["answers"]["base"] for r in picks]==["white","brown","red","gray"]
     assert [r["answers"]["selected"] for r in picks]==["white","brown","blue","black"]
     assert not any(any(e["eight_correct"].values()) for e in picks[2]["edits"])
+    peer=case.query("g2-ar/G/95/47/13/2")
+    assert peer["answers"]==dict(gold="red",base="red",always="blue",selected="red")
+    assert sum(a!=b for a,b in zip(picks[2]["input"].splitlines(),peer["input"].splitlines()))==1
+    assert peer["input"]==picks[2]["input"].replace("bench: rejected.","bench: accepted.")
+    slot,=[x for x in peer["positions"] if x["early_pick"]]
+    assert slot["name"]=="keyboard" and slot["early_pct"]<95
+    fields["PeerPeak"]=f"{slot['early_pct']:.2f}"
     colors="빨강 파랑 초록 노랑 검정 흰색 갈색 회색".split()
     nouns=dict(block="블록",keyboard="키보드",bench="벤치",bin="통")
     lines=[]

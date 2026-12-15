@@ -51,6 +51,8 @@ python -S -X utf8 followup/verify.py
 
 ## 검산과 재개
 
+원격과 로컬이 같은지 확인한 직후 `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 실행하면 같은 커밋의 Git 파일만 임시 폴더에 꺼내 검산한다. 최종판에서는 `--complete`도 붙인다. [검산기](scripts/audit_checkout.py)는 원격을 직접 조회하지 않으므로 `git fetch origin main`을 먼저 실행한다. 커밋하지 않은 변경은 이 검사에 반영되지 않는다. 임시 파일은 `runs/` 아래에서만 만들고 검산이 끝나면 정리한다.
+
 새로 받은 저장소에서 원고를 확인하려면 pypdf가 있는 Python으로 `python -X utf8 scripts/check_release.py --tracked`를 실행한다. 이 모드는 기준판 문서 14개의 구조·텍스트, 참조·출처, 원고와 묶음의 일치를 검사한다. 로컬 조판 로그와 재조판 결과는 검사하지 않는다. 검산 보고서는 `runs/release-tracked-checks.json`에만 쓴다. 원래 작업 PC에서 재조판한 사본까지 비교할 때는 별도로 `--recompiled`를 사용한다. 두 모드는 서로를 대신하지 않는다.
 
 - 기준판의 표를 다시 계산하려면 `python -X utf8 scripts/word_cross_stats.py --verify`, `python -X utf8 scripts/word_receivers.py --verify`, `python -X utf8 scripts/verdict_stats.py --verify`를 순서대로 실행한다. [반올림 검산](scripts/check_verdict_rounding.py)은 `--verify`로 이전 계산 순서의 차이를 확인한다. 전체 CPU·GPU 실행 절차와 재조판은 [재현 매뉴얼](RUN_STAGE2.md)을 따른다. 생성 명령 중에는 저장된 결과를 덮어쓰는 것도 있다.
