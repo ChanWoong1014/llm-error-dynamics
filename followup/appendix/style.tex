@@ -1,0 +1,86 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec,xeCJK,xcolor,booktabs,amsmath,graphicx,hyperref}
+\usepackage[left=20mm,right=20mm,top=23mm,bottom=22mm,headheight=16pt,headsep=6mm,footskip=12mm]{geometry}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\xeCJKsetup{CJKspace=true}
+\IfFontExistsTF{Malgun Gothic}{
+ \setCJKmainfont{Malgun Gothic}
+ \setCJKsansfont{Malgun Gothic}
+ \setCJKmonofont{Malgun Gothic}
+}{
+ \IfFontExistsTF{Noto Sans CJK KR}{
+ \setCJKmainfont{Noto Sans CJK KR}
+ \setCJKsansfont{Noto Sans CJK KR}
+ \setCJKmonofont{Noto Sans CJK KR}
+ }{
+ \setCJKmainfont{UnDotum}[AutoFakeBold=1.8]
+ \setCJKsansfont{UnDotum}[AutoFakeBold=1.8]
+ \setCJKmonofont{UnDotum}
+ }}
+\definecolor{ink}{HTML}{172F45}
+\definecolor{navy}{HTML}{123C59}
+\definecolor{mark}{HTML}{006858}
+\definecolor{warn}{HTML}{983D24}
+\definecolor{soft}{HTML}{EDF5F3}
+\definecolor{faint}{HTML}{CCD9DC}
+\definecolor{note}{HTML}{44596D}
+\hypersetup{pdftitle={독립 판정 간섭 실험의 근거와 해석 범위},pdfauthor={Anonymous},
+   colorlinks=true,linkcolor=mark,urlcolor=mark,bookmarksopen=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\baselinestretch}{1.12}
+\DeclareMathSizes{9}{9}{7}{5}
+\DeclareMathSizes{10}{10}{7}{5}
+\raggedbottom
+\makeatletter
+\def\ps@evidence{%
+\def\@oddhead{\vbox{\hbox to\textwidth{\color{navy}\sffamily\small\bfseries
+독립 판정 간섭\enspace\textcolor{note}{/\enspace 검증 부록}\hfill
+\textcolor{mark}{\linktab{1}{교정}}\qquad\linktab{2}{위치}\qquad\linktab{3}{생성}\qquad\linktab{4}{내부 값}\qquad\linktab{5}{대화}}\vskip4pt{\color{faint}\hrule height.6pt}}}%
+\def\@oddfoot{\hbox to\textwidth{\color{note}\sffamily\fontsize{8.5}{10}\selectfont 비공개 연구 자료\enspace /\enspace 2026.12\hfill 텍스트 언어 모델\enspace\textcolor{mark}{\textbf{\thepage\enspace/ 5}}}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{evidence}
+\newcommand{\linktab}[2]{\hyperlink{part#1}{#2}}
+\newcommand{\titlepagehead}[3]{%
+ \pdfbookmark[1]{#2}{sec#1}\hypertarget{part#1}{}%
+ {\sffamily\fontsize{9.2}{11}\selectfont\color{mark}\bfseries #1\enspace /\enspace #3\par}
+ {\sffamily\fontsize{16}{20}\selectfont\color{ink}\bfseries #2\par}\smallskip}
+\newcommand{\sub}[1]{\par\vspace{5pt}{\sffamily\bfseries\fontsize{11.5}{14}\selectfont\color{navy}#1\par}}
+\newcommand{\info}[1]{\par{\color{note}\fontsize{9}{11.1}\selectfont #1\par}}
+\newcommand{\tagline}[1]{\par\vspace{1pt}{\color{navy}\bfseries #1\par}}
+\newcommand{\focus}[1]{\textcolor{mark}{\textbf{#1}}}
+\newcommand{\risk}[1]{\textcolor{warn}{\textbf{#1}}}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}%
+ \colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-16pt\relax}
+ \setlength{\parskip}{2pt}\sffamily\fontsize{10}{12.6}\selectfont\color{ink}#1\end{minipage}}\endgroup\par\smallskip}
+\newenvironment{egrid}[1]{\par\smallskip\begin{minipage}{\linewidth}
+ \sffamily\fontsize{9.3}{11.4}\selectfont\renewcommand{\arraystretch}{1.06}%
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\end{minipage}\par}
+\newcommand{\trace}[2]{\par\vfill\noindent{\color{faint}\hrule height.7pt}\nobreak\smallskip
+ {\color{note}\fontsize{8.5}{10.2}\selectfont\textbf{근거}\enspace #1\par
+ \textbf{조회}\enspace \texttt{python -S -X utf8 scripts/evidence.py}\enspace 뒤에 한 번에 하나씩\enspace \texttt{#2}\par}}
+\newcommand{\pp}{\%p}
+\newcommand{\pct}{\%}
+\newcommand{\move}{\ensuremath{\rightarrow}}
+\newcommand{\ciPlot}[4]{\begingroup\setlength{\unitlength}{1mm}%
+ \begin{picture}(66,3.9)(0,0.4)
+ \put(0,1.9){\color{faint}\rule{66mm}{.35pt}}
+ \put(26.4,0){\color{note}\rule{.30mm}{4.15mm}}
+ \put(#1,1.68){\color{#4}\rule{#2mm}{.53mm}}
+ \put(#3,1.94){\makebox(0,0){\color{#4}\rule{1.75mm}{1.75mm}}}
+ \end{picture}\endgroup}
+\newcommand{\ciAxis}{\begingroup\setlength{\unitlength}{1mm}%
+ \begin{picture}(66,3.8)(0,0)
+ \put(0,1.8){\makebox(0,0)[l]{\scriptsize $-4$}}
+ \put(13.2,1.8){\makebox(0,0){\scriptsize $-2$}}
+ \put(26.4,1.8){\makebox(0,0){\scriptsize $0$}}
+ \put(39.6,1.8){\makebox(0,0){\scriptsize $2$}}
+ \put(52.8,1.8){\makebox(0,0){\scriptsize $4$}}
+ \put(66,1.8){\makebox(0,0)[r]{\scriptsize $6$}}
+ \end{picture}\endgroup}

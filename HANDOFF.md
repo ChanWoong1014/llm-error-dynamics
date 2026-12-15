@@ -18,7 +18,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-- [ ] **첫 행의 값** · [Granite R48의 추가 탐색](followup/carrier_plan.md)을 완료한 뒤 [응답 쌍](followup/value_pairs.md), [동점의 영향](followup/value_margins.md)과 [네 기증 조건](followup/donor_patterns.md)을 대조한다. 같은 이력에 대한 분석이다. 산출물과 독립 검산이 끝나야 결과를 확정한다.
+- [ ] **첫 행의 값** · [Granite R48의 추가 탐색](followup/carrier_plan.md)을 완료한 뒤 [응답 쌍](followup/value_pairs.md), [동점의 영향](followup/value_margins.md)과 [네 기증 조건](followup/donor_patterns.md)을 대조한다. 같은 이력에 대한 분석이다. [검증 부록 소스](followup/appendix/selective-evidence.tex)는 이 결과를 기다린다. `python -S -X utf8 followup/supplement.py --preview`는 대기 중인 쪽을 비워 둔 검사용 사본만 만든다. 결과 확정 후 [편집본 생성](followup/supplement.py)과 [재조판 검산](followup/check_supplement.py)을 끝낸다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
 ### 끝낸 비교와 실패한 조건
