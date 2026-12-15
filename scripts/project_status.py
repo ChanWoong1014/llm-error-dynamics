@@ -117,7 +117,7 @@ def navigation():
     errors = []
     actions = []
     links = 0
-    docs = ["AGENTS.md", "README.md", "HANDOFF.md"]
+    docs = ["AGENTS.md", "README.md", "HANDOFF.md", "LLM-RESEARCH-START.md"]
     docs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / "followup").rglob("*.md")))
     for name in docs:
         p = ROOT / name
@@ -298,7 +298,7 @@ def brief(output):
                                     expected=job.get("expected_checkpoints",job.get("expected_histories")),
                                     incomplete_export=job["incomplete_pair"]))
     more = {
-        "entry":"HANDOFF.md", "rules":"AGENTS.md", "replication":"followup/README.md",
+        "entry":"HANDOFF.md", "quick_start":"LLM-RESEARCH-START.md", "rules":"AGENTS.md", "replication":"followup/README.md",
         "results":"followup/RESULTS.md", "cohorts":"results/followup/cohorts.json",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",

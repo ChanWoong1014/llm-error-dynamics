@@ -2,6 +2,8 @@
 
 DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
+> [다른 LLM에 넘길 짧은 요청과 실행 명령](LLM-RESEARCH-START.md)
+>
 > **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
 **최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
