@@ -165,6 +165,8 @@ order_paired에서 first와 reordered는 두 설명 순서 각각의 양방향 �
 
 ### 첫 판정 위치의 값 교체
 
+[한 쌍의 네 응답](value_pairs.md)은 R48 규칙 분석을 본 뒤, 값 교체 결과를 보기 전에 정한 탐색이다. 점수 차이와 1위 정답이 언제 함께 바뀌는지 별도로 검산한다.
+
 Granite의 [R48 결과](MECHANISM.md)를 확인한 뒤 같은 이력에 [추가 개입](carrier_plan.md)을 설계했다. [대상과 계산](carrier_data.py) → [순전파](carrier_run.py) → [분석](carrier_stats.py) 순으로 본다. `rule_g2`의 내보내기와 분석이 먼저 있어야 한다.
 
 ```powershell
