@@ -1,0 +1,17 @@
+tag,task,split,method,changed,leading,unique,literal,ended_literal,anywhere
+q15,free,plain,base,0,0,256,256,256,256
+q15,free,plain,mass,31,0,287,287,287,287
+q15,free,plain,split,29,0,287,287,287,287
+q15,free,plain,selected,44,0,322,322,322,322
+q15,free,plain,opposite,38,0,254,254,254,254
+q15,free,plain,all,57,0,343,343,343,343
+q15,free,plain,oracle,47,0,327,327,327,327
+q15,free,plain,early,1,0,257,257,257,257
+q15,free,shop,base,0,135,142,237,142,240
+q15,free,shop,mass,8,135,142,238,142,242
+q15,free,shop,split,8,135,142,238,142,242
+q15,free,shop,selected,10,135,142,240,142,244
+q15,free,shop,opposite,14,135,142,233,142,237
+q15,free,shop,all,18,135,142,239,142,243
+q15,free,shop,oracle,9,135,142,241,142,245
+q15,free,shop,early,82,118,126,245,126,245
