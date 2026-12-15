@@ -147,4 +147,80 @@ def squares(g):
              '그림은 점수 계산을 위한 예시다. 상태마다 성공한 물건 수가 한 개이거나 0개이면 둘 다 빈 점으로 표시한다. 실제 실험에서는 개별 정답 수도 별도로 보존했다.')
 
 
-def pages():return [axes,threshold,selective,squares]
+def site(g):
+    g.top('키와 값을 따로 바꾸는 이유','면봉의 거절을 읽자 렌치가 회색이 됐다',
+          '렌치는 회색에서 흰색으로 바꾸기로 했다. 면봉을 빨강에서 초록으로 바꾸자는 요청은 거절했다. 모델은 렌치의 색을 물었을 때 회색이라고 답했다. 면봉의 어느 정보가 답을 움직였을까?')
+    def record(bit,cell):
+        return g.row('site_margin_example',peer_value=bit,which=cell)
+    sample=record(0,'RR')
+    assert (sample['story'],sample['status'],sample['q'],sample['peer'])==('36','1000','0','1')
+    picks=[r for r in g.read('g2_withhold_fixed_trace') if r['cohort']=='new' and r['group']=='same'
+           and r['story']=='36' and r['status']=='1000']
+    assert {r['q']:r['name'] for r in picks if r['q'] in ('0','1')}=={'0':'wrench','1':'cotton swab'}
+    g.head(172,'렌치의 승인과 질문은 계속 그대로 뒀다')
+    g.body(g.X,195,'키는 그 자리에서 읽을 양에 관여하고, 값은 그만큼 읽어 올 정보다. 면봉을 승인한 문장도 계산해 두고 한 헤드에서 면봉 판정 한 자리의 키와 값을 각각 가져왔다.',z=10.2)
+    g.txt(g.X,248,'면봉 자리를 읽은 비중',10,'B',g.slate)
+    for i,s in enumerate(['거절 문장의 값','승인 문장의 값']):
+        g.txt(g.X+250+i*171,248,s,10.3,'B',g.navy,'center')
+    for i,(a,title,src) in enumerate([('R','거절 키','p'),('A','승인 키','pk')]):
+        y=261+77*i
+        g.rect(g.X,y,155,68,g.cloud,5)
+        g.txt(g.X+12,y+25,title,11.3,'B',g.navy)
+        g.txt(g.X+143,y+25,g.pc(sample[src],2),11,'B',g.plum,'right')
+        g.rect(g.X+12,y+42,131,7,g.rule,1)
+        g.rect(g.X+12,y+42,131*float(sample[src])/.20,7,g.plum,1)
+        for j,b in enumerate(['R','A']):
+            r=record(0,a+b)
+            yes=r['choice']=='5'
+            assert yes==(b=='A') and r['choice'] in ('5','7')
+            x=g.X+169+171*j
+            g.rect(x,y,162,68,g.mint if yes else g.rose,5)
+            color=g.teal if yes else g.red
+            g.txt(x+81,y+26,'흰색   정답' if yes else '회색   오답',12.5,'B',color,'center')
+            g.txt(x+81,y+48,'점수 차이    '+format(float(r['d']),'+.2f'),10.5,'B',color,'center')
+    g.body(g.X,431,'점수는 흰색에서 회색을 뺀 값이다. 막대 오른쪽 끝은 전체 가중치의 20%다.',z=9.2,col=g.slate)
+    g.head(474,'값 교체의 효과는 어떤 키를 쓰느냐에 따라 달랐다')
+    g.body(g.X,498,'첫째 줄에서 면봉의 값만 바꾸면 점수가 22.43 오른다. 둘째 줄에서 같은 두 값을 바꾸면 7.80 오른다. 면봉의 거절 키에서 그 정보를 더 많이 읽었고, 최종 색 점수의 변화도 더 컸다.')
+    g.body(g.X,553,'반대로 면봉까지 승인한 문장에서는 렌치를 흰색이라고 맞혔다. 여기에 거절 키만 넣어도 흰색이고 거절 값만 넣어도 흰색이었다. 둘을 한꺼번에 넣었을 때 회색이라는 오답이 돌아왔다.')
+    for bit in (0,1):
+        assert record(bit,'C')['choice']=='5'
+        assert (record(bit,'U')['choice']=='5')==bool(bit)
+    g.box(637,94,'면봉의 값을 바꾸지 않고도 고친 방법',
+          '앞 헤드가 고른 렌치의 판정 위치에 뒤 헤드의 네 판정 몫을 모으면 면봉의 승인과 거절에서 모두 흰색이라고 답했다. 네 판정에 똑같이 나누면 면봉이 거절된 문장에서는 회색이 남았다.')
+    g.finish('site_margin_example.csv  ·  Granite 2B, 신규 동일 이름, 이력 36, 질문 0과 상대 1',
+             '양방향 재현과 전달 복구가 되며 균등에서 실패한 12쌍 중 결과가 가장 큰 점수 오차를 견디는 사례다. 각 칸은 여덟 후보 중 1위를 기준으로 채점했다. 두 점수의 차이는 반올림했다.')
+
+
+def joint_rescue(g):
+    g.top('실패 재현과 복구','같은 오답을 양방향으로 확인한 횟수',
+          '다른 판정이 바뀌면 렌치처럼 답도 함께 바뀐 경우를 모았다. 실수한 답을 고치는 것과, 맞혔던 문장에 같은 실수를 유발하는 것을 한 쌍에서 모두 확인했다.')
+    r=g.row('linked_rescue_paths',tag='g2',own=1,path='both')
+    n,fix,replay,two,carry,hit,uniform=(int(r[k]) for k in 'n repair repeat two carry intersection u_intersection'.split())
+    assert (n,fix,replay,two,carry,hit,uniform)==(304,185,150,75,275,75,63)
+    g.head(170,'승인된 물건의 답이 다른 판정을 따라간 304쌍')
+    g.body(g.X,194,'승인된 물건을 묻고 상대의 판정만 바꾼 2,304쌍 중 304쌍이 이 유형이다. 아래 숫자는 상대 한 자리의 키와 값을 함께 바꿔서 어느 방향으로 답을 바꿀 수 있었는지 나타낸다.',z=10.1)
+    for j,s in enumerate(['오답을 고쳤다','고치지 못했다']):
+        g.txt(g.X+222+186*j,254,s,10.6,'B',g.navy,'center')
+    for i,title in enumerate(['오답을 재현했다','재현하지 못했다']):
+        y=266+71*i
+        g.txt(g.X,y+35,title,10.3,'B',g.slate)
+        for j,num in enumerate([[two,replay-two],[fix-two,n-fix-replay+two]][i]):
+            x=g.X+136+186*j
+            g.rect(x,y,173,61,g.mint if i+j==0 else g.cloud,6)
+            g.txt(x+86.5,y+38,str(num)+'쌍',16.5,'B',g.teal if i+j==0 else g.navy,'center')
+    g.head(444,'왼쪽 위 75쌍을 어떤 방법이 고쳤을까?')
+    g.rect(g.X,465,g.U*uniform/two,29,g.teal,3)
+    g.rect(g.X+g.U*uniform/two,465,g.U*(two-uniform)/two,29,g.plum,3)
+    g.txt(g.X+13,484,'균등과 위치 전달이 모두 고침    63쌍',10.6,'B',g.white)
+    g.txt(g.R-10,484,'전달만 12쌍',10.2,'B',g.white,'right')
+    g.body(g.X,519,'위치 전달은 304쌍 중 275쌍을 고쳤다. 양방향 재현까지 된 75쌍도 여기에 모두 들었다. 나머지 200쌍은 한 자리를 양방향으로 바꿔 보는 검사로 같은 결과를 확인하지 못했다.')
+    g.body(g.X,576,'75쌍에 해당하는 서로 다른 오답 질문은 73개다. 같은 질문에서 바꿀 수 있는 다른 물건이 세 개라 하나의 오답이 여러 쌍에 포함될 수 있다.')
+    u=g.row('site_margin_counts',tag='g2',own=1,condition='with_carry',eps=.25)
+    assert (u['pairs'],u['wrong_questions'],u['histories'])==('59','58','29')
+    g.box(637,94,'점수 차이가 작아서 우연히 뒤집힌 결과일까?',
+          '최종 후보 점수를 각각 최대 0.25까지 불리하게 움직여도 최소 59쌍은 기본 두 답, 한 자리 교체 두 답, 위치 전달 두 답을 전부 유지한다. 실제 실행의 오차가 항상 이 범위에 든다고 보장하지는 않는다.',g.sky,g.aqua)
+    g.finish('linked_rescue_paths.csv  ·  site_margin_counts.csv  ·  Granite 2B, 신규 동일 이름',
+             '분모는 처음부터 두 답이 갈린 경우 중 상대 결정을 따라간 사례다. 단일 경로의 필요성이나 모든 모델의 동작을 증명하지 않는다. Qwen 1.5B의 자기 승인 51쌍에서는 양방향이 0쌍이었다.')
+
+
+def pages():return [axes,threshold,selective,squares,site,joint_rescue]

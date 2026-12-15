@@ -84,7 +84,7 @@ def finish(src,caption=''):
     if caption:body(X,751,caption,z=8.5,dy=12.1,col=slate)
     stroke(X,781,R,781)
     txt(X,800,'근거  /  '+src,8.3,'R',slate,limit=U-54)
-    txt(X,816,'원자료는 results/stage2에 보관    ·    2026.12.14    ·    비공개 연구 초안',8.0,'R',slate)
+    txt(X,816,'원자료는 results/stage2에 보관    ·    2026.12.15    ·    비공개 연구 초안',8.0,'R',slate)
     txt(R,811,str(c.getPageNumber()).rjust(2,'0'),14,'B',teal,'right')
     c.showPage()
 def box(y,h,title,s,bg=mint,fg=teal):

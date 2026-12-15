@@ -19,7 +19,8 @@ CARRY=BASE+['here','route']
 SUMMARY=['carry_tests','carry_summary','carry_lookup']
 REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','withhold_tests',
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
-      'linked_rescue_paths','role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
+      'linked_rescue_paths','site_margin_counts','site_margin_example','site_margin_effects',
+      'role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
       'projection_scores','projection_crossover','multiplicity_detail','four_offsets','four_offsets_stories',
       'four_offsets_scale','four_offsets_single','four_offsets_witness',
       'natural_path_terms','natural_path_scores','natural_path_endpoints','natural_path_checks',
@@ -49,6 +50,7 @@ def contents(preview):
     def place(name):return 'results/stage2/'+name
     yield READER,(ROOT/READER).read_bytes()
     if not preview:yield 'scripts/natural_stats.py',(ROOT/'scripts/natural_stats.py').read_bytes()
+    if not preview:yield 'scripts/site_margin.py',(ROOT/'scripts/site_margin.py').read_bytes()
     if not preview:yield 'scripts/four_offsets.py',(ROOT/'scripts/four_offsets.py').read_bytes()
     yield 'README.md',(ROOT/'notes/routing_readme.md').read_bytes()
     for k in SUMMARY+([] if preview else REST):
@@ -101,6 +103,7 @@ def write(target,preview):
             if not preview:
                 subprocess.run(cmd[:-1]+['scripts/four_offsets.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/natural_stats.py','--verify'],cwd=folder,check=True)
+                subprocess.run(cmd[:-1]+['scripts/site_margin.py','--verify'],cwd=folder,check=True)
     return hashes
 
 
