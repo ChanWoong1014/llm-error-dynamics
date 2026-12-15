@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-16 · 27/33 실행 완료 · H96 재개 · 기존 31개와 보조 대조 2개 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 28/33 실행 완료 · Qwen H96 검증 중 · 기존 31개와 보조 대조 2개 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -24,7 +24,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **N48 원인 검증** · [수치와 해석](followup/BALANCE.md). A/B 무관 전환은 기본 605쌍, 첫 값 평균 618쌍, 차이 제거 601쌍, 공통 이동 600쌍이다. 세 주 비교 구간이 모두 0을 포함해 첫 값 차이 제거가 전환을 늘린다는 주장을 확인하지 못했다. [추가 개발 대조](followup/ORBIT.md)에서는 T의 변경 성공이 F에 비해 A/B 1,428→1,804건, 영어 45→28건이다. H96에서 별도 확인해야 한다.
 - [x] **P48 네 문장 개발** · [첫 계획](followup/orbit_dev.md)과 [방법 대조](followup/ORBIT.md). A/B에서 F 한 문장 1,258건, 네 문장 1,552건, 여덟 문장 1,609건이었다. 영어에서는 48·66·74건으로, 모든 단어를 맞춘 353건에 못 미쳤다. 검증용 결과가 아니다.
 - [x] **P48에서 교정 선택** · [추가 개발](followup/contrast_dev.md). P48에서 판정 수를 2대2로 맞춘 F가 1,669건을 맞혔다. 영어에서는 F 한 입력 대비 정답이 114개 줄었다. N48은 이 방법의 개발 대조에만 쓴다.
-- [ ] **H96 교정과 후속 층 검증** · 2026-12-16 03시 46분 KST 사용자 요청으로 재개했다. 이 PC의 `runs/orbit/g2/954a2fa768a33ec2795ed38cedea19d96d30dc49a630bb7429e8b939f53314f4/`에서 처음 11묶음의 키와 해시를 확인했다. [고정한 계획](followup/orbit_plan.md)과 [실행 절차](followup/TRIPLES.md)대로 Granite와 Qwen을 한 번에 하나씩 실행한다. 중단은 `runs/orbit/STOP`으로 다음 묶음을 막는다.
+- [ ] **H96 교정과 후속 층 검증** · [Granite 결과](followup/TRIPLES.md)와 [같은 실패 복구](followup/ONLINE.md)를 검산했다. A/B에서 T−F는 변경 성공 +9.10%p였다. 세 입력 정책 56개 중 40위였고 필요한 물건만 남긴 Unit이 더 많은 변경에 성공했다. 첫 값 평균으로 새로 생긴 전환 274쌍 중 이후 어텐션과 MLP를 고정해도 갈린 쌍은 1개다. Qwen은 같은 [계획](followup/orbit_plan.md)으로 별도 검증 중이다. 중단은 `runs/orbit/STOP`으로 다음 묶음을 막는다.
 - [ ] **뒤 판정과 첫 일치의 기전 대조** · [추가 계획](followup/later_plan.md). N48에서 관찰한 뒤 판정의 영향을 값과 비중으로 나눈다. 첫 일치·마지막 일치·같은 단어 균등 분배와 앞 문맥을 평균한 경우를 비교한다. 기존 31개와 별도로 H96을 재사용하는 2개 추가 실행이다. 주 검정과 직접 검산을 마친 뒤 순서대로 한다.
 
 - [ ] **실패한 문장의 회복과 구현 검산** · [목표와 검산 계획](followup/online_plan.md). 원래 맞았다가 틀린 답의 회복과 추가 손상을 비교한다. H96 표를 쓰지 않고 같은 질문을 풀 수 있는지 직접 확인한다.

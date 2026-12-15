@@ -1,0 +1,9 @@
+code,rule,kind,raw,distinct,correct
+ab,0,only,1536,1536,1361
+ab,0,unit,1536,1432,1311
+ab,1,only,1536,1536,1393
+ab,1,unit,1536,1432,1352
+ar,0,only,1536,1536,1518
+ar,0,unit,1536,1432,1381
+ar,1,only,1536,1536,1205
+ar,1,unit,1536,1432,1260
