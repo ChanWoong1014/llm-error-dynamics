@@ -65,7 +65,7 @@ def main():
     execute("scripts/check_sync.py","--self-test")
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
-    for name in ("records","cohorts","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_offset","test_transitions","test_anchors"):
+    for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):

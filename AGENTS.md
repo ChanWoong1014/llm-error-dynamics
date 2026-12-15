@@ -1,6 +1,6 @@
 # Research agent entry point
 
-Read [HANDOFF.md](HANDOFF.md) first. It is the current work queue. The older proposals and dated plans record decisions at the time of each study. Use [README.md](README.md) as an evidence index and [RUN_STAGE2.md](RUN_STAGE2.md) as a reproduction manual. The lab's presentation and Word preferences only apply to those deliverables.
+Read [HANDOFF.md](HANDOFF.md) first. For a compact, read-only JSON overview, run `python -S -X utf8 scripts/project_status.py --brief`. It is the current work queue. The older proposals and dated plans record decisions at the time of each study. Use [README.md](README.md) as an evidence index and [RUN_STAGE2.md](RUN_STAGE2.md) as a reproduction manual. The lab's presentation and Word preferences only apply to those deliverables.
 
 ## Before working
 

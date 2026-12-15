@@ -219,9 +219,53 @@ def instructions(reports):
                 check="python -S -X utf8 followup/verify.py --complete --baseline")
 
 
+def brief(output):
+    """Compact handoff for small context windows. Never starts or schedules a job."""
+    partial = []
+    needs_analysis = []
+    stop = []
+    for study in ("gate","dialogue","confirm","rule","offset","prefix","scope"):
+        groups = output[study]
+        if groups["stop_file"]:
+            stop.append(study)
+        for job in groups["jobs"]:
+            if job["exported"] and not job["summary"]:
+                needs_analysis.append(dict(id=job["id"], analysis=job["analysis"]))
+            elif not job["exported"] and (job["local_cached_by_stamp"] or job["incomplete_pair"]):
+                partial.append(dict(id=job["id"], counts=job["local_cached_by_stamp"],
+                                    expected=job.get("expected_checkpoints",job.get("expected_histories")),
+                                    incomplete_export=job["incomplete_pair"]))
+    more = {
+        "entry":"HANDOFF.md", "rules":"AGENTS.md", "replication":"followup/README.md",
+        "results":"followup/RESULTS.md", "cohorts":"results/followup/cohorts.json",
+        "limitations":"followup/positioning.md", "submission":"followup/submission.md",
+        "example":"output/decision-gate.html#g2-ar/G/95/47/9/2",
+        "paper":"output/pdf/selective-transfer.pdf",
+        "source":"output/selective-transfer-source.zip",
+    }
+    refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
+    progress=output["progress"]
+    check="python -S -X utf8 followup/verify.py --baseline"
+    if not progress["missing"] and "source" in refs:
+        check=progress["check"]
+    return dict(
+        question="When independent updates interfere, what can selective editing fix and what does it break?",
+        scope="Text LLMs. No evidence about robot actions. Never pool repeated measurements as independent samples.",
+        access="Private, owner PC only. No original utterances, weights, secrets or logs in Git. No submission.",
+        ok=output["ok"], errors=output["errors"], git=output["git"], paths=refs,
+        exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
+        pending=[t["text"] for t in output["queue"] if not t["done"]],
+        local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
+        verification=check, details="python -S -X utf8 scripts/project_status.py --json",
+        caution="File presence only. Network, live jobs, model bytes and numerical checks are outside this report."
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", action="store_true")
+    fmt=parser.add_mutually_exclusive_group()
+    fmt.add_argument("--json", action="store_true")
+    fmt.add_argument("--brief",action="store_true",help="Compact JSON handoff without the full execution catalog")
     args = parser.parse_args()
     tasks, links, errors = navigation()
     values, checks = anchors()
@@ -235,8 +279,8 @@ def main():
         errors.append("Missing or incomplete results/followup/cohorts.json")
     output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True, git=state, local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
-    if args.json:
-        print(json.dumps(output, ensure_ascii=False, indent=2))
+    if args.json or args.brief:
+        print(json.dumps(brief(output) if args.brief else output, ensure_ascii=False, indent=2))
     else:
         print("HANDOFF.md | text-only LLM study | offline, read-only")
         if state:
