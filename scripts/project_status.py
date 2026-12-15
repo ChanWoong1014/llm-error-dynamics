@@ -1,0 +1,142 @@
+"""Offline entry point. Read-only with Python 3.10+ standard library.
+
+This checks specific published anchors and links, not every row or model file.
+It never fetches a remote, imports a model, or writes a result.
+"""
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def git(*args):
+    try:
+        x = subprocess.run(["git", "--no-optional-locks", *args], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                           timeout=15, check=False)
+        if x.returncode == 0:
+            return x.stdout.decode("utf8", errors="replace").strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def repo_state():
+    # Don't accidentally describe an enclosing repository in an exported tree.
+    if not (ROOT / ".git").exists():
+        return None
+    status = git("status", "--porcelain", "--untracked-files=normal")
+    delta = git("rev-list", "--left-right", "--count", "HEAD...origin/main")
+    counts = [int(s) for s in delta.split()] if delta else [None, None]
+    return dict(branch=git("branch", "--show-current"), head=git("rev-parse", "HEAD"),
+                changed_entries=len(status.splitlines()) if status is not None else None,
+                local_only=counts[0], remote_only=counts[1], remote_fetched_now=False,
+                cached_origin_main=git("rev-parse", "--verify", "origin/main"))
+
+
+def anchors():
+    table = {}
+    errors = []
+    def check(stem, filters, **expect):
+        key = stem + "/" + "/".join(filters.values())
+        path = ROOT / "results" / "stage2" / (stem + ".csv")
+        try:
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                row, = [r for r in csv.DictReader(f) if all(r[k] == v for k, v in filters.items())]
+            table[key] = {k: float(row[k]) for k in expect}
+            for k, v in expect.items():
+                if table[key][k] != v:
+                    errors.append(f"{key}/{k} expected {v}")
+        except (OSError, ValueError, KeyError, csv.Error) as exc:
+            errors.append(f"{key} unreadable or nonunique ({type(exc).__name__})")
+    for tag, fr, fa, edits, first, zero in [
+            ("g2", 694, 78, (673, 1015, 1252), 1290, 1198),
+            ("q15", 66, 39, (125, 128, 138), 136, 177)]:
+        group = dict(tag=tag, code="ar")
+        check("word_cross_terms", dict(group, own="1"), n=4608, fr=fr, fa=fa, diff=fr-fa)
+        for m, e in zip(("n000", "u00", "c00"), edits):
+            check("word_cross_answers", dict(group, method=m), n=1536, edits=e)
+        check("word_cross_bit_limits", group, n=1536, F=first, zero=zero)
+    check("word_cross_receivers", dict(tag="g2", code="ar", own="1"),
+          n=1536, wrong=330, same=208, c=282, c_lost=4)
+    check("word_cross_receivers", dict(tag="g2", code="ar", own="0"), n=1536, c=5, c_lost=16)
+    check("verdict_path_terms", dict(bank="new", kind="different"),
+          n=4608, a=-0.1059003945879845)
+    return table, errors
+
+
+def local_presence():
+    report = {}
+    for path in sorted((ROOT / "results").glob("*_model.json")):
+        tag = path.stem.removesuffix("_model")
+        names = json.loads(path.read_text(encoding="utf8"))["files"]
+        found = sum((ROOT / "models" / tag / name).is_file() for name in names)
+        report[tag] = [found, len(names)]
+    return dict(model_files_present_expected=report, verified_weight_hashes=False,
+                local_dirs={p:(ROOT/p).is_dir() for p in (".venv", "cache", "runs")})
+
+
+def navigation():
+    errors = []
+    actions = []
+    links = 0
+    docs = ["AGENTS.md", "README.md", "HANDOFF.md"]
+    docs.extend(str(p.relative_to(ROOT)) for p in sorted((ROOT / "followup").rglob("*.md")))
+    for name in docs:
+        p = ROOT / name
+        if not p.is_file():
+            errors.append(f"Missing {name}")
+            continue
+        body = p.read_text(encoding="utf8")
+        for uri in re.findall(r"\]\(([^()]+)\)", body):
+            rel = unquote(uri.split("#")[0].strip("<>"))
+            if not rel or "://" in rel:
+                continue
+            target = (p.parent / rel).resolve()
+            if not target.is_relative_to(ROOT) or not target.exists():
+                errors.append(f"Bad link in {name} to {uri}")
+            links += 1
+        if name == "HANDOFF.md":
+            for done, task in re.findall(r"^- \[([ xX])\] (.+)$", body, re.M):
+                actions.append(dict(done=done.lower() == "x", text=task))
+    if not actions:
+        errors.append("No work queue in HANDOFF.md")
+    return actions, links, errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    tasks, links, errors = navigation()
+    values, checks = anchors()
+    errors += checks
+    state = repo_state()
+    local = local_presence()
+    output = dict(ok=not errors, errors=errors, offline=True, git=state, local=local,
+                  queue=tasks, baseline_26761d6=values, checked_links=links)
+    if args.json:
+        print(json.dumps(output, ensure_ascii=False, indent=2))
+    else:
+        print("HANDOFF.md | text-only LLM study | offline, read-only")
+        if state:
+            print("Git", state["branch"], (state["head"] or "?")[:12],
+                  "| changed entries", state["changed_entries"],
+                  "| local-only / remote-only (cached)", state["local_only"], "/", state["remote_only"])
+        print("Anchors", len(values), "| links", links, "|", "FAIL" if errors else "OK")
+        print("Model files present / expected (names only)", local["model_files_present_expected"])
+        for item in tasks:
+            print("[x]" if item["done"] else "[ ]", item["text"])
+        for issue in errors:
+            print("ERROR", issue, file=sys.stderr)
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

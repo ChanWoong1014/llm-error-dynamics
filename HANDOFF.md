@@ -1,0 +1,49 @@
+# 지금 이어서 할 연구
+
+Private text-only LLM study. Start here, then run the offline status check. The active queue below is authoritative. The dated plans describe what was fixed before each run.
+
+**2026-12-15 · 연구 중 · 미제출**  |  [개요와 원고](README.md) · [실험 재현](RUN_STAGE2.md) · [작업 규칙](AGENTS.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+
+## 한 문장으로 설명하기
+
+여러 물건의 색을 각각 바꾸거나 유지하라는 독립적인 판정이 주어질 때, 왜 한 물건의 거절이 다른 물건의 정답까지 옛 색으로 되돌리는지, 어떤 경우에만 그 간섭을 줄일 수 있는지 조사한다. 지금 검증한 범위는 텍스트 LLM이다. 실제 로봇 행동은 [향후 검증안](literature/transfer.md)에 있다.
+
+## 현재 할 일
+
+- [ ] **원인** · 판정어 자체와 지시문이 정한 뜻을 분리한다. 다른 물건의 키에 대한 선호가 어디서 생기는지 알아보고, 규칙을 따르는 능력과 분리해 보고한다.
+- [ ] **교정** · 기존 위치 전달이 자기 거절 정답을 해치는 문제를 다룬다. 답을 모르는 상황에서 쓸 수 있는 선택 규칙을 먼저 고정한 뒤, 새로운 이력에서 개입 수와 고친 답·잃은 답을 함께 비교한다.
+- [ ] **확장** · 기존 두 모델 외의 계열 및 대화 자료에서 어디까지 재현되는지 점검한다. 공개 원문 기반 관찰과 새로 만든 통제 조건을 구분한다.
+- [ ] **원고** · 현재 기준판과 후속 결과의 범위를 구분해 결론을 정리한다. 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
+
+## 3분 안에 상태 확인하기
+
+저장소 루트에서 Python 3.10 이상으로 실행한다. Windows에서 시스템 Python이 없으면 `python` 대신 `.\.venv\Scripts\python.exe`를 쓴다. 가중치나 API 키가 필요 없다.
+
+```powershell
+git status --short --branch
+python -X utf8 scripts/project_status.py
+python -X utf8 scripts/project_status.py --json
+```
+
+상태 명령은 파일·기준 수치·링크를 읽는다. 모델 실행 여부와 원격의 최신 상태를 추측하지 않는다. 동기화할 때는 저장소가 여전히 비공개인지 확인하고 `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`을 본다. 왼쪽이 로컬에만 있는 커밋 수이고 오른쪽은 원격에만 있는 수다. 둘 다 0이어도 미커밋 파일이 남았는지 따로 본다. 동기화는 일반 push 후 다시 fetch해 두 SHA를 대조한다.
+
+## 기준판에서 확인한 사실
+
+고정된 원본은 [26761d6](https://github.com/ChanWoong1014/llm-error-dynamics/tree/26761d6)이다. [네 쪽 원고](output/pdf/verdict-interference.pdf) → [한 문장 교체 계획](notes/word_cross.md) → [실험 코드](experiments/word_cross.py) → [집계](scripts/word_cross_stats.py) 순으로 보면 된다. 자세한 내부 경로는 [16쪽 원고](output/pdf/decision-routing.pdf)에 있다.
+
+| 확인할 질문 | 저장된 관측 | 해석할 때 주의할 점 |
+|---|---|---|
+| 어느 키에서 다른 물건의 값에 따라 답이 뒤집혔나 | [한 자리 대조](results/stage2/word_cross_terms.csv)에서 Granite의 자기 승인 4,608건 중 거절 키 694건, 승인 키 78건, 중복 70건. Qwen은 66건과 39건 | 48이력 × 16상태 × 4질문 중 자기 승인 1,536질문 × 무관한 3자리다. 4,608개를 독립으로 세면 안 된다. |
+| 실제로 틀린 질문도 고쳐지나 | [질문 단위](results/stage2/word_cross_receivers.csv)에서 Granite 자기 승인 오답 330개. 같은 상대 자리의 문장 변경과 값 교체가 각각 고친 교집합 208개 | 208개는 사후에 고른 부분집합이다. 내부 교체 가능성만으로 유일한 원인을 정할 수 없다. |
+| 개입의 순이익은 어떤가 | [변경 단위](results/stage2/word_cross_answers.csv)에서 Granite 기본 673, 균등 1,015, 위치 전달 1,252 / 1,536. Qwen은 125, 128, 138. Granite 자기 승인 282개 복구·4개 손상, 자기 거절 5개 복구·16개 손상 | 변경 1건의 성공은 한 판정 변경 전후 네 질문씩 여덟 답을 모두 맞힌 것이다. 복구·손상은 질문 단위와 변경 단위를 구별한다. |
+| 위치 정보 자체가 필요할까 | [한 비트 실험](results/stage2/word_cross_bit_limits.csv)에서 Granite 첫 일치 1,290, 공통 한 행 최적값 1,198. Qwen은 각각 136, 177 | 최적값은 같은 상태의 질문 모두에 같은 행을 적용하는 제한된 사후 상한이다. 별도 재실행의 위치 전달은 1,251건이다. |
+| 앞 헤드가 자연히 정답을 전달하나 | [분해 계획](notes/verdict_path.md)과 [수치](results/stage2/verdict_path_terms.csv)에서 Granite 새 이력의 서로 다른 판정 사이 평균 기여 −0.10590, 그중 단어 간 성분 −0.09924 | 질문을 바꾼 경우의 뒤 헤드 점수 차다. 외부에서 위치를 읽어 강제로 보낸 효과와 구별한다. 두 분해식을 서로 더하지 않는다. |
+
+이 표는 기본 영어 표현 accepted/rejected, 고정 구절, 후보 색 여덟 개의 점수 기준이다. 모델은 Granite 3.3 2B(g2) L19H24 → L20H18, Qwen2.5 1.5B(q15) L14H6 → L16H7이며 층과 헤드는 0부터 센다. 신뢰구간은 이력 단위로 해석한다. 약한 모델·별칭·다른 표현·자유 생성에는 별도 평가가 필요하다. 이미 해 본 [신뢰도 기준](notes/withhold_plan.md), [두 물건의 규칙 뒤집기](experiments/semantic.py), [관련 연구](notes/novelty_review.md)를 읽고 후속 실험 설계를 비교한다.
+
+## 검산과 재개
+
+- 기준판의 표를 다시 계산하려면 `python -X utf8 scripts/word_cross_stats.py --verify`, `python -X utf8 scripts/word_receivers.py --verify`, `python -X utf8 scripts/verdict_stats.py --verify`를 순서대로 실행한다. [반올림 검산](scripts/check_verdict_rounding.py)은 `--verify`로 이전 계산 순서의 차이를 확인한다. 전체 CPU·GPU 실행 절차와 재조판은 [재현 매뉴얼](RUN_STAGE2.md)을 따른다. 생성 명령 중에는 저장된 결과를 덮어쓰는 것도 있다.
+- **Git에 있는 것**은 계획, 코드, 모델 리비전·해시, 합성 입력 및 집계에 필요한 기록, 원고와 오프라인 탐색기다. 과거 `PLAN.md`, `FOLLOWUP.md`, `STAGE2.md` 등은 당시의 기록이다. 현재 할 일은 이 문서만 갱신한다.
+- **로컬에만 있는 것**은 `.venv/`, `models/`, `cache/`의 공개 대화 원본, `runs/`의 재개 파일과 조판 로그 등이다. 새 클론에는 없다. 모델의 출처와 리비전은 `results/*_model.json`에 있다. 이 PC에서는 한 번에 모델 하나만 사용한다. 로컬 GPU가 없으면 CPU 검산까지 가능하다.
+- 제공된 원고는 내부 검토용이다. 저자·사사·투고 형식이 확정되지 않았다. GitHub 동기화만으로 Overleaf나 학회 사이트에 원고가 전송되지는 않는다.
