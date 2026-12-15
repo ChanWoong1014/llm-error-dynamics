@@ -72,6 +72,24 @@ def compare(left,right,label):
             records.append(z)
     return records
 
+def switched_indices(left,right):
+    a,x,_=left;b,y,_=right
+    cases=[]
+    for key,v in sorted(a.items()):
+        w=b[key]
+        i,j=int(v['early_pick']),int(w['early_pick'])
+        if i==j:continue
+        g,s,h,q=key
+        scores=[carry.vector(r,'early') for r in (v,w)]
+        assert [carry.top(z) for z in scores]==[i,j]
+        old,new=x[key,'carry'],y[key,'carry']
+        cases.append(dict(group=g,story=s,status=h,q=q,name=v['name'],correct_index=v['rank'],
+                          before=i,after=j,prob13=carry.probability(scores[0],i),
+                          prob14=carry.probability(scores[1],j),
+                          answer13=old[0],answer14=new[0],gold=carry.gold(v),
+                          peak=max(abs(l-r) for l,r in zip(old[2],new[2],strict=True))))
+    return cases
+
 def four():
     from transformers import AutoTokenizer
     tok=AutoTokenizer.from_pretrained(ROOT/'models'/'g2',local_files_only=True)
@@ -88,6 +106,8 @@ def four():
         data=example.summary('g2',bank,anchor=not name)
         summaries.extend(dict(test=tag,**z) for z in data)
         result=example.cases(('dev','same',46,'1011',3),0,bank)
+        pairs=result.pop('n')
+        assert pairs==1
         if not name:assert result['early_carry']
         for mode in ('base','uniform','carry'):
             hits=0
@@ -95,8 +115,13 @@ def four():
                 p=bank['dev','same',46,h,q][task]
                 v=int(p['trace']['new' if h[q]=='1' else 'old'])
                 hits+=p[mode]==v
-            examples.append(dict(test=tag,mode=mode,n=16,correct=hits,**result))
+            assert 0<=hits<=16
+            examples.append(dict(test=tag,mode=mode,n=16,pairs=pairs,correct=hits,**result))
         print('Format',tag,data[1] if data[1]['group']=='same' else data[3])
+    changes=switched_indices(b,c)
+    assert len(changes)==sum(r['early'] for r in tests if r['test']=='calendar' and r['mode']=='carry')
+    assert not switched_indices(a,b)
+    publish('calendar_positions',changes)
     publish('calendar_effects',tests)
     publish('calendar_examples',examples)
     publish('calendar_formats',summaries)

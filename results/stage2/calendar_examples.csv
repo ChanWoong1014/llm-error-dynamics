@@ -1,0 +1,10 @@
+test,mode,n,pairs,correct,fixed,free,joint,early,joint_uniform,joint_carry,joint_both,early_carry,base,uniform,carry,gained,lost
+anchor,base,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+anchor,uniform,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+anchor,carry,16,1,16,True,True,True,True,False,True,False,True,False,False,True,True,False
+repeat,base,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+repeat,uniform,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+repeat,carry,16,1,16,True,True,True,True,False,True,False,True,False,False,True,True,False
+matched,base,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+matched,uniform,16,1,14,True,True,True,True,False,True,False,True,False,False,True,True,False
+matched,carry,16,1,16,True,True,True,True,False,True,False,True,False,False,True,True,False
