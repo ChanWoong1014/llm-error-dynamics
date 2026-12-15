@@ -380,6 +380,10 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 & $py -X utf8 scripts/reproduce_stage2.py --phases one_bit --execute
 & $py -X utf8 scripts/bit_stats.py
 & $py -X utf8 scripts/bit_stats.py --verify
+& $py -X utf8 scripts/word_stress.py
+& $py -X utf8 scripts/bit_controls.py
+& $py -X utf8 scripts/word_stress.py --verify
+& $py -X utf8 scripts/bit_controls.py --verify
 
 # 두 경로 분해. Granite의 natural_path 결과를 먼저 준비한다.
 & $py -X utf8 experiments/verdict_path.py

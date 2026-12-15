@@ -161,7 +161,7 @@ function initBit(){
          const y=x|bit,r=group[y];
          const win=l.ok.map((a,k)=>a&&r.ok[k]);
          win.forEach((a,k)=>tot[k]+=Number(a));
-         edges.push({s,i,x,y,win,title:(s+1)+' · '+ko[h.names[i]]+' · '+l.statuses.join('')+' → '+r.statuses.join('')});
+         edges.push({s,i,x,y,win,title:s+' · '+ko[h.names[i]]+' · '+l.statuses.join('')+' → '+r.statuses.join('')});
        });
      });
    });
@@ -200,7 +200,7 @@ function initBit(){
    e('Trial').textContent=num(e('Choice').length)+'개 중 '+num(e('Choice').selectedIndex+1)+'번째 변경　'+
       win.map((ok,j)=>names[j]+' '+(ok?'성공':'실패')).join(' · ');
    on('Sides',side);on('Modes',mode);
-   e('SideInfo').innerHTML='이력 '+(s+1)+'에서 <b>'+p.name+'</b>의 판정만 바꿉니다. 현재는 '+line(side)+'입니다. 첫 숫자부터 '+u.rows.map(r=>r.name).join(', ')+'의 판정입니다. 0은 거절, 1은 승인입니다.';
+   e('SideInfo').innerHTML='이력 '+s+'에서 <b>'+p.name+'</b>의 판정만 바꿉니다. 현재는 '+line(side)+'입니다. 첫 숫자부터 '+u.rows.map(r=>r.name).join(', ')+'의 판정입니다. 0은 거절, 1은 승인입니다.';
    e('How').textContent=['선택한 한 줄을 네 질문에서 함께 읽습니다. 아래에서 원하는 줄을 눌러 보세요.',
       '질문마다 앞 헤드가 고른 단어와 같은 단어가 나오는 첫 줄을 읽습니다.',
       '앞 헤드가 가장 크게 본 판정의 줄 번호를 그대로 사용합니다.'][mode];

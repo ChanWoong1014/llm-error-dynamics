@@ -14,6 +14,8 @@ def contents():
     def item(k):
         return 'results/stage2/'+k,(DIR/k).read_bytes()
     yield 'README.md',(ROOT/'notes'/'word_readme.md').read_bytes()
+    for script in ('word_stress','bit_controls'):
+        yield 'scripts/'+script+'.py',(ROOT/'scripts'/(script+'.py')).read_bytes()
     yield 'scripts/bit_stats.py',(ROOT/'scripts'/'bit_stats.py').read_bytes()
     yield 'scripts/word_order.py',(ROOT/'scripts'/'word_order.py').read_bytes()
     yield 'scripts/word_cross_stats.py',(ROOT/'scripts'/'word_cross_stats.py').read_bytes()
@@ -22,15 +24,15 @@ def contents():
             for ext in ['.csv','_checks.csv','_config.json']:
                 yield item(t+'_word_cross_'+code+ext)
                 yield item(t+'_bit_rows_'+code+ext)
-    for tail in (*TABLES,'tokens','order','cache','prefix','bit_limits','bit_checks','bit_stories','bit_match'):
+    for tail in (*TABLES,'tokens','order','cache','prefix','bit_limits','bit_checks','bit_stories','bit_match','stress','controls','control_stories'):
         yield item('word_cross_'+tail+'.csv')
 
 
 def verify(path=DEST):
     with ZipFile(path) as z:
-        assert len(z.namelist())==67 and z.testzip() is None
+        assert len(z.namelist())==72 and z.testzip() is None
         hashes=json.loads(z.read(INDEX))
-        assert set(hashes)|{INDEX}==set(z.namelist()) and len(hashes)==66
+        assert set(hashes)|{INDEX}==set(z.namelist()) and len(hashes)==71
         for k,v in contents():
             assert hashes[k]==sha256(v).hexdigest() and z.read(k)==v
     return dict(word_files=len(hashes),word_sha256=sha256(path.read_bytes()).hexdigest())
@@ -59,6 +61,9 @@ def main():
                        cwd=folder,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES='-1'))
         subprocess.run([sys.executable,'-I','-S','-X','utf8','scripts/bit_stats.py','--verify'],
                        cwd=folder,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES='-1'))
+        for script in ('word_stress','bit_controls'):
+            subprocess.run([sys.executable,'-I','-S','-X','utf8','scripts/'+script+'.py','--verify'],
+                           cwd=folder,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES='-1'))
     temp.replace(DEST)
     print(info,DEST.stat().st_size)
 

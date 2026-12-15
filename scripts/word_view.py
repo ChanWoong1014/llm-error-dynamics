@@ -222,8 +222,8 @@ function initWordPairs(){
  e('Keep').onclick=()=>{e('Group').value='all';filter();e('Rows').children[lex].focus()};
  e('Reset').onclick=()=>{
    e('Model').value='g2';e('Own').value='1';e('Group').value='all';lex=0;
-   pick=W.cases.findIndex(([s,x,q,j],i)=>eligible(i)&&x[j]==='0'&&kind(i)==='r'&&
-       bank()[lex][i][11]===Number(W.layout[s].colors[2*q+1])&&kind(i,3)!=='r');
+   pick=idx.get(key([7,'0001',3,0]));
+   if(pick===undefined||kind(pick)!=='r'||String(bank()[0][pick].slice(0,4))!=='0,7,7,7')throw Error('blanket example');
    chart();filter();
  };
  e('Case').onchange=draw;e('Next').onclick=()=>step(1);e('Prev').onclick=()=>step(-1);

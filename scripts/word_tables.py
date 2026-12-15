@@ -93,6 +93,7 @@ def generate(p):
           '분모는 기본 3,072회, 무변경 12,288회, 나머지 네 교체는 각각 768회다. 벡터는 키와 값 교체를 직접 계산한 헤드 출력과 수식의 차이다.',True)
     if (p.D/'word_cross_order.csv').exists():prefix_order(p)
     if (p.D/'word_cross_bit_limits.csv').exists():bits(p)
+    if (p.D/'word_cross_controls.csv').exists() and (p.D/'word_cross_stress.csv').exists():more_bits(p)
 
 
 def prefix_order(p):
@@ -185,3 +186,43 @@ def bits(p):
     p.tab('bt_qa','ll'+'r'*8,['모델','변경','위치 차','색 차','최대 오차','전체 차','전체 최대','C','F','같음'],y,
           '같은 입력을 사용한 두 실행의 차이와 3,072질문의 개별 정답 수.',
           '위치와 색 차이는 종전 전달과 C를 비교했다. 전체 차는 네 행의 개별 개입을 전체 순전파와 비교했다. 최대는 여덟 색 로짓의 최대 절대 차이다. 같음은 선택한 단어와 첫 단어가 같은 횟수다.',True)
+
+def more_bits(p):
+    controls=p.table('word_cross_controls')
+    stress=p.table('word_cross_stress')
+    assert len(controls)==8 and len(stress)==16
+    a=[];b=[];c=[];d=[];e=[]
+    def vals(u,s):return [u[k] for k in s.split()]
+    for sep,h,lim,check,pair in bit_content(p):
+        if sep:
+            for z in (a,b,c,d,e):z.append(None)
+        key=dict(tag=lim['tag'],code=lim['code'])
+        x=p.only(controls,**key)
+        w,v=[p.only(stress,**key,scale=t) for t in (1,2)]
+        assert int(x['exact'])+int(x['matched'])+int(x['wrong'])==3072
+        assert int(x['F'])==int(lim['F']) and int(x['zero'])==int(lim['zero'])
+        assert int(x['F'])-int(x['row_or_u'])==int(x['F_only'])-int(x['U_only'])
+        a.append(h+vals(x,'F zero row_or_u row_u_base F_only U_only F_base_only all_base_only'))
+        b.append(h+vals(x,'F')+[p.fmt(int(x['total'])/9,1)]+vals(x,'worst best any_shuffle')+
+                 ['/'.join(vals(x,'wins tie loss'))]+vals(x,'owner gold_first'))
+        c.append(h+vals(x,'exact matched wrong exact_f matched_f wrong_f')+
+                 vals(x,'F_side zero_side F_middle zero_middle'))
+        def band(row,l,r):return '['+row[l]+', '+row[r]+']'
+        d.append(h+[lim['delta']]+[band(r,u+'_low',u+'_high') for r in (w,v) for u in ('separate','joint')])
+        e.append(h+[p.fmt(v['eps'],2)]+[band(v,t+'_lo',t+'_hi') for t in ('own','keep')]+
+                 [p.pct(int(v[k])/4608,2,True) for k in ('own_lo','own_hi','keep_lo','keep_hi')])
+    p.tab('bt_plus','ll'+'r'*8,['모델','변경','F','Z','Z+균등','+기본','F만','균등쪽만','F만','기본쪽만'],a,
+          '같은 한 행 선택 외에 균등과 개입하지 않기도 허용하는 상한.',
+          '끝 네 열 중 앞 둘은 F와 Z에 균등을 더한 상한, 뒤 둘은 F와 기본까지 더한 상한에서 한쪽만 성공한 수다. 각 상한은 상태마다 정답을 알고 네 질문에 쓸 방식을 하나 고른다.',True)
+    p.tab('bt_other','ll'+'r'*5+'crr',['모델','변경','F','순열 평균','최소','최대','상태별','승/동/패','주인','첫 단어'],b,
+          '질문끼리 한 비트를 섞은 경우와 정답을 아는 사람이 행을 골라 준 경우.',
+          '최소와 최대는 이력마다 아홉 순열 중 최저와 최고를 골라 합했다. 승·동·패는 F와 그 이력의 최고를 비교한 수다. 상태별은 같은 이력에서도 상태마다 순열을 달리할 수 있다. 첫 단어는 정답인 판정어가 있는 첫 행이다.',True)
+    p.tab('bt_who','ll'+'r'*10,['모델','변경','행','단어','반대','행 F','단어 F','반대 F','F1','Z1','F2','Z2'],c,
+          '앞 헤드가 고른 행의 성격, F의 개별 정답 수와 판정 구성별 여덟 답 성공.',
+          '행은 정확한 주인, 단어는 주인이 다르고 같은 판정, 반대는 판정까지 다른 경우다. 앞 여섯 열은 3,072질문이다. 1은 한쪽이 모두 같은 384변경, 2는 한쪽이 둘씩인 1,152변경이다.',True)
+    p.tab('bt_robust','llrcccc',['모델','변경','F−Z','별도','공유','두 배 별도','두 배 공유'],d,
+          '같은 점수를 사용하는 두 방법과 같은 상태의 여러 변경을 동시에 고려한 성공 수 차이.',
+          '단위는 1,536개 변경 중 개수다. 별도는 F와 Z의 보수적 범위를 따로 산출하고 공유는 두 방법과 모든 변경에서 같은 칸에 같은 정오를 적용했다.',True)
+    p.tab('bt_twice','llrccrrrr',['모델','변경','허용','자기 승인','자기 거절','승인 하','승인 상','거절 하','거절 상'],e,
+          '키별 값 전환의 점수 오차 허용폭을 두 배로 늘린 사후 진단.',
+          r'네 번째와 다섯 번째 열은 거절 키 전환 수에서 승인 키 전환 수를 뺀 차이의 범위다. 끝 네 열은 같은 차이를 4,608로 나누어 \%p로 나타냈다.',True)

@@ -58,7 +58,7 @@ def word(tag,code,scale):
     return dict(tag=tag,code=code,scale=scale,eps=eps,own_lo=low[1],own_hi=high[1],keep_lo=low[0],keep_hi=high[0])
 
 
-def bit(tag,code,scale):
+def bit(tag,code,scale,expected=None):
     eps=EPS[tag]*scale
     bank=config(tag,code,tag+'_word_cross_'+code)['histories']
     source={(int(r['story']),r['status'],int(r['q'])):r for r in csvrows(tag+'_bit_rows_'+code)}
@@ -84,7 +84,11 @@ def bit(tag,code,scale):
                 big=all(max(p[k] for p in masks[t]) for t in (left,right))
                 coarse_lo+=small if not k else -big
                 coarse_hi+=big if not k else -small
-    z,=[r for r in csvrows('word_cross_bit_limits') if r['tag']==tag and r['code']==code]
+    if expected is None:
+        z,=[r for r in csvrows('word_cross_bit_limits') if r['tag']==tag and r['code']==code]
+    else:
+        z=expected
+        assert (z['tag'],z['code'])==(tag,code)
     assert coarse_lo<=lower<=int(z['delta'])<=upper<=coarse_hi
     if scale==1:assert (coarse_lo,coarse_hi)==(int(z['safe']),int(z['possible']))
     return dict(separate_low=coarse_lo,separate_high=coarse_hi,joint_low=lower,joint_high=upper)
