@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-15 · 후속 25조건과 CPU 집계 8묶음 완료 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-15 · 기존 25조건 완료 · 새 P48 준비 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -18,9 +18,10 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
+- [ ] **P48의 추가 검증** · [계획](followup/pathway_plan.md)에 따라 A/B 역규칙에서 반대 방향이 나온 두 효과를 새 48이력으로 재확인한다. 첫 행·뒤쪽 값·전체 주의 분포·나머지 계산을 조합하고, 첫 행의 영향을 줄일 때의 전환과 실제 정답 손익을 모두 본다. 기존 25개 결과는 [a6e8eff](https://github.com/ChanWoong1014/llm-error-dynamics/tree/a6e8eff)에서 그대로 재현할 수 있다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
-**지금 바로 할 수 있는 일**  결과를 검토하려면 위의 두 PDF와 아래 사례를 먼저 본다. 저장된 주 비교의 기준과 사후 탐색을 구분한다. 추가 독립 검증을 설계한다면 값 효과와 전체 문장 변화가 서로 달랐던 A/B 역규칙을 우선 대조한다. 최근 결과에서 찾은 같은 반례를 같은 자료에 다시 맞춰 독립 검증으로 세지 않는다.
+**지금 바로 할 수 있는 일**  결과를 검토하려면 위의 두 PDF와 아래 사례를 먼저 본다. 저장된 주 비교의 기준과 사후 탐색을 구분한다. 다섯 쪽 부록까지의 R48 반례와 그 뒤에 설계한 P48의 새 이력을 구분한다.
 
 ### 끝낸 비교와 실패한 조건
 
