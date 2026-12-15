@@ -35,6 +35,9 @@ def _panels():
         yield key,files,["followup/confirm_stats.py","--task",task]
 
 
+    yield "balance_g2",[".json",".csv","_summary.csv","_histories.csv","_paired.csv","_sources.csv",
+                       "_contributions.csv","_paths.csv","_decomposition.csv","_decomp_histories.csv",
+                       "_signs.csv","_changes.csv","_check.json"],["followup/balance_stats.py","--tag","g2"]
     yield "pathway_g2",[".json",".csv","_summary.csv","_histories.csv","_orders.csv","_signs.csv","_sign_histories.csv",
                        "_actions.csv","_action_histories.csv","_paired.csv","_check.json"],[
                        "followup/pathway_stats.py","--tag","g2"]
@@ -63,6 +66,8 @@ def comparisons():
     """Yield unique stem, dependencies, CSV names and read-only command."""
     def bundle(stem,requires,parts,*cmd):
         return stem,list(requires),[stem+"_"+k+".csv" for k in parts.split()],list(cmd)
+    yield "cancel",["pathway_g2"],["cancel_"+part for part in ("terms.csv","terms_histories.csv","by_sign.csv",
+         "changes.csv","policies.csv","policy_histories.csv","examples.json")],["followup/cancellation.py"]
     yield bundle("donor",["confirm_fixed"],"examples paired rows summary","followup/donor.py")
     for tag in ("g2","q15"):
         yield bundle("wording_"+tag,["gate_"+tag+"_"+style for style in ("ar","pd")],

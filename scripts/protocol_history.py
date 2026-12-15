@@ -15,7 +15,7 @@ LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",of
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
            value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f",pathway="9ed93f4",
-           pathway_cases="9666524")
+           pathway_cases="9666524",cancellation="8641fb3",balance="875878c")
 
 
 def git(*args):
@@ -94,7 +94,7 @@ def check(complete=False,fetched=False):
             if entries[-1]["first"]!=added.get("results/followup/"+key+"_single.csv"):
                 raise ValueError("The two rule tests were not stored together")
     n=len(mapping)
-    if n!=26 or len(entries)!=n:
+    if n!=27 or len(entries)!=n:
         raise ValueError("Panel catalog has changed")
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")
@@ -104,6 +104,8 @@ def check(complete=False,fetched=False):
     record("color_margins","value_margins","carrier_g2.csv")
     # Recorded after inference had started but before inspecting P48 scores.
     record("paired_signs","pathway_cases","pathway_g2.csv")
+    # Retrospective on P48. Only the first tracked derived table followed this plan.
+    record("cancel_recount","cancellation","cancel_terms.csv")
     record("anchor_first","anchor","confirm_fixed.csv")
     record("anchor_second","anchor","offset_g2.csv")
     record("robustness_extra","robustness","offset_g2.csv")

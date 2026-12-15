@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 26
+Default mode can be used on a mid-run checkpoint. --complete requires all 27
 panels, the three case viewers, P48 figure, both papers and their editable source archives.
 --baseline additionally replays five original aggregate checks.
 """
@@ -41,6 +41,8 @@ def main():
     execute("followup/robustness.py","--self-test")
     execute("followup/pathway_case.py","--self-test")
     execute("followup/pathway_review.py","--self-test")
+    execute("followup/cancellation.py","--self-test")
+    execute("followup/test_balance.py")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_pathway","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:

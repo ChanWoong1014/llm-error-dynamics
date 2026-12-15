@@ -1,0 +1,27 @@
+"""Narrow row projections for the single paper on correction failures."""
+
+
+def extend(add,rows):
+    add("mid_failure","P48","처음 생긴 전환과 없어진 전환 중 몇 개가 두 끝의 점수 평균에서도 나타나는가",
+        "P48 결과를 본 뒤의 개발 분석",
+        "세 비트는 기본, 양 끝 출력의 평균, 내부 평균 순서로 1위가 다르면 1이다. born·removed는 쌍, fix_n·lose_n은 질문 수다.",
+        "CANCELLATION.md",rows("cancel_terms","pairs b_switch l_switch m_switch born removed born_clean removed_clean path011 path001 path100 path110 min_delta max_delta lm_diff fix_n lose_n to_gold_own to_gold_first to_gold_other",
+                code="ab ar",order="both 0 1"))
+    add("energy","P48","점수 변동이 커진 이유가 음의 내적 때문인가",
+        "P48 결과를 본 뒤의 개발 분석",
+        "b2는 중심화된 여덟 점수 차이의 제곱 평균이다. change는 cross와 v2, residual의 합이다. 방향만으로 전환율을 예측하지 않는다.",
+        "CANCELLATION.md",rows("cancel_terms","pairs b2 cross v2 residual change opposed increase signed_Y signed_V signed_R signed_M",
+                code="ab ar",order="both 0 1"))
+    add("center","N48","전환 증가는 공통 이동만으로 설명되는가",
+        "A/B 두 설명 순서 합산의 M−B, Z1−B, Z1−K 전환 증가가 함께 양수인지 검증",
+        "Z1은 값 차이만 제거, K는 양쪽 공통 이동, M은 결합이다. first_switch와 switch의 양수는 전환 증가다. 질문과 변경은 분모가 다르다.",
+        "BALANCE.md",rows("balance_g2_paired","denominator delta pp low high positive negative",
+            code="ab ar",order="both",contrast="M-B Z1-B Z1-K K-B M-Z1 interaction Z15-M F-B",metric="first_switch correct edits"),
+        rows("balance_g2_paired","denominator delta pp low high",code="ab ar",order="0 1",contrast="M-B Z1-B Z1-K",metric="first_switch"))
+    add("head_parts","N48","헤드의 다른 성분도 함께 조작하면 결과가 달라지는가",
+        "같은 이력의 기전 대조. 단일 성분과 24가지 순서의 차이를 함께 본다.",
+        "V, W, D, T는 각각 첫 값, 첫 가중치, 나머지 판정 기여, 기타 기여와 수치 잔차다. 24개 순서는 독립 표본이 아니다.",
+        "BALANCE.md",rows("balance_g2_summary","questions peers edges correct fixed lost first_switch peer_both switch edits self_raw",
+            code="ab ar",order="both",method="B Z1 Z2 Z3 Z4 Z8 Z15 M K L LP C F"),
+        rows("balance_g2_contributions","pp low high order_min order_max",code="ab ar",order="both",
+            metric="first_switch edits",term="V W D T"))

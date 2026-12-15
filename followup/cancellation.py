@@ -31,14 +31,14 @@ def fields(z):
     return {k:v if isinstance(v,int) else ps.fmt(v/n) for k,v in z.items()}
 
 
-def diagnostics(data):
+def diagnostics(data,bank=None):
     overall=defaultdict(Counter)
     history=defaultdict(Counter)
     signs=defaultdict(Counter)
     changes=[]
     examples={}
     for c in pd.CODES:
-        for i,h in enumerate(pd.bank()):
+        for i,h in enumerate(pd.bank() if bank is None else bank):
             j=int(h["order"][0])
             first=tuple(map(int,h["colors"][2*j:2*j+2]))
             for o,q,x in product((0,1),range(4),range(16)):

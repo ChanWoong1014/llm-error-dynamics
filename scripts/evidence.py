@@ -195,6 +195,8 @@ def catalog():
         "flip과 both는 쌍, fixed와 lost는 개별 답을 센다. self에서는 정답이 달라져야 한다.",
         "PATHWAY.md",rows("pathway_g2_signs","pairs V Y Z neg_pos pos_neg positive negative zero hist_neg_pos base_flip mid_flip base_both mid_both fixed lost",
             code="ab ar",site="peer self",kind="all neg_pos pos_neg positive negative zero"))
+    from correction_evidence import extend
+    extend(add,rows)
     return cards
 
 
@@ -239,7 +241,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","scope")
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","scope")
 
 
 def highlights():
@@ -313,6 +315,14 @@ def highlights():
                    series(stem,"B MP LP","first_switch",code="ab")+" / "+r["peers"]+
                    ", 여덟 답 성공 "+series(stem,"B MP LP","edits",code="ab")+" / "+r["edges"]+
                    ". 첫 행의 물건 식별과 추가 입력 필요.")
+        elif topic=="mid_failure":
+            r=get("cancel_terms",code="ab",order="both")
+            value=(f"개발 A/B, 무관한 첫 판정의 값 평균. 새 전환 {r['born']}쌍, 사라진 전환 {r['removed']}쌍. "
+                   f"새 전환 중 {r['path011']}쌍은 출력의 양 끝 평균에서도 전환.")
+        elif topic=="center":
+            v=[get("balance_g2_paired",code="ab",order="both",contrast=k,metric="first_switch")
+               for k in ("M-B","Z1-B","Z1-K")]
+            value="A/B 1위 전환 증가 %p, M−B, Z1−B, Z1−K. "+" / ".join(f"{float(r['pp']):+.2f} [{float(r['low']):+.2f}, {float(r['high']):+.2f}]" for r in v)
         elif topic=="scope":
             n=get("scope_g2_summary",group="all",method="C")["n"]
             value=("Granite 정정 대화. 양방향 → 평균 기준 → 변경 단일 질문의 전체 정답 "+
