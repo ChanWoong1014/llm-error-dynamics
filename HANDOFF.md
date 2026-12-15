@@ -20,6 +20,19 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 
 후속 24조건은 같은 자료를 여러 번 평가한다. 합성 이력 240개를 네 묶음으로 나눴고 대화는 D237의 237개와 D546의 546개로 구분했다. D546은 대화 두 개가 짝을 이루므로 273쌍을 단위로 분석한다. 모델, 단어, 개입을 바꾸거나 같은 자료를 다시 실행했다고 표본 수를 늘리지 않는다. `scripts/project_status.py --json`의 `cohort`와 `result`가 같은 자료를 추적하는 출발점이다.
 
+## 질문에서 수치까지 바로 찾기
+
+저장소 루트에서 `python -S -X utf8 scripts/evidence.py`를 실행하면 [질문별 색인](scripts/evidence.py)을 볼 수 있다. 예를 들어 **자기 행을 정확히 찾아도 앞선 판정의 영향이 남는가**는 `python -S -X utf8 scripts/evidence.py value --json`으로 읽는다. owner 집단에서 E_changed가 0인지 먼저 보고 EC_up, EC_down과 대응 구간을 확인한다.
+
+| 확인할 내용 | 조회할 ID |
+|---|---|
+| 교정의 이득과 손상, 다른 모델, 판정어를 바꿨을 때 | `gate` · `models` · `words` |
+| 조건이 일으킨 전환, 두 보조 문장, 위치 보정 | `switch` · `anchor` · `offset` |
+| 첫 일치 행, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `value` · `free` · `budget` · `prefix` |
+| 단어와 규칙, 답의 변화, 대화 정정, 여러 항목 정정 | `rule` · `answer` · `dialogue` · `scope` |
+
+표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
+
 ## 현재 할 일
 
 - [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다. [추론 도중 추가한 분석](followup/propagation_plan.md)에서는 무관한 판정 하나가 질문 대상의 원래 색과 제안 색 중 어느 쪽을 더 고르게 했는지 확인한다.

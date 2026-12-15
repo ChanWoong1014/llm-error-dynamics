@@ -1,6 +1,6 @@
 # Research agent entry point
 
-Read [HANDOFF.md](HANDOFF.md) first. For a compact, read-only JSON overview, run `python -S -X utf8 scripts/project_status.py --brief`. It is the current work queue. The older proposals and dated plans record decisions at the time of each study. Use [README.md](README.md) as an evidence index and [RUN_STAGE2.md](RUN_STAGE2.md) as a reproduction manual. The lab's presentation and Word preferences only apply to those deliverables.
+Read [HANDOFF.md](HANDOFF.md) first. For a compact, read-only JSON overview, run `python -S -X utf8 scripts/project_status.py --brief`. It is the current work queue. To answer a research question from the checked-in tables, list topics with `python -S -X utf8 scripts/evidence.py` and look up one, for example `python -S -X utf8 scripts/evidence.py value --json`. Each lookup returns the cohort, caveat, table, SHA-256, row numbers and selectors. This is an index. Use the verification command to recompute the tables. The older proposals and dated plans record decisions at the time of each study. Use [README.md](README.md) as an evidence index and [RUN_STAGE2.md](RUN_STAGE2.md) as a reproduction manual. The lab's presentation and Word preferences only apply to those deliverables.
 
 ## Before working
 

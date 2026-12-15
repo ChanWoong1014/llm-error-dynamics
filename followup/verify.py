@@ -63,6 +63,7 @@ def main():
         raise RuntimeError("Enable assertions")
     execute("scripts/project_status.py")
     execute("scripts/check_sync.py","--self-test")
+    execute("scripts/evidence.py","--check",*(["--complete"] if args.complete else []))
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
     execute("followup/propagation.py","--self-test")

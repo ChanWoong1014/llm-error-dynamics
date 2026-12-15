@@ -1,0 +1,231 @@
+"""Look up narrow claims in the checked tables. No weights, API or network.
+
+This index does not duplicate the measured values. Each requested row must match
+one and only one record. Use followup/verify.py to verify underlying computations.
+"""
+import argparse
+import csv
+from functools import lru_cache
+import hashlib
+import io
+import itertools
+import json
+from pathlib import Path
+import re
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/"results"/"followup"
+TAGS=("g2","q15","k21","s17")
+
+
+def rows(stem,columns,**filters):
+    """Space-separated alternatives are the Cartesian product of exact filters."""
+    return (stem,columns.split(),filters)
+
+
+def catalog():
+    cards={}
+    def add(key,cohort,title,scope,note,doc,*sources):
+        if key in cards or not sources:
+            raise ValueError("Bad key "+key)
+        cards[key]=(dict(id=key,cohort=cohort,question=title,role=scope,
+                         caution=note,read="followup/"+doc),sources)
+    gate="gate_g2_ar"
+    gfields="questions edges applied correct fixed lost loss0 edits edit_fix edit_loss"
+    add("gate","G96","Granite에서 교정을 골라 쓰면 무엇을 얻고 잃는가","주 비교",
+        "손상 loss0의 분모는 거절 질문 3,072개, edits는 여덟 답이 모두 맞은 변경 3,072건이다. 허용 손실은 3%p다.",
+        "RESULTS.md",rows(gate+"_summary",gfields,group="all",method="B C G F GF"),
+        rows(gate+"_paired","histories delta divisor pp low high",group="all",comparison="C-G_loss0 G-C_edits"),
+        rows(gate+"_paired","histories delta divisor pp low high",group="bank0 bank1",comparison="G-C_edits"))
+    add("models","G96","다른 모델에서도 실제로 오답을 복구하는가","보조 비교와 사후 점검",
+        "meets_G_vs_C는 C 대비 조건이다. 기본 B가 이 기준을 통과하거나 1위가 그대로일 수 있다.",
+        "RESULTS.md",*[rows("gate_"+t+"_ar_benefit",
+        "meets_G_vs_C meets_B_vs_C applied top_changed wrong_to_wrong fixed lost G_B_edits_delta",tag=t) for t in TAGS])
+    add("words","G96","판정어를 approved와 denied로 바꿔도 교정 효과가 유지되는가","같은 자료의 보조 비교",
+        "두 단어와 지시문을 함께 바꿨다. ar과 pd는 같은 이력이다.","RESULTS.md",
+        *[rows("gate_"+t+"_"+code+"_summary",gfields,group="all",method="C G")
+          for t in ("g2","q15") for code in ("ar","pd")])
+    add("switch","G96","교정 여부 자체가 무관한 전환을 만드는가","사후 전환 분해",
+        "kept_flip은 유지해야 하는 답이 바뀐 쌍, mix_only는 두 분기 모두 안정적이었으나 다른 분기를 골라 바뀐 쌍이다.",
+        "transition_note.md",rows(gate+"_transitions","unrelated kept_flip kept_ok kept_static_wrong switch mix_only",
+                                  method="B C G GF"))
+    fields="n edges applied correct fixed lost loss0 edits invalid"
+    add("first","C48","같은 개입 횟수에서 첫 일치 행을 쓰면 더 맞히는가","새 이력, 고정 구절",
+        "G와 GF의 차이, 항상 첫 행을 쓰는 F와 GF의 차이를 분리한다. B 대비 손상과 G 대비 손상도 다르다.",
+        "CONFIRMATION.md",rows("confirm_fixed_summary",fields,method="B C G GF F"),
+        rows("confirm_fixed_paired","delta pp lo hi pos neg",method="GF",reference="G F",metric="edits"))
+    add("value","C48","행을 그대로 두고 앞선 판정이 다른 문장의 값만 가져오면","보조 개입",
+        "owner는 질문 대상의 행을 맞혔고 같은 판정어가 앞서 나온 부분집합이다. 단일 질의 해결책으로 쓰지 않는다.",
+        "CONFIRMATION.md",rows("donor_summary","histories n E_changed C E F S EC_up EC_down",group="all owner"),
+        rows("donor_paired","n delta pp low high",group="owner",change="E-C"))
+    add("free","C48","답변 시작 없이 생성해도 같은가","같은 이력의 직접 생성",
+        "lead는 첫 단어, strict는 색과 선택적인 마침표 뒤 종료를 요구한다. 개입은 첫 토큰 전에만 했다.",
+        "CONFIRMATION.md",rows("confirm_free_summary",fields,scoring="lead strict",method="B C G GF"),
+        rows("confirm_free_paired","delta pp lo hi",scoring="lead",method="G",reference="C",metric="edits"),
+        rows("confirm_free_paired","delta pp lo hi",scoring="lead",method="GF",reference="G",metric="edits"))
+    add("budget","C48","고정 구절에서 교정 대상만 골라 오면 유리한가","사후 재조합",
+        "matched는 이력 전체에서 개입 수를 맞췄다. 고정 구절을 사용한 추가 계산의 비용은 재지 않았다.",
+        "CONFIRMATION.md",rows("context_cells","applied G_edits G_fixed G_lost G_loss0",scoring="lead",
+                                policy="free fixed matched approval"),
+        rows("context_policy","n delta pp low high",scoring="lead",method="G",contrast="fixed-matched",metric="edits"))
+    add("prefix","C48","시작 문구와 후보 집합을 따로 바꿀 때 어느 단계가 달라지는가","보조 진단",
+        "경로의 순서에 의존하는 수치 분해다. vocab의 첫 토큰과 lead의 첫 단어를 구분한다.",
+        "prefix_plan.md",rows("prefix_g2_summary","edges edits invalid applied",
+            task="fixed_space free_space free_either free_vocab free_lead",method="B G GF"),
+        rows("prefix_g2_path","n delta pp low high",method="G-B",metric="edits",
+             start="fixed_space",end="free_space"))
+    add("rule","R48","규칙을 뒤집어도 무관한 거절 키의 점수가 높은가","Granite 주 비교, Qwen 보조",
+        "D는 해당 헤드의 내적이다. 두 방향을 모두 맞힌 단독 물건 비율의 구간 하한이 0.5 이하이면 규칙 이해를 전제하지 않는다.",
+        "rule_plan.md",*[source for t in ("g2","q15") for source in (
+            rows("rule_"+t+"_summary","n_pairs count mean lo hi",code="ar",timing="after",
+                 task="single multi",term="both"),
+            rows("rule_"+t+"_summary","n_pairs mean lo hi",code="ar",timing="after",
+                 task="multi",term="peer_d00 peer_d11 peer_query peer_key"))])
+    add("answer","R48","무관한 판정을 뒤집으면 1위 답이 어느 색으로 움직이는가","추론 시작 뒤 계획한 추가 분석",
+        "choice는 원래 −1, 제안 +1, 그 외 0인 점수의 변화다. 정답률 단위가 아니다.",
+        "propagation_plan.md",rows("rule_g2_propagation","mean lo hi",code="ar",timing="after",
+            place="peer self",outcome="choice margin",term="y00 y11 query receiver"))
+    add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
+        "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
+        "offset_plan.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",
+                              method="B C P N T O UB"),
+        rows("offset_k21_paired","denominator delta pp low high",contrast="T-C",metric="owner edits"),
+        rows("offset_k21_paired","denominator delta pp low high",contrast="T-N T-B",metric="edits"))
+    add("anchor","C48+O48","두 보조 문장으로 교정을 정하면 무관한 전환이 줄어드는가","G96 개발 후 별도 이력",
+        "Granite, 고정 구절. 두 추가 계산을 쓴다. 전환은 G−Z, 갱신과 변경 성공은 Z−G다. 다른 실험과 표본을 더하지 않는다.",
+        "anchor_plan.md",rows("anchor_held_summary","n applied lost kept_flip kept_static_wrong update_ok edits",
+                               tag="g2",bank="both",method="B G A Y Z ZF"),
+        rows("anchor_held_paired","denominator delta pp low high",tag="g2",bank="both",contrast="G-Z",metric="kept_flip"),
+        rows("anchor_held_paired","denominator delta pp low high",tag="g2",bank="both",contrast="Z-G",metric="update_ok edits"))
+    add("dialogue","D237","한 항목을 고칠 때 유지 항목도 바꾼다고 답하는가","SGD 대화와 대조",
+        "정정과 동의는 서로 다른 발화다. 후보 점수, 전체 어휘 1위, 자유 생성을 구분한다.",
+        "DIALOGUE.md",*[rows("dialogue_"+t+"_paired","n delta pp low high",tag=t,group="all",
+            comparison="EB-AB",field="stable_fp",rule="dual") for t in TAGS],
+        rows("dialogue_g2_gap","n error_e error_base both rank_both",ref="A"))
+    add("scope","D546","바꾸는 항목 수를 모를 때 상대 순위로 정정을 고를 수 있는가","별도 273쌍, Granite 주 비교",
+        "같은 서비스와 항목 구성을 맞춘 서로 다른 546대화다. M은 모든 항목이 바뀌는 경우에 구조적으로 실패한다.",
+        "scope_plan.md",rows("scope_g2_overview","exact pair_success macro",method="B C M V"),
+        rows("scope_g2_summary","n exact",group="zero one two both2",method="M V"),
+        rows("scope_g2_paired","pairs denominator delta pp low high",contrast="M-B M-C M-V",metric="exact"))
+    return cards
+
+
+@lru_cache(maxsize=None)
+def source(stem):
+    if not re.fullmatch("[A-Za-z0-9_]+",stem):
+        raise ValueError(stem)
+    path=DATA/(stem+".csv")
+    raw=path.read_bytes()
+    reader=csv.DictReader(io.StringIO(raw.decode("utf8"),newline=""))
+    table=[(reader.line_num,r) for r in reader]
+    if not table or not reader.fieldnames or len(set(reader.fieldnames))!=len(reader.fieldnames):
+        raise ValueError("Invalid table "+stem)
+    return dict(path=path.relative_to(ROOT).as_posix(),sha256=hashlib.sha256(raw).hexdigest()),table
+
+
+def select(table,selector,columns):
+    matches=[(number,row) for number,row in table if all(row[k]==v for k,v in selector.items())]
+    if len(matches)!=1:
+        raise ValueError(f"Expected exactly one match for {selector}, got {len(matches)}")
+    line,row=matches[0]
+    return dict(line=line,where=selector,values={k:row[k] for k in columns})
+
+
+def evidence(item):
+    meta,requests=item
+    if not (ROOT/meta["read"]).is_file():
+        raise FileNotFoundError(meta["read"])
+    records=[]
+    missing=[]
+    for stem,cols,filters in requests:
+        if not (DATA/(stem+".csv")).is_file():
+            missing.append(stem+".csv")
+            continue
+        attrs,table=source(stem)
+        selected=[]
+        for combo in itertools.product(*(v.split() for v in filters.values())):
+            selected.append(select(table,dict(zip(filters,combo)),cols))
+        if not selected:
+            raise ValueError("No selectors "+stem)
+        records.append(dict(**attrs,records=selected))
+    return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
+
+
+def check_contract(results):
+    record=(4,{"name":"G","field":"0","other":"1"})
+    answer=select([record],{"name":"G"},["field"])
+    if answer["line"]!=4 or answer["values"]!={"field":"0"}:
+        raise ValueError("Projection lost the source line or a zero")
+    for bad in ([],[record,record]):
+        try:
+            select(bad,{"name":"G"},["field"])
+        except ValueError:
+            continue
+        raise ValueError("Missing or duplicated row accepted")
+    count=0
+    for card in results:
+        for block in card["sources"]:
+            path=ROOT/block["path"]
+            if not path.resolve().is_relative_to(DATA.resolve()):
+                raise ValueError("Summary outside the study")
+            raw=path.read_bytes()
+            if hashlib.sha256(raw).hexdigest()!=block["sha256"]:
+                raise ValueError("File changed during lookup")
+            lines=raw.decode("utf8").splitlines()
+            for sample in block["records"]:
+                row,=list(csv.DictReader([lines[0],lines[sample["line"]-1]]))
+                for k,v in {**sample["where"],**sample["values"]}.items():
+                    if row[k]!=v:
+                        raise ValueError("Wrong CSV location "+block["path"])
+                count+=1
+    if json.loads(json.dumps(results))!=results:
+        raise ValueError("Lossy export")
+    print("Evidence index:",sum(c["ready"] for c in results),"/",len(results),
+          "topics,",count,"exact source rows checked")
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("topic",nargs="?",help="An id listed by running without arguments, or all")
+    mode=ap.add_mutually_exclusive_group()
+    mode.add_argument("--json",action="store_true")
+    mode.add_argument("--check",action="store_true",help="Test row references and the index contract")
+    ap.add_argument("--complete",action="store_true",help="Require every topic to have all rows")
+    a=ap.parse_args()
+    cards=catalog()
+    if a.topic and a.topic!="all" and a.topic not in cards:
+        ap.error("Choose one of "+", ".join(cards))
+    keys=[a.topic] if a.topic in cards and not a.complete else list(cards)
+    results=[evidence(cards[k]) for k in keys]
+    if a.complete and not all(q["ready"] for q in results):
+        raise SystemExit("Missing topics "+", ".join(q["id"] for q in results if not q["ready"]))
+    if a.check:
+        check_contract(results)
+        return
+    if a.topic in cards:
+        results=[q for q in results if q["id"]==a.topic]
+    if not a.topic:
+        results=[{k:v for k,v in row.items() if k not in ("sources","missing")} for row in results]
+    if a.json:
+        print(json.dumps(results,ensure_ascii=False,indent=2))
+    else:
+        for row in results:
+            prefix="ready" if row["ready"] else "pending"
+            print(f'{prefix} {row["id"]} [{row["cohort"]}] {row["question"]}')
+            if not a.topic:
+                continue
+            print(row["role"],"|",row["read"])
+            print(row["caution"])
+            for block in row["sources"]:
+                print(block["path"],"sha256",block["sha256"])
+                for record in block["records"]:
+                    print(" ",record["line"]," ".join(k+"="+v for k,v in
+                          {**record["where"],**record["values"]}.items()))
+            if row["missing"]:
+                print("Waiting for",", ".join(row["missing"]))
+    if a.topic in cards and not results[0]["ready"]:
+        raise SystemExit(2)
+
+
+if __name__=="__main__":
+    main()

@@ -246,6 +246,9 @@ def brief(output):
         "example":"output/decision-gate.html#g2-ar/G/95/47/9/2",
         "paper":"output/pdf/selective-transfer.pdf",
         "source":"output/selective-transfer-source.zip",
+        "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
+        "rule":"followup/MECHANISM.md","transfer":"followup/TRANSFER.md",
+        "dialogue":"followup/DIALOGUE.md",
     }
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]
@@ -260,6 +263,8 @@ def brief(output):
         exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
+        topics="python -S -X utf8 scripts/evidence.py --json",
+        example_lookup="python -S -X utf8 scripts/evidence.py value --json",
         verification=check, details="python -S -X utf8 scripts/project_status.py --json",
         caution="File presence only. Network, live jobs, model bytes and numerical checks are outside this report."
     )
