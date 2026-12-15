@@ -1,0 +1,5 @@
+tag,kind,dialogues,questions,target_conflict,target_no_twice,target_yes_twice,target_top_correct,target_top_other,target_tie,stable_conflict,stable_no_twice,stable_yes_twice,stable_top_correct,stable_top_other,stable_tie
+s17,E,237,948,237,237,0,237,0,0,237,237,0,237,0,0
+s17,A,237,948,236,236,0,237,0,0,237,237,0,237,0,0
+s17,S,237,948,237,237,0,237,0,0,237,237,0,237,0,0
+s17,T,146,584,146,146,0,146,0,0,146,146,0,146,0,0

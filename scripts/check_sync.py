@@ -37,16 +37,22 @@ def check_path(name):
         raise ValueError("local-only or unexpected path")
 
 
+def check_csv(data,base):
+    allowed=rb'[^a-zA-Z0-9_,.+|\-\r\n]' if base=="scope_sample.csv" else rb'[^a-zA-Z0-9_,.+\-\r\n]'
+    if re.search(allowed,data):
+        raise ValueError("unexpected dialogue CSV text")
+
+
 def check_data(name, data, depth=0):
     check_path(name)
     for key, rule in MATCHERS.items():
         if rule.search(data):
             raise ValueError("possible "+key)
     base = PurePosixPath(name).name.lower()
-    if base.startswith("dialogue_") and base.endswith(".csv"):
-        # This study stores identifiers, service/field labels and numeric scores.
-        if re.search(rb'[^a-zA-Z0-9_,.+\-\r\n]',data):
-            raise ValueError("unexpected dialogue CSV text")
+    if base.endswith(".csv") and (base.startswith("dialogue_") or (base.startswith("scope_") and "results/followup/" in name)):
+        check_csv(data,base)
+    if re.fullmatch(r"scope_(g2|q15|k21|s17)\.json",base) and set(json.loads(data))!={"config","stamp","rows"}:
+        raise ValueError("unexpected scope metadata fields")
     if re.fullmatch(r"dialogue_(g2|q15|k21|s17)\.json",base):
         obj = json.loads(data)
         if set(obj)!={"config","stamp","rows","checks"} or any(
