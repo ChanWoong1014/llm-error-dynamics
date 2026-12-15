@@ -7,6 +7,7 @@ from functools import lru_cache
 from collections import Counter,defaultdict
 
 import panel as p
+from records import verify_model
 import offset_data as d
 
 SEED=844733
@@ -28,8 +29,7 @@ def evidence(tag,table):
     assert cfg["bank"]==d.bank() and cfg["batch"]==16 and cfg["dtype"]=="float16"
     assert cfg["words"]==list(d.WORDS) and cfg["scores"]==list(d.SCORES)
     assert cfg["sites"]==p.sites(tag) and cfg["chat_date"]==(14 if tag=="g2" else None)
-    model,sha=p.manifest(tag)
-    assert cfg["manifest"]==sha and cfg["revision"]==model["rev"] and cfg["model"]==model["repo"]
+    verify_model(tag,cfg)
     for name,sha in cfg["sources"].items():
         assert (p.ROOT/name).resolve().is_relative_to(p.ROOT)
         assert p.filehash(p.ROOT/name)==sha,name

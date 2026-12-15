@@ -7,6 +7,7 @@ from collections import Counter,defaultdict
 from functools import lru_cache
 
 import panel as p
+from records import verify_model
 import confirm_data as d
 
 EDGES=[(a,b) for a in range(16) for b in range(a+1,16) if (a^b).bit_count()==1]
@@ -19,7 +20,7 @@ def evidence(task):
     info=json.loads(path.with_suffix(".json").read_bytes())
     cfg=info["config"]
     assert p.filehash(path)==info["sha"] and p.fingerprint(cfg)==info["stamp"]
-    assert cfg["tag"]=="g2" and cfg["manifest"]==p.manifest("g2")[1]
+    verify_model("g2",cfg)
     assert cfg["task"]==task and cfg["methods"]==d.TASKS[task] and cfg["locators"]==d.sites()[0]
     assert info["relative"]<.012
     for z,sha in cfg["sources"].items():

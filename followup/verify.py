@@ -57,7 +57,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Enable assertions")
     execute("scripts/project_status.py")
-    for name in ("development","test_gate","test_dialogue","test_rule","test_offset"):
+    for name in ("records","development","test_gate","test_dialogue","test_rule","test_offset"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):

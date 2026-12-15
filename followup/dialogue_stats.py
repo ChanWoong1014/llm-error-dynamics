@@ -8,6 +8,7 @@ import random
 
 import dialogue_data as d
 import panel as p
+from records import verify_model,verify_record
 
 SEED=901279
 REPS=20000
@@ -26,10 +27,10 @@ def load(tag):
     raw=p.OUT/f"dialogue_{tag}.csv"
     cfg=info["config"]
     assert info["rows"]==p.filehash(raw) and info["stamp"]==p.fingerprint(cfg)
-    meta,manifest=p.manifest(tag)
-    assert cfg["tag"]==tag and cfg["model"]==meta["repo"] and cfg["manifest"]==manifest
+    verify_model(tag,cfg)
     assert cfg["sites"]==p.sites(tag) and cfg["sample"]==p.filehash(d.SAMPLE)
-    assert cfg["prior"]==p.filehash(d.PREVIOUS) and cfg["source"]==p.filehash(d.SOURCE)
+    assert cfg["prior"]==p.filehash(d.PREVIOUS)
+    verify_record(d.SOURCE.relative_to(p.ROOT).as_posix(),cfg["source"])
     assert cfg["batch"]==16 and len(set(cfg["answer_tokens"]))==2
     for name,h in cfg["sources"].items():
         assert (p.ROOT/name).resolve().is_relative_to(p.ROOT)

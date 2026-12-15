@@ -7,6 +7,7 @@ import math
 import random
 
 import panel as p
+from records import verify_model
 import rule_data as d
 
 SEED=162187
@@ -16,9 +17,9 @@ ITER=20000
 def verify(tag):
     contents=json.loads((p.OUT/f"rule_{tag}.json").read_bytes())
     cfg=contents["config"]
-    meta,stamp=p.manifest(tag)
+    verify_model(tag,cfg)
     assert p.fingerprint(cfg)==contents["stamp"] and cfg["tag"]==tag
-    assert cfg["sites"]==p.sites(tag) and cfg["manifest"]==stamp and cfg["revision"]==meta["rev"]
+    assert cfg["sites"]==p.sites(tag)
     assert cfg["bank"]==d.bank() and cfg["grid"]==d.index_grid() and cfg["batch"]==16
     assert cfg["words"]=={k:list(v) for k,v in d.WORDS.items()}
     for rel,sha in cfg["sources"].items():

@@ -12,6 +12,7 @@ from functools import lru_cache
 from operator import itemgetter
 
 import panel as p
+from records import verify_model
 
 EDGES=[(i,i^(1<<j)) for i in range(16) for j in range(4) if not (i>>j)&1]
 PERMS=list(itertools.permutations(range(4)))
@@ -32,8 +33,7 @@ def read_panel(tag,style):
     assert conf["dtype"]=="float16" and conf["batch"]==16 and conf["methods"]==p.DIRECT
     assert conf["words"]==list(p.WORDS[style]) and conf["sites"]==p.sites(tag)
     assert conf["chat_date"]==(14 if tag=="g2" else None)
-    meta,stamp=p.manifest(tag)
-    assert conf["manifest"]==stamp and conf["revision"]==meta["rev"]
+    verify_model(tag,conf)
     for source,sha in conf["sources"].items():
         assert (p.ROOT/source).resolve().is_relative_to(p.ROOT)
         assert p.filehash(p.ROOT/source)==sha, source
