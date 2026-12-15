@@ -44,9 +44,14 @@ Qwen2.5 1.5B에서 나온 반례를 본 뒤 이 질문을 추가했다. 원래 �
 | [Granite ar](../results/followup/gate_g2_ar_benefit.csv) | 2,732 | 2,732 | 631 | 616 / 9 | 966 → 2,097 → 2,097 | G만 |
 | [Qwen ar](../results/followup/gate_q15_ar_benefit.csv) | 96 | 96 | 0 | 0 / 0 | 282 → 276 → 282 | 둘 다 |
 | [Kanana ar](../results/followup/gate_k21_ar_benefit.csv) | 8 | 8 | 0 | 0 / 0 | 457 → 524 → 457 | 둘 다 실패 |
+| [SmolLM2 ar](../results/followup/gate_s17_ar_benefit.csv) | 89 | 89 | 1 | 0 / 0 | 123 → 59 → 123 | 둘 다 |
 
 Qwen은 [표](../results/followup/gate_q15_ar_summary.csv)에서 G로 복구·손상이 모두 0이고, B의 4,204개 정답이 그대로 남는다. C는 자기 거절 75개를 고치고 45개를 잃는 한편 자기 승인 15개를 고치고 39개를 잃었다. G가 C 대비 자기 거절 손상을 줄이고 변경 성공률도 유지했다는 숫자만 보면 이득이 있는 듯 보인다. 같은 모델에서 기본 B도 두 조건과 적용량 조건을 모두 충족한다. G의 개선으로 해석하지 않는다. [원시 점수](../results/followup/gate_q15_ar.csv) · [대응 차이](../results/followup/gate_q15_ar_paired.csv)
 
 Kanana 1.5 2.1B도 G가 1위 답을 바꾸지 못했다. [항상 전달 C](../results/followup/gate_k21_ar_summary.csv)는 자기 거절 87개를 고치고 13개를 잃었다. 이때 G는 손상 13개를 피하지만 복구도 전부 포기한다. 변경 성공의 G−C 차이는 −67건이다. 차이 구간이 −3.35~−1.14%p로 하한이 −3%p보다 낮았다. 이 모델에서는 키 중점 D도 기본 457건에서 420건으로 줄었다. [원시 점수](../results/followup/gate_k21_ar.csv) · [대응 차이](../results/followup/gate_k21_ar_paired.csv)
+
+SmolLM2 1.7B의 [결과](../results/followup/gate_s17_ar_summary.csv)는 이 문제를 더 분명히 보여 준다. G가 C보다 변경을 64건 더 맞혔고 구간도 0.75~3.74%p다. 그런데 G가 기본보다 더 맞힌 변경은 한 건도 없다. 89번 개입해 바꾼 1위 답 한 건은 [사례](case.py) `s17-ar/G/95/55/2/3`이다. 노트북의 정답 빨강을 기본에서 갈색, G에서 노랑으로 답했다. 두 답 모두 틀렸다. [원시 점수](../results/followup/gate_s17_ar.csv) · [대응 구간](../results/followup/gate_s17_ar_paired.csv)
+
+**기본 표현에서 네 모델 중 원래 틀린 답을 고친 모델은 Granite뿐이다.** 같은 96개 이력과 같은 규칙으로 얻은 결과다. 세 모델의 미개선만으로 모든 모델에서 조건부 교정이 실패한다고 결론 내리지는 않는다. 위치 적중과 그 위치를 알려 줬을 때 가능한 교정을 따로 확인하기 위해 [새 비교](offset_plan.md)를 추가했다.
 
 Granite G의 631개 전환 중 여섯 개는 오답에서 다른 오답으로의 전환이다. [추가 대조](benefit.py)에서 D−U의 변경 성공률 차이 구간은 −1.17~1.79%p였다. 균등하게 읽는 조작과 키 중점의 차이는 이 표본에서 뚜렷하지 않다.

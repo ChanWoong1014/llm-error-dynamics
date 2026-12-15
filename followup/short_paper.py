@@ -83,10 +83,18 @@ def commands(preview):
         panel,record=main_rows(tag)
         nums=[record["applied"],record["top_changed"]]+[panel[m]["edits"] for m in ("B","C","G")]
         other.append(" & ".join([name]+[number(x) for x in nums])+r"\\")
+        if tag!="g2":
+            assert int(record["fixed"])==int(record["lost"])==0
+        if tag=="s17":
+            assert int(record["wrong_to_wrong"])==int(record["top_changed"])==1
+            assert record["meets_B_vs_C"]=="True"
+            store("SmolGap",number(int(panel["G"]["edits"])-int(panel["C"]["edits"])))
         if tag=="q15":
             assert int(record["top_changed"])==0 and record["meets_B_vs_C"]=="True"
             assert record["score_changed"]==record["applied"]
             store("QApply",number(nums[0]))
+    if preview and "SmolGap" not in fields:
+        store("SmolGap","?")
     store("OtherRows","\n".join(other))
     example(fields)
     if not preview or (p.OUT/"confirm_free_summary.csv").is_file():
