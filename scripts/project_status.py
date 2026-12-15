@@ -241,6 +241,7 @@ def instructions(reports):
             if study=="carrier":
                 job["requires"]=["rule_g2"]
                 job["analysis"].append(prefix+"value_pairs.py")
+                job["analysis"].append(prefix+"value_margins.py")
                 job["analysis"].append(prefix+"donor_patterns.py")
                 job["analysis"].append(prefix+"value_case.py")
             if study=="rule":

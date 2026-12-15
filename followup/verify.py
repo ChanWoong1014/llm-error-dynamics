@@ -35,6 +35,7 @@ def main():
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
     execute("followup/value_case.py","--self-test")
+    execute("followup/value_margins.py","--self-test")
     execute("followup/propagation.py","--self-test")
     execute("followup/rule_order.py","--self-test")
     execute("followup/robustness.py","--self-test")
@@ -70,6 +71,8 @@ def main():
             execute("followup/prefix_words.py")
         if name=="carrier_g2":
             execute("followup/value_pairs.py")
+            execute("followup/value_margins.py","--identity")
+            execute("followup/value_margins.py")
             execute("followup/donor_patterns.py")
             execute("followup/value_case.py")
             execute("followup/value_case.py","ar/0/0/0/0/0")

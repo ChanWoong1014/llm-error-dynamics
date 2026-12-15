@@ -37,6 +37,7 @@ def _panels():
 
     yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
                         "_exchange.csv","_exchange_histories.csv","_examples.csv",
+                        "_margins.csv","_margin_histories.csv",
                         "_patterns.csv","_pattern_histories.csv","_power.csv","_isolated.csv",
                         "_check.json"],["followup/carrier_stats.py","--tag","g2"]
     yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json",

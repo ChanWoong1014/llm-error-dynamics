@@ -107,9 +107,11 @@ def catalog():
          outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"),
         rows("carrier_g2_actions","applied fixed lost flips edits",code="ar",r="0 1",method="B C G GF GM GMF"))
     add("exchange","R48","첫 행의 값만 서로 교체하면 두 답도 맞바뀌는가","R48을 본 뒤 추가한 탐색",
-        "flip은 기본 답이 다른 쌍이다. full과 one은 각각 양방향과 단방향 교환이다. new_loss의 분모는 원래 양쪽 모두 맞은 쌍이다.",
+        "flip은 기본 답이 다른 쌍이다. full과 one은 각각 양방향과 단방향 교환이다. new_loss의 분모는 원래 양쪽 모두 맞은 쌍이다. eps는 동점 또는 근접 점수의 허용 폭이고 min/max는 양방향 비율의 민감도 범위다.",
         "value_pairs.md",rows("carrier_g2_exchange","histories pairs flip full one neither single_ok fix_and_lose fix_only both_correct new_loss W_fixed W_lost I_changed J_changed",
-                               code="ar ab",r="0 1"))
+                               code="ar ab",r="0 1"),
+        rows("carrier_g2_margins","pairs ambiguous uncertain_full flip_min flip_max full_min full_max full_pct_min full_pct_max new_loss_min new_loss_max",
+              code="ar ab",r="0 1",eps="0.0 0.1"))
     add("patterns","R48","값을 제공한 단어나 규칙이 같으면 1위도 같은가","값 교환 실행 중에 추가한 탐색",
         "한 수신 입력에 넣은 네 값 사이의 제곱 평균 분해다. 상호작용은 선택 종류와 겹치고 규칙 이해 자체를 보여 주지 않는다.",
         "donor_patterns.md",rows("carrier_g2_patterns","histories receivers word rule mapping constant mixed word_direct word_reverse mapping_direct mapping_reverse",code="ar ab"),

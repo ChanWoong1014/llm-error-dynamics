@@ -28,7 +28,7 @@
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. [불일치 조합 19a524c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/19a524c)은 Granite 결과를 본 뒤 새 조합을 계산하기 전에 기록한 사후 탐색이다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
-| R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정했다. [응답 쌍 28dc7f1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28dc7f1)은 개입 실행 전, [네 기증 조건 6251db7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6251db7)은 실행 중 개입 결과를 열기 전에 추가했다. 둘 다 같은 표본의 탐색이다. |
+| R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정했다. [응답 쌍 28dc7f1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28dc7f1)은 개입 실행 전, [네 기증 조건 6251db7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6251db7)은 실행 중 개입 결과를 열기 전에 추가했다. [동점 검사 97fd51f](https://github.com/ChanWoong1014/llm-error-dynamics/commit/97fd51f)도 실행 도중 같은 자료에 추가했다. |
 | G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
@@ -178,15 +178,18 @@ python -S -X utf8 followup/test_carrier.py
 & $py -X utf8 -u followup/carrier_run.py g2
 python -S -X utf8 followup/carrier_stats.py --tag g2
 python -S -X utf8 followup/value_pairs.py
+python -S -X utf8 followup/value_margins.py
 python -S -X utf8 followup/donor_patterns.py
 python -S -X utf8 followup/value_case.py
 ```
 
-첫째 줄은 합성 사례와 기존 답으로 검산한다. 둘째 줄은 로컬 설정과 토크나이저를 읽고 CPU에 무작위 가중치의 2층 소형 모형을 만든다. 원래 소형 모형의 규칙 순서 변화가 반올림으로 사라질 수 있어 더 강한 임의 신호의 모형도 함께 쓴다. 두 모형 모두 연구 수치에는 사용하지 않는다. 셋째 줄은 소유자의 로컬 GPU에서 단독으로 실행한다. 768개 묶음 중 각 묶음을 마친 뒤 `runs/carrier/g2/<해시>/`에 저장한다. `runs/carrier/STOP`이 있으면 다음 묶음으로 넘어가지 않는다. 같은 명령으로 재개한다. 마지막 네 줄은 각각 최초 집계 및 HTML 생성 때만 `--write`를 붙인다.
+첫째 줄은 합성 사례와 기존 답으로 검산한다. 둘째 줄은 로컬 설정과 토크나이저를 읽고 CPU에 무작위 가중치의 2층 소형 모형을 만든다. 원래 소형 모형의 규칙 순서 변화가 반올림으로 사라질 수 있어 더 강한 임의 신호의 모형도 함께 쓴다. 두 모형 모두 연구 수치에는 사용하지 않는다. 셋째 줄은 소유자의 로컬 GPU에서 단독으로 실행한다. 768개 묶음 중 각 묶음을 마친 뒤 `runs/carrier/g2/<해시>/`에 저장한다. `runs/carrier/STOP`이 있으면 다음 묶음으로 넘어가지 않는다. 같은 명령으로 재개한다. 마지막 다섯 줄은 각각 최초 집계 및 HTML 생성 때만 `--write`를 붙인다.
 
 원시 자료에서 B는 원래 응답이다. W는 첫 행의 판정어만 다른 입력, I는 규칙만 다른 입력, J는 둘 다 다른 입력의 값 하나를 빌렸다. U, C, F는 같은 입력에서 가중치를 직접 바꾼 결과다. r은 규칙 방향이며 e와 a는 앞 헤드의 점수와 뒤 헤드의 가중치다. summary에서 v01은 정방향 문장에 역방향의 값 두 개를 각각 넣어 본 차이다. actions에서 old_lost는 해당 규칙에서 원래 색을 써야 하는 질문의 손상이다. paired와 actions에서 문장 순서 두 가지는 한 이력 안에서 함께 움직인다.
 
 [응답 쌍 대조](value_pairs.py)는 첫 행이 질문과 무관한 경우만 쓴다. `exchange`에서 flip 중 양방향 교환은 full, 한 방향만 교환은 one이다. single_ok는 한쪽만 정답인 쌍, new_loss는 원래 둘 다 맞은 쌍 중 새 오답이 생긴 수다. W_fixed와 W_lost는 개별 응답 단위다. `exchange_histories`에서 이력별 편중을 보고 `examples`에서 처음 나타난 사례의 기본 1위(n0, n1)와 교환 후 1위(w0, w1)를 확인한다.
+
+[동점 민감도](value_margins.md)의 [검산기](value_margins.py)는 `--self-test`로 2,401개 작은 조합의 비율을 대조한다. `--identity`로 원래 값을 유지한 검사를 실행한다. margins의 full_pct_min과 full_pct_max는 분모인 자연 전환 수도 바뀔 수 있게 둔 양방향 교환 비율의 범위다.
 
 [단어·규칙의 네 조합](donor_patterns.md)은 [집계기](donor_patterns.py)의 `--self-test`로 1위의 가능한 모양 4,096개를 확인한다. `--identity`는 원래 R48의 출력을 네 칸에 그대로 넣는 대조다. [합성 시험](test_patterns.py)은 단어 또는 두 요인의 상호작용으로 1위가 바뀌도록 만든다. patterns는 표현별 수신 입력 9,216개의 1위, power는 부호 있는 계수 평균과 제곱 평균, pattern_histories는 이력별 값이다. isolated는 질문 대상(target)과 첫 행(peer)의 단독 통과로 전체를 나눈다. 이력 수가 열마다 중복될 수 있다.
 
