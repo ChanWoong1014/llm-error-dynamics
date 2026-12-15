@@ -336,6 +336,17 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf paper/main.tex
 & $py -X utf8 scripts/focus_results.py
 tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing.tex
 & $py -X utf8 scripts/focus_results.py --package
+& $py -X utf8 scripts/short_results.py
+tectonic -C --untrusted --keep-logs --outdir output/pdf brief/verdict-interference.tex
+& $py -X utf8 scripts/short_results.py --package
+& $py -X utf8 scripts/check_studies.py --extract
+# 위에서 출력한 두 개의 folder 아래 주 파일을 로컬 캐시로 검산한다.
+foreach ($item in (& $py -X utf8 scripts/check_studies.py)) {
+    $study = ConvertFrom-Json -InputObject $item
+    $dir = Join-Path runs $study.folder
+    tectonic -C --untrusted --keep-logs --outdir $dir (Join-Path $dir ($study.stem + '.tex'))
+}
+& $py -X utf8 scripts/check_studies.py --recompiled
 & $py -X utf8 scripts/review_followup.py --cross-check
 & $py -X utf8 scripts/package_review.py
 & $py -X utf8 scripts/check_release.py
@@ -343,7 +354,7 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 
 검산 압축본은 [실행 안내](notes/review_readme.md), 익명 Word와 PDF, 검산에 필요한 합성 자료만 담는다. 생성할 때 별도 폴더에 풀어 외부 라이브러리 없이 검산하고, 시험용 사본의 측정 파일을 일부 바꿨을 때 해시 검사가 실패함을 확인한다.
 
-문서 점검은 PDF의 내·외부 링크, 본문 글자 추출, 원고 압축본과 검산용 압축본의 현재 파일 일치를 검사한다. 원고 압축을 푼 폴더에서 main.tex를 한 번 더 조판한 뒤 `scripts/check_release.py --recompiled`를 실행하면 원본과 별도 빌드본의 페이지별 추출 텍스트도 비교한다. 시각적 배치와 인용의 타당성은 별도로 확인한다.
+문서 점검은 PDF의 내·외부 링크, 본문 글자 추출, 원고 압축본과 검산용 압축본의 현재 파일 일치를 검사한다. 네 쪽과 열여섯 쪽 원고를 위처럼 별도 폴더에서 조판한 뒤 기술 보고서 압축을 푼 폴더에서 main.tex도 다시 조판한다. 이어서 `scripts/check_release.py --recompiled`를 실행하면 원본과 별도 빌드본의 페이지별 추출 텍스트도 비교한다. 시각적 배치와 인용의 타당성은 별도로 확인한다.
 
 조회 화면은 자체 포함 HTML이다. 브라우저에서 파일을 직접 열면 된다. 설명 자료는 ReportLab과 Windows 한글 글꼴을, 장문은 XeLaTeX과 한글 글꼴을 쓴다. Tectonic은 로컬에 TeX 캐시가 준비된 상태로 실행했다. 압축본 생성 코드는 인용 누락, 불필요한 참조, 문자 깨짐과 절대 경로가 의심되는 항목을 검사하고 .tex 원고와 조판 안내만 묶는다. 실제 온라인 프로젝트로 보내는 기능은 없다.
 

@@ -188,13 +188,19 @@ def main():
     if not a.preview:
         report.update(verify_bundle())
         report.update(focus())
+        from check_studies import verify as study
+        for name in ['brief','article']:
+            info=study(name,recompiled=a.recompiled)
+            report[name+'_pages']=info['pages']
+            report[name+'_refs']=info['refs']
     if a.recompiled:
         assert not a.preview
         report.update(extracted(pages))
     outputs=['output/ASK-short.docx','output/pdf/ASK-short.pdf','output/pdf/main.pdf',
              'output/explorer.html','output/pdf/interference-guide.pdf','literature/index.html']
     if not a.preview:outputs+=['output/overleaf-source.zip','output/verification.zip',
-                               'output/decision-routing-source.zip','output/pdf/decision-routing.pdf','output/routing-evidence.zip','output/word-cross-evidence.zip']
+                               'output/decision-routing-source.zip','output/pdf/decision-routing.pdf','output/routing-evidence.zip','output/word-cross-evidence.zip',
+                               'output/verdict-interference-source.zip','output/pdf/verdict-interference.pdf']
     report['preview']=a.preview
     print('Release structure',report)
     for rel in ('output/explorer.html','literature/index.html'):
