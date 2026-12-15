@@ -15,7 +15,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **확장** · Kanana와 SmolLM2까지 교정을 비교한다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 기존에 쓰지 않은 237개 대화에서 정정한 항목과 유지한 항목을 구별하는지 확인한다.
 - [ ] **원고** · 현재 기준판과 후속 결과의 범위를 구분해 결론을 정리한다. 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
 
-## 3분 안에 상태 확인하기
+## 새 클론에서 상태와 수치 확인하기
 
 저장소 루트에서 Python 3.10 이상으로 실행한다. Windows에서 시스템 Python이 없으면 `python` 대신 `.\.venv\Scripts\python.exe`를 쓴다. 가중치나 API 키가 필요 없다.
 
@@ -43,6 +43,8 @@ python -S -X utf8 followup/verify.py
 이 표는 기본 영어 표현 accepted/rejected, 고정 구절, 후보 색 여덟 개의 점수 기준이다. 모델은 Granite 3.3 2B(g2) L19H24 → L20H18, Qwen2.5 1.5B(q15) L14H6 → L16H7이며 층과 헤드는 0부터 센다. 신뢰구간은 이력 단위로 해석한다. 약한 모델·별칭·다른 표현·자유 생성에는 별도 평가가 필요하다. 이미 해 본 [신뢰도 기준](notes/withhold_plan.md), [두 물건의 규칙 뒤집기](experiments/semantic.py), [관련 연구](notes/novelty_review.md)를 읽고 후속 실험 설계를 비교한다.
 
 ## 검산과 재개
+
+새로 받은 저장소에서 원고를 확인하려면 pypdf가 있는 Python으로 `python -X utf8 scripts/check_release.py --tracked`를 실행한다. 이 모드는 기준판 문서 14개의 구조·텍스트, 참조·출처, 원고와 묶음의 일치를 검사한다. 로컬 조판 로그와 재조판 결과는 검사하지 않는다. 검산 보고서는 `runs/release-tracked-checks.json`에만 쓴다. 원래 작업 PC에서 재조판한 사본까지 비교할 때는 별도로 `--recompiled`를 사용한다. 두 모드는 서로를 대신하지 않는다.
 
 - 기준판의 표를 다시 계산하려면 `python -X utf8 scripts/word_cross_stats.py --verify`, `python -X utf8 scripts/word_receivers.py --verify`, `python -X utf8 scripts/verdict_stats.py --verify`를 순서대로 실행한다. [반올림 검산](scripts/check_verdict_rounding.py)은 `--verify`로 이전 계산 순서의 차이를 확인한다. 전체 CPU·GPU 실행 절차와 재조판은 [재현 매뉴얼](RUN_STAGE2.md)을 따른다. 생성 명령 중에는 저장된 결과를 덮어쓰는 것도 있다.
 - **Git에 있는 것**은 계획, 코드, 모델 리비전·해시, 합성 입력 및 집계에 필요한 기록, 원고와 오프라인 탐색기다. 과거 `PLAN.md`, `FOLLOWUP.md`, `STAGE2.md` 등은 당시의 기록이다. 현재 할 일은 이 문서만 갱신한다.

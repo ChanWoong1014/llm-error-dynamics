@@ -7,12 +7,18 @@ from check_release import ROOT,OUT,RUN,SAFE,inspect_pdf
 STUDIES={'brief':('verdict-interference',4),'article':('decision-routing',16)}
 
 
-def verify(folder,extract=False,recompiled=False):
+def verify(folder,extract=False,recompiled=False,*,tracked=False):
+    if tracked and (extract or recompiled):
+        raise ValueError('Tracked files only cannot verify a separate recompilation')
     stem,n=STUDIES[folder]
     pdf=OUT/'pdf'/(stem+'.pdf')
     doc,pages,actions=inspect_pdf(pdf)
     assert len(pages)==n
-    assert not re.search(r'Overfull|Missing character|undefined references|multiply defined',pdf.with_suffix('.log').read_text(encoding='utf8'))
+    if not tracked:
+        log=pdf.with_suffix('.log')
+        if not log.is_file():
+            raise FileNotFoundError(f"{log.name} missing. For a fresh clone run scripts/check_release.py --tracked")
+        assert not re.search(r'Overfull|Missing character|undefined references|multiply defined',log.read_text(encoding='utf8'))
     source=ROOT/folder
     path=OUT/(stem+'-source.zip')
     code=hashlib.sha256(path.read_bytes()).hexdigest()

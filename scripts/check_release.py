@@ -60,12 +60,12 @@ def inspect_pdf(path):
     assert len(set(text))==len(text)
     return doc,text,actions
 
-def manuscript(first):
+def manuscript(first,*,tracked=False):
     files,sources=load_files(first)
     main=OUT/'pdf'/'main.pdf'
     doc,pages,actions=inspect_pdf(main)
     log=main.with_suffix('.log')
-    if log.is_file():
+    if not tracked and log.is_file():
         src=log.read_text(encoding='utf8',errors='replace')
         assert not re.search(r'(?i)Overfull|Missing character|undefined references|multiply defined|unrecoverable error',src)
         assert f'({len(pages)} pages,' in src
@@ -181,8 +181,14 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--preview',action='store_true')
     p.add_argument('--recompiled',action='store_true')
+    p.add_argument('--tracked',action='store_true',
+                   help='Fresh clone: check shipped documents and sources without private typesetting logs')
     a=p.parse_args()
-    report,pages=manuscript(a.preview)
+    if a.tracked and (a.recompiled or a.preview):
+        p.error('--tracked requires the full tracked release, without --recompiled or --preview')
+    report,pages=manuscript(a.preview,tracked=a.tracked)
+    report['tracked_only']=a.tracked
+    if a.tracked:report['local_build_logs']='not checked'
     report.update(ask());report.update(guide())
     report['markdown_local_links']=links()
     if not a.preview:
@@ -190,7 +196,7 @@ def main():
         report.update(focus())
         from check_studies import verify as study
         for name in ['brief','article']:
-            info=study(name,recompiled=a.recompiled)
+            info=study(name,recompiled=a.recompiled,tracked=a.tracked)
             report[name+'_pages']=info['pages']
             report[name+'_refs']=info['refs']
     if a.recompiled:
@@ -208,5 +214,6 @@ def main():
         assert not SAFE.search(s) and '@@DATA@@' not in s and '\ufffd' not in s
     report['files']={name:dict(sha256=sha((ROOT/name).read_bytes()),bytes=(ROOT/name).stat().st_size) for name in outputs}
     RUN.mkdir(exist_ok=True)
-    (RUN/'release-checks.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
+    report_name='release-tracked-checks.json' if a.tracked else 'release-checks.json'
+    (RUN/report_name).write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
 if __name__=='__main__':main()
