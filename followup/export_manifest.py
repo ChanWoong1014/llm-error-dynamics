@@ -1,0 +1,69 @@
+"""Files needed for a complete export, shared by offline navigation and audit.
+
+Each panel maps to exactly one model run. Derived comparisons are CPU-only
+and use several panels or add a differently named family of tables.
+"""
+import panel as p
+
+
+def _panels():
+    for tag,style in p.PANELS:
+        key=f"gate_{tag}_{style}"
+        yield key,[".csv",".json","_summary.csv","_decision.json","_histories.csv","_paired.csv",
+                   "_diagnostics.csv","_sources.csv","_benefit.csv"], ["followup/gate_stats.py","--panel",tag,style]
+    for tag in p.HEADS:
+        key="dialogue_"+tag
+        yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv","_gap.csv","_services.csv"],[
+            "followup/dialogue_stats.py","--tag",tag]
+    for tag in p.HEADS:
+        key="scope_"+tag
+        yield key,[".json",".csv","_summary.csv","_decision.json","_coverage.csv","_cases.csv",
+                   "_overview.csv","_paired.csv"],["followup/scope_metrics.py","--tag",tag]
+    for tag in ("g2","q15"):
+        key="rule_"+tag
+        yield key,[".json","_multi.csv","_single.csv","_summary.csv","_decision.json",
+                   "_multi_histories.csv","_single_histories.csv","_unique.csv","_edges.csv","_propagation.csv","_order.csv","_order_paired.csv"],[
+            "followup/rule_stats.py","--tag",tag]
+
+    for task in ("repeat","fixed","free"):
+        key="confirm_"+task
+        files=[".csv",".json","_check.json"]
+        if task!="repeat":
+            files.extend(["_summary.csv","_paired.csv","_histories.csv"])
+        yield key,files,["followup/confirm_stats.py","--task",task]
+
+
+    yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
+                        "_check.json"],["followup/carrier_stats.py","--tag","g2"]
+    yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json"],["followup/prefix_stats.py"]
+    for tag in p.HEADS:
+        key="offset_"+tag
+        yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
+                   "_decision.json","_overlap.csv","_cases.csv"],["followup/offset_stats.py","--tag",tag]
+
+
+def checks():
+    for key,files,cmd in _panels():
+        if key.startswith(("gate_","offset_")) or key=="confirm_fixed":
+            files.extend(["_transitions.csv","_transition_pairs.csv","_switches.json"])
+        yield key,files,cmd
+
+
+def comparisons():
+    """Yield unique stem, dependencies, CSV names and read-only command."""
+    def bundle(stem,requires,parts,*cmd):
+        return stem,list(requires),[stem+"_"+k+".csv" for k in parts.split()],list(cmd)
+    yield bundle("donor",["confirm_fixed"],"examples paired rows summary","followup/donor.py")
+    for tag in ("g2","q15"):
+        yield bundle("wording_"+tag,["gate_"+tag+"_"+style for style in ("ar","pd")],
+                     "cells changes histories paired","followup/wording.py","--tag",tag)
+    yield bundle("context",["confirm_fixed","confirm_free"],"cells changes histories paired policy",
+                 "followup/context_switch.py")
+    bases=["gate_g2_ar","confirm_fixed"]
+    for phase,required in (("dev",["gate_"+tag+"_ar" for tag in p.HEADS]),
+                           ("held",bases+["offset_"+tag for tag in p.HEADS])):
+        yield bundle("anchor_"+phase,required,"checks histories paired summary",
+                     "followup/anchors.py","--set",phase)
+    for phase,required in (("seen",bases),("extra",bases+["offset_g2"])):
+        yield bundle("robustness_"+phase,required,"checks omissions paired summary",
+                     "followup/robustness.py","--set",phase)

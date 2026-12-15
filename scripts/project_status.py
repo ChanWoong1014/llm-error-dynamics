@@ -1,6 +1,6 @@
 """Offline entry point. Read-only with Python 3.10+ standard library.
 
-This checks specific published anchors and links, not every row or model file.
+This checks selected reference values and links, not every row or model file.
 It never fetches a remote, imports a model, or writes a result.
 """
 import argparse
@@ -13,6 +13,36 @@ import sys
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+# Use the numerical auditor's inventory without loading any model libraries.
+# Prevent an otherwise read-only status check from creating cache files.
+sys.path.insert(0,str(ROOT/"followup"))
+_previous=sys.dont_write_bytecode
+try:
+    sys.dont_write_bytecode=True
+    from export_manifest import checks,comparisons
+finally:
+    sys.dont_write_bytecode=_previous
+    sys.path.pop(0)
+
+
+def inventory(available):
+    """Missing results by panel and CPU comparison. Only tests file presence."""
+    gaps={}
+    for key,parts,_ in checks():
+        files=[key+part for part in parts]
+        if key.startswith("offset_"):
+            files.append(key+"_lookup.json")
+        gaps[key]=[name for name in files if name not in available]
+    derived=[]
+    for key,deps,files,cmd in comparisons():
+        missing=[f for f in files if f not in available]
+        waiting=[d for d in deps if gaps[d]]
+        derived.append(dict(id=key,requires=deps,blocked_by=waiting,missing=missing,
+                            ready=not missing and not waiting,
+                            analysis="python -S -X utf8 "+" ".join(cmd)))
+    return gaps,derived
 
 
 def git(*args):
@@ -171,6 +201,9 @@ def instructions(reports):
             raise ValueError("Expected cohort mapping")
     except (OSError,KeyError,ValueError,TypeError):
         mapping={}
+    available={f.name for f in (ROOT/"results"/"followup").glob("*") if f.is_file()}
+    gaps,derived=inventory(available)
+    started={k for k,parts,_ in checks() if any(k+s in available for s in parts)}
     ready = 0
     missing = []
     prefix = "python -S -X utf8 followup/"
@@ -200,12 +233,8 @@ def instructions(reports):
                 job["analysis"].extend(prefix+s+".py"+options for s in ("recount","benefit"))
             if study in ("gate","offset") or key=="confirm_fixed":
                 job["analysis"].append(prefix+"transitions.py --panel "+key)
-            if study=="gate" and label.endswith(" pd"):
-                job["analysis"].append(prefix+"wording.py --tag "+label.split()[0])
-            if key=="confirm_free":
-                job["with_fixed"]=[prefix+"context_switch.py"]
-            if key=="confirm_fixed":
-                job["analysis"].append(prefix+"donor.py")
+            if key=="confirm_repeat":
+                job["requires"]=["gate_g2_ar"]
             if study=="carrier":
                 job["requires"]=["rule_g2"]
             if study=="rule":
@@ -214,17 +243,22 @@ def instructions(reports):
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":
+                job["requires"]=["gate_"+label+"_ar"]
                 job["analysis"].append(prefix+"offset_cases.py"+options)
                 job["calibration"] = job["analysis"][0]+" --prepare"
                 job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()
-            if job["exported"] and job["summary"]:
+            job["has_panel_files"]=key in started
+            job["missing_files"]=gaps[key]
+            job["ready"]=not gaps[key]
+            if job["ready"]:
                 ready+=1
             else:
                 missing.append(key)
     mapped=set(mapping)=={job["id"] for job in jobs} and all(job["cohort"] for job in jobs)
     return dict(total=len(jobs), ready=ready, missing=missing,
                 units="results/followup/cohorts.json", mapped=mapped,
-                scope="Presence of raw exports and main summaries. No numerical verification or live process check.",
+                comparisons=derived,
+                scope="Presence of the required panel tables and CPU comparisons. No numerical verification or live process check.",
                 check="python -S -X utf8 followup/verify.py --complete --baseline")
 
 
@@ -232,12 +266,15 @@ def brief(output):
     """Compact handoff for small context windows. Never starts or schedules a job."""
     partial = []
     needs_analysis = []
+    missing_files = {}
     stop = []
     for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier"):
         groups = output[study]
         if groups["stop_file"]:
             stop.append(study)
         for job in groups["jobs"]:
+            if job["missing_files"] and (job["exported"] or job["summary"] or job["has_panel_files"] or job["incomplete_pair"]):
+                missing_files[job["id"]]=job["missing_files"]
             if job["exported"] and not job["summary"]:
                 needs_analysis.append(dict(id=job["id"], analysis=job["analysis"]))
             elif not job["exported"] and (job["local_cached_by_stamp"] or job["incomplete_pair"]):
@@ -258,7 +295,11 @@ def brief(output):
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]
     check="python -S -X utf8 followup/verify.py --baseline"
-    if not progress["missing"] and "source" in refs:
+    derived=progress["comparisons"]
+    complete=sum(row["ready"] for row in derived)
+    pending=[dict(id=row["id"],missing=row["missing"],analysis=row["analysis"])
+             for row in derived if not row["ready"] and not row["blocked_by"]]
+    if not progress["missing"] and complete==len(derived) and "source" in refs:
         check=progress["check"]
     return dict(
         question="When independent updates interfere, what can selective editing fix and what does it break?",
@@ -266,6 +307,8 @@ def brief(output):
         access="Private, owner PC only. No original utterances, weights, secrets or logs in Git. No submission.",
         ok=output["ok"], errors=output["errors"], git=output["git"], paths=refs,
         exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
+        missing_files=missing_files, cpu_comparisons=f"{complete}/{len(derived)}",
+        pending_comparisons=pending,
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
         topics="python -S -X utf8 scripts/evidence.py --json",
@@ -303,7 +346,8 @@ def main():
                   "| local-only / remote-only (cached)", state["local_only"], "/", state["remote_only"])
         print("Anchors", len(values), "| links", links, "|", "FAIL" if errors else "OK")
         print("Model files present / expected (names only)", local["model_files_present_expected"])
-        print("Follow-up exports with summaries",overview["ready"],"/",overview["total"],
+        print("Follow-up panel files",overview["ready"],"/",overview["total"],
+              "| CPU comparisons",sum(t["ready"] for t in overview["comparisons"]),"/",len(overview["comparisons"]),
               "| check counts and hashes with followup/verify.py")
         for job in gate["jobs"]:
             label = "exported" if job["exported"] else "incomplete pair" if job["incomplete_pair"] else "no export"

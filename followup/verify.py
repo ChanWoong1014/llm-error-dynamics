@@ -4,12 +4,12 @@ Default mode can be used on a mid-run checkpoint. --complete requires all 25
 panels. --baseline additionally replays five original aggregate checks.
 """
 import argparse
-from pathlib import Path
 import subprocess
 import sys
 import os
 
 import panel as p
+from export_manifest import checks, comparisons
 
 
 def execute(rel,*args):
@@ -17,43 +17,6 @@ def execute(rel,*args):
     print(">",rel,*args,flush=True)
     subprocess.run(cmd,cwd=p.ROOT,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES="-1",
                    HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",PYTHONNOUSERSITE="1"))
-
-
-def checks():
-    for tag,style in p.PANELS:
-        key=f"gate_{tag}_{style}"
-        yield key,[".csv",".json","_summary.csv","_decision.json","_histories.csv","_paired.csv",
-                   "_diagnostics.csv","_sources.csv","_benefit.csv"], ["followup/gate_stats.py","--panel",tag,style]
-    for tag in p.HEADS:
-        key="dialogue_"+tag
-        yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv","_gap.csv","_services.csv"],[
-            "followup/dialogue_stats.py","--tag",tag]
-    for tag in p.HEADS:
-        key="scope_"+tag
-        yield key,[".json",".csv","_summary.csv","_decision.json","_coverage.csv","_cases.csv",
-                   "_overview.csv","_paired.csv"],["followup/scope_metrics.py","--tag",tag]
-    for tag in ("g2","q15"):
-        key="rule_"+tag
-        yield key,[".json","_multi.csv","_single.csv","_summary.csv","_decision.json",
-                   "_multi_histories.csv","_single_histories.csv","_unique.csv","_edges.csv","_propagation.csv","_order.csv","_order_paired.csv"],[
-            "followup/rule_stats.py","--tag",tag]
-
-
-    for task in ("repeat","fixed","free"):
-        key="confirm_"+task
-        files=[".csv",".json","_check.json"]
-        if task!="repeat":
-            files.extend(["_summary.csv","_paired.csv","_histories.csv"])
-        yield key,files,["followup/confirm_stats.py","--task",task]
-
-
-    yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
-                        "_check.json"],["followup/carrier_stats.py","--tag","g2"]
-    yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json"],["followup/prefix_stats.py"]
-    for tag in p.HEADS:
-        key="offset_"+tag
-        yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
-                   "_decision.json","_overlap.csv","_cases.csv"],["followup/offset_stats.py","--tag",tag]
 
 
 def main():
@@ -95,8 +58,6 @@ def main():
         execute(*cmd)
         if name.startswith("offset_"):
             execute("followup/offset_cases.py",*cmd[1:])
-        if name=="confirm_fixed":
-            execute("followup/donor.py")
         if name.startswith("rule_"):
             execute("followup/propagation.py",*cmd[1:])
             execute("followup/rule_order.py",*cmd[1:])
@@ -108,19 +69,16 @@ def main():
         if name.startswith(("gate_","offset_")) or name=="confirm_fixed":
             execute("followup/transitions.py","--panel",name)
         complete+=1
-    for tag in ("g2","q15"):
-        if f"gate_{tag}_pd" not in todo:
-            execute("followup/wording.py","--tag",tag)
-    if not {"confirm_fixed","confirm_free"}.intersection(todo):
-        execute("followup/context_switch.py")
-    for stage in ("dev","held"):
-        pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
-        if args.complete or any(x.exists() for x in pieces):
-            execute("followup/anchors.py","--set",stage)
-    for phase,needed in (("seen",{"gate_g2_ar","confirm_fixed"}),("extra",{"offset_g2","confirm_fixed","gate_g2_ar"})):
-        files=p.OUT.glob("robustness_"+phase+"_*.csv")
-        if args.complete or not needed.intersection(todo) or any(files):
-            execute("followup/robustness.py","--set",phase)
+    for name,requires,files,cmd in comparisons():
+        present=[(p.OUT/f).is_file() for f in files]
+        unmet=set(requires).intersection(todo)
+        if not any(present) and unmet and not args.complete:
+            continue
+        if unmet:
+            raise ValueError(f"{name} missing source panels {sorted(unmet)}")
+        if not all(present):
+            raise ValueError(f"{name} missing "+", ".join(f for f,ok in zip(files,present) if not ok))
+        execute(*cmd)
     if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
         execute("followup/explore.py")
     if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():
