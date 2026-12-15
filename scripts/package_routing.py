@@ -15,8 +15,8 @@ SAFE=re.compile(rb'(?i)(?:jcw02|[/\\]users[/\\]|[a-z]:\\(?:dami-lab|windows)|(?:
 META='tag cohort group story status q'.split()
 TRACE=META+'order rank colors old new own early0 early1 early2 early3 early_pick send input_sha'.split()
 BASE='base uniform carry'.split()
-CARRY=BASE+['here','route']
-SUMMARY=['carry_tests','carry_summary','carry_lookup']
+CARRY=BASE+['here','route','late','meanq','roll']
+SUMMARY=['carry_tests','carry_summary','carry_lookup','purse_example']
 REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','withhold_tests',
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
       'linked_rescue_paths','site_margin_counts','site_margin_example','site_margin_effects',
@@ -65,7 +65,8 @@ def contents(preview):
             jobs.extend([('day'+d+'_fixed',BASE+['route'],6144) for d in ['13','14']])
         for job,policy,n in jobs:
             stem=tag+'_'+job
-            yield place(stem+'_trace.csv'),select(stem+'_trace',TRACE,None,n)
+            extra='name late0 late1 late2 late3 massL'.split() if job.startswith('carry_') else []
+            yield place(stem+'_trace.csv'),select(stem+'_trace',TRACE+extra,None,n)
             prefix='logit' if job.startswith('withhold') else 'z'
             vals=['reply','sha'] if job.endswith('_free') else [prefix+str(i) for i in range(8)]
             yield place(stem+'.csv'),select(stem,META+['mode','choice']+vals,policy,n*len(policy))

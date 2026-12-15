@@ -148,14 +148,34 @@ def summary(a,b):
 
 
 def discovery():
+    modes=[B,U,C,'here',R,'late','meanq','roll']
+    examples={(t['task'],t['status'],int(t['q'])):t for t in rows('purse_example')}
+    assert len(examples)==16
     for tag,task in product(TAGS,('fixed','free')):
-        z=records(tag+'_carry_'+task,[B,U,C,'here',R])
+        z=records(tag+'_carry_'+task,modes)
+        if tag=='g2':
+            sample={pair_of(t)[1:]:t for t in rows(tag+'_carry_'+task+'_trace')
+                    if t['story']=='46' and t['status'] in ('1011','0011') and t['group']=='same'}
+            assert len(sample)==8
+            for (x,q),t in sample.items():
+                ref=examples[task,x,q]
+                def share(group,target):
+                    score=readmax(t,group,4)[1]
+                    idx=t['order'].index(str(target))
+                    return 1/sum(math.exp(v-score[idx]) for v in score)
+                for k,num in [('early_target',share('early',q)),('late_target',share('late',q)),
+                              ('late_pants',share('late',0)),('mass',float(t['massL']))]:
+                    assert abs(float(ref[k])-num)<1.e-9
+                assert ref['name']==t['name']
+                pk=z['dev','same'][46,x,q]
+                for m in OPS:
+                    assert pk['a'][m]>=0 and ref[m]==COLORS[pk['a'][m]]
         for group in GROUPS:
             data=z['dev',group]
             kw=dict(tag=tag,task=task,group=group)
             confirm(one('carry_lookup',**kw),e_hits=sum(r['hit'] for r in data.values()))
             base=edits(data,B);u=edits(data,U)
-            for m in [B,U,C,'here',R]:
+            for m in modes:
                 edges=edits(data,m)
                 n,add,loss=summary(edges,base)
                 confirm(one('carry_summary',metric='choice',method=m,**kw),all_edits=n,added=add,lost=loss)

@@ -27,7 +27,7 @@ def tblock(name,cols,head,rows,title,note):
     def row(seq):
         assert len(seq)==len(cols),(head,seq)
         return ' & '.join(map(str,seq))+r' \\'
-    h=head.split()
+    h=head.split() if isinstance(head,str) else list(head)
     command(name,'\n'.join([r'\begin{tab}{'+cols+'}',row(h),r'\midrule',
           *(row(v) if v is not None else r'\midrule' for v in rows),
           r'\end{tab}',r'\capline{'+title+'}',r'\hint{'+note+'}']))
@@ -275,9 +275,66 @@ def spelling():
 def save(path,s):
     raw=(s.strip()+'\n').encode()
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
+def visuals():
+    cells=table('carry_summary')
+    def n(t,m):
+        r=only(cells,tag=t,task='fixed',metric='choice',group='same',method=m)
+        assert int(r['retained'])+int(r['added'])==int(r['all_edits'])
+        return int(r['all_edits'])
+    bars=[r'\par\medskip\noindent\begin{minipage}{\linewidth}\small',
+          r'\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}\toprule',
+          r'모델 & 기본 & 균등 배분 & 위치 전달 \\ \midrule']
+    for tag,name in TAGS.items():
+        body=[]
+        for op,col in [('base','graytext'),('uniform','deep'),('carry','teal')]:
+            amount=n(tag,op)
+            body.append(r'\overviewbar{'+num(amount)+'}{'+fmt(30*amount/1536,3)+'}{'+col+'}')
+        bars.append(name+' & '+' & '.join(body)+r' \\')
+    bars.extend([r'\bottomrule\end{tabular*}',
+                 r'\figline{탐색 자료에서 여덟 답이 모두 맞은 변경 수. 막대 전체 길이는 1,536개다.}',
+                 r'\hint{판정과 질문에 같은 이름을 썼다. 두 모델 모두 응답의 첫 구절을 고정했다. 균등 배분과 위치 전달에서는 같은 헤드와 같은 가중치 합을 사용한다.}',
+                 r'\end{minipage}'])
+    command('Overview','\n'.join(bars))
+    cells2=only(table('purse_example'),q=3,status='0011',task='fixed')
+    mass=float(cells2['mass']);purse=float(cells2['late_target']);pants=float(cells2['late_pants'])
+    def one(x):return fmt(x*100,2)+r'\%'
+    assert 0<mass<1 and 0<pants+purse<1
+    command('Budget',r'\boxnote{\Key{지갑을 물었을 때의 실제 계산}\quad 바지가 거절된 구절에서 뒤 헤드는 모든 토큰에 쓸 수 있는 몫의 '
+        +one(mass)+'를 판정 네 곳에 썼다. 이 안에서 바지 판정은 '+one(pants)+', 지갑 판정은 '+one(purse)+
+        '였다. 전체에서 지갑의 몫은 '+one(mass*purse)+'다. 균등하게 나누면 '+one(mass/4)+'가 된다. 위치 전달에서는 네 자리의 합인 '+one(mass)+
+        '를 지갑 한 곳에 쓴다. 나머지 토큰에는 계속 '+one(1-mass)+'가 남는다.}')
+    rows=[]
+    for method,desc in [('here','앞의 첫 순위를 앞에 적용'),('late','뒤의 첫 순위를 뒤에 적용'),
+                        ('meanq','뒤의 공통 선호를 보정한 첫 순위'),('roll','앞의 첫 순위에서 한 줄 아래'),
+                        ('carry','앞의 첫 순위를 뒤에 적용')]:
+        rows.append([desc]+[num(n(t,method)) for t in TAGS])
+    tblock('Controls','lrr',['집중할 위치를 고르는 방법','Granite','Qwen'],rows,
+           '같은 이름과 고정 구절에서 한 자리로 모았을 때 여덟 답을 맞힌 변경 수.',
+           '각 열의 분모는 1,536개다. 한 줄 아래는 맨 아래에서 처음으로 돌아간다. 나머지 조건은 뒤에서 몫을 모으고 첫 행만 앞 헤드에서 모았다.')
+    wrench=table('site_margin_example')
+    samples=[]
+    for peer in (0,1):
+        def item(k):return only(wrench,peer_value=peer,which=k)
+        picks=[]
+        for key in 'RA':
+            a,b=item(key+'R'),item(key+'A')
+            assert a['colors']==b['colors']=='75024163' and a['q']=='0' and a['peer']=='1'
+            assert a['story']==b['story']=='36'
+            prob=float(a['p' if int(key=='A')==peer else 'pk'])
+            def show(r):
+                return {'7':'회색','5':'흰색'}[r['choice']]+' ('+fmt(r['d'],2,True)+')'
+            samples.append([('거절' if not peer else '승인') if key=='R' else '',
+                    '거절' if key=='R' else '승인',one(prob),show(a),show(b),
+                    fmt(float(b['d'])-float(a['d']),2,True)])
+        if not peer:samples.append(None)
+    tblock('Wrench','llrrrr',['문장 속 면봉','키','비중','거절 값','승인 값','점수 효과'],samples,
+           '렌치는 항상 승인된 채 면봉의 키와 값만 바꾼 경우. 렌치의 정답은 흰색이다.',
+           r'괄호 안은 흰색 점수에서 회색 점수를 뺀 차이다. 비중은 모든 토큰에서 면봉의 판정이 차지하는 몫이다. 원래 두 문장에서 답이 달라진 신규 어휘 이력 36의 사례를 사후에 골랐다.')
+
+
 def build():
     assert len(table('multiplicity_detail'))==641
-    example();carry();withhold();peer();sites();overlap();spelling();roles();score_bound();natural()
+    visuals();example();carry();withhold();peer();sites();overlap();spelling();roles();score_bound();natural()
     main=(DIR/'decision-routing.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for g in re.findall(r'\\cite\{([^}]+)\}',main) for k in g.split(',')))
     src=(ROOT/'paper'/'refs.tex').read_text(encoding='utf8')
