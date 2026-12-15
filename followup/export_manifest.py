@@ -18,7 +18,8 @@ def _panels():
     for tag in p.HEADS:
         key="scope_"+tag
         yield key,[".json",".csv","_summary.csv","_decision.json","_coverage.csv","_cases.csv",
-                   "_overview.csv","_paired.csv","_overlap.csv","_omissions.csv","_mixtures.csv"],[
+                   "_overview.csv","_paired.csv","_overlap.csv","_omissions.csv","_mixtures.csv",
+                   "_votes.csv","_vote_masks.csv","_vote_fields.csv","_vote_pairs.csv"],[
             "followup/scope_metrics.py","--tag",tag]
     for tag in ("g2","q15"):
         key="rule_"+tag

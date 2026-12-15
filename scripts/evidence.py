@@ -144,9 +144,20 @@ def catalog():
         rows("dialogue_g2_gap","n error_e error_base both rank_both",ref="A"))
     add("scope","D546","바꾸는 항목 수를 모를 때 상대 순위로 정정을 고를 수 있는가","별도 273쌍, Granite 주 비교",
         "같은 서비스와 항목 구성을 맞춘 서로 다른 546대화다. M은 모든 항목이 바뀌는 경우에 구조적으로 실패한다.",
-        "scope_plan.md",rows("scope_g2_overview","exact pair_success macro",method="B C M V"),
-        rows("scope_g2_summary","n exact",group="zero one two both2",method="M V"),
-        rows("scope_g2_paired","pairs denominator delta pp low high",contrast="M-B M-C M-V",metric="exact"))
+        "DIALOGUE.md",rows("scope_g2_overview","exact pair_success macro",method="B C M V F T VM FM"),
+        rows("scope_g2_summary","n exact false_change missed",group="all zero one two both2 partial2 spoken",method="B C M V"),
+        rows("scope_g2_paired","pairs denominator delta pp low high",contrast="M-B M-C M-V M-T V-C",metric="exact"),
+        rows("scope_g2_mixtures","first_percent second_percent delta_pp",contrast="M-C M-V M-0 V-0",change_percent="10 50 90"))
+    add("scope_models","D546","같은 정정 규칙이 네 모델에서 통하는가","Granite 외에는 보조",
+        "C는 변경 요구를 묻는 단일 질문, B는 유지 질문까지 결합한 점수, V는 새 값 명시 질문이다. other는 전체 어휘 1위가 두 후보 바깥인 수다.",
+        "DIALOGUE.md",*[rows("scope_"+t+"_overview","exact pair_success macro",method="B C M V T") for t in TAGS],
+        *[rows("scope_"+t+"_coverage","n other top_correct",query="change keep value retain") for t in TAGS],
+        *[rows("scope_"+t+"_paired","delta pp low high",metric="exact",contrast="M-B M-C") for t in TAGS])
+    add("vote","D546","두 질문이 다를 때만 평균을 쓰면 나아지는가","Granite를 본 뒤 추가한 사후 조합",
+        "H와 A는 단일 질문의 의견이 다를 때 평균 사용 여부만 다르다. H의 판단에는 항목당 질문 세 종류가 필요하다.",
+        "DIALOGUE.md",*[rows("scope_"+t+"_votes","all both zero one partial2 both2 false_change missed",method="C J A H") for t in TAGS],
+        *[rows("scope_"+t+"_vote_fields","fields disagree removed saved missed different h_only a_only neither",group="all") for t in TAGS],
+        *[rows("scope_"+t+"_vote_pairs","win loss delta pp low high",contrast="H-A H-C H-J H-M") for t in TAGS])
     return cards
 
 

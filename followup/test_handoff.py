@@ -24,6 +24,9 @@ def inventory_tests():
     for filename,owner in (("rule_q15_order_paired.csv","rule_q15"),
                            ("confirm_fixed_switches.json","confirm_fixed"),
                            ("offset_g2_lookup.json","offset_g2"),
+                           ("prefix_g2_words.csv","prefix_g2"),
+                           ("carrier_g2_exchange.csv","carrier_g2"),
+                           ("scope_g2_vote_fields.csv","scope_g2"),
                            ("offset_k21_cases.csv","offset_k21")):
         gaps,items=status.inventory(names-{filename})
         assert gaps[owner]==[filename] and sum(map(bool,gaps.values()))==1

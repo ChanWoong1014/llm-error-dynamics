@@ -245,6 +245,7 @@ def instructions(reports):
                 job["analysis"].append(prefix+"rule_order.py"+options)
             if study=="scope":
                 job["analysis"].append(prefix+"scope_controls.py"+options)
+                job["analysis"].append(prefix+"scope_vote.py"+options)
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":

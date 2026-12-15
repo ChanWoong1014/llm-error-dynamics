@@ -29,7 +29,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 | 교정의 이득과 손상, 다른 모델, 판정어를 바꿨을 때 | `gate` · `models` · `words` |
 | 조건이 일으킨 전환, 두 보조 문장, 위치 보정, 같은 단어의 두 행 | `switch` · `anchor` · `offset` · `offset_models` · `role` · `examples` |
 | 첫 일치 행, 명사 묶음 반복, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `repeat` · `value` · `free` · `budget` · `prefix` · `spelling` |
-| 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `exchange` · `dialogue` · `scope` |
+| 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `exchange` · `dialogue` · `scope` · `scope_models` · `vote` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
@@ -41,7 +41,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [x] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 다른 237개 대화에서 [Granite의 양방향 유지 오류](followup/DIALOGUE.md)는 정정 때 231건, 동의 때 27건이었다. 양쪽을 바꾼다고 답한 231건 중 정정 항목이 더 높았던 것은 208건이다. Qwen에서도 정정할 때 유지 오류가 동의 때보다 123건 늘었다. Kanana는 같은 차이가 175건이지만 전체 어휘 1위는 전부 두 후보 밖이었다. SmolLM2에서는 정정 시 두 방향 질문에 모두 No가 1위였다. 네 모델에서 후보 점수와 실제 출력, 상대 순위와 정답률을 구분한다.
 - [ ] **첫 행의 값** · [Granite의 R48을 보고 정한 개입](followup/carrier_plan.md)에서 수신 입력과 비중을 그대로 두고 첫 판정어 위치의 값만 다른 규칙의 값과 교환한다. 같은 표본의 추가 탐색이다. 뒤집힌 규칙에서 G와 GF의 선택 기준도 대조한다.
 - [x] **답변 시작의 대조** · [같은 C48에서 구절만 뺐을 때](followup/CONFIRMATION.md) 공백을 앞에 붙인 색 8후보의 G−B는 +576건에서 +246건으로 줄었다. G에서 첫 토큰보다 첫 단어가 더 맞힌 307질문은 모두 두 토큰으로 나뉜 Brown이었다. 재채점과 교정의 효과를 구분한다.
-- [ ] **별도 대화 검증** · [변경 개수가 다른 546개 대화](followup/scope_plan.md)에서 항목 점수의 평균을 빼는 방법과 질문 자체를 더 구체화하는 방법을 비교한다. Granite의 M은 B보다 49개 더 맞혔지만 변경 질문 C보다 42개 덜 맞혔다. 같은 표본의 [두 질문이 다를 때만 거르는 대조](followup/scope_vote.md)는 이 결과를 본 뒤 추가했다.
+- [x] **별도 대화 검증** · [D546의 정정 개수별 대조](followup/DIALOGUE.md)에서 Granite의 평균 기준은 374/546, 양방향은 325, 단일 변경 질문은 416으로 주 기준을 통과하지 못했다. 두 질문이 다를 때만 평균을 쓴 사후 조합은 425건이지만 같은 질문을 쓴 대조군 419건과의 차이 구간에 0이 포함된다. 네 모델별로 9,632개 입력 해시를 재검사했다.
 - [x] **보정과 한계** · [Kanana 위치 보정](followup/TRANSFER.md)에서 행 적중이 274개 늘었지만 변경 증가는 한 이력의 5건이었다. SmolLM2는 보정 전보다 18건 더 맞혀도 기본보다 19건 적었다. [Granite의 O48 반복](followup/CONFIRMATION.md)에서 거절 손상이 15→2, G−C 변경 +6, GF−G +34였다. [판정어 정답을 알려 준 사후 대조](followup/row_role.md)는 별도 진단이다.
 - [x] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 영감을 얻은 [두 보조 문장 Z](followup/TRANSFER.md)는 C48과 O48에서 기준을 통과하지 못했다. 단순 분기 전환 26→5, 전체 무관한 답 전환 461→439, 같은 오답 유지 252→268, 변경 성공 2,202→2,173이었다.
 - [x] **원고** · [익명 검토본](output/pdf/selective-transfer.pdf)에 G96과 C48의 복구·손상, 내부 값 교체, 표현·모델·자유 생성의 실패를 실었다. [후속 연구와의 대조](followup/positioning.md)와 [원고 검산](followup/check_short.py)을 참고한다.
