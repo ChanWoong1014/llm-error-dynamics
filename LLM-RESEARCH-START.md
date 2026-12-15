@@ -18,6 +18,8 @@ git status --short --branch
 
 이 PC의 로컬 가상 환경이 없는 새 복사본에서는 Python 3.10 이상의 `python`으로 `.\.venv\Scripts\python.exe` 부분을 대신한다. 위 두 Python 명령에는 외부 패키지가 필요 없다.
 
+[실패한 교정](followup/CANCELLATION.md) · [N48 원인 분리](followup/BALANCE.md) · [새 방법 개발](followup/ORBIT.md) · [H96 검증](followup/TRIPLES.md) · [추가 검산 계획](followup/online_plan.md)
+
 [연구 결과](followup/RESULTS.md) · [첫 판정의 값과 문장의 효과 P48](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [가중치 없이 검산](followup/README.md) · [작업 규칙](AGENTS.md)
 
 [3쪽 논문 검토본](output/pdf/selective-transfer.pdf) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 표와 재조판](followup/appendix/README.md)
