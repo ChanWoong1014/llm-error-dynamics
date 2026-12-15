@@ -36,7 +36,7 @@ def catalog():
     add("G96","Gate and its direct replay",p.histories(),
          [f"gate_{m}_{style}" for m,style in p.PANELS]+["confirm_repeat"],
          "Test for the frozen G policy. Development for offset and Z. Replaying does not add units.")
-    add("C48","Fixed-prefix and unprefixed generation",cd.bank(),["confirm_fixed","confirm_free"],
+    add("C48","Fixed-prefix and unprefixed generation",cd.bank(),["confirm_fixed","confirm_free","prefix_g2"],
          "Single-pass comparison. Only fixed joins the new Z analysis.")
     add("R48","Rule timing and direction",rd.bank(),["rule_"+k for k in rd.TAGS],
          "Repeated measurements within history. Inspect the unique single-object sensitivity table.")
@@ -55,14 +55,14 @@ def catalog():
         source="results/followup/"+dd.SAMPLE.name,source_sha256=p.filehash(dd.SAMPLE),
         role="Paired correction and confirmation. S and T are edited controls. No new human labels.")
     claims.update({k:"D237" for k in tasks})
-    assert len(claims)==19
+    assert len(claims)==20
     extra=sm.validate()
     tasks=["scope_"+k for k in p.HEADS]
     groups["D546"]=dict(title="Matched multi-field confirmations",unit="matched pair",n=273,dialogues=len(extra),reuse=tasks,
         source="results/followup/"+sm.sc.SAMPLE.name,source_sha256=p.filehash(sm.sc.SAMPLE),
         role="Additional generalization test. One assent and one correction from two disjoint IDs per pair.")
     claims.update({k:"D546" for k in tasks})
-    assert len(claims)==23
+    assert len(claims)==24
     return dict(groups=groups,panel_to_group=claims,
          within_followup_only=True,synthetic_histories=240,dialogue_ids=len(new)+len(extra),
          secondary_uses=dict(transition="Gate, confirm_fixed, offset. No added sample.",

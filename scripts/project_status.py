@@ -130,6 +130,7 @@ def more_progress():
     reports = {}
     for name, tags, need, cache, filenames in [
             ("dialogue", ["g2","q15","k21","s17"], 215, "dialogue_pairs", [".csv",".json"]),
+            ("prefix", ["g2"], 48, "prefix_check", [".csv",".json"]),
             ("scope", ["g2","q15","k21","s17"], 602, "scope_size", [".csv",".json"]),
             ("offset", ["k21","g2","q15","s17"], 48, "offset", [".csv",".json"]),
             ("rule", ["g2","q15"], 384, "rule_timing", ["_multi.csv","_single.csv",".json"])]:
@@ -178,7 +179,10 @@ def instructions(reports):
             jobs.append(job)
             label = job.get("panel") or job["model"]
             key = study+"_"+label.replace(" ","_")
-            if study=="gate":
+            if study=="prefix":
+                options=""
+                job["requires"]=["confirm_fixed","confirm_free"]
+            elif study=="gate":
                 options = f" --panel {label}"
             elif study=="confirm":
                 key = study+"_"+label.split()[-1]
