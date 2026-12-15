@@ -223,4 +223,78 @@ def joint_rescue(g):
              '분모는 처음부터 두 답이 갈린 경우 중 상대 결정을 따라간 사례다. 단일 경로의 필요성이나 모든 모델의 동작을 증명하지 않는다. Qwen 1.5B의 자기 승인 51쌍에서는 양방향이 0쌍이었다.')
 
 
-def pages():return [axes,threshold,selective,squares,site,joint_rescue]
+def toggle(g):
+    g.top('값이 답을 바꾼 조건','같은 문장에서 키만 바꿔 보면?',
+          '렌치와 면봉이 모두 승인된 쪽에서 시작한다. 렌치의 정답은 흰색이다. 문장을 고정하고 면봉의 키를 두 가지로 둔다. 그 키에서 면봉의 값만 바꾸면 렌치의 답이 뒤집힐까?')
+    def get(code):
+        return g.row('site_margin_example',peer_value=1,which=code)
+    assert [get(v)['choice'] for v in ['RR','RA','AR','AA']]==['7','5','5','5']
+    g.head(176,'면봉 자리의 값만 바꿀 때 나오는 렌치의 답')
+    for j,lab in enumerate(['면봉 거절 값','면봉 승인 값']):
+        g.txt(g.X+206+126*j,208,lab,10.2,'B',g.slate,'center')
+    for i,key in enumerate('RA'):
+        y=220+74*i
+        g.txt(g.X,y+24,'거절 키' if i==0 else '승인 키',11.5,'B',g.navy)
+        wt=float(get('RR')['pk' if not i else 'p'])
+        g.txt(g.X,y+44,f'해당 자리 {100*wt:.2f}%',10,'R',g.slate)
+        for j,value in enumerate('RA'):
+            r=get(key+value);x=g.X+154+126*j;old=r['choice']=='7'
+            g.rect(x,y,104,56,g.rose if old else g.mint,5)
+            g.txt(x+52,y+23,'회색' if old else '흰색',12.4,'B',g.red if old else g.teal,'center')
+            g.txt(x+52,y+42,format(float(r['d']),'+.2f'),10.3,'R',g.slate,'center')
+        g.arrow(g.X+262,y+28,g.X+276)
+        g.txt(g.R-4,y+32,'답이 바뀜' if not i else '같은 정답',11,'B',g.red if not i else g.teal,'right')
+    g.body(g.X,375,'아래 숫자는 흰색 점수에서 회색 점수를 뺀 값이다. 승인 키에서도 차이는 커졌지만 선택은 흰색으로 유지됐다. 반면 거절 키에서는 점수 차이가 0을 지나며 답도 바뀌었다.',z=10.1)
+    g.head(442,'처음부터 답이 갈린 사례만 고르면 생기는 문제')
+    g.body(g.X,470,'렌치처럼 답이 바뀐 예를 먼저 고르면 원래 정답과 오답의 점수 차이가 다를 수 있다. 자기 승인을 고정한 1,536개 질문에서 다른 물건 세 개를 하나씩 바꿔 4,608번을 다시 셌다.',z=10.1)
+    r=g.row('site_margin_toggles',tag='g2',own=1)
+    assert [int(r[k]) for k in ['r_only','both','a_only']]==[566,87,7]
+    colors=[g.plum,g.aqua,g.teal,g.slate]
+    for i,(title,n) in enumerate(zip(['거절 키에서만','두 키 모두','승인 키에서만','어느 쪽도 아님'],[566,87,7,3948])):
+        x=g.X+i*130
+        g.rect(x,520,122,74,g.cloud,6)
+        g.txt(x+61,543,title,10,'B',colors[i],'center')
+        g.txt(x+61,576,f'{n:,}건',15.9,'B',g.navy,'center')
+    g.box(622,101,'653건과 94건을 비교한 이유',
+          '거절 키로 읽을 때 답이 옛 색에서 새 색으로 바뀐 653건은 566건과 87건을 더한 수다. 승인 키에서는 87건과 7건을 더한 94건이었다. Qwen 1.5B에서는 30건과 22건이었다. 같은 기준이 두 모델에서 같은 크기의 차이를 만들지는 않았다.',g.sky,g.aqua)
+    g.finish('site_margin_example.csv  ·  site_margin_toggles.csv  ·  자기 승인, 고정 구절',
+             '무관한 다른 물건의 거절 값에는 내 물건의 옛 색, 승인 값에는 내 물건의 새 색을 답해야 전환으로 센다. 색 이름 자체를 다른 물건에서 복사하는 현상은 따로 구분한다.')
+
+
+def extra(g):
+    g.top('두 판정에 더 줄 몫','Qwen에서 증가분은 어디로 보내야 할까?',
+          '두 판정에 쓸 몫이 20%에서 40%로 늘어난다고 하자. 보정한 점수로 두 번째 판정을 골랐다. 새로 얻은 20%p만 그 자리에 줄 수도 있고, 전체를 그곳에 모을 수도 있다.')
+    g.head(175,'예시     두 판정의 몫과 나머지 토큰의 몫')
+    for j,(lab,col) in enumerate([('첫 번째',g.aqua),('두 번째',g.teal),('나머지',g.slate)]):
+        x=g.X+116+j*127
+        g.rect(x,192,9,9,col,2);g.txt(x+15,201,lab,9.5,'R',g.slate)
+    for i,(title,a,b) in enumerate([('기본',12,8),('비례',24,16),('선택',12,28),('전부',0,40)]):
+        y=216+i*37
+        g.txt(g.X,y+18,title,10.5,'B',g.navy)
+        x=g.X+92
+        for v,col in [(a,g.aqua),(b,g.teal),(100-a-b,g.slate)]:
+            if v:
+                w=v*(g.U-92)/100
+                g.rect(x,y,w,25,col)
+                g.txt(x+w/2,y+17,str(v)+'%',9.7,'B',g.white,'center',w-2)
+                x+=w
+    g.body(g.X,380,'실험에서는 원래 합에 따라 증가분을 다르게 계산했다. 비례, 선택, 전부에서 한 질문에 더한 양과 나머지 토큰에 배분하는 규칙은 같다.',z=10.1)
+    g.head(448,'512묶음 중 네 답을 모두 맞힌 수')
+    for j,lab in enumerate(['기본','비례','선택','전부']):
+        g.txt(g.X+191+92*j,479,lab,10.5,'B',g.slate,'center')
+    for i,(t,sp,lab) in enumerate([('fixed','plain','구절   ·   원문'),('free','plain','생성   ·   원문'),
+                                 ('fixed','shop','구절   ·   작업장'),('free','shop','생성   ·   작업장')]):
+        y=488+31*i
+        g.txt(g.X,y+19,lab,10.6,'B',g.navy)
+        for j,method in enumerate(['base','mass','selected','all']):
+            x=g.X+191+92*j
+            n=g.row('increment_scores',tag='q15',task=t,split=sp,method=method)['bundles']
+            if j==2:g.rect(x-42,y,84,26,g.mint,4)
+            g.txt(x,y+18,n,11,'B' if j==2 else 'R',g.teal if j==2 else g.navy,'center')
+    g.box(626,99,'늘어난 몫을 고른 곳에 주면 항상 좋을까?',
+          '원문에서는 선택이 비례를 앞섰다. 전부를 보낸 결과는 더 높았다. 작업장 구절에서는 선택이 비례보다 3개 적었다. 작업장 생성에서는 1,024개 질문 중 133개만 개입 시점에 도달했다. 문장이 바뀌면 같은 방법도 다르게 작동한다.')
+    g.finish('increment_scores.csv  ·  increment_timing.csv  ·  Qwen 1.5B, 두 물건 128이력',
+             '구절은 후보 중 한 색, 생성은 열두 토큰 안에 처음 나온 색을 채점했다. 생성은 영어 is를 처음 쓴 직후에만 개입하며, 해당 시점까지 오지 않은 답도 분모에 남긴다.')
+
+
+def pages():return [axes,threshold,selective,squares,site,joint_rescue,toggle,extra]

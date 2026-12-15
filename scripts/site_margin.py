@@ -182,6 +182,30 @@ def separate(tag,own,feature,bits):
                                  natural=cnt[0],value=cnt[1],key=cnt[2],joint=cnt[3],all_eight=all_ok))
     return direct,cross,policies
 
+def toggles(tag,features,bits):
+    """Count conditional old-to-new transitions before filtering on native answers."""
+    output=[]
+    for own in (1,0):
+        states=[]
+        for k,v in bits.items():
+            s,x,q,j=k
+            if q==j or int(x[q])!=own:continue
+            old,new=map(int,features[k]['colors'][2*q:2*q+2])
+            y={m:v[m][0] for m in ('n000','n001','n110','n111')}
+            # Set the same K at both tested values; direction depends on receiver.
+            def count(owner):
+                swap='11' if x[j]!=owner else '00'
+                src='n'+swap
+                answers=(y[src+x[j]],y[src+str(1-int(x[j]))])
+                return int(answers==(old,new)),int(answers==(new,old))
+            states.append((*count('0'),*count('1')))
+        assert len(states)==4608
+        r,rr,a,aa=map(sum,zip(*states))
+        shared=sum(x*z for x,_,z,_ in states)
+        output.append(dict(tag=tag,own=own,n=len(states),fr=r,fa=a,reverse_r=rr,
+                           reverse_a=aa,both=shared,r_only=r-shared,a_only=a-shared,diff=r-a))
+    return output
+
 def effects(tag,feature,bits):
     # Bound each linear contrast under a shared box constraint. A single
     # perturbation may affect several contrasts, so the limits need not coincide.
@@ -264,7 +288,7 @@ def main():
     check()
     if opt.check:return
     counts=[];example=[];curves=[]
-    direct=[];cross=[];policies=[]
+    direct=[];cross=[];policies=[];unfiltered=[]
     for tag in TAGS:
         feature,bits=get(tag)
         for own in (1,0):
@@ -273,11 +297,13 @@ def main():
             d,x,p=separate(tag,own,feature,bits)
             direct.extend(d);cross.extend(x);policies.extend(p)
         curves.extend(effects(tag,feature,bits))
+        unfiltered.extend(toggles(tag,feature,bits))
         del feature,bits
     assert (len(counts),len(example),len(curves))==(100,12,50)
     for key,data in [('counts',counts),('example',example),('effects',curves)]:emit(key,data,opt.verify)
     assert (len(direct),len(cross),len(policies))==(64,320,40)
     for key,data in [('single',direct),('cross',cross),('policies',policies)]:emit(key,data,opt.verify)
+    emit('toggles',unfiltered,opt.verify)
     for x in counts:
         if x['tag']=='g2' and x['own'] and x['condition']=='with_carry':print(x)
     print('Checked 9,216 pairs, 10 contrasts, repeated errors and illustrative case.')
