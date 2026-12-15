@@ -17,6 +17,20 @@
 
 후속 실험 24조건에서 서로 구별되는 합성 이력은 240개이고, 다섯 난수 시드에 배정한 명사 60개는 서로 다르다. 대화 단위는 이 합계에 더하지 않는다. [전환 분석](transition_note.md)과 [두 보조 입력 비교](anchor_plan.md)는 위 결과를 다시 읽는다. Z의 주 비교에서 C48의 fixed와 O48을 Granite에 한해서만 합친다. 이 설계가 모든 자료의 통계적 독립을 보장하지는 않는다.
 
+## 계획과 근거가 처음 기록된 위치
+
+전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 24개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
+
+| 자료 | 계획을 처음 기록한 커밋 | 사후 분석 또는 해석 제한 |
+|---|---|---|
+| G96 | [승인 교정 0133c7b](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0133c7b) | B도 기준을 충족하는지, 선택 조건에 의한 전환, 표현 간 성분 분리는 결과를 보고 보강했다. |
+| C48 | [직접 실행 60aab88](https://github.com/ChanWoong1014/llm-error-dynamics/commit/60aab88) · [첫 토큰 c01f43e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/c01f43e) | G96을 본 뒤 만든 별도 검증이다. [기증 문장 b30d2bf](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b30d2bf)는 실행 중 추가한 탐색이며 물리적 행별 추가 대조는 결과를 본 뒤 구분해 적었다. |
+| D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
+| D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. |
+| R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. |
+| O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
+| C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
+
 ## 새로 받은 파일의 검산 범위
 
 `python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건과 첫 토큰 대조 1조건을 합한 24개 조건을 요구한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.

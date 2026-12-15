@@ -57,6 +57,8 @@ python -S -X utf8 followup/verify.py
 
 ## 검산과 재개
 
+[계획과 결과의 커밋 대조](scripts/protocol_history.py)는 전체 Git 이력이 있는 저장소에서 `python -S -X utf8 scripts/protocol_history.py --fetched --json`으로 읽는다. 최초 계획과 첫 결과가 들어간 커밋 순서, 현재 계획 본문의 일치 여부를 보여 준다. 로컬에서 계산을 시작한 시점이나 외부 사전등록을 증명하지는 않는다.
+
 원격과 로컬이 같은지 확인한 직후 `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 실행하면 같은 커밋의 Git 파일만 임시 폴더에 꺼내 검산한다. 최종판에서는 `--complete`도 붙인다. [검산기](scripts/audit_checkout.py)는 원격을 직접 조회하지 않으므로 `git fetch origin main`을 먼저 실행한다. 커밋하지 않은 변경은 이 검사에 반영되지 않는다. 임시 파일은 `runs/` 아래에서만 만들고 검산이 끝나면 정리한다.
 
 새로 받은 저장소에서 원고를 확인하려면 pypdf가 있는 Python으로 `python -X utf8 scripts/check_release.py --tracked`를 실행한다. 이 모드는 기준판 문서 14개의 구조·텍스트, 참조·출처, 원고와 묶음의 일치를 검사한다. 로컬 조판 로그와 재조판 결과는 검사하지 않는다. 검산 보고서는 `runs/release-tracked-checks.json`에만 쓴다. 원래 작업 PC에서 재조판한 사본까지 비교할 때는 별도로 `--recompiled`를 사용한다. 두 모드는 서로를 대신하지 않는다.

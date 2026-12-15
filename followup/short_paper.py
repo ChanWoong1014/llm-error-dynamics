@@ -114,6 +114,21 @@ def commands(preview):
               MixAlways=gt["mix_from_arm_ok"]).items():
         store(k,number(v))
     example(fields)
+    confirmed={r["method"]:r for r in read("confirm_fixed_summary")}
+    z,=[r for r in read("confirm_fixed_paired") if r["method"]=="GF"
+        and r["reference"]=="G" and r["metric"]=="edits"]
+    assert int(z["delta"])==int(confirmed["GF"]["edits"])-int(confirmed["G"]["edits"])
+    assert confirmed["G"]["applied"]==confirmed["GF"]["applied"] and float(z["lo"])>0
+    assert int(confirmed["GF"]["lost"])==int(confirmed["G"]["lost"])==0
+    summary={r["group"]:r for r in read("donor_summary")}
+    owner=summary["owner"]
+    assert owner["E_changed"]=="0" and int(owner["EC_up"])-int(owner["EC_down"])==int(owner["E"])-int(owner["C"])
+    for k,v in dict(NewFixed=confirmed["G"]["edits"],NewFirst=confirmed["GF"]["edits"],
+                    More=int(z["delta"]),OwnerN=owner["n"],OwnerWon=owner["EC_up"],
+                    OwnerLost=owner["EC_down"],FirstWon=summary["gate_on"]["FC_up"],
+                    FirstLost=summary["gate_on"]["FC_down"]).items():
+        store(k,number(v))
+    store("FirstCI",interval(z["lo"],z["hi"]))
     if not preview or (p.OUT/"confirm_free_summary.csv").is_file():
         store("GenerationText",generation())
     else:
@@ -184,13 +199,10 @@ def example(fields):
 
 def generation():
     free={(r["scoring"],r["method"]):r for r in read("confirm_free_summary")}
-    fixed={r["method"]:r for r in read("confirm_fixed_summary")}
     assert int(free["lead","B"]["edges"])==1536
     lead=[int(free["lead",m]["edits"]) for m in ("B","G","GF")]
     strict=int(free["strict","G"]["edits"])
-    f,g=[int(fixed[k]["edits"]) for k in ("G","GF")]
-    return (f"별도 48이력의 1,536변경에서 고정 구절의 성공은 G {f:,}건, GF {g:,}건이었다. "
-            f"구절을 빼고 최대 12토큰을 탐욕 생성해 첫 단어가 정답 색인 경우를 세면 "
+    return (f"같은 48이력에서 구절을 빼고 최대 12토큰을 탐욕 생성했다. 첫 단어가 정답 색인 경우의 변경 성공은 "
             f"B {lead[0]:,}건, G {lead[1]:,}건, GF {lead[2]:,}건이다. "
             f"색과 선택적 마침표만 쓰고 종료하는 조건에서 G는 {strict:,}건이었다. "
             "각 방식은 입력 한 건의 정보만으로 첫 토큰 예측 직전에 개입했다.")
