@@ -9,7 +9,10 @@ python -X utf8 scripts/natural_stats.py --verify
 python -X utf8 scripts/site_margin.py --verify
 python -X utf8 scripts/role_bounds.py --verify
 python -X utf8 scripts/matched_roles.py --verify
+python -X utf8 scripts/verdict_stats.py --verify
 ```
+
+마지막 명령은 Granite 2B에서 앞 헤드가 판정 네 곳을 읽은 부분을 다시 나눕니다. 단어 사이와 같은 단어 안의 차이를 대조한 합이 잔차와 신경망을 나눈 합과 일치하는지 확인합니다. 이전 이력 48개와 별도 명사로 만든 이력 48개를 나누어 계산합니다.
 
 파일의 SHA-256과 선택한 검산이 모두 맞아야 종료 코드가 0입니다. 두 번째 명령은 물건별로 바꿀 수 있는 점수 문턱의 상한을 두 방식으로 계산해 저장한 표와 일치하는지 확인합니다. 세 번째 명령은 앞 헤드 출력과 뒤 헤드의 위치 선택의 연결을 검산합니다. 네 번째 명령은 한 자리 교체의 양방향 복구와 판정 경계에 대한 민감도, 중복 오답을 재검사합니다. 다섯째 명령은 서로 반대인 두 위치 선택을 같은 오차로 움직여 가능한 정답 수의 범위를 검증합니다. 마지막 명령은 같은 결정을 내린 다른 물건도 같은 답을 주는지 두 입력과 네 위치의 출력으로 다시 계산합니다. 첫 번째 명령에서 한 단계만 확인하려면 뒤에 `--only discovery`처럼 붙입니다. `-O` 옵션은 검증을 끄므로 허용하지 않습니다.
 

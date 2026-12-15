@@ -107,6 +107,7 @@ $py = '.\.venv\Scripts\python.exe'
 | carry | 앞 헤드의 위치를 뒤 헤드에서 한 질문에 적용 | [설계](notes/carry_plan.md), carry_tests.csv, carry_projection.csv |
 | role_projection | 같은 네 입력에서 표지와 이름 순서를 제거한 점수로 위치 선택 | [설계](notes/role_projection.md), projection_crossover.csv |
 | natural_path | 질문 교체에 따른 앞 헤드 출력과 뒤 헤드 반응의 분해 | [설계](notes/natural_path.md), natural_path_terms.csv |
+| verdict_path | 판정어 사이와 같은 단어 안, 잔차와 MLP의 기여 | [설계](notes/verdict_path.md), verdict_path_terms.csv |
 | word_cross | 같은 문장에서 상대 판정의 키에 따라 값 교체가 얼마나 자주 답을 바꾸는가 | [설계](notes/word_cross.md), word_cross_terms.csv |
 | audit | 원본 열에서 재채점하고 그림·표·설명 자료 생성 | [표본 중복](notes/population_check.md), [지표 정의](notes/scope_metrics.md) |
 
@@ -379,6 +380,13 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 & $py -X utf8 scripts/reproduce_stage2.py --phases one_bit --execute
 & $py -X utf8 scripts/bit_stats.py
 & $py -X utf8 scripts/bit_stats.py --verify
+
+# 두 경로 분해. Granite의 natural_path 결과를 먼저 준비한다.
+& $py -X utf8 experiments/verdict_path.py
+& $py -X utf8 scripts/verdict_stats.py --check
+& $py -X utf8 scripts/reproduce_stage2.py --phases verdict_path --execute
+& $py -X utf8 scripts/verdict_stats.py
+& $py -X utf8 scripts/verdict_stats.py --verify
 & $py -X utf8 scripts/package_word.py
 ```
 

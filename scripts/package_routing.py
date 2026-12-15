@@ -9,7 +9,7 @@ OUT=ROOT/'output'
 RUN=ROOT/'runs'
 TARGET=OUT/'routing-evidence.zip'
 READER='scripts/review_routing.py'
-STAMP=(2026,12,14,0,0,0)
+STAMP=(2026,12,15,0,0,0)
 MANIFEST='ROUTING-SHA256.json'
 SAFE=re.compile(rb'(?i)(?:jcw02|[/\\]users[/\\]|[a-z]:\\(?:dami-lab|windows)|(?:hf_|ghp_)[a-z0-9]{14,}|\.venv(?:[/\\]|$))')
 META='tag cohort group story status q'.split()
@@ -25,7 +25,10 @@ REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','w
       'projection_scores','projection_crossover','role_bounds','matched_roles','matched_roles_stories','multiplicity_detail','four_offsets','four_offsets_stories',
       'four_offsets_scale','four_offsets_single','four_offsets_witness',
       'natural_path_terms','natural_path_scores','natural_path_endpoints','natural_path_checks',
-      'natural_path_term_stories','natural_path_score_stories','natural_path_endpoint_stories']
+      'natural_path_term_stories','natural_path_score_stories','natural_path_endpoint_stories',
+      'verdict_path_terms','verdict_path_scores','verdict_path_conditions','verdict_path_term_stories',
+      'verdict_path_score_stories','verdict_path_checks','g2_verdict_path_checks','g2_verdict_path_answers',
+      'g2_verdict_path_rows']
 
 
 def sha(blob):return hashlib.sha256(blob).hexdigest()
@@ -55,6 +58,9 @@ def contents(preview):
     if not preview:yield 'scripts/natural_stats.py',(ROOT/'scripts/natural_stats.py').read_bytes()
     if not preview:yield 'scripts/site_margin.py',(ROOT/'scripts/site_margin.py').read_bytes()
     if not preview:yield 'scripts/four_offsets.py',(ROOT/'scripts/four_offsets.py').read_bytes()
+    if not preview:
+        yield 'scripts/verdict_stats.py',(ROOT/'scripts/verdict_stats.py').read_bytes()
+        yield place('g2_verdict_path_config.json'),(DIR/'g2_verdict_path_config.json').read_bytes()
     yield 'README.md',(ROOT/'notes/routing_readme.md').read_bytes()
     for k in SUMMARY+([] if preview else REST):
         yield place(k+'.csv'),(DIR/(k+'.csv')).read_bytes()
@@ -109,6 +115,7 @@ def write(target,preview):
                 subprocess.run(cmd[:-1]+['scripts/matched_roles.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/role_bounds.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/natural_stats.py','--verify'],cwd=folder,check=True)
+                subprocess.run(cmd[:-1]+['scripts/verdict_stats.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/site_margin.py','--verify'],cwd=folder,check=True)
     return hashes
 
