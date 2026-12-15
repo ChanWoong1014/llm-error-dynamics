@@ -130,9 +130,11 @@ def more_progress():
     reports = {}
     for name, tags, need, cache, filenames in [
             ("dialogue", ["g2","q15","k21","s17"], 215, "dialogue_pairs", [".csv",".json"]),
+            ("scope", ["g2","q15","k21","s17"], 602, "scope_size", [".csv",".json"]),
             ("offset", ["k21","g2","q15","s17"], 48, "offset", [".csv",".json"]),
             ("rule", ["g2","q15"], 384, "rule_timing", ["_multi.csv","_single.csv",".json"])]:
         folder = ROOT / "runs" / cache
+        runner = "scope_infer" if name=="scope" else name+"_run"
         jobs = []
         for tag in tags:
             key = f"{name}_{tag}"
@@ -142,7 +144,7 @@ def more_progress():
             jobs.append(dict(model=tag, expected_checkpoints=need, local_cached_by_stamp=counts,
                              exported=all(exports), incomplete_pair=any(exports) and not all(exports),
                              summary=(ROOT/"results"/"followup"/(key+"_summary.csv")).is_file(),
-                             command=f"python -X utf8 -u followup/{name}_run.py {tag}"))
+                             command=f"python -X utf8 -u followup/{runner}.py {tag}"))
         reports[name]=dict(jobs=jobs, stop_file=(folder/"STOP").is_file(), checked_running_processes=False)
     jobs = []
     folder = ROOT / "runs" / "confirm_gate"
@@ -187,7 +189,8 @@ def instructions(reports):
             job["cohort"] = mapping.get(key)
             job["result"] = "results/followup/"+key+("_check.json" if key=="confirm_repeat" else "_summary.csv")
             job["plan"] = "followup/"+study+"_plan.md"
-            job["analysis"] = [prefix+study+"_stats.py"+options]
+            analyzer = "scope_metrics" if study=="scope" else study+"_stats"
+            job["analysis"] = [prefix+analyzer+".py"+options]
             if study=="gate":
                 job["analysis"].extend(prefix+s+".py"+options for s in ("recount","benefit"))
             if study in ("gate","offset") or key=="confirm_fixed":

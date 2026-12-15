@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 19
+Default mode can be used on a mid-run checkpoint. --complete requires all 23
 panels. --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -28,6 +28,10 @@ def checks():
         key="dialogue_"+tag
         yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv","_gap.csv","_services.csv"],[
             "followup/dialogue_stats.py","--tag",tag]
+    for tag in p.HEADS:
+        key="scope_"+tag
+        yield key,[".json",".csv","_summary.csv","_decision.json","_coverage.csv","_cases.csv",
+                   "_overview.csv","_paired.csv"],["followup/scope_metrics.py","--tag",tag]
     for tag in ("g2","q15"):
         key="rule_"+tag
         yield key,[".json","_multi.csv","_single.csv","_summary.csv","_decision.json",
@@ -59,7 +63,7 @@ def main():
     execute("scripts/project_status.py")
     execute("scripts/check_sync.py","--self-test")
     execute("followup/dialogue_gap.py","--self-test")
-    for name in ("records","cohorts","development","test_gate","test_dialogue","test_rule","test_offset","test_transitions","test_anchors"):
+    for name in ("records","cohorts","development","test_gate","test_dialogue","test_scope","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):
