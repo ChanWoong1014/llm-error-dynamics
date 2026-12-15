@@ -1,0 +1,13 @@
+panel,contrast,metric,denominator,delta,pp,low,high
+gate_k21_ar,G-B,update_ok,3072,0,0.0,0.0,0.0
+gate_k21_ar,G-B,kept_ok,9216,0,0.0,0.0,0.0
+gate_k21_ar,G-B,kept_flip,9216,0,0.0,0.0,0.0
+gate_k21_ar,G-B,follow,9216,0,0.0,0.0,0.0
+gate_k21_ar,G-C,update_ok,3072,-86,-2.799479,-3.678385,-1.985677
+gate_k21_ar,G-C,kept_ok,9216,-129,-1.39974,-1.953125,-0.889757
+gate_k21_ar,G-C,kept_flip,9216,0,0.0,-0.444878,0.46658
+gate_k21_ar,G-C,follow,9216,35,0.379774,0.108507,0.672743
+gate_k21_ar,GF-G,update_ok,3072,0,0.0,0.0,0.0
+gate_k21_ar,GF-G,kept_ok,9216,0,0.0,0.0,0.0
+gate_k21_ar,GF-G,kept_flip,9216,0,0.0,0.0,0.0
+gate_k21_ar,GF-G,follow,9216,0,0.0,0.0,0.0

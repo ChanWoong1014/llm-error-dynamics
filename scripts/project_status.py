@@ -181,6 +181,8 @@ def instructions(reports):
             job["analysis"] = [prefix+study+"_stats.py"+options]
             if study=="gate":
                 job["analysis"].extend(prefix+s+".py"+options for s in ("recount","benefit"))
+            if study in ("gate","offset") or key=="confirm_fixed":
+                job["analysis"].append(prefix+"transitions.py --panel "+key)
             if study=="offset":
                 job["calibration"] = job["analysis"][0]+" --prepare"
                 job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()

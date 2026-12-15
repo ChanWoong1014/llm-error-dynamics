@@ -19,6 +19,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **실제 실행과 추가 진단** · [단일 순전파·자유 생성 계획](followup/confirm_plan.md)에서 기존 G 대조를 재현한 뒤 새 48이력에서 첫 일치 행의 이득과 판정 접두어의 영향을 확인한다.
 - [ ] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. 두 모델의 대체 표현을 확인한다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 기존에 쓰지 않은 237개 대화에서 정정한 항목과 유지한 항목을 구별하는지 확인한다.
 - [ ] **보정과 한계** · [위치 보정 계획](followup/offset_plan.md)의 새 48이력에서 판정어 배열별로 반복되는 점수를 빼면 해당 행을 더 잘 찾고 답도 고치는지 본다. 원래 15개 조건 이후의 별도 실험이다.
+- [ ] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 기본과 항상 교정은 각각 안정적인데 G만 답이 바뀐 26쌍을 찾았다. [두 보조 입력을 쓰는 Z](followup/anchor_plan.md)를 새 이력에서 확인한다. 추가 모델 추론 없이 두 기존 실험에서 계산한 점수를 사용한다.
 - [ ] **원고** · [추가 선행연구 대조](followup/positioning.md)와 [학회 준비표](followup/submission.md)를 기준으로 후속 결과를 간추린다. 다음 회차 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
 
 ## 새 클론에서 상태와 수치 확인하기

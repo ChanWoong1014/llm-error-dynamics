@@ -129,3 +129,9 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 열려 있는 조건만 확인할 때 `python -S -X utf8 followup/explore.py --preview`는 이 PC의 `runs/decision-gate.html`을 만든다. [브라우저 검사](check_explore.cjs)는 로컬 Node.js, Playwright와 Chromium이 있을 때 `node followup/check_explore.cjs --preview`로 실행한다. 별도 설치된 브라우저 경로는 QA_CHROMIUM으로 지정할 수 있다. 로컬 파일을 오프라인으로만 연다. 탐색기 안에서 조절한 값은 사후 분석이다.
 
 `python -S -X utf8 followup/short_paper.py --preview`는 검토용 XeLaTeX 파일을 `runs/short-check`에 쓴다. 해당 폴더의 selective-transfer.tex을 조판한 뒤 `python -X utf8 followup/check_short.py --preview`로 본문·참조·그림·링크와 로그를 대조한다. 검산에는 pypdf가 필요하다. 완료 전 미리보기 파일에는 진행 중 문구가 나올 수 있으며, 이 임시본은 저장소에 넣지 않는다.
+
+## 바뀌어야 하는 답과 유지할 답의 대조
+
+[분해 메모](transition_note.md)에 따라 [독립 집계](transitions.py)를 실행한다. `python -S -X utf8 followup/test_transitions.py`로 예제를 검사하고, `python -S -X utf8 followup/transitions.py --panel gate_g2_ar`로 한 조건을 검산한다. 모델별 gate, offset 및 confirm_fixed가 대상이다. 처음 파생표를 만들 때만 `--write`를 붙인다.
+
+`_transitions.csv`에서 update_ok는 바뀐 물건의 전후 모두 정답, kept_ok는 유지할 물건의 전후 모두 정답이다. kept_flip은 유지할 물건인데 1위 답이 변한 쌍, follow는 그중 다른 물건의 거절·승인을 따라 자기 원래 색·제안 색으로 전환한 쌍이다. mix_only는 기본과 항상 적용이 각각 안정적인데 조건 선택만 바뀌어 답이 달라진 경우다. `_switches.json`은 해당 질문, 전후 상태, 색 후보 번호, 적용 여부를 남긴다. `_transition_pairs.csv`는 방법 간 차이와 구간이다. 원래 방식의 여덟 답 성공은 모두 이력 단위로 대조한다.
