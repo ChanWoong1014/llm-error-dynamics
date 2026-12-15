@@ -39,11 +39,14 @@ G는 앞 헤드가 가장 강하게 본 판정이 승인이고 네 판정 안에
 
 Qwen2.5 1.5B에서 나온 반례를 본 뒤 이 질문을 추가했다. 원래 계획의 기준이나 수치는 그대로 둔다. **현재 답을 망가뜨리는 강한 개입보다 나은지와 실제로 원래 답을 고치는지는 별개다.**
 
-| 모델·표현 | G 적용 | 점수가 달라진 질문 | 실제로 1위가 바뀐 질문 | 정답 복구 / 정답 손상 | 변경 성공 B → C → G | B도 C 대비 세 조건 통과 |
+| 모델·표현 | G 적용 | 점수가 달라진 질문 | 실제로 1위가 바뀐 질문 | 정답 복구 / 정답 손상 | 변경 성공 B → C → G | G와 B의 세 조건 통과 여부 |
 |---|---:|---:|---:|---:|---:|---|
-| [Granite ar](../results/followup/gate_g2_ar_benefit.csv) | 2,732 | 2,732 | 631 | 616 / 9 | 966 → 2,097 → 2,097 | 아니오 |
-| [Qwen ar](../results/followup/gate_q15_ar_benefit.csv) | 96 | 96 | 0 | 0 / 0 | 282 → 276 → 282 | 예 |
+| [Granite ar](../results/followup/gate_g2_ar_benefit.csv) | 2,732 | 2,732 | 631 | 616 / 9 | 966 → 2,097 → 2,097 | G만 |
+| [Qwen ar](../results/followup/gate_q15_ar_benefit.csv) | 96 | 96 | 0 | 0 / 0 | 282 → 276 → 282 | 둘 다 |
+| [Kanana ar](../results/followup/gate_k21_ar_benefit.csv) | 8 | 8 | 0 | 0 / 0 | 457 → 524 → 457 | 둘 다 실패 |
 
 Qwen은 [표](../results/followup/gate_q15_ar_summary.csv)에서 G로 복구·손상이 모두 0이고, B의 4,204개 정답이 그대로 남는다. C는 자기 거절 75개를 고치고 45개를 잃는 한편 자기 승인 15개를 고치고 39개를 잃었다. G가 C 대비 자기 거절 손상을 줄이고 변경 성공률도 유지했다는 숫자만 보면 이득이 있는 듯 보인다. 같은 모델에서 기본 B도 두 조건과 적용량 조건을 모두 충족한다. G의 개선으로 해석하지 않는다. [원시 점수](../results/followup/gate_q15_ar.csv) · [대응 차이](../results/followup/gate_q15_ar_paired.csv)
+
+Kanana 1.5 2.1B도 G가 1위 답을 바꾸지 못했다. [항상 전달 C](../results/followup/gate_k21_ar_summary.csv)는 자기 거절 87개를 고치고 13개를 잃었다. 이때 G는 손상 13개를 피하지만 복구도 전부 포기한다. 변경 성공의 G−C 차이는 −67건이다. 차이 구간이 −3.35~−1.14%p로 하한이 −3%p보다 낮았다. 이 모델에서는 키 중점 D도 기본 457건에서 420건으로 줄었다. [원시 점수](../results/followup/gate_k21_ar.csv) · [대응 차이](../results/followup/gate_k21_ar_paired.csv)
 
 Granite G의 631개 전환 중 여섯 개는 오답에서 다른 오답으로의 전환이다. [추가 대조](benefit.py)에서 D−U의 변경 성공률 차이 구간은 −1.17~1.79%p였다. 균등하게 읽는 조작과 키 중점의 차이는 이 표본에서 뚜렷하지 않다.
