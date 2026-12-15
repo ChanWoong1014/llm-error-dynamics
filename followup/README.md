@@ -132,7 +132,7 @@ python -S -X utf8 followup/rule_stats.py --tag g2
 
 ## 실제 단일 실행과 접두어가 없는 생성
 
-[추가 계획](confirm_plan.md)은 60aab88에서 동결했다. [입력 목록](confirm_data.py), [한 번의 순전파에 넣는 코드](single_pass.py), [실행기](confirm_run.py), [결과 집계](confirm_stats.py)를 사용한다. G, GF, V, V2는 한 입력만 있어도 실행할 수 있다. E와 S는 다른 입력의 값이 필요해 코드가 명시적인 진단 모드를 요구한다.
+[직접 실행 결과](CONFIRMATION.md)와 [기증 문장 분석](donor_note.md)을 참고한다. [추가 계획](confirm_plan.md)은 60aab88에서 동결했다. [입력 목록](confirm_data.py), [한 번의 순전파에 넣는 코드](single_pass.py), [실행기](confirm_run.py), [결과 집계](confirm_stats.py)를 사용한다. G, GF, V, V2는 한 입력만 있어도 실행할 수 있다. E와 S는 다른 입력의 값이 필요해 코드가 명시적인 진단 모드를 요구한다.
 
 ```powershell
 & $py -X utf8 followup/test_pass.py

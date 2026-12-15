@@ -1,0 +1,13 @@
+panel,contrast,metric,denominator,delta,pp,low,high
+confirm_fixed,G-B,update_ok,1536,302,19.661458,16.601562,22.851562
+confirm_fixed,G-B,kept_ok,4608,589,12.782118,10.807292,14.800347
+confirm_fixed,G-B,kept_flip,4608,-251,-5.447049,-6.814236,-4.079861
+confirm_fixed,G-B,follow,4608,-243,-5.273438,-6.315104,-4.253472
+confirm_fixed,G-C,update_ok,1536,4,0.260417,-0.716146,1.236979
+confirm_fixed,G-C,kept_ok,4608,19,0.412326,-0.390625,1.215278
+confirm_fixed,G-C,kept_flip,4608,-24,-0.520833,-1.215278,0.15191
+confirm_fixed,G-C,follow,4608,-5,-0.108507,-0.455729,0.238715
+confirm_fixed,GF-G,update_ok,1536,21,1.367188,0.651042,2.278646
+confirm_fixed,GF-G,kept_ok,4608,47,1.019965,0.477431,1.649306
+confirm_fixed,GF-G,kept_flip,4608,-34,-0.737847,-1.193576,-0.325521
+confirm_fixed,GF-G,follow,4608,-12,-0.260417,-0.455729,-0.086806

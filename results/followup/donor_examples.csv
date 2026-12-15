@@ -1,0 +1,15 @@
+case,index,state,q,object,original,proposed,order,owner,j,f,bits,E_bits,S_bits,gate,gold,pattern,B,C,E,F,S,G,GF
+GF_gain,4,11,2,band,gray,brown,stone|plant|band|van,2,2,0,1110,0010,1110,1,brown,011,gray,gray,brown,brown,gray,gray,brown
+GF_loss,7,5,3,band,brown,blue,van|tape|pin|band,3,3,2,0011,0001,1111,1,blue,110,brown,blue,blue,brown,brown,blue,brown
+equal_000,0,0,3,pin,blue,gray,pin|scale|stone|band,0,0,0,0000,0000,0000,0,blue,000,black,black,black,black,black,black,black
+equal_111,0,1,1,scale,yellow,green,pin|scale|stone|band,1,1,1,1000,1000,0000,0,yellow,111,yellow,yellow,yellow,yellow,yellow,yellow,yellow
+other_000,0,4,3,pin,blue,gray,pin|scale|stone|band,0,3,0,0100,1110,0000,0,blue,000,gray,gray,black,black,gray,gray,gray
+other_101,17,6,3,band,gray,red,band|pot|plant|model,0,3,1,0101,0001,1111,0,gray,101,gray,gray,red,gray,gray,gray,gray
+other_111,0,3,3,pin,blue,gray,pin|scale|stone|band,0,3,0,1001,0001,1111,1,gray,111,gray,gray,gray,gray,gray,gray,gray
+owner_000,7,3,3,band,brown,blue,van|tape|pin|band,3,3,1,0101,0001,1111,1,blue,000,brown,brown,brown,brown,brown,brown,brown
+owner_001,8,6,1,model,green,yellow,pot|plant|model|scale,2,2,1,0110,0010,1110,1,yellow,001,green,green,green,yellow,green,green,yellow
+owner_010,6,8,1,engine,green,brown,stone|can|engine|figure,2,2,0,0001,1101,0001,0,green,010,brown,brown,green,brown,brown,brown,brown
+owner_011,1,1,2,engine,blue,brown,figure|van|engine|tape,2,2,0,0001,1101,0001,0,blue,011,brown,brown,blue,blue,brown,brown,brown
+owner_101,7,7,1,pin,green,red,van|tape|pin|band,2,2,1,0111,0011,1111,1,red,101,green,red,green,red,red,red,red
+owner_110,7,5,3,band,brown,blue,van|tape|pin|band,3,3,2,0011,0001,1111,1,blue,110,brown,blue,blue,brown,brown,blue,brown
+owner_111,0,0,0,stone,brown,white,pin|scale|stone|band,2,2,0,0000,1100,0000,0,brown,111,brown,brown,brown,brown,brown,brown,brown

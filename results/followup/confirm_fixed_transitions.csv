@@ -1,0 +1,10 @@
+panel,method,edges,unrelated,both_failed,edits,follow,keep_only_failed,kept_fixed,kept_flip,kept_lost,kept_ok,kept_static_wrong,mix_from_arm_ok,mix_from_base_ok,mix_only,oppose,other_flip,switch,switch_flip,update_ok,update_only_failed,update_static,update_wrong_flip
+confirm_fixed,B,1536,4608,203,530,354,554,0,476,0,3679,453,,,,89,33,,,1084,249,425,27
+confirm_fixed,C,1536,4608,33,1078,116,304,631,249,61,4249,110,,,,87,46,,,1382,121,131,23
+confirm_fixed,F,1536,4608,23,1151,97,258,686,199,53,4312,97,,,,58,44,,,1409,104,102,25
+confirm_fixed,G,1536,4608,34,1106,111,280,589,225,0,4268,115,13,0,14,72,42,176,39,1386,116,125,25
+confirm_fixed,GF,1536,4608,23,1155,99,252,636,191,0,4315,102,14,0,15,50,42,176,39,1407,106,104,25
+confirm_fixed,V,1536,4608,23,1151,100,255,633,194,0,4312,102,15,0,16,52,42,179,42,1406,107,105,25
+confirm_fixed,V2,1536,4608,23,1151,100,255,633,194,0,4312,102,15,0,16,52,42,179,42,1406,107,105,25
+confirm_fixed,E,1536,4608,26,1133,103,267,673,211,55,4297,100,,,,63,45,,,1400,110,111,25
+confirm_fixed,S,1536,4608,24,1116,101,282,646,223,38,4287,98,,,,82,40,,,1398,114,115,23

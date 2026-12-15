@@ -45,7 +45,7 @@ def details(h,rows,r):
     answer={m:stats.result(r,m,False) for m in ("B","C","E","F","S","G","GF")}
     hit={m:int(v==r["gold"]) for m,v in answer.items()}
     pattern="".join(str(hit[k]) for k in "CEF")
-    counts=Counter(dict(n=1,S_changed=int(src["S"]["own"]!=r["own"]),
+    counts=Counter(dict(n=1,ES_up=int(hit["E"] and not hit["S"]),ES_down=int(hit["S"] and not hit["E"]),S_changed=int(src["S"]["own"]!=r["own"]),
                         E_changed=int(src["E"]["own"]!=r["own"]),
                         C=hit["C"],E=hit["E"],F=hit["F"],S=hit["S"],
                         G=hit["G"],GF=hit["GF"]))
@@ -88,6 +88,7 @@ def run(write):
     bank=data.bank()
     counts={k:[] for k in GROUPS}
     examples={}
+    after={k:[Counter() for _ in bank] for k in ("row1","row2","row3","row4","same0","same1","same2","same3")}
     for h,rows in zip(bank,raw,strict=True):
         stats.check_rows(rows,"fixed")
         current={g:Counter() for g in GROUPS}
@@ -95,6 +96,15 @@ def run(write):
             groups,z,record=details(h,rows,r)
             for label in groups:
                 current[label].update(z)
+            if record["j"]==record["owner"]:
+                j=record["j"]
+                same=record["bits"][:j].count(record["bits"][j])
+                diff=lambda b:sum(a!=v for a,v in zip(record["E_bits"],record[b]))
+                assert diff("S_bits")==j and diff("bits")==same
+                if not j:
+                    assert all(r[f"S_{k}"]==r[f"C_{k}"]==r[f"E_{k}"] for k in range(8))
+                for key in (f"row{j+1}",f"same{same}"):
+                    after[key][record["index"]].update(z)
             g="owner" if "owner" in groups else "other" if "different" in groups else "equal"
             examples.setdefault(g+"_"+record["pattern"],record)
             if z["GF"]!=z["G"]:
@@ -120,7 +130,19 @@ def run(write):
         totals.append(dict(group=group,histories=sum(bool(x["n"]) for x in items),**flat))
         if flat["n"]:
             paired.extend(contrast(group,key,items) for key in STEPS)
-    for k,rows in [("summary",totals),("paired",paired),
+    post=[]
+    for group,items in after.items():
+        if sum(z["n"] for z in items)==0:
+            continue
+        for target in ["E-C","E-S"]:
+            key=target.replace("-","")
+            delta=contrast(group,target,items)
+            up=sum(r[key+"_up"] for r in items)
+            down=sum(r[key+"_down"] for r in items)
+            assert up-down==delta["delta"]
+            post.append(dict(analysis="posthoc",**delta,up=up,down=down,
+                             histories_with_change=sum(bool(z[key+"_up"]+z[key+"_down"]) for z in items)))
+    for k,rows in [("summary",totals),("paired",paired),("rows",post),
                    ("examples",[dict(case=key,**r) for key,r in sorted(examples.items())])]:
         p.export(p.OUT/f"donor_{k}.csv",p.csv_bytes(rows),write)
     print("Donor check",[(r["group"],r["n"],r["E"]-r["C"],r["F"]-r["E"]) for r in totals])
