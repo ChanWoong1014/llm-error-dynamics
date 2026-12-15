@@ -107,9 +107,20 @@ def data():
         r'공통은 두 키 모두에서 전환한 수다. 역은 반대 방향 전환 수다. 마지막 열은 점수 오차에 따른 차이의 범위(\%p)다.')]
 
 
+def separate():
+    r=only(table('word_cross_receivers'),tag='g2',code='ar',own=1)
+    assert int(r['n'])==1536 and int(r['pair_c'])<=int(r['same'])<=int(r['wrong'])
+    keep=only(table('word_cross_receivers'),tag='g2',code='ar',own=0)
+    r=dict(r,keep_c=keep['c'],keep_lost=keep['c_lost'])
+    return '\n'.join(r'\newcommand{\%s}{%s}'%(key,r[col]) for key,col in [
+         ('KeepFixed','keep_c'),('KeepLost','keep_lost'),
+         ('CountR','any_r'),('CountA','any_a'),('NW','wrong'),('NS','same'),
+         ('NU','pair_u'),('NC','pair_c')])
+
+
 def build():
     layout()
-    write('numbers.tex','\n'.join([blanket(),*data()]))
+    write('numbers.tex','\n'.join([blanket(),*data(),separate()]))
     src=(P/(NAME+'.tex')).read_text(encoding='utf8')
     bib=(ROOT/'paper'/'refs.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for v in re.findall(r'\\cite\{([^}]+)\}',src) for k in v.split(',')))
@@ -122,6 +133,8 @@ def package():
     from check_release import inspect_pdf,SAFE
     pdf=ROOT/'output'/'pdf'/(NAME+'.pdf')
     doc,pages,actions=inspect_pdf(pdf)
+    keep=only(table('word_cross_receivers'),tag='g2',code='ar',own=0)
+    assert ('오답'+keep['c']+'개를고치고정답'+keep['c_lost']+'개를잃었다.') in ''.join(pages[-1].split())
     assert len(pages)==4 and all(len(''.join(x.split()))>640 for x in pages)
     assert not re.search(r'Overfull|Missing character|undefined|multiply defined',pdf.with_suffix('.log').read_text(encoding='utf8'))
     files={f.name:f.read_bytes() for f in sorted(P.glob('*.tex'))}

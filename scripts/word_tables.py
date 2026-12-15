@@ -92,6 +92,7 @@ def generate(p):
           audit,'같은 입력의 직접 계산과 선택이 다른 횟수, 후보 로짓과 헤드 출력의 최대 차이.',
           '분모는 기본 3,072회, 무변경 12,288회, 나머지 네 교체는 각각 768회다. 벡터는 키와 값 교체를 직접 계산한 헤드 출력과 수식의 차이다.',True)
     if (p.D/'word_cross_order.csv').exists():prefix_order(p)
+    if (p.D/'word_cross_receivers.csv').exists():receivers(p)
     if (p.D/'word_cross_bit_limits.csv').exists():bits(p)
     if (p.D/'word_cross_controls.csv').exists() and (p.D/'word_cross_stress.csv').exists():more_bits(p)
 
@@ -226,3 +227,35 @@ def more_bits(p):
     p.tab('bt_twice','llrccrrrr',['모델','변경','허용','자기 승인','자기 거절','승인 하','승인 상','거절 하','거절 상'],e,
           '키별 값 전환의 점수 오차 허용폭을 두 배로 늘린 사후 진단.',
           r'네 번째와 다섯 번째 열은 거절 키 전환 수에서 승인 키 전환 수를 뺀 차이의 범위다. 끝 네 열은 같은 차이를 4,608로 나누어 \%p로 나타냈다.',True)
+
+
+def receivers(p):
+    rec=p.table('word_cross_receivers')
+    assert len(rec)==16
+    units=[];direct=[];paired=[]
+    def take(x,keys):return [x[k] for k in keys.split()]
+    for t in TAGS:
+        for j in (1,0):
+            if units:units.append(None)
+            if direct:direct.append(None)
+            for key,label in FORM.items():
+                h=p.only(rec,tag=t,code=key,own=j)
+                assert int(h['n'])==1536
+                for v in ('r','a'):
+                    assert int(h['f'+v])==sum(int(h[k+'_'+v]) for k in ('any','multi','all'))
+                name=p.NAMES[t] if key=='ar' else ''
+                prefix=[name,('승인' if j else '거절') if key=='ar' else '',label]
+                units.append(prefix+take(h,'fr any_r multi_r all_r fa any_a overlap wrong wrong_r'))
+                direct.append(prefix+take(h,'wrong v text both same same_twice u u_lost c c_lost'))
+                if not j:continue
+                if t!=TAGS[0] and key=='ar':paired.append(None)
+                paired.append([name,label]+take(h,'same many same_u same_c pair_u pair_c same_twice twice_u twice_c'))
+    p.tab('wc_unique','lll'+'r'*9,['모델','자기','변경','R건','R질','둘 이상','셋','A건','A질','겹침','오답','R오답'],units,
+          '같은 질문의 세 상대 물건을 하나로 합친 사후 비교.',
+          'R과 A는 거절 키와 승인 키다. 건은 4,608건 중 전환, 질은 1,536질문 중 한 번 이상 전환이다. 둘 이상와 셋은 R에서 두 곳 이상과 세 곳 모두인 수다. 겹침은 R질과 A질의 교집합, R오답은 R질 중 원래 틀린 수다.',True)
+    p.tab('wc_direct','lll'+'r'*10,['모델','자기','변경','오답','값','문장','공통','같은 곳','두 배','U복','U손','C복','C손'],direct,
+          '원래 오답을 고칠 수 있는 상대 위치와 전체 질문에서의 복구와 손실.',
+          '교체할 위치는 세 곳 중 하나라도 성공하면 센다. 공통은 값과 문장 둘 다 복구, 같은 곳은 동일한 상대에서 둘 다 복구, 두 배는 이 중 오차 폭을 두 배로 해도 남은 수다. 뒤 네 열은 전체 1,536질문의 균등 U, 위치 전달 C다.',True)
+    p.tab('wc_pairs','ll'+'r'*9,['모델','변경','같은 곳','복수','U전','C전','U쌍','C쌍','두 배','U쌍','C쌍'],paired,
+          '같은 자리에서 문장과 값이 모두 고친 오답에 균등과 위치 전달을 적용한 결과.',
+          '자기 승인에 한한다. 복수는 조건을 만족하는 상대가 두 곳 이상이다. 전은 원래 문장, 쌍은 적어도 한 상대에서 전후 모두 맞힌 질문이다. 끝 세 열은 원래 로짓 허용폭 두 배에서 각 정오를 보장하는 수다.',True)

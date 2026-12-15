@@ -321,6 +321,7 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 & $py -X utf8 scripts/review_routing.py
 & $py -X utf8 scripts/package_routing.py
 & $py -X utf8 scripts/package_routing.py --verify
+& $py -X utf8 scripts/package_word.py
 ```
 
 `output/routing-evidence.zip`에는 분석에 필요한 수치와 생성 텍스트, 파일 해시, 읽기 전용 코드가 들어간다. 원고 소스 압축본 및 두 물건의 짧은 원고 검산 자료와 별개의 파일이다.
@@ -333,6 +334,9 @@ Granite의 기본 시스템 문구에는 실행 당시 날짜가 들어간다. [
 & $py -X utf8 scripts/paper_results.py
 tectonic -C --untrusted --keep-logs --outdir output/pdf paper/main.tex
 & $py -X utf8 scripts/package_paper.py --extract
+$extracted = Get-Content -Encoding UTF8 -Raw runs/overleaf-checks.json | ConvertFrom-Json
+$paper = Join-Path runs $extracted.folder
+tectonic -C --untrusted --keep-logs --outdir $paper (Join-Path $paper 'main.tex')
 & $py -X utf8 scripts/focus_results.py
 tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing.tex
 & $py -X utf8 scripts/focus_results.py --package
@@ -349,7 +353,7 @@ foreach ($item in (& $py -X utf8 scripts/check_studies.py)) {
 & $py -X utf8 scripts/check_studies.py --recompiled
 & $py -X utf8 scripts/review_followup.py --cross-check
 & $py -X utf8 scripts/package_review.py
-& $py -X utf8 scripts/check_release.py
+& $py -X utf8 scripts/check_release.py --recompiled
 ```
 
 검산 압축본은 [실행 안내](notes/review_readme.md), 익명 Word와 PDF, 검산에 필요한 합성 자료만 담는다. 생성할 때 별도 폴더에 풀어 외부 라이브러리 없이 검산하고, 시험용 사본의 측정 파일을 일부 바꿨을 때 해시 검사가 실패함을 확인한다.
@@ -386,6 +390,9 @@ foreach ($item in (& $py -X utf8 scripts/check_studies.py)) {
 & $py -X utf8 scripts/word_cross_stats.py --verify
 & $py -X utf8 scripts/word_order.py
 & $py -X utf8 scripts/word_order.py --verify
+& $py -X utf8 scripts/word_receivers.py --check
+& $py -X utf8 scripts/word_receivers.py
+& $py -X utf8 scripts/word_receivers.py --verify
 & $py -X utf8 experiments/one_bit.py
 & $py -X utf8 scripts/bit_stats.py --check
 & $py -X utf8 scripts/reproduce_stage2.py --phases one_bit --execute
@@ -405,4 +412,4 @@ foreach ($item in (& $py -X utf8 scripts/check_studies.py)) {
 & $py -X utf8 scripts/package_word.py
 ```
 
-`ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다. [앞선 판정 대조](notes/word_order.md)는 실제 실행의 캐시에서 지문을 수집한다. 두 분석과 압축 내 검산은 저장된 지문을 사용한다. [한 비트 실험](notes/one_bit.md)은 같은 입력에서 네 자리를 차례로 선택한다. 표현 교차의 저장된 자료가 필요하다.
+`ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다. [앞선 판정 대조](notes/word_order.md)는 실제 실행의 캐시에서 지문을 수집한다. 두 분석과 압축 내 검산은 저장된 지문을 사용한다. [한 비트 실험](notes/one_bit.md)은 같은 입력에서 네 자리를 차례로 선택한다. 표현 교차의 저장된 자료가 필요하다. [질문별 집계](scripts/word_receivers.py)는 같은 질문을 다른 상대 세 자리에서 중복해 세는 경우를 구분하고, 원래 틀린 질문의 복구와 개입 후 손실을 따로 검산한다. 주 비교 이후 추가한 사후 분석이다.
