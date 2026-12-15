@@ -374,7 +374,12 @@ tectonic -C --untrusted --keep-logs --outdir output/pdf article/decision-routing
 & $py -X utf8 scripts/word_cross_stats.py --verify
 & $py -X utf8 scripts/word_order.py
 & $py -X utf8 scripts/word_order.py --verify
+& $py -X utf8 experiments/one_bit.py
+& $py -X utf8 scripts/bit_stats.py --check
+& $py -X utf8 scripts/reproduce_stage2.py --phases one_bit --execute
+& $py -X utf8 scripts/bit_stats.py
+& $py -X utf8 scripts/bit_stats.py --verify
 & $py -X utf8 scripts/package_word.py
 ```
 
-`ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다. [앞선 판정 대조](notes/word_order.md)는 실제 실행의 캐시에서 지문을 수집한다. 두 분석과 압축 내 검산은 저장된 지문을 사용한다.
+`ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다. [앞선 판정 대조](notes/word_order.md)는 실제 실행의 캐시에서 지문을 수집한다. 두 분석과 압축 내 검산은 저장된 지문을 사용한다. [한 비트 실험](notes/one_bit.md)은 같은 입력에서 네 자리를 차례로 선택한다. 표현 교차의 저장된 자료가 필요하다.
