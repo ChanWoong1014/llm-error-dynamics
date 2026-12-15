@@ -115,6 +115,68 @@ def compact(d):
     return dict(input=packed,controls=d['checks'])
 
 
+def fingerprints(cache,layer,head,sites):
+    # The exact cached group read by the later attention head. Do not write
+    # to the cache. Canonicalize +/- zero after copying and promoting to F32.
+    idx=torch.arange(sites.size(0),device=sites.device)[:,None]
+    k,v=cache[layer]
+    block=torch.stack([t[idx,head,sites] for t in (k,v)]).float().cpu()
+    assert block.shape[:3]==(2,16,4) and torch.isfinite(block).all()
+    block.masked_fill_(block==0,0.)
+    b=block.numpy().astype('<f4',copy=False)
+    return [[[hashlib.sha256(row.tobytes()).hexdigest() for row in group] for group in t] for t in b]
+
+
+def observed(m,data,sites,check=False):
+    layer,head=sites[1]
+    cfg=m.m.config
+    assert cfg.num_attention_heads%cfg.num_key_value_heads==0
+    group=head//(cfg.num_attention_heads//cfg.num_key_value_heads)
+    taps=[]
+    positions=site.positions(m,data,4)
+    assert (positions[:,1:]>positions[:,:-1]).all()
+    def snapshot(module,args,result):
+        if not taps:
+            taps.append(fingerprints(result.past_key_values,layer,group,positions))
+    hook=m.m.model.register_forward_hook(snapshot)
+    try:
+        result=compact(site.replay(m,data,sites,check=check))
+    finally:hook.remove()
+    ((keys,values),)=taps
+    for t in result['input']:
+        s=int(t['status'],2);j=int(t['loc'])
+        assert data[s][0]['status']==t['status'] and t['order'][j]==str(t['peer'])
+        t['key_sha']=keys[s][j]
+        t['value_sha']=values[s][j]
+    return result
+
+
+def fixture():
+    from mechanism_checks import tiny
+    torch.manual_seed(3440)
+    torch.set_num_threads(2)
+    for tag in ('g2','q15'):
+        m=tiny(tag)
+        sites=((0,1),(2,3))
+        for dtype,code in [(torch.float32,'ar'),(torch.float16,'pd')]:
+            m.m.to(dtype=dtype)
+            s,q,data=next(inputs(code))
+            gold=compact(site.replay(m,data,sites,check=True))
+            result=observed(m,data,sites,check=True)
+            assert gold['controls']==result['controls']
+            b=site.FrozenPrefix(m,data);pos=site.positions(m,data,4)
+            k,v=fingerprints(b.cache,2,1,pos)
+            assert not m.m.model._forward_hooks
+            for t in result['input']:
+                i=int(t['status'],2);j=int(t['loc'])
+                assert t.pop('key_sha')==k[i][j] and t.pop('value_sha')==v[i][j]
+                for d in range(j+1,4):
+                    u=i^(1<<(3-int(t['order'][d])))
+                    assert k[i][j]==k[u][j] and v[i][j]==v[u][j]
+            assert gold==result
+            print(tag,dtype,code,'observed cache group, unaltered outputs and later decision flips verified.')
+
+
 def run(tag,resume,probe):
     bank=validate()
     sites=carry.SITES[tag]
@@ -144,7 +206,7 @@ def run(tag,resume,probe):
                     assert partial['sha']==site.digest(partial['data'])
                     record=partial['data']
             if record is None:
-                record=compact(site.replay(m,questions,sites,check=q==s%4))
+                record=observed(m,questions,sites,check=q==s%4)
                 atomic(path,dict(key=key,sha=site.digest(record),data=record))
             total.extend(record['input']);checks.extend(record['controls'])
             if (q==3 and (s+1)%8==0) or probe:
@@ -169,7 +231,7 @@ def main():
     a=p.parse_args()
     if not __debug__:raise RuntimeError('Keep assertions enabled.')
     if a.tag:run(a.tag,a.resume,a.probe)
-    else:validate()
+    else:validate();fixture()
 
 
 if __name__=='__main__':main()

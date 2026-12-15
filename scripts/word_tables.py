@@ -91,3 +91,45 @@ def generate(p):
     p.tab('wc_audit','llrrrrrrrr',['모델','바꾼 말','기본','무변경','동시','균등','전달','헤드','최대','벡터'],
           audit,'같은 입력의 직접 계산과 선택이 다른 횟수, 후보 로짓과 헤드 출력의 최대 차이.',
           '분모는 기본 3,072회, 무변경 12,288회, 나머지 네 교체는 각각 768회다. 벡터는 키와 값 교체를 직접 계산한 헤드 출력과 수식의 차이다.',True)
+    if (p.D/'word_cross_order.csv').exists():prefix_order(p)
+
+
+def prefix_order(p):
+    rows=p.table('word_cross_order')
+    pair=p.table('word_cross_cache')
+    prefix=p.table('word_cross_prefix')
+    assert (len(rows),len(pair),len(prefix))==(32,16,8)
+    a=[];b=[];c=[]
+    def band(z,start,end):
+        return '['+', '.join(p.pct(int(z[k])/2304,2,True) for k in (start,end))+']'
+    for tag in TAGS:
+        if a:a.append(None);b.append(None);c.append(None)
+        for code,change in FORM.items():
+            info=p.only(prefix,tag=tag,code=code)
+            c.append([p.NAMES[tag] if code=='ar' else '', change,
+                      *(info[k] for k in ('prefixes','different','key_diff','value_diff')),
+                      p.fmt(info['peak'],8)])
+            for direction,desc in [('before','먼저'),('after','나중')]:
+                key=dict(tag=tag,code=code,order=direction)
+                z=p.only(rows,**key,own=1)
+                y=p.only(rows,**key,own=0)
+                ab=p.only(pair,**key)
+                assert z['n']==y['n']==ab['n']=='2304'
+                assert abs(float(z['g'])-float(y['g'])-float(ab['delta_qk']))<1.e-8
+                assert abs(float(z['interaction'])-float(y['interaction'])-float(ab['delta_h']))<1.e-8
+                h=[p.NAMES[tag] if direction=='before' and code=='ar' else '',
+                   change if direction=='before' else '',desc]
+                a.append(h+[z['fr'],z['fa'],p.pct(int(z['diff'])/2304,2,True),
+                            band(z,'cycle_low','cycle_high'),band(z,'lower','upper'),
+                            p.fmt(z['g'],3),p.fmt(z['interaction'],3)])
+                b.append(h+[ab[k] for k in ('keys','values','both')]+
+                    [p.fmt(ab[k],4) for k in ('delta_qk','abs_qk','delta_h','abs_h')])
+    p.tab('wc_order','lllrrrrrrr',['모델','변경','상대','거절','승인','차이','세 이력 재표집','점수 범위','$G_K$','$H$'],a,
+          '다른 물건의 판정이 앞서거나 뒤따를 때의 전환과 점수.',
+          r'자기 승인으로 고정한 2,304건씩이다. 거절 키와 승인 키에서의 전환 수와 그 차이(\%p)를 표시했다. 앞 구간은 세 이력을 함께 뽑을 때 차이의 95\% 구간이다. 뒤는 각 색 점수의 허용 구간에서 계산한 범위다.',True)
+    p.tab('wc_cache','lll'+'r'*7,['모델','변경','상대','키','값','둘 다',r'$\Delta G_K$',r'절댓값',r'$\Delta H$','절댓값'],b,
+          '자기 판정만 바뀔 때 앞선 또는 뒤따르는 상대 판정의 키와 값.',
+          r'2,304건 중 상대 판정이 거절일 때와 승인일 때 모두 같은 지문이 나온 수다. 각 차이는 질문한 물건을 승인했을 때에서 거절했을 때를 뺀 수다. 절댓값은 각 차이의 절댓값을 먼저 구한 뒤 평균했다.',True)
+    p.tab('wc_prefix','llrrrrr',['모델','변경','같은 앞부분','불일치','키 불일치','값 불일치','최대 오차'],c,
+          '뒤에 놓인 결정과 질문이 달라질 수 있는 모든 조합의 검산.',
+          '같은 이력에서 해당 자리까지 같은 글인 경우를 한 묶음으로 세었다. 최대 오차는 두 어텐션 가중치에서 복원한 키 점수 차와 저장한 값의 최대 절대 차다.',True)

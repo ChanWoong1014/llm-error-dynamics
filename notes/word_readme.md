@@ -6,7 +6,10 @@
 
 ```powershell
 python -I -S -X utf8 scripts/word_cross_stats.py --verify
+python -I -S -X utf8 scripts/word_order.py --verify
 ```
+
+`word_cross_order`는 다른 판정이 자기 판정보다 앞선 경우와 뒤에 나온 경우를 따로 분석합니다. 같은 점수에서 두 순서를 합한 전환 수와 점수 평균이 첫 검산의 결과와 일치해야 합니다. `word_cross_cache`의 keys, values, both는 자기 판정을 바꾸었을 때 양쪽 상대 판정어에서 해당 지문이 유지된 수입니다. `word_cross_prefix`는 같은 앞부분의 일치와 배분 확률의 로그 오즈로 복원한 키 점수 차를 검사합니다. 원래 키와 값 지문은 계산 정밀도에서 부호 있는 0을 통일한 뒤 32비트 실수로 기록한 바이트의 SHA-256입니다. 저장된 지문을 비교할 수 있지만 가중치 없이 원벡터에서 지문을 다시 만들 수는 없습니다.
 
 ## 열 읽기
 
