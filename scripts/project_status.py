@@ -22,6 +22,7 @@ _previous=sys.dont_write_bytecode
 try:
     sys.dont_write_bytecode=True
     from export_manifest import checks,comparisons
+    import evidence as ev
 finally:
     sys.dont_write_bytecode=_previous
     sys.path.pop(0)
@@ -314,16 +315,19 @@ def brief(output):
         question="When independent updates interfere, what can selective editing fix and what does it break?",
         scope="Text LLMs. No evidence about robot actions. Never pool repeated measurements as independent samples.",
         access="Private, owner PC only. No original utterances, weights, secrets or logs in Git. No submission.",
-        ok=output["ok"], errors=output["errors"], git=output["git"], paths=refs,
+        ok=output["ok"], errors=output["errors"], git=output["git"],
+        pending=[t["text"] for t in output["queue"] if not t["done"]],
+        key_results=output.get("key_results",{}), paths=refs,
         exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
         missing_files=missing_files, cpu_comparisons=f"{complete}/{len(derived)}",
         pending_comparisons=pending,
-        pending=[t["text"] for t in output["queue"] if not t["done"]],
+        partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier")
+                          for j in output[study]["jobs"] if j["exported"] and j["summary"] and j["missing_files"]},
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
         topics="python -S -X utf8 scripts/evidence.py --json",
         example_lookup="python -S -X utf8 scripts/evidence.py value --json",
         verification=check, details="python -S -X utf8 scripts/project_status.py --json",
-        caution="File presence only. Network, live jobs, model bytes and numerical checks are outside this report."
+        caution="Key results are excerpts from available tables. Counts check file presence. No network, process checks, weight reads or numerical replay."
     )
 
 
@@ -343,7 +347,13 @@ def main():
     overview = instructions({"gate":gate,**more})
     if not overview["mapped"]:
         errors.append("Missing or incomplete results/followup/cohorts.json")
-    output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True, git=state, local=local,
+    try:
+        facts=ev.highlights()
+    except (KeyError,ValueError,OSError,TypeError,csv.Error) as exc:
+        errors.append(f"Check highlighted result tables. {exc}")
+        facts={}
+    output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True,
+                  key_results=facts,git=state,local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json or args.brief:
         print(json.dumps(brief(output) if args.brief else output, ensure_ascii=False, indent=2))

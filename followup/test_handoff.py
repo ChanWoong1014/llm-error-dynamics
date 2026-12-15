@@ -70,6 +70,11 @@ def run():
     assert short["missing_files"]=={"scope_k21":["scope_k21_paired.csv"]}
     assert {t["id"] for t in short["exported_without_summary"]}=={"confirm_fixed"}
     assert short["pending"]==["keep"] and short["stop_markers"]==["rule"]
+    assert short["partial_analysis"]=={"scope_k21":jobs["scope_k21"]["analysis"]}
+    assert "scope_vote.py" in short["partial_analysis"]["scope_k21"][-1]
+    assert short["key_results"]=={}
+    sample["key_results"]=status.ev.highlights()
+    assert status.brief(sample)["key_results"]==sample["key_results"]
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short

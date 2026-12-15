@@ -211,7 +211,76 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","exchange","patterns","scope")
+
+
+def highlights():
+    """Small Korean handoff from the same exact rows as a full lookup."""
+    out={}
+    cards=catalog()
+    for topic in HIGHLIGHTS:
+        card=evidence(cards[topic])
+        if not card["ready"]:
+            continue
+        def get(stem,**match):
+            rows=[r for block in card["sources"] if block["path"].endswith("/"+stem+".csv")
+                  for r in block["records"] if all(r["where"].get(k)==v for k,v in match.items())]
+            if len(rows)!=1:
+                raise ValueError("Ambiguous brief record "+topic+str(match))
+            return rows[0]["values"]
+        def series(stem,methods,field,**kw):
+            return " → ".join(get(stem,method=m,**kw)[field] for m in methods.split())
+        if topic=="gate":
+            stem="gate_g2_ar_summary"
+            c,g=[get(stem,method=m) for m in ("C","G")]
+            diff=get("gate_g2_ar_paired",group="all",comparison="G-C_edits")
+            value=(f"Granite accepted/rejected, 고정 구절. 항상 교정 C와 조건부 G의 거절 손상 {c['loss0']} → {g['loss0']}건. "
+                   f"여덟 답 성공 {c['edits']} → {g['edits']} / {c['edges']}. "
+                   f"G−C의 95% 구간 [{float(diff['low']):.2f}, {float(diff['high']):.2f}]%p. 허용 손실은 3%p.")
+        elif topic=="models":
+            value="accepted/rejected에서 조건부 G가 고친 오답 수 "+", ".join(
+                name+" "+get("gate_"+t+"_ar_benefit")["fixed"] for t,name in
+                (("g2","Granite"),("q15","Qwen"),("k21","Kanana"),("s17","SmolLM2")))+"."
+        elif topic in ("first","free","repeat"):
+            stem,scoring,kw={"first":("confirm_fixed_summary","고정 구절 직접 개입",{}),
+                         "free":("confirm_free_summary","구절 없는 생성 첫 단어",dict(scoring="lead")),
+                         "repeat":("robustness_extra_summary","별도 명사 묶음의 고정 구절",{})}[topic]
+            value=("Granite "+scoring+". C → G → GF(조건부 첫 일치)의 여덟 답 성공 "+
+                   series(stem,"C G GF","edits",**kw)+" / "+get(stem,method="G",**kw)["edges"]+".")
+        elif topic=="value":
+            r=get("donor_summary",group="owner")
+            value=(f"Granite가 자기 행을 찾고 같은 단어가 앞에도 있던 부분집합 {r['n']}질문에서 같은 위치의 값만 교체. "
+                   f"C에서 복구 {r['EC_up']}, 손상 {r['EC_down']}. 다른 문장을 이용한 진단.")
+        elif topic=="order":
+            value="규칙이 판정 뒤일 때 단독 두 방향과 두 설명 순서 전부 정답 "+", ".join(
+                name+" "+r["both"]+"/"+r["n"] for name,t in (("Granite","g2"),("Qwen","q15"))
+                for r in [get("rule_"+t+"_order_paired",task="single",timing="after",code="ar")])+"."
+        elif topic=="exchange":
+            r=get("carrier_g2_exchange",code="ar",r="0")
+            value=(f"Granite 원규칙, 첫 행만 다른 {r['pairs']}쌍 중 기본 답이 다른 {r['flip']}쌍. "
+                   f"첫 값 교환으로 {r['full']}쌍의 1위가 맞바뀜. 양쪽 정답 {r['both_correct']}쌍 중 새 손상 {r['new_loss']}. 사후 탐색.")
+        elif topic=="patterns":
+            r=get("carrier_g2_patterns",code="ar")
+            value=(f"Granite 영어 표지, 첫 값 네 종류. 같은 1위 {r['constant']}/{r['receivers']}, "
+                   f"단어별 {r['word']}, 규칙별 {r['rule']}, 선택별 {r['mapping']}, 기타 {r['mixed']}. 사후 탐색.")
+        elif topic=="scope":
+            n=get("scope_g2_summary",group="all",method="C")["n"]
+            value=("Granite 정정 대화. 양방향 → 평균 기준 → 변경 단일 질문의 전체 정답 "+
+                   series("scope_g2_overview","B M C","exact")+" / "+n+". Yes와 No의 후보 점수.")
+        else:
+            raise ValueError(topic)
+        out[topic]=("O48" if topic=="repeat" else card["cohort"])+" · "+value
+    return out
+
+
 def check_contract(results):
+    queue=(ROOT/"HANDOFF.md").read_text(encoding="utf8")
+    index=queue.split("## 질문에서 수치까지 바로 찾기",1)[1].split("\n## ",1)[0]
+    listed=[k for line in index.splitlines() if line.startswith("|") for k in re.findall(r"`([a-z_]+)`",line)]
+    if sorted(listed)!=sorted(catalog()):
+        raise ValueError("Update the HANDOFF question table once per topic")
+    if set(highlights())!={t for t in HIGHLIGHTS if evidence(catalog()[t])["ready"]}:
+        raise ValueError("Compact results do not match available evidence")
     record=(4,{"name":"G","field":"0","other":"1"})
     answer=select([record],{"name":"G"},["field"])
     if answer["line"]!=4 or answer["values"]!={"field":"0"}:
