@@ -2,7 +2,7 @@
 
 DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [재현 순서](RUN_STAGE2.md) 순서로 읽는다. 저장소 루트에서 `python -X utf8 scripts/project_status.py`로 모델 없이 핵심 결과와 로컬 상태를 점검할 수 있다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
+> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [재현 순서](RUN_STAGE2.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
 **최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
 
@@ -17,6 +17,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
 | 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
+| 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
 | 네 물건 기준판 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
 | 원인과 교정을 함께 보기 | [16쪽 PDF](output/pdf/decision-routing.pdf) · [편집본](output/decision-routing-source.zip) | 다른 물건의 판정에 반응하는 조건, 역할, 한 비트와 실제 내부 경로 |
 | 한 사례를 직접 추적 | [오프라인 실험 탐색기](output/explorer.html) | ‘한 질문 보정’에서 ‘평균 보정 후 위치만 맞음’을 선택하면 대상 판정에 더 큰 몫을 주고도 틀린 질문이 나온다. |
@@ -46,7 +47,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 
 ### 보관한 원고와 검산 자료
 
-- [집중 원고 편집본](output/decision-routing-source.zip)과 [기술 보고서 편집본](output/overleaf-source.zip)은 각각 별도의 XeLaTeX 프로젝트다. 로컬에만 만들었다.
+- [집중 원고 편집본](output/decision-routing-source.zip)과 [기술 보고서 편집본](output/overleaf-source.zip)은 각각 독립된 XeLaTeX 편집본이다. 로컬과 이 저장소에서 보관한다. 이번 작업에서 Overleaf 계정으로 전송하지 않았다.
 - [위치 전달과 판정 교체](output/routing-evidence.zip) · [검산 순서](notes/routing_readme.md) · [판정어 교차](output/word-cross-evidence.zip) · [교차 검산 순서](notes/word_readme.md)에서 Python 표준 라이브러리만으로 저장한 출력에서 표를 재구성한다. 모델을 다시 실행하는 절차는 [RUN_STAGE2.md](RUN_STAGE2.md)에 있다.
 - [두 물건 원고용 검산 묶음](output/verification.zip)은 초기 세 쪽 원고의 네 표에 한정된다. 세 묶음은 각각 다른 폴더에 압축을 푼다. 보관 자료에는 모델 가중치가 포함되지 않는다.
 
@@ -62,7 +63,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 
 [수레와 상자의 두 질문](output/explorer.html#cart)에서는 반반 배분에 실패했지만 1 대 3으로 나누니 두 질문을 함께 맞혔다. 같은 10개 명령으로 [전체 질문을 재계산](notes/ratio_grid.md)하니 Granite가 고친 묶음 중 질문마다 서로 다른 명령이 꼭 필요한 묶음은 없었다. 다만 각 상태에서 가장 잘 맞는 명령을 고르는 데 정답을 이용했다. 판정 단어쌍만 보고 고르면 색 생성에서 512묶음 중 390개가 상한이고, 한 질문 보정은 421개였다.
 
-### 네 물건의 후속 실험
+### 두 물건에서 네 물건으로 넓힌 초기 실험
 
 - **위치를 찾은 뒤 어디에 쓰는가.** 판정의 위치 네 개가 알려졌을 때 한 질문에서 앞 헤드가 고른 순번을 뒤에서 사용했다. 같은 이름과 고정 구절에서 Granite의 여덟 답 동시 성공은 1,536개 변경 중 745개에서 1,177개였다. 450개를 고치고 18개를 잃었다. 같은 조건에서 Qwen은 153개에서 155개였다. [설계](notes/carry_plan.md) · [검정](results/stage2/carry_tests.csv)
 - **오류가 재현되면 같은 자리에서 고쳐지나.** 별도의 두 물건 대조에서 앞층 신호를 섞자 Granite가 맞히던 네 답 묶음 38개를 잃었다. 이 중 키만 이식해 다시 실패한 18개와 키만 되돌려 복구한 두 개는 겹치지 않았다. [신호 이식](output/explorer.html#switch) · [사례 분석](notes/source_cases.md)
