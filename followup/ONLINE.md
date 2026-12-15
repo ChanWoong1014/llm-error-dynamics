@@ -26,6 +26,14 @@ T는 원래 두 답이 맞았던 166쌍에서 무관 전환을 전부 없앴지�
 
 [쌍](../results/followup/rescue_g2_pairs.csv) · [개별 답](../results/followup/rescue_g2_endpoints.csv) · [만장일치 대조](../results/followup/rescue_g2_summary.csv) · [대응 구간](../results/followup/rescue_g2_paired.csv)
 
+### Qwen의 회복과 손상
+
+같은 A/B 조건에서 M이 새로 만든 전환은 8쌍이며 그중 원래 두 답이 맞았던 경우는 3쌍이다. 이 3쌍에서 T는 전환을 모두 없앴지만 한 쌍만 양쪽이 정답이고 두 쌍에서는 같은 오답을 냈다. M 때문에 잃은 답은 4개에 불과하다. F는 그중 3개, T는 1개, S는 2개를 맞혔다. B와 M이 함께 맞힌 4,816답 중 F는 70개, T는 356개, S는 123개를 잃었다.
+
+전체 12,288답에서 S가 F를 바꾼 129답 중 34개를 고치고 87개를 잃었다. 나머지 8개는 오답 사이의 변화다. 변경 성공은 F 57건, S 49건, T 13건이다. S가 F보다 손실을 줄여 준다는 보장은 없다.
+
+[쌍](../results/followup/rescue_q15_pairs.csv) · [개별 답](../results/followup/rescue_q15_endpoints.csv) · [만장일치 대조](../results/followup/rescue_q15_summary.csv) · [대응 구간](../results/followup/rescue_q15_paired.csv)
+
 ## 결과표와 판정 기준
 
 - `rescue_*_endpoints`는 무관한 첫 판정이 다른 4,608쌍의 **개별 답 9,216개**다. group의 두 자리는 B와 M의 정답 여부다. 10은 원래 맞았다가 M으로 틀린 경우, 11은 둘 다 맞혀 추가 손상을 확인할 수 있는 경우다. `pairs`의 born_clean은 B가 둘 다 맞았다가 M에서 답이 갈린 쌍이다. 해당 집단을 결과로 정의했으므로 조건부 수치는 기술 통계다.
