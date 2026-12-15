@@ -5,6 +5,7 @@ from unittest.mock import patch
 import panel as p
 import carrier_data as cd
 import carrier_stats as cs
+import value_pairs as vp
 import rule_data as d
 
 
@@ -60,6 +61,8 @@ def main():
     # Identity response with real unmodified R48 outcomes. Exercise the
     # analysis tables and orientation checks without any new intervention data.
     table={}
+    mini=[]
+    vp.validate()
     if (p.OUT/"rule_g2_multi.csv").is_file():
         bank=d.bank()
         for (i,c,q,v,r),(_,logits,a) in cd.reference().items():
@@ -71,6 +74,11 @@ def main():
                 for k,val in enumerate(logits):
                     row[name+str(k)]=val
             table.setdefault((i,c),{})[q,v,r]=cs.decode(row,bank[i],q,v,r)
+            mini.append(dict(row,index=i,condition=c,q=q,state=v,r=r))
+        totals,hist,examples=vp.summarize(vp.partitions(mini))
+        assert len(totals)==4 and len(hist)==192
+        assert all(r["full"]==r["new_loss"]==r["W_changed"]==0 and r["flip"]==r["neither"] for r in totals)
+        assert all(r["kind"]=="neither" for r in examples)
         with patch.object(cs,"REPS",100):
             cs.samples.cache_clear()
             result=cs.tables(table)

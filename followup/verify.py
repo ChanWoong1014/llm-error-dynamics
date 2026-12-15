@@ -62,6 +62,8 @@ def main():
         if name.startswith("rule_"):
             execute("followup/propagation.py",*cmd[1:])
             execute("followup/rule_order.py",*cmd[1:])
+        if name=="carrier_g2":
+            execute("followup/value_pairs.py")
         if name.startswith("scope_"):
             execute("followup/scope_controls.py",*cmd[1:])
         if name.startswith("dialogue_"):

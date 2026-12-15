@@ -237,6 +237,7 @@ def instructions(reports):
                 job["requires"]=["gate_g2_ar"]
             if study=="carrier":
                 job["requires"]=["rule_g2"]
+                job["analysis"].append(prefix+"value_pairs.py")
             if study=="rule":
                 job["analysis"].append(prefix+"propagation.py"+options)
                 job["analysis"].append(prefix+"rule_order.py"+options)

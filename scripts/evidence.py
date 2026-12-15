@@ -99,7 +99,12 @@ def catalog():
     add("carrier","R48","첫 행의 값에 규칙 방향이 남는가","R48을 본 뒤 추가한 탐색",
         "동일한 수신 입력에 다른 규칙 또는 단어의 값만 넣었다. 다른 세 행이나 모델 전체로 일반화하지 않는다.",
         "carrier_plan.md",rows("carrier_g2_summary","histories pairs mean low high",place="peer",
-         outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"))
+         outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"),
+        rows("carrier_g2_actions","applied fixed lost flips edits",code="ar",r="0 1",method="B C G GF GM GMF"))
+    add("exchange","R48","첫 행의 값만 서로 교체하면 두 답도 맞바뀌는가","R48을 본 뒤 추가한 탐색",
+        "flip은 기본 답이 다른 쌍이다. full과 one은 각각 양방향과 단방향 교환이다. new_loss의 분모는 원래 양쪽 모두 맞은 쌍이다.",
+        "value_pairs.md",rows("carrier_g2_exchange","histories pairs flip full one neither single_ok fix_and_lose fix_only both_correct new_loss W_fixed W_lost I_changed J_changed",
+                               code="ar ab",r="0 1"))
     add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
         "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
         "TRANSFER.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",
