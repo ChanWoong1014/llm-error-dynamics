@@ -67,6 +67,7 @@ def main():
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
     execute("followup/propagation.py","--self-test")
+    execute("followup/robustness.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
@@ -110,6 +111,10 @@ def main():
         pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
         if args.complete or any(x.exists() for x in pieces):
             execute("followup/anchors.py","--set",stage)
+    for phase,needed in (("seen",{"gate_g2_ar","confirm_fixed"}),("extra",{"offset_g2","confirm_fixed","gate_g2_ar"})):
+        files=p.OUT.glob("robustness_"+phase+"_*.csv")
+        if args.complete or not needed.intersection(todo) or any(files):
+            execute("followup/robustness.py","--set",phase)
     if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
         execute("followup/explore.py")
     if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():

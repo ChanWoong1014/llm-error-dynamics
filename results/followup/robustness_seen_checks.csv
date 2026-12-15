@@ -1,0 +1,5 @@
+bank,histories,gate_within_half,loss0_lower,edits_lower,gate_3,first_lower,first_positive
+G96,96,True,0.878906,-2.636719,True,1.497396,True
+G0,48,True,1.041667,-4.036458,False,1.236979,True
+G1,48,True,0.390625,-3.385417,False,0.846354,True
+C48,48,True,0.520833,-0.455729,True,1.302083,True

@@ -13,7 +13,7 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",offset="dc50898",
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
-           propagation="6f1ffe7")
+           propagation="6f1ffe7",robustness="b2f1192")
 
 
 def git(*args):
@@ -94,6 +94,7 @@ def check(complete=False,fetched=False):
     record("paired_value","donor","confirm_fixed.csv")
     record("anchor_first","anchor","confirm_fixed.csv")
     record("anchor_second","anchor","offset_g2.csv")
+    record("robustness_extra","robustness","offset_g2.csv")
     for tag in ("g2","q15"):
         record("answer_"+tag,"propagation","rule_"+tag+"_multi.csv")
     if head!=git("rev-parse","HEAD").decode().strip():

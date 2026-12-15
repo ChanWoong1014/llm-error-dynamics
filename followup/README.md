@@ -28,6 +28,7 @@
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
+| G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
 
@@ -243,3 +244,9 @@ python -S -X utf8 followup/anchors.py --set held
 dev는 네 모델의 gate 기본 표현 96이력이다. held는 confirm_fixed와 네 모델의 offset이 모두 준비된 뒤 계산한다. 처음 집계할 때만 `--write`를 붙인다. summary의 D95와 U95는 모두 거절 또는 승인인 문장의 앞 1위 비중을 쓴다. M95는 두 문장의 점수 평균을 내고 비중을 구한다. Y는 승인 문장의 1위만 쓰고 A는 현재 입력의 1위만 쓴다. 이 네 방식과 A 모두 현재 입력에서 고른 위치가 승인인지 검사한다. checks에서 agree는 두 보조 문장의 1위가 일치한 물건 수, wrong은 일치하면서 두 번 다 그 물건의 행을 잘못 고른 수다. 계산 비용은 입력 하나마다 실제 문장 외에 보조 문장 두 개다.
 
 held의 Granite만 fixed와 forced, 둘을 합친 both가 있다. 같은 이력을 합계에 두 번 넣지 않는다. 주 비교는 checks의 primary가 True인 행이다. histories에는 겹친 both를 넣지 않는다. paired는 무관한 전환 감소만 G−Z로, 갱신과 전체 성공 증가는 Z−G로 쓴다. 다른 대조의 경우도 contrast 열을 확인한다. 조건부 방식의 switch는 적용 판단이 바뀐 횟수이지 1위 답 변화 횟수가 아니다.
+
+## 결과가 몇몇 물건에만 의존하는지 확인하기
+
+[명사 하나씩 제외하는 점검](robustness_plan.md)과 [집계 코드](robustness.py)는 두 방식의 원래 결과를 본 뒤에 만들었다. `python -S -X utf8 followup/robustness.py --set seen`은 G96과 C48의 저장된 응답을 재조합한다. O48의 Granite 표도 있으면 `--set extra`로 별도 계산한다. `--self-test`는 명사 분리와 제외 횟수만 검사한다. 최초 내보내기 때만 `--write`를 한 번 붙인다. [표 읽는 방법](CONFIRMATION.md)은 결과와 함께 기록했다.
+
+G0, G1은 G96을 둘로 나눈 것이다. 같은 자료가 두 번 보이므로 합치지 않는다. paired에서 C−G만 자기 거절에 대한 손상 차이고, G−C, GF−G, GF−F는 변경 성공의 차이다. 두 분모 모두 이력당 32다. omissions의 행은 제외된 명사를 가진 이력 전부를 뺀 32이력의 결과다.
