@@ -110,6 +110,21 @@ def navigation():
     return actions, links, errors
 
 
+def gate_progress():
+    jobs = []
+    cache = ROOT / "runs" / "gate"
+    for pair in ("g2 ar", "q15 ar", "k21 ar", "s17 ar", "g2 pd", "q15 pd"):
+        key = "gate_" + pair.replace(" ", "_")
+        counts = {d.name[:12]:len(list(d.glob("[0-9][0-9][0-9].json")))
+                  for d in sorted((cache / key).glob("*")) if d.is_dir()}
+        exports = [(ROOT / "results" / "followup" / (key + suffix)).is_file()
+                   for suffix in (".csv", ".json")]
+        jobs.append(dict(panel=pair, exported=all(exports), incomplete_pair=any(exports) and not all(exports),
+                         local_cached_by_stamp=counts, expected_histories=96,
+                         command="python -X utf8 -u followup/gate_run.py " + pair))
+    return dict(jobs=jobs, stop_file=(cache / "STOP").is_file(), checked_running_processes=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
@@ -119,7 +134,8 @@ def main():
     errors += checks
     state = repo_state()
     local = local_presence()
-    output = dict(ok=not errors, errors=errors, offline=True, git=state, local=local,
+    gate = gate_progress()
+    output = dict(gate=gate, ok=not errors, errors=errors, offline=True, git=state, local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json:
         print(json.dumps(output, ensure_ascii=False, indent=2))
@@ -131,6 +147,11 @@ def main():
                   "| local-only / remote-only (cached)", state["local_only"], "/", state["remote_only"])
         print("Anchors", len(values), "| links", links, "|", "FAIL" if errors else "OK")
         print("Model files present / expected (names only)", local["model_files_present_expected"])
+        for job in gate["jobs"]:
+            label = "exported" if job["exported"] else "incomplete pair" if job["incomplete_pair"] else "no export"
+            print(job["panel"], label, "| local cache counts / 96", job["local_cached_by_stamp"])
+        if gate["stop_file"]:
+            print("runs/gate/STOP exists")
         for item in tasks:
             print("[x]" if item["done"] else "[ ]", item["text"])
         for issue in errors:
