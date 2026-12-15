@@ -29,7 +29,7 @@
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. [불일치 조합 19a524c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/19a524c)은 Granite 결과를 본 뒤 새 조합을 계산하기 전에 기록한 사후 탐색이다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
-| P48 | [네 요소와 첫 값 평균 9ed93f4](https://github.com/ChanWoong1014/llm-error-dynamics/commit/9ed93f4) | 새 명사에서 A/B 역규칙의 두 부호가 주 확인이다. |
+| P48 | [네 요소와 첫 값 평균 9ed93f4](https://github.com/ChanWoong1014/llm-error-dynamics/commit/9ed93f4) | 새 명사에서 A/B 역규칙의 두 부호가 주 확인이다. [쌍별 부호 9666524](pathway_cases.md)는 추론 도중 점수를 읽기 전에 추가했다. |
 | R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정했다. [응답 쌍 28dc7f1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28dc7f1)은 개입 실행 전, [네 기증 조건 6251db7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6251db7)은 실행 중 개입 결과를 열기 전에 추가했다. [동점 검사 97fd51f](https://github.com/ChanWoong1014/llm-error-dynamics/commit/97fd51f)도 실행 도중 같은 자료에 추가했다. |
 | G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
@@ -42,7 +42,7 @@
 - `missing`은 필요한 파일이 하나 이상 없는 실행이다. `missing_files`는 일부 파일이 보이는 실행에서 빠진 파일명만 적는다. 경로 기준은 `results/followup/`이다. `pending_comparisons`는 입력 표가 갖춰졌는데 출력 표가 덜 갖춰진 CPU 분석이다. 전체 의존 관계와 명령은 `--json`의 `progress.comparisons`와 각 실행의 `analysis`, `requires`에 있다.
 - 먼저 같은 커밋의 Git 파일과 비교한다. 실수로 지운 추적 파일을 다시 받는 일과 새로운 결과를 만드는 일을 구분한다. 수치 검산 명령에는 쓰기 옵션이 없다. 저장된 원점수가 온전하면 누락된 집계 때문에 GPU를 다시 돌릴 필요가 없다. 요약 상태는 내용과 해시가 옳다는 뜻이 아니다.
 
-`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48 재확인 1조건을 합한 26개 조건, CPU 8묶음, 두 탐색기와 두 PDF·편집 ZIP을 요구한다. 두 PDF와 ZIP을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
+`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48 재확인 1조건을 합한 26개 조건, CPU 8묶음, 세 탐색기와 두 PDF·편집 ZIP을 요구한다. 두 PDF와 ZIP을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
 
 ## 보수적인 승인 교정
 

@@ -22,16 +22,29 @@
 - `summary`의 Y는 전체 문장 차이, V는 첫 값 교환 효과, Z는 마지막 위치의 헤드 전체 교환 효과다. `local`은 Z−V, `outside`는 Y−Z, `excess`는 outside−local이다. P, S, A, X 열은 각 순서의 기여를 평균해서 구한다. `X_SA`는 X−(S+A)다. `orders`와 `order_min`, `order_max`에서 순서에 따라 부호가 바뀌는지 확인한다. 24개 순서는 관측을 24배로 늘리지 않는다.
 - `actions`에서 B는 원래 계산, M은 첫 값 평균, MP는 첫 물건을 묻지 않을 때만 첫 값 평균, LP는 MP와 같은 조건에서 두 문장의 최종 로짓 평균이다. C와 F에 더해 G와 GM은 [R48 정의](carrier_plan.md)를 유지한다. `paired`의 `first_switch`, `switch`는 **전환 감소**가 양수이고 `edits`, `correct`, `self_pair`는 **정답 증가**가 양수다. 첫 행의 전환과 무관한 모든 판정의 전환의 분모는 다르다. MP와 LP에는 물건 식별과 대응 입력 생성이 필요하다. LP는 해당 문장 두 개에 같은 평균을 사용하므로 첫 행에 대한 전환이 반드시 0이다.
 
+## 같은 입력쌍에서 두 방향 대조하기
+
+[입력쌍을 세는 기준](pathway_cases.md)은 P48 추론 도중에 원점수를 열기 전에 추가했다. 이 기준은 이력 평균에 대한 원래 가설과 별도다. 예를 들어 24쌍의 V가 크게 감소하고 나머지 24쌍의 Y만 크게 증가해도 평균 방향이 반대로 보일 수 있다. `neg_pos`는 **한 쌍에서 동시에** V가 음수, Y가 양수인 경우다. `hist_neg_pos`는 이력별 평균이 그 방향인 이력 수다. 입력별 방향은 결과를 알아야 구할 수 있다.
+
+[사례 조회 코드](pathway_case.py)는 네 요소의 24가지 교체 순서를 계산한 뒤 각 부분집합에 가중치를 주는 식으로 다시 계산한다. V·Y·Z와 네 기여도는 모든 이력에서 주 표와 대조한다. 기본과 M의 전환 수, 두 답 모두 정답인 쌍 수, 질문 단위 복구와 손상도 별도로 대조한다. `--list`는 기본 사례와 집단별 수를 표시한다. 다섯 필드는 **판정어 / 이력 / 설명 순서 / 질문 대상 / 시작 상태**다. 모두 0부터 시작하는 번호를 쓴다. `--json` 사례에는 입력문, 원자료 행, 입력 해시와 후보 점수가 있다.
+
+오프라인 화면에서 주소 끝에 `#ab/0/0/0/0/PSAX`처럼 붙이면 교체 순서까지 지정된다. 첫 화면은 계획에 따라 조건을 충족한 첫 쌍을 고른다. 필터를 바꾸면 사례와 집단별 분모를 함께 바꾼다. `--preview`는 가상 점수로만 `runs/pathway.html`을 만든다. [선택 검사](check_pathway.cjs)는 Playwright와 Chromium이 설치된 경우 `node followup/check_pathway.cjs`로 실행한다. 가상 화면은 여기에 `--preview`를 덧붙인다. 저장소의 실제 결과 화면과 가상 화면은 경로와 표시가 다르다.
+
 ## 모델 없이 검산하기
 
-기준 폴더는 저장소 루트다. Python 3.10 이상 표준 라이브러리만 필요하다. 첫 두 명령은 추론 전에도 실행할 수 있다. 다음 세 명령은 P48 내보내기 완료 후 쓴다.
+기준 폴더는 저장소 루트다. Python 3.10 이상 표준 라이브러리만 필요하다. 첫 세 명령은 추론 전에도 실행할 수 있다. 나머지는 P48 내보내기 완료 후 쓴다.
 
 ```powershell
 python -S -X utf8 followup/pathway_data.py
 python -S -X utf8 followup/test_pathway.py
+python -S -X utf8 followup/pathway_case.py --self-test
 python -S -X utf8 followup/pathway_stats.py --tag g2
 python -S -X utf8 scripts/evidence.py pathway --json
 python -S -X utf8 scripts/evidence.py midpoint --json
+python -S -X utf8 scripts/evidence.py pair_signs --json
+python -S -X utf8 followup/pathway_case.py
+python -S -X utf8 followup/pathway_case.py --list
+python -S -X utf8 followup/pathway_case.py ab/0/0/0/0 --json
 ```
 
 [합성 검산](test_pathway.py)은 순서를 모두 열거하는 계산과 부분집합의 크기로 가중치를 정하는 계산을 대조한다. 가상 입력에서 첫 행 효과와 전체 효과의 부호가 다르고 어느 쪽의 기여가 큰지 알려진 예를 넣어 판정과 분모를 검사한다. 실제 데이터를 읽지 않는다.
@@ -48,6 +61,8 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -X utf8 followup/pathway_tokens.py --check
 & $py -S -X utf8 followup/pathway_stats.py --tag g2 --write
 & $py -S -X utf8 followup/pathway_stats.py --tag g2
+& $py -S -X utf8 followup/pathway_case.py --write
+& $py -S -X utf8 followup/pathway_case.py
 ```
 
 셋째 줄이 추론이다. 768묶음 각각을 `runs/pathway/g2/<설정 해시>/`에 저장한다. `runs/pathway/STOP`이 있으면 다음 묶음에 진입하지 않는다. 중지 요청이 해제된 뒤 같은 명령으로 재개한다. `--check`는 새 원점수의 입력 해시 12,288개를 모두 로컬에서 재생성해 대조한다. 집계기의 `--write`는 최초 집계에만 사용한다. 실험 내보내기와 표, 코드, 계획은 비공개 Git에서 공유한다. 모델 파일·로컬 체크포인트·로그는 공유하지 않는다.

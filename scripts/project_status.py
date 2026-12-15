@@ -241,6 +241,7 @@ def instructions(reports):
                 job["analysis"].append(prefix+"prefix_words.py")
             if study=="pathway":
                 job["requires"]=["carrier_g2"]
+                job["analysis"].append(prefix+"pathway_case.py")
             if study=="carrier":
                 job["requires"]=["rule_g2"]
                 job["analysis"].append(prefix+"value_pairs.py")

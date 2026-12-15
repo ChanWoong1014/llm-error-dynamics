@@ -18,7 +18,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-- [ ] **P48의 추가 검증** · [계획](followup/pathway_plan.md)과 [재개 순서](followup/PATHWAY.md)에 따라 A/B 역규칙에서 반대 방향이 나온 두 효과를 새 48이력으로 재확인한다. 첫 행·뒤쪽 값·전체 주의 분포·나머지 계산을 조합하고, 첫 행의 영향을 줄일 때의 전환과 실제 정답 손익을 모두 본다. 기존 25개 결과는 [a6e8eff](https://github.com/ChanWoong1014/llm-error-dynamics/tree/a6e8eff)에서 그대로 재현할 수 있다.
+- [ ] **P48의 추가 검증** · [계획](followup/pathway_plan.md), [쌍별 부호](followup/pathway_cases.md), [재개 순서](followup/PATHWAY.md)에 따라 A/B 역규칙에서 반대 방향이 나온 두 효과를 새 48이력으로 재확인한다. 첫 행·뒤쪽 값·전체 주의 분포·나머지 계산을 조합하고, 첫 행의 영향을 줄일 때의 전환과 실제 정답 손익을 모두 본다. 기존 25개 결과는 [a6e8eff](https://github.com/ChanWoong1014/llm-error-dynamics/tree/a6e8eff)에서 그대로 재현할 수 있다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
 **지금 바로 할 수 있는 일**  결과를 검토하려면 위의 두 PDF와 아래 사례를 먼저 본다. 저장된 주 비교의 기준과 사후 탐색을 구분한다. 다섯 쪽 부록까지의 R48 반례와 그 뒤에 설계한 P48의 새 이력을 구분한다.
@@ -44,7 +44,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 | 조건이 일으킨 전환, 두 보조 문장, 위치 보정, 같은 단어의 두 행 | `switch` · `anchor` · `offset` · `offset_models` · `role` · `examples` |
 | 첫 일치 행, 명사 묶음 반복, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `repeat` · `value` · `free` · `budget` · `prefix` · `spelling` |
 | 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `exchange` · `patterns` · `isolated` · `dialogue` · `scope` · `scope_models` · `vote` |
-| A/B 반례 재검증, 첫 값과 뒤쪽 값의 분해, 첫 값을 평균했을 때의 손익 | `pathway` · `midpoint` |
+| A/B 반례 재검증, 첫 값과 뒤쪽 값의 분해, 첫 값을 평균했을 때의 손익, 입력쌍별 방향 | `pathway` · `midpoint` · `pair_signs` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
@@ -64,7 +64,7 @@ python -S -X utf8 followup/verify.py --baseline
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
 | `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 26조건, 별도 집계 8묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
-| `missing_materials` | PDF·편집 ZIP 두 쌍과 오프라인 사례 화면 두 개 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
+| `missing_materials` | PDF·편집 ZIP 두 쌍과 오프라인 사례 화면 세 개 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
 | `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
 
 **동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.

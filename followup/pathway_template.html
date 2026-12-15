@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>한 단어의 두 효과 · P48 사례</title>
+<style>
+:root{color-scheme:light;--ink:#122d3c;--muted:#4b6472;--line:#d5deda;--a:#006c62;--n:#a03e20;--paper:#f4f5ef;--tint:#e1f2eb}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.62 'Segoe UI','Malgun Gothic',system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--ink);color:white}main,.head{width:min(1080px,94%);margin:auto}.head{padding:25px 0 34px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,h3,p{margin:0}h1{text-wrap:balance;font-size:clamp(24px,3.1vw,35px);letter-spacing:-.04em}h2{font-size:21px;letter-spacing:-.03em}h3{font-size:16px;margin-bottom:4px}
+.head p{color:#dce8ee}.eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#92e5cc;font-size:12px}
+.legend{max-width:270px;border-left:1px solid #49717a;padding:0 0 0 20px;font-size:14px}.legend b{color:#acf4d7}
+main{margin-top:-15px;padding-bottom:32px}.card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:20px;margin:0 0 14px}
+#mock,.warning{background:#ffecbb;color:#693a00;padding:9px 14px;font-size:15px;text-align:center;font-weight:700}
+.filters{display:grid;grid-template-columns:1fr 1.15fr 1.65fr auto;gap:12px;align-items:end}
+label{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:13px;font-weight:600}
+button,select,input{font:inherit;font-size:14px;font-weight:600;border-radius:8px;border:1px solid #b8c9ca;color:var(--ink);background:white;min-width:0;min-height:40px;padding:6px 10px}
+button,select{cursor:pointer}button{background:var(--ink);color:white;border-color:var(--ink)}button:hover:enabled{background:var(--a)}
+button:disabled{opacity:.35;cursor:default}input,select{width:100%}:focus-visible{outline:3px solid #c07420;outline-offset:3px}
+.nav,.spread,.headrow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.nav{align-items:center;gap:8px}
+#count{min-width:85px;text-align:center;font-size:14px;font-weight:650}
+.summary{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.value{font-size:22px;font-weight:700;line-height:1.3;display:block;letter-spacing:-.02em}
+.small,small,footer{color:var(--muted);font-size:13px}.aside{color:var(--muted);font-size:14px;margin-top:8px}
+#hint{font-size:13px;margin-top:8px}.badge{border-radius:5px;background:var(--tint);color:#145145;display:inline-block;padding:3px 8px;font-weight:bold;font-size:13px}
+#caseText{font-size:16px;margin:7px 0 12px}.dual{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch;gap:16px}
+.box{border-radius:10px;border:1px solid var(--line);padding:15px;min-width:0}.box.tone{background:#f4faf8;border-color:#d1e6df}
+.tablewrap{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;text-align:right;line-height:1.5;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid #dfe7e4;vertical-align:middle}th{color:var(--muted);font-weight:600;font-size:13px}th:first-child,td:first-child{text-align:left}tbody tr:last-of-type td{border:0}
+.key{font-family:Consolas,monospace;font-weight:700;letter-spacing:.03em}.pos{color:var(--a)}.neg{color:var(--n)}.tone b{font-size:16px}
+.axis{display:grid;grid-template-columns:minmax(95px,1fr) 2fr 66px;align-items:center;gap:6px;min-height:32px;font-size:14px}
+.axis b{text-align:right}.axis .rail{background:#dfebe6;height:8px;border-radius:7px;position:relative}.rail:after{content:'';position:absolute;background:#688d87;left:50%;width:1px;top:-3px;bottom:-3px}
+.rail span{position:absolute;height:100%;border-radius:6px;background:currentColor}.note{border-left:3px solid #84b8aa;padding-left:9px;font-size:13px;color:#375863;margin-top:10px}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}.part{background:#f3f6f5;border-radius:9px;padding:10px 13px;min-width:0}
+.part b{font-size:21px}.part .key{color:var(--muted);margin-right:5px}.part p{font-size:13px;color:var(--muted)}
+#seq{width:124px;font:600 16px Consolas,monospace;letter-spacing:.11em}#path tbody tr:last-of-type,#corners tr.on{background:var(--tint)}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:650;color:#15574f}
+pre,code,input{font-family:Consolas,'Courier New',monospace}pre{font-size:13px;line-height:1.5;white-space:pre-wrap;background:#f4f6f5;padding:12px;border-radius:8px;min-width:0;margin:6px 0}
+mark{background:#ffe1ac;color:var(--ink);font-weight:bold}#go{display:flex;gap:8px;align-items:end;flex-wrap:wrap}#go label{flex:1 1 165px}.alt{color:var(--a);border-color:var(--a);background:white}.alt:hover:enabled{color:white}
+#origin{word-break:break-all}footer{padding:0 5px}.bot{margin-top:10px}#empty{padding:22px}
+@media(max-width:840px){.head,.dual{display:block}.legend{margin-top:10px;border:0;padding:0;max-width:none}.filters,.summary,.parts{grid-template-columns:repeat(2,1fr)}.dual .box+.box{margin-top:10px}.dual pre{font-size:12px}.nav{justify-content:center}.head{padding:20px 0 27px}}
+@media(max-width:540px){body{font-size:14px}.card{padding:13px;margin-bottom:10px}.box{padding:10px}.filters,.summary{gap:9px}.value{font-size:19px}.filters label:nth-child(3),.nav{grid-column:1/-1}.nav{justify-content:space-between}.headrow{gap:6px}h2{font-size:18px}#caseText{font-size:15px}.part{padding:8px}button,select{padding:5px;font-size:13px;min-height:41px}th,td{font-size:12px;padding:7px 2px}.small,small,footer,.aside{font-size:12px}#seq{width:96px}.axis{grid-template-columns:90px minmax(0,1fr) 60px;font-size:13px}.axis b{font-size:14px}#path{table-layout:fixed}#path th:first-child{width:16%}#path th:nth-child(2){width:15%}#path th:last-child{width:21%}.head p{font-size:13px}.legend{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="mock" hidden>화면 검사용 가상 점수 · 실제 모형 결과에 포함되지 않음</div>
+<header><div class="head"><div><div class="eyebrow">P48 &nbsp; / &nbsp; GRANITE 3.3 2B &nbsp; · &nbsp; L20H18</div>
+<h1>한 단어를 바꾸면 답은 어떻게 달라질까?</h1>
+<p>첫 판정을 통째로 바꿀 때와 한 헤드의 첫 판정 값만 바꿀 때를 비교합니다.</p></div>
+<div class="legend"><b>두 문장에 적용한 실험 규칙</b><br>B 또는 rejected → 제안 색<br>A 또는 accepted → 원래 색</div>
+</div></header>
+<main>
+<section class="card" aria-label="조회 조건">
+<div class="filters">
+<label>판정어<select id="code"><option value="ab">A / B</option><option value="ar">영어 단어</option></select></label>
+<label>질문과 첫 판정<select id="site"><option value="peer">다른 물건</option><option value="self">같은 물건</option></select></label>
+<label>첫 값 V와 문장 Y의 방향<select id="kind"></select></label>
+<div class="nav"><button id="prev" type="button">← 이전</button><span id="count" aria-live="polite"></span><button id="next" type="button">다음 →</button></div>
+</div>
+<div id="sums" class="summary"></div>
+<p id="hint"></p></section>
+<noscript>사례를 보려면 이 로컬 파일의 자바스크립트를 켜 주세요.</noscript>
+<p id="message" hidden class="warning" role="alert"></p>
+<section id="empty" hidden class="card">해당 방향의 입력쌍이 없습니다. 다른 방향 또는 전체를 선택하세요.</section>
+<div id="detail">
+<section class="card">
+<div class="headrow"><h2 id="title"></h2><span class="key badge" id="key"></span></div>
+<p id="caseText"></p>
+<div class="dual">
+<div class="box tone"><h3>제안 색 점수가 움직인 방향</h3>
+<div id="bars"></div>
+<p class="small">0을 중심으로 왼쪽은 감소, 오른쪽은 증가입니다. 제안 색 로짓에서 원래 색 로짓을 뺀 값의 변화량입니다.</p>
+<p class="note" id="why"></p></div>
+<div class="box"><h3>여덟 색 중 1위</h3>
+<table id="answers"><thead><tr><th>첫 판정</th><th>정답</th><th>기본</th><th>값 평균 M</th></tr></thead><tbody></tbody></table>
+<p class="small">✓ 정답 &nbsp; × 오답 &nbsp; · &nbsp; M은 두 문장의 첫 판정 값만 평균합니다.</p>
+<p id="outcome" class="note"></p></div></div>
+<details id="inputs"><summary>판정 한 단어만 다른 두 입력문 읽기</summary>
+<p class="small">사용자 입력과 응답 시작 부분입니다. 바뀐 행에 표시했습니다.</p>
+<div class="dual"><pre id="text0" lang="en"></pre><pre id="text1" lang="en"></pre></div></details>
+</section>
+<section class="card">
+<div class="spread"><h2>네 요소를 바꾸는 24가지 순서</h2>
+<label>교체 순서<select id="seq"></select></label></div>
+<p class="aside">첫 문장에서 출발해 한 요소씩 둘째 문장의 것으로 바꿉니다. 순서를 바꿔서 각 단계의 점수 변화와 24개 순서의 평균을 비교해 보세요.</p>
+<div class="parts" id="parts"></div>
+<div class="tablewrap"><table id="path">
+<thead><tr><th>교체</th><th>조합</th><th>색 점수</th><th>이 단계 변화</th><th>24순서 평균</th><th>1위</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="total"></p>
+<p class="aside">S에는 판정어 뒤의 일반 토큰도 포함됩니다. A는 가중치와 수치 잔차를 함께 바꿉니다. X에는 이 헤드의 마지막 위치 계산을 제외한 수신 문장의 정보가 들어갑니다. 이 순서는 분석을 위해 구성했으며 실제 모형의 실행 순서를 뜻하지 않습니다.</p>
+<details id="grid"><summary>16개 조합과 V·Y·Z의 계산식</summary>
+<p class="aside">둘째 문장에서 가져오는 요소를 표시합니다. 조합 번호는 P=1, S=2, A=4, X=8의 합입니다. 색 점수 m은 제안 색과 원래 색의 차이입니다. 1위는 다른 색일 수도 있습니다.</p>
+<div class="tablewrap"><table id="corners"><thead><tr><th>조합</th><th>교체한 요소</th><th>m</th><th>1위</th><th>원자료 행</th><th>열 묶음</th></tr></thead><tbody></tbody></table></div>
+<pre id="formula"></pre></details>
+</section>
+</div>
+<section class="card">
+<h3>같은 사례 다시 찾기</h3>
+<form id="go"><label>판정어 / 이력 / 설명 순서 / 물건 / 시작 상태<input id="lookup" autocomplete="off" spellcheck="false" placeholder="ab/0/0/0/0"></label>
+<button type="submit">열기</button><button class="alt" id="reset" type="button">처음 사례</button></form>
+<p class="aside" id="origin"></p><pre id="command"></pre>
+<p class="small">주소 끝의 #부터 복사하면 다른 PC에서도 같은 파일에 붙여 같은 사례와 교체 순서를 열 수 있습니다. 수치는 표시할 때만 반올림합니다.</p>
+</section>
+<footer>두 설명 순서를 합산한 합성 이력 48개입니다. 한 쌍은 질문 두 개입니다. 방향별 분류는 결과를 본 뒤에만 가능하며 사전 교정 규칙으로 쓰지 않습니다. 원자료 행은 CSV 머리글이 1행입니다. 인터넷 연결과 모델 실행이 필요 없습니다.</footer>
+</main>
+<script type="application/json" id="payload">@@DATA@@</script>
+<script>
+"use strict";
+const $=k=>document.getElementById(k),D=JSON.parse($("payload").textContent);
+const names={all:"모든 방향",neg_pos:"V 감소 · Y 증가",pos_neg:"V 증가 · Y 감소",positive:"둘 다 증가",negative:"둘 다 감소",zero:"하나 이상 변화 없음"};
+const bits="PSAX",defs={P:"첫 판정의 값",S:"그 뒤의 모든 값",A:"주의 가중치 등",X:"수신 문장"};
+const num=n=>n.toLocaleString("en-US"), sign=x=>x>0?"pos":x<0?"neg":"";
+const dec=(x,n=3)=>x===0?"0":(x<0?"−":"+")+(Math.abs(x)<.5*Math.pow(10,-n)?Math.abs(x).toExponential(2):Math.abs(x).toFixed(n));
+const color=i=>D.palette[i], code=()=>$("code").value, site=()=>$("site").value, kind=()=>$("kind").value;
+function el(tag,txt,cls){
+ const z=document.createElement(tag);
+ if(txt!==undefined)z.textContent=txt;
+ if(cls)z.className=cls;
+ return z;
+}
+function td(row,value,cls){row.append(el("td",value,cls))}
+function body(id){const b=$(id).tBodies[0];b.replaceChildren();return b}
+function labels(c){return [...D.words[c]].reverse()}
+function margins(r){
+ const m=r.m,Y=m[15]-m[0],V=((m[1]-m[0])+(m[15]-m[14]))/2,Z=((m[7]-m[0])+(m[15]-m[8]))/2;
+ const phi={};
+ for(let k=0;k<4;k++){
+  const bit=1<<k;
+  let v=0;
+  for(let u=0;u<16;u++)if(!(u&bit)){
+   const n=u.toString(2).split("1").length-1;
+   v+=(m[u+bit]-m[u])/(n===0||n===3?4:12);
+  }
+  phi[bits[k]]=v;
+ }
+ return {V,Y,Z,phi};
+}
+function fields(r){
+ const [c,i,o,q,v]=r.id.split("/"),h=D.bank[+i],f=+h.order[0],target=h.names[+q],changed=h.names[f];
+ return {c,i:+i,o:+o,q:+q,v:+v,h,f,target,changed,old:color(+h.colors[2*q]),fresh:color(+h.colors[2*q+1])};
+}
+function prompt(r,b){
+ const {c,i,o,v,h,f,target}=fields(r),status=(v|(b<<(3-f))).toString(2).padStart(4,"0");
+ const rows=[...h.order].map(j=>"Change for the "+h.names[+j]+": "+labels(c)[+status[+j]]+".");
+ return [D.intro,D.rules[c][o],...D.facts[i],...rows,"What is the final color of the "+target+"? Give only the color.",D.suffix];
+}
+function describe(id,title,note){
+ const d=el("div");d.append(el("span",title,"small"),el("span",id,"value"),el("span",note,"small"));$("sums").append(d);
+}
+function aggregate(){
+ const rows=D.summary.filter(s=>s.code===code()&&s.site===site()),a=rows[0],s=rows.find(z=>z.kind===kind());
+ if(pool.length!==s.pairs)throw new Error("표본 수 확인 필요");
+ for(const o of $("kind").options)o.textContent=names[o.value]+" ("+num(rows.find(z=>z.kind===o.value).pairs)+")";
+ $("sums").replaceChildren();
+ const n=num(s.pairs),all=num(a.pairs),pair=n+"쌍 중",pair0=all+"쌍 중";
+ describe(n+" / "+all,"선택한 쌍 / 전체 쌍",(100*s.pairs/a.pairs).toFixed(2)+"% · 같은 판정어와 질문 조건");
+ describe(num(s.base_flip)+" → "+num(s.mid_flip),pair+" 1위가 달라진 쌍","기본 → 값 평균 M");
+ describe(num(s.base_both)+" → "+num(s.mid_both),pair+" 두 답 모두 정답","기본 → 값 평균 M");
+ describe(num(s.fixed)+" / "+num(s.lost),num(2*s.pairs)+"개 답 중 복구 / 손상","기본과 M의 정오가 달라진 답");
+ $("hint").textContent="조건 전체 평균은 V "+dec(a.V)+", Y "+dec(a.Y)+".  V가 줄고 Y가 늘어난 경우는 "+pair0+" "+num(a.neg_pos)+"쌍, 이력별 평균으로 보면 48개 중 "+a.hist_neg_pos+"개입니다. "+(site()==="peer"?"두 답이 같아야 합니다.":"두 답은 달라야 합니다.");
+}
+function bar(label,value,scale){
+ const row=el("div",undefined,"axis"),rail=el("div",undefined,"rail"),fill=el("span",undefined,sign(value));
+ const w=50*Math.abs(value)/scale;fill.style.width=w+"%";fill.style.left=(value<0?50-w:50)+"%";
+ rail.append(fill);row.append(el("span",label),rail,el("b",dec(value),sign(value)));$("bars").append(row);
+}
+function putText(r,b){
+ const target=$("text"+b);target.replaceChildren();
+ const lines=prompt(r,b);
+ for(const [i,t] of lines.entries()){
+  if(i)target.append("\n");
+  target.append(i===10?el("mark",t):t);
+ }
+}
+function drawCase(r){
+ const {V,Y,Z}=margins(r),{c,h,f,i,o,q,v,target,changed,old,fresh}=fields(r),lab=labels(c),same=target===changed;
+ $("key").textContent=r.id;
+ $("title").textContent=changed+"의 첫 판정 "+lab[0]+" → "+lab[1];
+ $("caseText").textContent="질문한 물건은 "+target+" (원래 "+old+" → 제안 "+fresh+"). "+(same?"자기 판정이 바뀌므로 정답도 "+fresh+"에서 "+old+"로 바뀝니다.":"첫 판정은 다른 물건의 것입니다. 두 문장 모두 정답은 "+color(r.gold[0])+"입니다.");
+ $("bars").replaceChildren();
+ const scale=Math.max(1e-30,Math.abs(V),Math.abs(Y),Math.abs(Z));
+ bar("V · 첫 값만",V,scale);bar("Z · 헤드 출력",Z,scale);bar("Y · 문장 전체",Y,scale);
+ $("why").textContent=names[r.kind]+". V와 Z는 두 방향으로 값을 바꾼 뒤 변화의 방향을 맞춰 평균한 값입니다.";
+ const ans=body("answers");
+ for(let b=0;b<2;b++){
+  const row=ans.insertRow();td(row,lab[b]);td(row,color(r.gold[b]));
+  for(const x of [r.t[15*b],r.mid[b]])td(row,(x===r.gold[b]?"✓ ":"× ")+color(x),x===r.gold[b]?"pos":"neg");
+  putText(r,b);
+ }
+ $("outcome").textContent=same?"첫 물건을 묻는 경우 MP는 기본 답을 유지합니다.":"첫 물건을 묻지 않을 때 MP는 M과 같습니다.";
+ $("lookup").value=r.id;
+ $("origin").textContent=D.preview?"화면 검사용 데이터입니다.":"이력 "+i+" · 설명 순서 "+o+" · 물건 "+q+" · 상태 "+v+"과 "+(v|(8>>f))+" · "+D.raw+" "+r.lines.join("행, ")+"행 · SHA-256 "+D.digest;
+ $("command").textContent=D.preview?"가상 데이터 · 분석에 사용하지 않음":"python -S -X utf8 followup/pathway_case.py "+r.id+" --json";
+ drawPath(r);
+}
+function drawPath(r){
+ const {V,Y,Z,phi}=margins(r),ord=$("seq").value,m=r.m,tab=body("path"),table=body("corners");
+ $("parts").replaceChildren();
+ const route=[0];
+ for(const k of ord){
+  const cell=el("div",undefined,"part");
+  cell.append(el("span",k,"key"),el("b",dec(phi[k]),sign(phi[k])),el("p",defs[k]+" · 평균"));
+  $("parts").append(cell);
+  route.push(route[route.length-1]+(1<<bits.indexOf(k)));
+ }
+ for(const [j,u] of route.entries()){
+  const row=tab.insertRow(),k=ord[j-1],diff=j?m[u]-m[route[j-1]]:0;
+  td(row,k||"시작","key");td(row,u);td(row,dec(m[u]));
+  td(row,j?dec(diff):"–",sign(diff));td(row,j?dec(phi[k]):"–",sign(phi[k]));td(row,color(r.t[u]));
+ }
+ for(let u=0;u<16;u++){
+  const row=table.insertRow();
+  if(route.includes(u))row.className="on";
+  td(row,u);td(row,[...bits].filter((k,j)=>u&(1<<j)).join("")||"없음","key");
+  td(row,dec(m[u],5));td(row,color(r.t[u]));td(row,r.lines[u>>3]);td(row,"h"+(u<8?u:15-u)+"_","key");
+ }
+ $("total").textContent="선택한 네 단계의 합과 24순서 평균 네 개의 합은 모두 Y "+dec(Y)+"입니다. 첫 값의 평균 기여 P는 모든 조합을 반영하므로 양 끝에서만 계산한 V와 다를 수 있습니다.";
+ $("formula").textContent="V = [(m1 − m0) + (m15 − m14)] / 2 = "+dec(V,7)+"\nY = m15 − m0 = "+dec(Y,7)+"\nZ = [(m7 − m0) + (m15 − m8)] / 2 = "+dec(Z,7)+"\nZ − V = "+dec(Z-V,7)+"   Y − Z = "+dec(Y-Z,7);
+}
+let pool=[],index=0;
+const ids=new Map(D.rows.map(r=>[r.id,r]));
+function anchor(){
+ if(!pool.length)return;
+ const hash="#"+pool[index].id+"/"+$("seq").value;
+ if(hash!==location.hash)history.replaceState(null,"",hash);
+}
+function selectAt(i){
+ $("message").hidden=true;
+ $("empty").hidden=!!pool.length;$("detail").hidden=!pool.length;
+ index=i;
+ $("prev").disabled=i===0;$("next").disabled=i>=pool.length-1;
+ $("count").textContent=(pool.length?num(i+1):0)+" / "+num(pool.length);
+ if(!pool.length){
+  $("origin").textContent="";$("command").textContent="";$("lookup").value="";
+  if(location.hash)history.replaceState(null,"",location.href.split("#")[0]);
+  return;
+ }
+ drawCase(pool[index]);anchor();
+}
+function refresh(id){
+ pool=D.rows.filter(r=>r.id.startsWith(code()+"/")&&r.site===site()&&(kind()==="all"||r.kind===kind()));
+ aggregate();
+ selectAt(id?pool.findIndex(r=>r.id===id):0);
+}
+function jump(raw){
+ const parts=raw.trim().replace(/^#/,"").split("/"),seq=parts.length===6?parts.pop():"PSAX",id=parts.join("/"),r=ids.get(id);
+ if(!r||!D.orders.includes(seq)){
+  $("message").textContent="일치하는 사례나 순서가 없습니다. 아래에서 식별자를 확인하세요.";$("message").hidden=false;
+  return false;
+ }
+ $("code").value=id.split("/")[0];$("site").value=r.site;
+ $("kind").value=r.kind;$("seq").value=seq;refresh(id);
+ return true;
+}
+$("mock").hidden=!D.preview;
+for(const k of Object.keys(names))$("kind").add(new Option(names[k],k));
+for(const seq of D.orders)$("seq").add(new Option(seq,seq));
+for(const k of ["code","site","kind"])$(k).onchange=()=>{if(k!=="kind")$("kind").value="all";refresh()};
+$("prev").onclick=()=>selectAt(index-1);
+$("next").onclick=()=>selectAt(index+1);
+$("seq").onchange=()=>{drawPath(pool[index]);anchor()};
+$("go").onsubmit=e=>{e.preventDefault();jump($("lookup").value);$("message").hidden?$("title").scrollIntoView():$("message").scrollIntoView()};
+$("reset").onclick=()=>{jump(D.default);window.scrollTo(0,0)};
+window.addEventListener("hashchange",()=>jump(location.hash||D.default));
+const requested=location.hash;
+jump(D.default);
+if(requested)jump(requested);
+</script>
+</body>
+</html>

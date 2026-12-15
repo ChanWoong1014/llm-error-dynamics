@@ -189,6 +189,12 @@ def catalog():
             code="ab ar",order="both",method="B M MP LP C F G GM"),
         rows("pathway_g2_paired","denominator sign delta pp low high positive negative",
             code="ab ar",order="both",contrast="MP-B MP-M MP-LP MP-F M-B",metric="first_switch edits switch self_pair correct"))
+    add("pair_signs","P48","평균에서 보인 두 방향이 같은 입력쌍에 함께 있는가",
+        "추론 도중 점수를 열기 전에 추가한 기술 통계. 방향으로 교정 대상을 고르지 않는다.",
+        "neg_pos는 V가 음수이고 Y가 양수인 쌍이다. hist_neg_pos는 두 평균이 그 방향인 이력 수다. "
+        "flip과 both는 쌍, fixed와 lost는 개별 답을 센다. self에서는 정답이 달라져야 한다.",
+        "PATHWAY.md",rows("pathway_g2_signs","pairs V Y Z neg_pos pos_neg positive negative zero hist_neg_pos base_flip mid_flip base_both mid_both fixed lost",
+            code="ab ar",site="peer self",kind="all neg_pos pos_neg positive negative zero"))
     return cards
 
 
