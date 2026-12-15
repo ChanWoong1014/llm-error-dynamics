@@ -215,6 +215,8 @@ def summarize(z,tag):
                 def meanabs(v):return fmean(map(abs,v))
                 phi.append(dict(**meta,part=name,phi=fmean(x),absolute=meanabs(x),first=fmean(y),
                            last=fmean(w),first_abs=meanabs(y),last_abs=meanabs(w),
+                           order_gap=fmean(abs(i-j) for i,j in zip(y,w,strict=True)),
+                           max_order_gap=max(abs(i-j) for i,j in zip(y,w,strict=True)),
                            max_first=max(map(abs,y)),max_last=max(map(abs,w))))
             for mode in MODES:
                 ref='own_index' if mode=='donor_index' else 'base'
@@ -263,8 +265,12 @@ def main():
         z,audit=read_run(tag)
         control.extend(audit)
         for dest,v in zip((a,b,c),summarize(z,tag),strict=True):dest.extend(v)
-    parts,choices,info=[combine(v,k) for k,v in [(a,'part'),(b,'method'),(c,'version')]]
+    parts,choices,info=[combine(v,k) for v,k in [(a,'part'),(b,'method'),(c,'version')]]
     for r in parts:
+        # Both directions of every comparison occur in each stratum. For an
+        # exact reversal the first and last distributions are identical.
+        if all(u['max_reverse']==0 for u in info if u['tag']==r['tag'] and u['kind']==r['kind']):
+            assert abs(r['first']-r['last'])<1e-9 and abs(r['first_abs']-r['last_abs'])<1e-9
         if r['kind']=='all':print(r['tag'],r['part'],*[round(r[k],7) for k in ['phi','absolute','first','last']])
     for r in choices:
         if r['kind']=='different':print(r['tag'],r['method'],r['changed'],r['harmed'],r['repaired'],round(r['lost_margin'],6))

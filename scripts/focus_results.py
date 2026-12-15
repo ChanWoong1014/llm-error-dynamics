@@ -239,15 +239,15 @@ def natural():
             u=only(table('natural_path_terms'),tag=tag,kind='all',part=m)
             assert int(u['n'])==9216
             a.append([model if m=='residual' else '',label,*[fmt(u[k],5,k in ('phi','first','last')) for k in
-                      ['phi','absolute','first','last','first_abs','last_abs']]])
+                      ['phi','absolute','first','first_abs','order_gap','max_order_gap']]])
         for m,label in policies.items():
             u=only(table('natural_path_scores'),tag=tag,kind='different',method=m)
             assert int(u['n'])==4608 and int(u['start'])-int(u['harmed'])+int(u['repaired'])==int(u['end'])
             b.append([model if m=='early_a' else '',label,*[num(u[k]) for k in ['changed','start','end','harmed','repaired']],
                      fmt(u['lost_margin'],4,True),fmt(u['absolute'],4)])
-    tblock('Native','llrrrrrr','모델 교환 순서평균 절댓값 처음 마지막 처음절대 마지막절대',a,
+    tblock('Native','llrrrrrr','모델 교환 순서평균 절댓값 처음 처음절대 순서차 최대차',a,
            '질문을 다른 물건으로 바꿀 때 뒤 헤드의 상대 점수가 이동한 정도. 모델별 9,216방향이다.',
-           '처음과 마지막은 해당 요소를 가장 먼저 또는 가장 늦게 바꾼 효과다. 절댓값은 방향을 없앤 평균이다. 앞을 묶음은 두 요소를 처음부터 한 묶음으로 취급했다. 전체 효과를 더할 때 중복해서 넣지 않는다.')
+           '절댓값은 왼쪽 열의 방향별 절댓값 평균이다. 처음과 마지막 교체 효과는 역방향을 포함해 평균이 같다. 순서차와 최대차는 두 효과 차이의 절댓값을 평균하거나 최댓값으로 보고했다. 앞을 묶음은 별도 계산이다.')
     tblock('NativeAnswers','llrrrrrrr','모델 교환 변화 전 후 손상 복구 점수하락 절댓값',b,
            '서로 다른 판정을 받은 두 물건 사이의 4,608방향에서 여덟 색 중 선택과 점수 변화.',
            '변화는 답이 달라진 수, 전과 후는 정답 수다. 비율은 뒤 헤드의 네 위치 안의 상대 비중만 바꿨다. 외부 인덱스는 전달에 사용한 앞 헤드의 선택을 바꿨다. 점수하락은 정답과 같은 물건의 오답 사이 로짓 차의 감소량이다.')

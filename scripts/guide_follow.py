@@ -297,4 +297,85 @@ def extra(g):
              '구절은 후보 중 한 색, 생성은 열두 토큰 안에 처음 나온 색을 채점했다. 생성은 영어 is를 처음 쓴 직후에만 개입하며, 해당 시점까지 오지 않은 답도 분모에 남긴다.')
 
 
-def pages():return [axes,threshold,selective,squares,site,joint_rescue,toggle,extra]
+def names_twice(g):
+    import json
+    h=json.loads((g.D/'g2_role_swap_config.json').read_bytes())['histories'][0]
+    assert h['names']==['ticket','bottle','basket','cup'] and h['order']==[1,2,3,0]
+    assert h['peers']==[2,3,0,1] and h['colors']=='12035647'
+    g.top('한 이름이 두 번 나오는 문제','입장권이 두 줄에 있으면 어디를 읽어야 할까?',
+          '입장권의 색을 파랑에서 초록으로 바꾸려고 한다. 한 줄에 물건이 둘이다. Target 뒤의 물건만 그 줄의 결정을 따른다. Other 뒤의 물건은 참고로 적은 이름이다.')
+    g.head(170,'입장권이 적힌 두 줄만 확대해 보자')
+    for i,rev in enumerate((False,True)):
+        y=187+i*150
+        g.rect(g.X,y,g.U,136,g.cloud,7)
+        g.txt(g.X+15,y+24,'A    원래 입력' if not rev else 'B    표지만 교환한 입력',11,'B',g.navy)
+        g.txt(g.R-15,y+24,'정답   초록' if not rev else '정답   파랑',11.6,'B',g.teal,'right')
+        for j,items in enumerate([('basket','ticket'),('ticket','basket')]):
+            a=y+37+j*45;active=i+j==1
+            if active:g.rect(g.X+10,a,g.U-20,39,g.mint,5)
+            g.txt(g.X+20,a+24,'2행' if j==0 else '4행',10.5,'B',g.slate)
+            for k,name in enumerate(items):
+                target=k==i
+                x=g.X+77+151*k
+                g.txt(x,a+24,'Target' if target else 'Other',10.4,'B',g.teal if target else g.slate)
+                g.txt(x+48,a+24,name,11.4,'B' if name=='ticket' else 'R',g.navy)
+            g.txt(g.R-21,a+24,'거절' if not j else '승인',11,'B',g.red if not j else g.teal,'right')
+    g.body(g.X,505,'이름과 승인·거절은 그대로다. 네 줄에서 Target과 Other를 서로 바꾸면 입장권에 적용되는 결정은 네 번째의 승인에서 두 번째의 거절로 바뀐다. 같은 색으로 답하면 둘 중 하나는 틀린다.',z=10.1)
+    g.head(571,'두 답을 모두 맞힌 쌍    /    1,536쌍')
+    for j,title in enumerate(['기본','균등','위치 전달','주인 제공']):
+        g.txt(g.X+200+88*j,604,title,10,'B',g.slate,'center')
+    for i,tag in enumerate(('g2','q15')):
+        y=617+38*i
+        g.txt(g.X,y+19,g.names[tag],11,'B',g.navy)
+        for j,mode in enumerate(('base','uniform','original','route')):
+            z=g.row('projection_crossover',tag=tag,orientation='main',kind='conflict',method=mode)
+            g.txt(g.X+200+88*j,y+19,z['both'],12,'B',g.teal if j==2 else g.navy,'center')
+    g.body(g.X,708,'주인 제공은 입장권의 판정이 있는 줄을 미리 알려 준다. 이때도 색을 고르는 일은 모델이 한다.',z=10)
+    g.finish('role_data.py  ·  projection_crossover.csv  ·  이력 0, 질문 0, 원래 상태 1000',
+             '첫 이력에서 질문한 물건의 요청만 승인한 예다. 1행과 3행에는 병과 컵이 등장한다. 네 줄의 판정이 전부 같은 사례 등 정답이 바뀌지 않는 쌍은 위 표에서 분리했다.')
+
+
+def role_signal(g):
+    from math import fsum
+    import csv
+    def read(tag):
+        need=[('inside_first','1000'),('inside_swap_last','0010'),('inside_last','1000'),('inside_swap_first','0010')]
+        with (g.D/(tag+'_role_swap.csv')).open(encoding='utf8') as f:
+            rr={(a['style'],a['status']):a for a in csv.DictReader(f) if a['story']==a['q']=='0'}
+        bank=[rr[k] for k in need]
+        assert [z['owner'] for z in bank]==['3','1','3','1']
+        points=[[float(z['e'+str(i)]) for i in range(4)] for z in bank]
+        role=[fsum([a,-b,c,-d])/4 for a,b,c,d in zip(*points)]
+        return [*points,role]
+    g.top('표지와 이름의 조합','두 단서가 함께 있을 때만 남는 점수',
+          '앞의 입장권 질문으로 네 문장을 만들었다. 표지 이름만 바꾸거나, 표지와 물건을 묶어 양쪽 순서를 바꾼다. 네 줄 모두에 같은 조작을 한다. 색과 판정 단어는 그대로 둔다.')
+    g.head(172,'4행에서 나오는 이름과 표지')
+    cases=[('A   원문','Target  ticket','Other  basket'),('B   표지만 바꿈','Other  ticket','Target  basket'),
+           ('C   두 칸을 옮김','Other  basket','Target  ticket'),('D   둘 다','Target  basket','Other  ticket')]
+    for j,(a,b,c) in enumerate(cases):
+        y=187+34*j
+        g.rect(g.X,y,g.U,29,g.mint if j in (0,2) else g.cloud,4)
+        g.txt(g.X+13,y+19,a,10.4,'B',g.navy)
+        for i,name in enumerate((b,c)):
+            g.txt(g.X+168+139*i,y+19,name,10.7,'B' if name=='Target  ticket' else 'R',g.navy)
+        g.txt(g.R-12,y+19,'승인',10,'B',g.teal,'right')
+    g.box(336,90,'각 행에서   (A − B + C − D) ÷ 4   를 계산한다',
+          '표지의 순서에만 따라 변하는 부분이나 이름의 순서에만 따라 변하는 부분은 서로 지워진다. 남은 항이 역할의 단서인지 보려면, 실제로 필요한 행을 고르는지 확인해야 한다.',g.sky,g.aqua)
+    g.head(462,'입장권을 물었을 때 Granite 앞 헤드의 점수')
+    values=read('g2')
+    for j in range(4):g.txt(g.X+153+100*j,490,str(j+1)+'행',10.4,'B',g.slate,'center')
+    for i,row in enumerate(values):
+        y=500+i*29
+        g.txt(g.X,y+19,'ABCD'[i] if i<4 else '남은 항',10.6,'B',g.navy)
+        for j,n in enumerate(row):
+            x=g.X+153+100*j
+            peak=j==row.index(max(row))
+            if peak:g.rect(x-42,y,84,26,g.mint,4)
+            g.txt(x,y+18,f'{n:+.3f}',10.5,'B' if peak else 'R',g.teal if peak else g.navy,'center')
+    i=values[-1].index(max(values[-1]))+1;j=values[-1].index(min(values[-1]))+1
+    g.body(g.X,675,f'남은 항은 A에서 {i}행을, 부호가 반대인 B에서 {j}행을 선택했다. 정답에 필요한 행은 A에서는 4행, B에서는 2행이다. 이 예에서의 선택과 전체 성과는 따로 봐야 한다.',z=10.2)
+    g.finish('g2_role_swap.csv  ·  원래 1000과 주인 교환 0010  ·  첫 이력에서 선택한 입장권 질문',
+             '같은 위치에서 소프트맥스를 취하기 전의 점수다. 반올림 전 가장 큰 행을 표시했다. 알려진 문장 구조로 네 입력을 구성하므로 자연 대화의 일반적인 역할 이해를 입증하지 않는다.')
+
+
+def pages():return [axes,threshold,selective,squares,site,joint_rescue,toggle,extra,names_twice,role_signal]
