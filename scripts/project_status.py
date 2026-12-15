@@ -210,6 +210,7 @@ def instructions(reports):
                 job["requires"]=["rule_g2"]
             if study=="rule":
                 job["analysis"].append(prefix+"propagation.py"+options)
+                job["analysis"].append(prefix+"rule_order.py"+options)
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":

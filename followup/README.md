@@ -149,6 +149,12 @@ python -S -X utf8 followup/rule_stats.py --tag g2
 - edges에서 물건 번호 기준으로 판정 하나를 0에서 1로 바꾼다. r은 원래 입력의 규칙 방향, s는 해당 위치들에 쓴 마지막 질의의 규칙 방향이다. left_ok와 right_ok는 각각 0과 1의 정답 수다. flip은 어떤 답으로든 바뀐 수이고 to_proposed와 to_original은 그중 자기 두 색 사이의 전환이다. 다른 물건의 색이 답이면 other0, other1에 각각 포함한다.
 - propagation에서 choice는 1위가 원래 색이면 −1, 제안 색이면 +1, 그 외에는 0으로 산출한 응답의 변화다. margin은 제안에서 원래를 뺀 로짓 차이의 변화다. query와 receiver의 합은 mapping이고, interaction은 (Y00−Y01−Y10+Y11)/4다. 위의 내부 키 선호와 달리 실제 답 점수에서 계산한다.
 
+### 두 규칙 설명 문장의 순서
+
+[Granite의 두 순서 차이](MECHANISM.md)를 확인한 뒤 [같은 질문의 네 답](rule_order.py)을 계산했다. 규칙 집계 다음에 `python -S -X utf8 followup/rule_order.py --tag g2`를 쓴다. Qwen은 q15다. 최초 파생표만 `--write`를 붙인다. order 표의 first와 second는 두 규칙 응답이 첫째와 둘째 설명에 해당하는 두 색을 순서대로 골랐다는 뜻이다. 두 응답이 같은 색이면 original 또는 proposed, 질문 대상 외의 색을 한 번이라도 고르면 other다. bit는 실제 판정이며 unique=1은 같은 단독 문장 쌍을 처음 나온 한 번만 센다.
+
+order_paired에서 first와 reordered는 두 설명 순서 각각의 양방향 정답 수, both는 양쪽에서 모두 양방향 정답인 교집합이다. 단어의 의미를 뒤집을 때와 두 문장의 제시 순서를 바꿀 때를 구분한다.
+
 ### 첫 판정 위치의 값 교체
 
 Granite의 [R48 결과](MECHANISM.md)를 확인한 뒤 같은 이력에 [추가 개입](carrier_plan.md)을 설계했다. [대상과 계산](carrier_data.py) → [순전파](carrier_run.py) → [분석](carrier_stats.py) 순으로 본다. `rule_g2`의 내보내기와 분석이 먼저 있어야 한다.

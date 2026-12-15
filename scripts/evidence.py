@@ -81,6 +81,11 @@ def catalog():
                  task="single multi",term="both"),
             rows("rule_"+t+"_summary","n_pairs mean lo hi",code="ar",timing="after",
                  task="multi",term="peer_d00 peer_d11 peer_query peer_key"))])
+    add("order","R48","설명 순서와 대응을 함께 바꿔도 같은 문제를 푸는가","Granite 결과를 보고 추가한 사후 분석",
+        "한 입력의 두 방향 모두 정답인 경우를 먼저 센다. both는 두 순서에서 네 답을 전부 맞힌 경우다.",
+        "MECHANISM.md",*[rows("rule_"+t+"_order_paired",
+          "n first reordered both only_first only_reordered pp low high positive negative",
+           task="single multi",timing="before after",code="ar ab") for t in ("g2","q15")])
     add("answer","R48","무관한 판정을 뒤집으면 1위 답이 어느 색으로 움직이는가","추론 시작 뒤 계획한 추가 분석",
         "choice는 원래 −1, 제안 +1, 그 외 0인 점수의 변화다. 정답률 단위가 아니다.",
         "propagation_plan.md",rows("rule_g2_propagation","mean lo hi",code="ar",timing="after",

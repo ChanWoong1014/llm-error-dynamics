@@ -35,7 +35,7 @@ def checks():
     for tag in ("g2","q15"):
         key="rule_"+tag
         yield key,[".json","_multi.csv","_single.csv","_summary.csv","_decision.json",
-                   "_multi_histories.csv","_single_histories.csv","_unique.csv","_edges.csv","_propagation.csv"],[
+                   "_multi_histories.csv","_single_histories.csv","_unique.csv","_edges.csv","_propagation.csv","_order.csv","_order_paired.csv"],[
             "followup/rule_stats.py","--tag",tag]
 
 
@@ -69,6 +69,7 @@ def main():
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
     execute("followup/propagation.py","--self-test")
+    execute("followup/rule_order.py","--self-test")
     execute("followup/robustness.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
@@ -96,6 +97,7 @@ def main():
             execute("followup/donor.py")
         if name.startswith("rule_"):
             execute("followup/propagation.py",*cmd[1:])
+            execute("followup/rule_order.py",*cmd[1:])
         if name.startswith("dialogue_"):
             execute("followup/dialogue_gap.py",*cmd[1:])
         if name.startswith("gate_"):

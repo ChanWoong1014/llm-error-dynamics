@@ -29,13 +29,13 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 | 교정의 이득과 손상, 다른 모델, 판정어를 바꿨을 때 | `gate` · `models` · `words` |
 | 조건이 일으킨 전환, 두 보조 문장, 위치 보정 | `switch` · `anchor` · `offset` |
 | 첫 일치 행, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `value` · `free` · `budget` · `prefix` |
-| 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `answer` · `carrier` · `dialogue` · `scope` |
+| 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `order` · `answer` · `carrier` · `dialogue` · `scope` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
 ## 현재 할 일
 
-- [ ] **원인** · [Granite 결과](followup/MECHANISM.md)에서 규칙을 뒤집어도 거절 키가 우세했으나 단독 양방향 정답은 222/768이었다. 규칙을 먼저 읽으면 키 선호가 같은 방향이어도 [최종 답이 향하는 색](followup/propagation_plan.md)은 반대로 바뀌었다. [동일 설계](followup/rule_plan.md)의 Qwen 대조를 확인한다.
+- [ ] **원인** · [Granite 결과](followup/MECHANISM.md)에서 규칙을 뒤집어도 거절 키가 우세했으나 단독 양방향 정답은 222/768이었다. 규칙을 먼저 읽으면 키 선호가 같은 방향이어도 [최종 답이 향하는 색](followup/propagation_plan.md)은 반대로 바뀌었다. 규칙을 뒤에 쓸 때 [양쪽 설명 순서와 두 대응을 모두 맞힌 질문](results/followup/rule_g2_order_paired.csv)은 25/3,072개다. [동일 설계](followup/rule_plan.md)의 Qwen 대조를 확인한다.
 - [x] **교정의 주 비교** · [과거 자료의 탐색](results/followup/development.csv)에서 고른 보수적인 승인 기준을 [고정 계획](followup/gate_plan.md)에 따라 Granite 기본 표현의 96개 새 이력에서 확인했다. [실행·재개 방법과 열 정의](followup/README.md)를 함께 본다. 자기 거절 손상과 여덟 답 성공을 함께 비교한다.
 - [x] **실제 실행과 추가 진단** · [단일 순전파·자유 생성 계획](followup/confirm_plan.md)으로 [G의 기존 6,144질문](results/followup/confirm_repeat_check.json)을 직접 재실행했다. 적용 여부와 후보 점수, 1위 차이가 모두 0이다. [새 48이력](followup/CONFIRMATION.md)에서 GF는 G보다 49변경을 더 맞혔다. 같은 자리의 값만 바꿔도 1,620질문에서 25개를 고치고 4개를 잃었다. 구절 없이 생성하면 GF와 G가 모두 949/1,536이고 C는 1,086이다. [명사별 제외](results/followup/robustness_seen_omissions.csv) 36가지에서 GF−G가 모두 양수였고 G−C는 방향이 달라졌다. 이 제외들은 서로 겹친다.
 - [x] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 다른 237개 대화에서 [Granite의 양방향 유지 오류](followup/DIALOGUE.md)는 정정 때 231건, 동의 때 27건이었다. 양쪽을 바꾼다고 답한 231건 중 정정 항목이 더 높았던 것은 208건이다. Qwen에서도 정정할 때 유지 오류가 동의 때보다 123건 늘었다. Kanana는 같은 차이가 175건이지만 전체 어휘 1위는 전부 두 후보 밖이었다. SmolLM2에서는 정정 시 두 방향 질문에 모두 No가 1위였다. 네 모델에서 후보 점수와 실제 출력, 상대 순위와 정답률을 구분한다.
