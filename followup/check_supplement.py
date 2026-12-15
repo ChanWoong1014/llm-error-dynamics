@@ -159,6 +159,9 @@ def carrier(text):
             continue
         row(text,"반대" if r["r"]=="1" else "원규칙",r["method"],
             *[n(r[k]) for k in ("applied","fixed","lost","flips","edits")])
+    for term in ("y1","rest1"):
+        r=case("carrier_g2_summary",code="ab",term=term,outcome="margin",place="peer")
+        row(text,signed(r["mean"],3))
     assert "2,304" in text and "24,576" in text
 
 

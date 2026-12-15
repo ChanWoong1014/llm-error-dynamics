@@ -1,0 +1,5 @@
+code,r,histories,questions,pairs,flip,full,one,neither,third,both_correct,new_loss,stable_wrong,stable_gain,flip_both_wrong,single_ok,fix_and_lose,fix_only,lose_only,no_change_in_correctness,locked_word_zero,locked_word_one,original_correct,W_changed,W_fixed,W_lost,I_changed,I_fixed,I_lost,J_changed,J_fixed,J_lost,flip_histories,full_histories,single_ok_histories,new_loss_histories,fix_and_lose_histories,fix_only_histories
+ar,0,48,4608,2304,490,73,271,146,11,1570,249,244,98,34,456,64,226,42,124,114,303,3596,788,394,356,594,332,233,254,129,111,48,34,48,48,33,43
+ar,1,48,4608,2304,445,60,183,202,13,736,120,1123,54,34,411,60,57,113,181,130,173,1883,502,174,293,683,249,383,248,102,128,48,26,48,40,26,31
+ab,0,48,4608,2304,798,35,231,532,61,1106,132,400,118,120,678,32,165,64,417,60,241,2890,640,339,228,617,349,200,150,92,40,48,24,48,41,22,42
+ab,1,48,4608,2304,654,24,93,537,35,1367,191,283,105,87,567,25,71,19,452,96,45,3301,494,221,236,462,210,212,157,75,71,48,16,48,43,17,32

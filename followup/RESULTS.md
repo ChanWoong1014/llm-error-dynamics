@@ -2,9 +2,11 @@
 
 [현재 작업과 재개](../HANDOFF.md) · [재현 순서](README.md) · [선행연구](positioning.md) · [오프라인 사례 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)
 
-[최신 3쪽 원고](../output/pdf/selective-transfer.pdf) · [편집 ZIP](../output/selective-transfer-source.zip) · [새 이력·값 교체·자유 생성의 직접 검증](CONFIRMATION.md)
+[5쪽 검증 부록](../output/pdf/selective-evidence.pdf) · [부록 검산](appendix/README.md) · [최신 3쪽 원고](../output/pdf/selective-transfer.pdf) · [편집 ZIP](../output/selective-transfer-source.zip) · [새 이력·값 교체·자유 생성의 직접 검증](CONFIRMATION.md)
 
 [시작 문구와 색의 토큰 경계](CONFIRMATION.md) · 후보 여덟 개를 유지해도 답변 시작 문구를 빼면 G의 기본 대비 이득이 576건에서 246건으로 줄었다. 생성 첫 토큰과 첫 단어 점수 차이는 두 토큰으로 나뉜 Brown 때문이었다. 생성 첫 단어로 평가하면 G와 GF는 각 949건, C는 1,086건이었다.
+
+[첫 판정의 값 교환](MECHANISM.md#첫-행의-값만-바꿔-본-granite-실험) · [껍데기와 패치 사례](../output/value-exchange.html#ar/0/0/0/3/4). Granite의 R48을 다시 쓴 탐색이다. 영어 원규칙에서 기본 답이 다른 490쌍 중 73쌍은 무관한 첫 행의 값만 맞바꿔도 두 답이 서로 바뀌었다. 원래 둘 다 맞던 1,570쌍 중 249쌍에는 새 오답이 생겼다. A/B 역규칙에서 값 하나의 효과는 −1.731, 전체 문장의 효과는 +1.206이었다.
 
 [거절 키와 실제 답이 향하는 색](MECHANISM.md) · 영어 판정어 뒤에 규칙을 쓰면 Granite와 Qwen에서 거절 키 우세가 반복됐다. 하지만 단독 물건에서도 두 설명 순서와 두 방향 모두를 맞힌 입력은 두 모델 각각 0/384였다. 설명 순서에 따른 차이와 내부 점수·답의 부호가 갈린 경우를 구분한다.
 

@@ -103,23 +103,24 @@ def catalog():
             place="peer self",outcome="choice margin",term="y00 y11 query receiver"))
     add("carrier","R48","첫 행의 값에 규칙 방향이 남는가","R48을 본 뒤 추가한 탐색",
         "동일한 수신 입력에 다른 규칙 또는 단어의 값만 넣었다. 다른 세 행이나 모델 전체로 일반화하지 않는다.",
-        "carrier_plan.md",rows("carrier_g2_summary","histories pairs mean low high",place="peer",
-         outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"),
-        rows("carrier_g2_actions","applied fixed lost flips edits",code="ar",r="0 1",method="B C G GF GM GMF"))
+        "MECHANISM.md",rows("carrier_g2_summary","histories pairs mean low high positive negative",place="peer",
+         outcome="margin choice",code="ar ab",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"),
+        rows("carrier_g2_actions","questions edges applied correct fixed lost old_lost flips edits",code="ar ab",r="0 1",method="B U C F G GF GM GMF"),
+        rows("carrier_g2_paired","delta denominator pp low high",code="ar ab",r="0 1",contrast="GM-G GF-G GMF-GM F-C"))
     add("exchange","R48","첫 행의 값만 서로 교체하면 두 답도 맞바뀌는가","R48을 본 뒤 추가한 탐색",
         "flip은 기본 답이 다른 쌍이다. full과 one은 각각 양방향과 단방향 교환이다. new_loss의 분모는 원래 양쪽 모두 맞은 쌍이다. eps는 동점 또는 근접 점수의 허용 폭이고 min/max는 양방향 비율의 민감도 범위다.",
-        "value_pairs.md",rows("carrier_g2_exchange","histories pairs flip full one neither single_ok fix_and_lose fix_only both_correct new_loss W_fixed W_lost I_changed J_changed",
+        "MECHANISM.md",rows("carrier_g2_exchange","histories pairs flip full one neither single_ok fix_and_lose fix_only lose_only no_change_in_correctness both_correct new_loss W_fixed W_lost I_changed J_changed full_histories",
                                code="ar ab",r="0 1"),
         rows("carrier_g2_margins","pairs ambiguous uncertain_full flip_min flip_max full_min full_max full_pct_min full_pct_max new_loss_min new_loss_max",
               code="ar ab",r="0 1",eps="0.0 0.1"))
     add("patterns","R48","값을 제공한 단어나 규칙이 같으면 1위도 같은가","값 교환 실행 중에 추가한 탐색",
         "한 수신 입력에 넣은 네 값 사이의 제곱 평균 분해다. 상호작용은 선택 종류와 겹치고 규칙 이해 자체를 보여 주지 않는다.",
-        "donor_patterns.md",rows("carrier_g2_patterns","histories receivers word rule mapping constant mixed word_direct word_reverse mapping_direct mapping_reverse",code="ar ab"),
+        "MECHANISM.md",rows("carrier_g2_patterns","histories receivers word rule mapping constant mixed word_direct word_reverse mapping_direct mapping_reverse mapping_other",code="ar ab"),
         rows("carrier_g2_power","receivers mean share low high",code="ar ab",
              term="word rule mapping word2 rule2 mapping2 total mapping2_word2 mapping2_rule2"))
     add("isolated","R48","단독 규칙의 여덟 답을 다 맞힌 물건에서도 간섭이 남는가","값 교환 실행 중에 추가한 탐색",
         "target은 질문 대상, peer는 다른 첫 행의 단독 통과 여부다. 열마다 같은 이력이 들어갈 수 있다. 각 조합을 16쌍에 재사용한다.",
-        "donor_patterns.md",rows("carrier_g2_isolated","histories units pairs flip full one neither single_ok both_correct new_loss",
+        "MECHANISM.md",rows("carrier_g2_isolated","histories units pairs flip full one neither single_ok both_correct new_loss",
                                  code="ar ab",r="0 1",target="0 1",peer="0 1"))
     add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
         "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
@@ -213,7 +214,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","exchange","patterns","scope")
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","scope")
 
 
 def highlights():
@@ -257,10 +258,20 @@ def highlights():
             value="규칙이 판정 뒤일 때 단독 두 방향과 두 설명 순서 전부 정답 "+", ".join(
                 name+" "+r["both"]+"/"+r["n"] for name,t in (("Granite","g2"),("Qwen","q15"))
                 for r in [get("rule_"+t+"_order_paired",task="single",timing="after",code="ar")])+"."
+        elif topic=="carrier":
+            def effect(code,term):
+                return get("carrier_g2_summary",code=code,term=term,outcome="margin")
+            d=effect("ar","donor")
+            a,b=[effect("ab",term) for term in ("v11","y1")]
+            value=(f"Granite 영어 표지. 무관한 첫 행 값의 기증 규칙 대조 D {float(d['mean']):+.3f} "
+                   f"[{float(d['low']):.3f}, {float(d['high']):.3f}]. "
+                   f"A/B 역규칙에서 값 효과 {float(a['mean']):+.3f}, 실제 문장 차이 {float(b['mean']):+.3f}. "
+                   "같은 이력의 탐색. 모두 제안−원래 색 로짓 차이.")
         elif topic=="exchange":
             r=get("carrier_g2_exchange",code="ar",r="0")
-            value=(f"Granite 원규칙, 첫 행만 다른 {r['pairs']}쌍 중 기본 답이 다른 {r['flip']}쌍. "
-                   f"첫 값 교환으로 {r['full']}쌍의 1위가 맞바뀜. 양쪽 정답 {r['both_correct']}쌍 중 새 손상 {r['new_loss']}. 사후 탐색.")
+            lim=get("carrier_g2_margins",code="ar",r="0",eps="0.1")
+            value=(f"Granite 영어 원규칙, 첫 행만 다른 {r['pairs']}쌍 중 기본 답이 다른 {r['flip']}쌍. "
+                   f"첫 값 교환으로 {r['full']}쌍의 1위가 맞바뀜(점수 차 0.1 허용 시 {lim['full_min']}~{lim['full_max']}). 양쪽 정답 {r['both_correct']}쌍 중 새 손상 {r['new_loss']}. 사후 탐색.")
         elif topic=="patterns":
             r=get("carrier_g2_patterns",code="ar")
             value=(f"Granite 영어 표지, 첫 값 네 종류. 같은 1위 {r['constant']}/{r['receivers']}, "

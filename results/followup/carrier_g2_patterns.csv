@@ -1,0 +1,3 @@
+code,histories,receivers,word,rule,mapping,constant,mixed,word_direct,word_reverse,word_other,rule_direct,rule_reverse,rule_other,mapping_direct,mapping_reverse,mapping_other
+ar,48,9216,1,0,744,7430,1041,1,0,0,0,0,0,676,0,68
+ab,48,9216,2,0,762,7917,535,0,1,1,0,0,0,612,0,150

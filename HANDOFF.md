@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-15 · 마지막 내부 개입 실험 진행 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-15 · 후속 25조건과 CPU 집계 8묶음 완료 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -10,7 +10,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 펜 색 변경은 승인됐다. 그런데 **북의 변경을 거절하자 펜까지 옛 색으로 돌아간다.** 어떤 내부 계산이 이런 간섭을 일으키고, 이미 맞힌 답을 덜 망가뜨리면서 얼마나 고칠 수 있을까. 텍스트 LLM에서 독립적인 네 물건의 갱신을 다룬다. 로봇 행동은 [후속 아이디어](literature/transfer.md)다.
 
-1. [세 쪽 익명 검토본](output/pdf/selective-transfer.pdf) · [편집 ZIP](output/selective-transfer-source.zip) · [결과표와 한계](followup/RESULTS.md)에서 주 비교를 본다. 이전 `ASK-short`는 두 물건 연구다.
+1. [세 쪽 익명 검토본](output/pdf/selective-transfer.pdf) · [편집 ZIP](output/selective-transfer-source.zip) · [다섯 쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 ZIP과 재현](followup/appendix/README.md) · [결과표와 한계](followup/RESULTS.md)에서 주 비교를 본다. 이전 `ASK-short`는 두 물건 연구다.
 2. [교정 사례](output/decision-gate.html#g2-ar/G/95/47/9/2)를 로컬에서 열거나 `python -S -X utf8 followup/case.py g2-ar/G/95/47/9/2 --json`을 실행한다. [선행연구와 차이](followup/positioning.md)도 함께 읽는다.
 3. [표본 목록](results/followup/cohorts.json)에서 묶음이 같은 결과를 찾는다. 후속 25조건에 쓰인 합성 이력은 G96·C48·R48·O48의 240개다. D237은 대화 237개, D546은 대화 546개를 묶은 273쌍이다. 같은 자료에서 모델·판정어·방법만 바꾼 결과는 독립 표본으로 더하지 않는다.
 
@@ -18,10 +18,13 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-- [ ] **첫 행의 값** · [Granite R48의 추가 탐색](followup/carrier_plan.md)을 완료한 뒤 [응답 쌍](followup/value_pairs.md), [동점의 영향](followup/value_margins.md)과 [네 기증 조건](followup/donor_patterns.md)을 대조한다. 같은 이력에 대한 분석이다. [검증 부록 소스](followup/appendix/selective-evidence.tex)는 이 결과를 기다린다. `python -S -X utf8 followup/supplement.py --preview`는 대기 중인 쪽을 비워 둔 검사용 사본만 만든다. 결과 확정 후 [편집본 생성](followup/supplement.py)과 [재조판 검산](followup/check_supplement.py)을 끝낸다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
+**지금 바로 할 수 있는 일**  결과를 검토하려면 위의 두 PDF와 아래 사례를 먼저 본다. 저장된 주 비교의 기준과 사후 탐색을 구분한다. 추가 독립 검증을 설계한다면 값 효과와 전체 문장 변화가 서로 달랐던 A/B 역규칙을 우선 대조한다. 최근 결과에서 찾은 같은 반례를 같은 자료에 다시 맞춰 독립 검증으로 세지 않는다.
+
 ### 끝낸 비교와 실패한 조건
+
+- [x] **첫 행의 값 R48** · [Granite의 탐색](followup/MECHANISM.md)에서 영어 원래 규칙으로 첫 단어만 바꾼 2,304쌍 중 기본 답이 달랐던 490쌍을 보면 [첫 값 교환](output/value-exchange.html#ar/0/0/0/3/4)으로 73쌍의 답이 서로 바뀌었다. [근접 점수 대조](followup/value_margins.md)는 65~81쌍이다. 양쪽 정답 1,570쌍 중 249쌍에 새 오답이 생겼다. A/B 역규칙에서는 한 값의 평균 효과와 전체 문장 효과의 부호가 달랐다.
 
 - [x] **주 비교 G96** · [계획](followup/gate_plan.md)과 [결과](followup/RESULTS.md). Granite의 거절 정답 손상은 C 50 → G 8질문, 변경 성공은 둘 다 2,097/3,072건이다. G가 C보다 복구와 손상을 각각 42변경 덜 했다. 허용 손실 3%p는 충족하고 2%p는 놓쳤다. 다른 세 모델은 기본 표현에서 G로 정답을 복구하지 못했다.
 - [x] **실제 실행과 새 이력 C48** · [G96 직접 재현](results/followup/confirm_repeat_check.json)은 6,144질문의 후보 점수가 모두 일치했다. [새 48이력](followup/CONFIRMATION.md)에서 시작 문구를 고정하면 GF가 G보다 49변경 더 맞혔다. 같은 위치의 값만 교체한 별도 1,620질문에서 25개를 고치고 4개를 잃었다. 자유 생성에서는 G와 GF가 모두 949/1,536건, C는 1,086건이었다.
@@ -64,7 +67,7 @@ python -S -X utf8 followup/verify.py --baseline
 
 **동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.
 
-**새 클론에서 재현**  전체 Git 이력이 있는 저장소에서 [계획과 결과 순서](scripts/protocol_history.py) `python -S -X utf8 scripts/protocol_history.py --fetched`와 [격리 검산](scripts/audit_checkout.py) `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 쓴다. 최종판은 두 명령에 `--complete`를 붙인다. 둘 다 마지막으로 받아 둔 원격 기록을 사용한다. Git 커밋 순서로 로컬 실행 시점이나 외부 사전등록을 입증할 수 없다. 두 번째 명령은 커밋된 파일만 임시 폴더에 꺼내 검산한다. 원고 검사에는 pypdf가 필요하다.
+**새 클론에서 재현**  전체 Git 이력이 있는 저장소에서 [계획과 결과 순서](scripts/protocol_history.py) `python -S -X utf8 scripts/protocol_history.py --fetched`와 [격리 검산](scripts/audit_checkout.py) `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 쓴다. 현재 검토본에서는 두 명령에 `--complete`를 붙인다. 둘 다 마지막으로 받아 둔 원격 기록을 사용한다. Git 커밋 순서로 로컬 실행 시점이나 외부 사전등록을 입증할 수 없다. 두 번째 명령은 커밋된 파일만 임시 폴더에 꺼내 검산한다. 원고 검사에는 pypdf가 필요하다.
 
 **자료 경계**  Git에는 계획·코드·리비전·합성 사례·검산 자료·원고를 둔다. 모델 출처는 `results/*_model.json`에서 확인한다. `.venv/`, `models/`, 대화 원문이 담긴 `cache/`, 재개 파일·조판 로그가 있는 `runs/`는 이 PC에만 있다. 기준판의 재조판·검사 명령과 관련 주의점은 [재현 매뉴얼](RUN_STAGE2.md)에 있다.
 

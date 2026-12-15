@@ -4,7 +4,7 @@ DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
 > **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
-**최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
+**최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
 
 Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답 손상이 50건에서 8건으로 줄었다. 기본 표현과 고정 구절에서 얻은 결과다. 다른 세 모델의 같은 조건에서는 정답을 복구하지 못했고 Granite도 자유 생성에서는 항상 교정할 때보다 137개 변경을 덜 맞혔다.
 
@@ -17,6 +17,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
 | 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
+| 첫 행에서 읽은 값 | [실제 개입 사례](output/value-exchange.html#ar/0/0/0/3/4) · [실험과 반례](followup/MECHANISM.md) · [부록 사용법](followup/appendix/README.md) | 첫 행의 값을 맞바꿀 때 정답까지 바뀌는 경우와, 문장을 바꾼 효과가 내부 값 효과와 반대인 경우 |
 | 교정에 사용할 위치 | [위치 보정과 보조 입력](followup/TRANSFER.md) · [같은 단어의 두 행](followup/row_role.md) | 위치 적중과 변경 정답을 구분하고, 보조 문장 두 개를 추가했을 때 줄어든 전환과 늘어난 손상 확인 |
 | 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
 | 실제 답변과 채점 | [고정 문구와 생성](followup/CONFIRMATION.md) · [채점 기준의 선행연구](followup/positioning.md) | 후보 점수·첫 토큰·첫 단어의 차이와 자유 생성에서 사라진 교정 이득 |

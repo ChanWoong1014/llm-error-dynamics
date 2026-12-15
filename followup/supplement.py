@@ -211,6 +211,10 @@ def carrier():
         effects.append(cells(label,sign(r["mean"],3),ci(r,3),sign(arm["mean"],3),ci(arm,3),
                              sign(ref["mean"],3),ci(ref,3)))
     assert results["donor_positive"]==(float(effect("ar","donor")["low"])>0)
+    assert results["both_receivers_follow_donor"] and all(
+        (float(effect("ar",k)["low"])>0 if k[-1]=="0" else float(effect("ar",k)["high"])<0)
+        for k in ("v00","v10","v01","v11"))
+    assert float(effect("ab","v11")["high"])<0<float(effect("ab","y1")["low"])
     actions=[]
     for direction,name in ((0,"원규칙"),(1,"반대")):
         for m in (("B","C","G","GF") if direction==0 else ("B","C","G","GM","GF","GMF")):
@@ -227,6 +231,7 @@ def carrier():
                 DamagedBoth=num(baseline["new_loss"])+" / "+num(baseline["both_correct"]),
                 DamagedReverse=num(reverse["new_loss"])+" / "+num(reverse["both_correct"]),
                 GMRange=ci(c),VDonor=sign(effect("ar","donor")["mean"],3),
+                NeutralTotal=sign(effect("ab","y1")["mean"],3),NeutralRest=sign(effect("ab","rest1")["mean"],3),
                 PeerY=pair_text(effect("ar","y0"),effect("ar","y1")),
                 PeerRest=pair_text(effect("ar","rest0"),effect("ar","rest1")))
 
