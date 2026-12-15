@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",offset="dc50898",
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
-           value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f")
+           value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f",pathway="9ed93f4")
 
 
 def git(*args):
@@ -92,7 +92,7 @@ def check(complete=False,fetched=False):
             if entries[-1]["first"]!=added.get("results/followup/"+key+"_single.csv"):
                 raise ValueError("The two rule tests were not stored together")
     n=len(mapping)
-    if n!=25 or len(entries)!=n:
+    if n!=26 or len(entries)!=n:
         raise ValueError("Panel catalog has changed")
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")

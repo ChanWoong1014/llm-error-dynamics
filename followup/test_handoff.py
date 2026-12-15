@@ -31,6 +31,7 @@ def inventory_tests():
                            ("prefix_g2_words.csv","prefix_g2"),
                            ("carrier_g2_exchange.csv","carrier_g2"),
                            ("carrier_g2_margin_histories.csv","carrier_g2"),
+                           ("pathway_g2_orders.csv","pathway_g2"),
                            ("scope_g2_vote_fields.csv","scope_g2"),
                            ("offset_k21_cases.csv","offset_k21")):
         gaps,items=status.inventory(names-{filename})
@@ -72,7 +73,7 @@ def run():
     progress=status.instructions(reports)
     checks={key:(files,command) for key,files,command in verify.checks()}
     jobs={job["id"]:job for block in reports.values() for job in block["jobs"]}
-    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==25
+    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==26
     assert checks.keys()==jobs.keys()
     for key,job in jobs.items():
         files,command=checks[key]
@@ -107,7 +108,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 25 panels, 8 CPU comparisons, 6 reading copies and simulated missing files agree")
+    print("Compact handoff, 26 panels, 8 CPU comparisons, 6 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

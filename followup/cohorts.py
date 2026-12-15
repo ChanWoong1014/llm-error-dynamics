@@ -6,6 +6,7 @@ import panel as p
 import confirm_data as cd
 import dialogue_data as dd
 import rule_data as rd
+import pathway_data as pd
 import offset_data as od
 import scope_metrics as sm
 
@@ -44,6 +45,10 @@ def catalog():
          "New test for four-row offsets and an additional Z sample.")
     assert len(used)==60 and len(units)==len(ids)==240
     assert len({x for item in groups.values() for x in item["seeds"]})==5
+    add("P48","Held-out first value and whole-head swaps",pd.bank(),["pathway_g2"],
+        "New nouns after R48. A/B reversed sign test. English, attribution paths and midpoint policies are secondary.")
+    assert len(used)==72 and len(units)==len(ids)==288
+    assert len({x for item in groups.values() for x in item["seeds"]})==6
     sample=list(p.read_csv(dd.SAMPLE))
     previous={r[k] for r in p.read_csv(dd.PREVIOUS) for k in ("correction_id","agreement_id")}
     new={r["uid"] for r in sample}
@@ -55,16 +60,16 @@ def catalog():
         source="results/followup/"+dd.SAMPLE.name,source_sha256=p.filehash(dd.SAMPLE),
         role="Paired correction and confirmation. S and T are edited controls. No new human labels.")
     claims.update({k:"D237" for k in tasks})
-    assert len(claims)==21
+    assert len(claims)==22
     extra=sm.validate()
     tasks=["scope_"+k for k in p.HEADS]
     groups["D546"]=dict(title="Matched multi-field confirmations",unit="matched pair",n=273,dialogues=len(extra),reuse=tasks,
         source="results/followup/"+sm.sc.SAMPLE.name,source_sha256=p.filehash(sm.sc.SAMPLE),
         role="Additional generalization test. One assent and one correction from two disjoint IDs per pair.")
     claims.update({k:"D546" for k in tasks})
-    assert len(claims)==25
+    assert len(claims)==26
     return dict(groups=groups,panel_to_group=claims,
-         within_followup_only=True,synthetic_histories=240,dialogue_ids=len(new)+len(extra),
+         within_followup_only=True,synthetic_histories=288,dialogue_ids=len(new)+len(extra),
          secondary_uses=dict(transition="Gate, confirm_fixed, offset. No added sample.",
                      anchor_dev="G96",anchor_primary="C48 + O48 in Granite only"),
          warning="Counts identify reused units, not IID guarantees. Never sum over models or interventions.")
@@ -79,4 +84,4 @@ if __name__=="__main__":
     result=catalog()
     p.export(p.OUT/"cohorts.json",p.json_bytes(result),args.write)
     print("Mapped",len(result["panel_to_group"]),"panels to",len(result["groups"]),
-          "cohorts. Verified 240 distinct synthetic histories and 783 dialogue IDs.")
+          "cohorts. Verified 288 distinct synthetic histories and 783 dialogue IDs.")

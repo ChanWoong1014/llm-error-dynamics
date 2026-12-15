@@ -35,6 +35,9 @@ def _panels():
         yield key,files,["followup/confirm_stats.py","--task",task]
 
 
+    yield "pathway_g2",[".json",".csv","_summary.csv","_histories.csv","_orders.csv",
+                       "_actions.csv","_action_histories.csv","_paired.csv","_check.json"],[
+                       "followup/pathway_stats.py","--tag","g2"]
     yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
                         "_exchange.csv","_exchange_histories.csv","_examples.csv",
                         "_margins.csv","_margin_histories.csv",

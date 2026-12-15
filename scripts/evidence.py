@@ -170,6 +170,25 @@ def catalog():
         "DIALOGUE.md",*[rows("scope_"+t+"_votes","all both zero one partial2 both2 false_change missed",method="C J A H") for t in TAGS],
         *[rows("scope_"+t+"_vote_fields","fields disagree removed saved missed different h_only a_only neither",group="all") for t in TAGS],
         *[rows("scope_"+t+"_vote_pairs","win loss delta pp low high",contrast="H-A H-C H-J H-M") for t in TAGS])
+    add("pathway","P48","무관한 첫 행의 값만 교체한 효과와 문장 효과의 부호가 새 이력에서도 다른가",
+        "A/B 역규칙의 부호가 주 확인, 나머지 분해와 영어는 보조",
+        "V는 첫 값, Y는 전체 문장, Z는 헤드 전체 교환이다. X는 해당 위치의 교환 밖에 남는 계산을 묶은 것이다. "
+        "P S A X는 24개 경로의 평균, order_min과 order_max는 경로별 전체 평균의 범위다.",
+        "PATHWAY.md",rows("pathway_g2_summary","pairs histories mean low high positive negative order_min order_max",
+            code="ab ar",site="peer",order="both",metric="margin choice",
+            term="V Y Z local outside excess P S A X SA X_SA"),
+        rows("pathway_g2_summary","pairs mean low high",code="ab ar",site="peer",order="0 1",
+            metric="margin",term="V Y"),
+        rows("pathway_g2_summary","pairs mean low high",code="ab ar",site="self",order="both",
+            metric="margin",term="V Y Z"))
+    add("midpoint","P48","첫 값을 양쪽 평균으로 맞추면 간섭과 오답이 함께 줄어드는가",
+        "사전 명시한 보조 비교. 주 표지는 A/B 역규칙",
+        "MP와 LP는 질문한 물건을 구분하고 반대 판정의 추가 입력도 쓴다. LP의 해당 전환은 구조상 0이다. "
+        "first_switch와 switch의 delta는 감소가 양수, 나머지는 증가가 양수다.",
+        "PATHWAY.md",rows("pathway_g2_actions","questions edges peers selves unrelated applied correct fixed lost first_switch switch self_pair edits ties",
+            code="ab ar",order="both",method="B M MP LP C F G GM"),
+        rows("pathway_g2_paired","denominator sign delta pp low high positive negative",
+            code="ab ar",order="both",contrast="MP-B MP-M MP-LP MP-F M-B",metric="first_switch edits switch self_pair correct"))
     return cards
 
 
@@ -214,7 +233,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","scope")
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","scope")
 
 
 def highlights():
@@ -276,6 +295,18 @@ def highlights():
             r=get("carrier_g2_patterns",code="ar")
             value=(f"Granite 영어 표지, 첫 값 네 종류. 같은 1위 {r['constant']}/{r['receivers']}, "
                    f"단어별 {r['word']}, 규칙별 {r['rule']}, 선택별 {r['mapping']}, 기타 {r['mixed']}. 사후 탐색.")
+        elif topic=="pathway":
+            def show(t):
+                r=get("pathway_g2_summary",code="ab",site="peer",order="both",metric="margin",term=t)
+                return f"{float(r['mean']):+.3f} [{float(r['low']):.3f}, {float(r['high']):.3f}]"
+            value="Granite 새 이력 A/B 역규칙. 첫 값 V "+show("V")+", 전체 문장 Y "+show("Y")+". 로짓 차이와 95% 구간."
+        elif topic=="midpoint":
+            stem="pathway_g2_actions"
+            r=get(stem,code="ab",method="B")
+            value=("Granite A/B 역규칙. 기본 → 첫 행이 무관할 때만 값 평균 → 최종 점수 평균. 첫 행 전환 "+
+                   series(stem,"B MP LP","first_switch",code="ab")+" / "+r["peers"]+
+                   ", 여덟 답 성공 "+series(stem,"B MP LP","edits",code="ab")+" / "+r["edges"]+
+                   ". 첫 행의 물건 식별과 추가 입력 필요.")
         elif topic=="scope":
             n=get("scope_g2_summary",group="all",method="C")["n"]
             value=("Granite 정정 대화. 양방향 → 평균 기준 → 변경 단일 질문의 전체 정답 "+
