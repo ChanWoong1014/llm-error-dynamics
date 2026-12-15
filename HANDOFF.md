@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-15 · 기존 25조건 완료 · 새 P48 실행 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 26조건 및 CPU 집계 8묶음 완료 · 사용자 요청으로 일시 정지 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -18,12 +18,16 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-- [ ] **P48의 추가 검증** · [계획](followup/pathway_plan.md), [쌍별 부호](followup/pathway_cases.md), [재개 순서](followup/PATHWAY.md)에 따라 A/B 역규칙에서 반대 방향이 나온 두 효과를 새 48이력으로 재확인한다. 첫 행·뒤쪽 값·전체 주의 분포·나머지 계산을 조합하고, 첫 행의 영향을 줄일 때의 전환과 실제 정답 손익을 모두 본다. 기존 25개 결과는 [a6e8eff](https://github.com/ChanWoong1014/llm-error-dynamics/tree/a6e8eff)에서 그대로 재현할 수 있다.
+사용자가 재개를 요청할 때까지 추가 실험은 보류한다. 예약된 실행은 없다. 새로 이어받는 경우 [시작 문서](LLM-RESEARCH-START.md)와 아래 P48 결과를 먼저 읽는다. 기존 결과를 확인하는 데 GPU가 필요하지 않다.
+
+- [ ] **재개 후 원고 검토** · P48을 후속 연구로 유지할지, 현재 원고에서 조건부 교정의 한계를 설명하는 예로 사용할지 연구자와 검토한다. 기존 3쪽과 5쪽의 원고·분모에는 P48을 섞지 않았다. 새 검증이 필요하다면 설명 순서별 결과와 영어 대조에서 주장이 유지되는 범위부터 확인한다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
-**지금 바로 할 수 있는 일**  결과를 검토하려면 위의 두 PDF와 아래 사례를 먼저 본다. 저장된 주 비교의 기준과 사후 탐색을 구분한다. 다섯 쪽 부록까지의 R48 반례와 그 뒤에 설계한 P48의 새 이력을 구분한다.
+**검토 순서**  `python -S -X utf8 scripts/evidence.py pathway --json`으로 두 방향과 구간을 읽는다. `pair_signs`로 같은 쌍과 이력에서 나타난 수를, `midpoint`로 전환과 실제 정답의 손익을 확인한다. 이력 48개를 입력 12,288개로 부풀려 해석하지 않는다.
 
 ### 끝낸 비교와 실패한 조건
+
+- [x] **P48의 추가 검증** · [결과와 그림](followup/PATHWAY.md) · [첫 사례](output/pathway.html#ab/0/0/0/0/PSAX) · [계획](followup/pathway_plan.md) · [쌍별 부호](followup/pathway_cases.md). 새 48이력, Granite A/B 역규칙에서 무관한 첫 판정의 값만 교환하면 제안 색의 상대 점수가 −1.473, 문장 전체를 바꾸면 +1.958만큼 변했다. 2,304쌍 중 1,403쌍에서 두 방향이 함께 나타났다. 같은 헤드의 다른 계산을 함께 바꾸자 부호가 뒤집혔다. 무관한 첫 값만 평균하는 MP는 정답 111개를 고치고 109개를 잃었고 1위 전환은 646쌍에서 713쌍으로 늘었다. 교정 기준을 충족하지 못했다. [기존 25조건](https://github.com/ChanWoong1014/llm-error-dynamics/tree/a6e8eff)과 두 PDF는 그대로 보존했다.
 
 - [x] **첫 행의 값 R48** · [Granite의 탐색](followup/MECHANISM.md)에서 영어 원래 규칙으로 첫 단어만 바꾼 2,304쌍 중 기본 답이 달랐던 490쌍을 보면 [첫 값 교환](output/value-exchange.html#ar/0/0/0/3/4)으로 73쌍의 답이 서로 바뀌었다. [근접 점수 대조](followup/value_margins.md)는 65~81쌍이다. 양쪽 정답 1,570쌍 중 249쌍에 새 오답이 생겼다. A/B 역규칙에서는 한 값의 평균 효과와 전체 문장 효과의 부호가 달랐다.
 

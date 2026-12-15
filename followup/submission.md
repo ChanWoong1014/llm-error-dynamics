@@ -16,6 +16,7 @@
 - **현재 검토 대상**은 [네 물건의 선택적 위치 전달 3쪽](../output/pdf/selective-transfer.pdf)과 [동일한 XeLaTeX 원본](../output/selective-transfer-source.zip)이다. G96에서 정답 손상과 복구를 비교하고 C48에서 [실제 실행과 자유 생성](CONFIRMATION.md)을 구분한다. 다음 회차 공식 서식은 적용하지 않았다. 세 쪽 전체에 참고문헌과 AI 사용 기록을 포함했다.
 
 - [다섯 쪽 검증 부록](../output/pdf/selective-evidence.pdf)과 [편집본](../output/selective-evidence-source.zip)은 내부 검토 자료다. 규칙·위치·생성·대화의 실패 조건과 재현 결과를 담았다. 다음 회차의 부록 허용 여부와 익명 규정을 확인하기 전에 원고에 합치지 않는다. [근거와 재조판 방법](appendix/README.md)을 참고한다.
+- 2026-12-16에 [P48 검산과 그림](PATHWAY.md)을 별도로 마쳤다. 기존 본문과 부록에는 해당 실험을 넣지 않았다. 후속 결과를 원고에 통합한다면 A/B와 영어의 차이, 교정 실패, 원래 이력과 새 이력의 구분을 함께 명시한다.
 - [네 쪽](../output/pdf/verdict-interference.pdf)은 네 물건의 판정 간섭 실험을 다룬다. [열여섯 쪽](../output/pdf/decision-routing.pdf)은 내부 분석을 보강한 읽기 자료다. [기존 세 쪽 Word](../output/ASK-short.docx)는 두 물건 중심의 예전 원고다. 같은 연구 주제에서 출발했지만 연구 범위와 숫자가 다르다.
 - 짧은 논문은 선택적 교정으로 무엇을 얻고 잃는지에 집중했다. 보조 비교·전체 표·코드 위치는 [후속 결과](RESULTS.md)에 남겼다. 검토자는 [선행연구 대조](positioning.md)와 [계획 및 검산](README.md)을 확인한다.
 - Overleaf용 압축본은 로컬 편집 원본이다. 동기화된 GitHub와 Overleaf는 독립적이다. 계정 접근을 확인하지 않고 프로젝트 공유 상태나 사용자 권한을 바꾸지 않는다.

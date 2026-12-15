@@ -6,6 +6,8 @@ DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 >
 > **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
+**검토본 이후에 확인한 결과**  [P48 분석](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [첫 입력쌍](output/pathway.html#ab/0/0/0/0/PSAX). 새 명사를 쓴 48개 이력에서 A/B 첫 판정의 값만 바꿨을 때와 문장 전체를 바꿨을 때 상대 색 점수가 반대로 움직였다. 첫 값을 평균했더니 무관한 판정에 따라 1위가 바뀐 쌍이 646개에서 713개로 늘었다. 아래 두 PDF와 구분해 읽는다.
+
 **최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
 
 Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답 손상이 50건에서 8건으로 줄었다. 기본 표현과 고정 구절에서 얻은 결과다. 다른 세 모델의 같은 조건에서는 정답을 복구하지 못했고 Granite도 자유 생성에서는 항상 교정할 때보다 137개 변경을 덜 맞혔다.
