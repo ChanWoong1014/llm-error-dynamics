@@ -27,7 +27,7 @@
 | C48 | [직접 실행 60aab88](https://github.com/ChanWoong1014/llm-error-dynamics/commit/60aab88) · [첫 토큰 c01f43e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/c01f43e) | G96을 본 뒤 만든 별도 검증이다. [기증 문장 b30d2bf](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b30d2bf)는 실행 중 추가한 탐색이며 물리적 행별 추가 대조는 결과를 본 뒤 구분해 적었다. |
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. |
-| R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. |
+| R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
 
@@ -139,6 +139,13 @@ python -S -X utf8 followup/rule_stats.py --tag g2
 같은 표지 배열과 질문에서 규칙의 방향만 다른 8쌍이 한 배치다. multi는 24,576쌍, single은 3,072쌍이다. b0, b1은 정방향 및 역방향, z0, z1은 다른 방향의 마지막 질의로 네 판정 내 비율만 바꾼 점수다. w와 t는 원래와 교체 후의 네 위치별 절대 주의량이다. d0부터 d15는 00, 01, 10, 11 순의 질의와 키 차이 조합마다 문장 순서 네 위치를 저장한다. summary의 앞부분이 peer인 지표는 자기 이외 세 곳의 평균이다.
 
 **입력 중복에 대한 추가 점검** · 2026-12-15에 추론 전 원문만 대조했다. 네 물건 조건은 49,152개 입력이 모두 달랐다. 한 물건만 남긴 대조에서는 6,144개의 입력 중 서로 다른 문장이 5,600개다. 다른 이름과 사실을 지우면서 같은 한 물건과 색 조합이 생긴다. 계획한 이력 단위 분석은 유지한다. unique 표에 같은 두 입력 해시를 한 번만 센 결과와 반복 중 전부·한 번이라도 맞은 결과를 함께 제공한다. 각 단어·위치별로 768쌍 중 700쌍이 고유하다. 원래 문장 수를 독립 표본 수로 해석하지 않는다.
+
+### 입력 하나가 바꾼 답과 내부 점수
+
+[방향을 고정한 답 전환 분석](propagation_plan.md)은 추론을 시작한 뒤에 추가했다. [코드](propagation.py)를 `python -S -X utf8 followup/propagation.py --self-test`로 확인한다. 모델별로 위의 규칙 집계까지 받은 뒤 `python -S -X utf8 followup/propagation.py --tag g2`로 다시 계산한다. 첫 집계만 `--write`를 붙인다. 두 지표에 대한 설명은 아래와 같다.
+
+- edges에서 물건 번호 기준으로 판정 하나를 0에서 1로 바꾼다. r은 원래 입력의 규칙 방향, s는 해당 위치들에 쓴 마지막 질의의 규칙 방향이다. left_ok와 right_ok는 각각 0과 1의 정답 수다. flip은 어떤 답으로든 바뀐 수이고 to_proposed와 to_original은 그중 자기 두 색 사이의 전환이다. 다른 물건의 색이 답이면 other0, other1에 각각 포함한다.
+- propagation에서 choice는 1위가 원래 색이면 −1, 제안 색이면 +1, 그 외에는 0으로 산출한 응답의 변화다. margin은 제안에서 원래를 뺀 로짓 차이의 변화다. query와 receiver의 합은 mapping이고, interaction은 (Y00−Y01−Y10+Y11)/4다. 위의 내부 키 선호와 달리 실제 답 점수에서 계산한다.
 
 ## 세 실험의 공통 동작 시험
 

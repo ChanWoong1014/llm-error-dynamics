@@ -205,6 +205,8 @@ def instructions(reports):
                 job["with_fixed"]=[prefix+"context_switch.py"]
             if key=="confirm_fixed":
                 job["analysis"].append(prefix+"donor.py")
+            if study=="rule":
+                job["analysis"].append(prefix+"propagation.py"+options)
             if study=="dialogue":
                 job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":

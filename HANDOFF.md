@@ -22,7 +22,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 
 ## 현재 할 일
 
-- [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다.
+- [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다. [추론 도중 추가한 분석](followup/propagation_plan.md)에서는 무관한 판정 하나가 질문 대상의 원래 색과 제안 색 중 어느 쪽을 더 고르게 했는지 확인한다.
 - [x] **교정의 주 비교** · [과거 자료의 탐색](results/followup/development.csv)에서 고른 보수적인 승인 기준을 [고정 계획](followup/gate_plan.md)에 따라 Granite 기본 표현의 96개 새 이력에서 확인했다. [실행·재개 방법과 열 정의](followup/README.md)를 함께 본다. 자기 거절 손상과 여덟 답 성공을 함께 비교한다.
 - [x] **실제 실행과 추가 진단** · [단일 순전파·자유 생성 계획](followup/confirm_plan.md)으로 [G의 기존 6,144질문](results/followup/confirm_repeat_check.json)을 직접 재실행했다. 적용 여부와 후보 점수, 1위 차이가 모두 0이다. [새 48이력](followup/CONFIRMATION.md)에서 GF는 G보다 49변경을 더 맞혔다. 같은 자리의 값만 바꿔도 1,620질문에서 25개를 고치고 4개를 잃었다. 구절 없이 생성하면 GF와 G가 모두 949/1,536이고 C는 1,086이다. 정답 보호와 복구 기회를 함께 본다.
 - [x] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 다른 237개 대화에서 [Granite의 양방향 유지 오류](followup/DIALOGUE.md)는 정정 때 231건, 동의 때 27건이었다. 양쪽을 바꾼다고 답한 231건 중 정정 항목이 더 높았던 것은 208건이다. Qwen에서도 정정할 때 유지 오류가 동의 때보다 123건 늘었다. Kanana는 같은 차이가 175건이지만 전체 어휘 1위는 전부 두 후보 밖이었다. SmolLM2에서는 정정 시 두 방향 질문에 모두 No가 1위였다. 네 모델에서 후보 점수와 실제 출력, 상대 순위와 정답률을 구분한다.
