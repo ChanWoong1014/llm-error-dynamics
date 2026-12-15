@@ -60,7 +60,7 @@ def pdf(path,parts,preview=False):
         for word in words:
             assert squeeze(word) in texts[index],(index+1,word)
     if not preview:
-        for word in ("Kanana","SmolLM2","1,536","12토큰"):
+        for word in ("Kanana","SmolLM2","1,536","12토큰","687건","1,086건","949건","937건","−12.89,−5.34"):
             assert word in texts[-1],word
     print("PDF",path.name, len(texts),"pages", len(urls),"URLs",len(links),"links",p.filehash(path))
     return texts,sorted(links),sorted(seen)
@@ -82,7 +82,7 @@ def main():
         controls.add_argument("--"+mode,action="store_true")
     args=ap.parse_args()
     folder=p.ROOT/"runs"/"short-check" if args.preview else s.OUT/"pdf"
-    expected=s.files(s.commands(args.preview).encode())
+    expected=s.files(s.commands().encode())
     checked=pdf(folder/(STEM+".pdf"),expected,args.preview)
     if args.preview:
         log(folder)

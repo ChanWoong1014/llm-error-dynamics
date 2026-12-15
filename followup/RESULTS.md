@@ -2,6 +2,8 @@
 
 [현재 작업과 재개](../HANDOFF.md) · [재현 순서](README.md) · [선행연구](positioning.md) · [오프라인 사례 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)
 
+[최신 3쪽 원고](../output/pdf/selective-transfer.pdf) · [편집 ZIP](../output/selective-transfer-source.zip) · [새 이력·값 교체·자유 생성의 직접 검증](CONFIRMATION.md)
+
 [대화 실험으로 이동](DIALOGUE.md) · 237개 대화에서 무엇을 바꿀지 물었다. 두 항목에 공통으로 나타나는 점수 변화와 항목 간 구별을 나누어 본다.
 
 ## 보수적으로 골라서 개입하면 무엇을 잃고 얻는가

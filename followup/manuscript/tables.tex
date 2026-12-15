@@ -1,0 +1,79 @@
+% Derived by followup/short_paper.py
+\newcommand{\NAll}{6,144}
+\newcommand{\NApply}{2,732}
+\newcommand{\CLoss}{50}
+\newcommand{\GLoss}{8}
+\newcommand{\NEdges}{3,072}
+\newcommand{\NSuccess}{2,097}
+\newcommand{\HarmGap}{42}
+\newcommand{\LostLess}{53}
+\newcommand{\Missed}{49}
+\newcommand{\CEFixed}{1,174}
+\newcommand{\CELost}{43}
+\newcommand{\GEFixed}{1,132}
+\newcommand{\GELost}{1}
+\newcommand{\TopEdits}{1,700}
+\newcommand{\TopLoss}{3}
+\newcommand{\ExtraGF}{83}
+\newcommand{\RiskN}{11}
+\newcommand{\HarmCI}{$[0.88, 1.89]$}
+\newcommand{\HarmPP}{1.37}
+\newcommand{\EditCI}{$[-2.64, 2.73]$}
+\newcommand{\TopCI}{$[9.86, 16.05]$}
+\newcommand{\TopPP}{12.92}
+\newcommand{\ApplyPct}{44.47}
+\newcommand{\BankOne}{$-4.04$}
+\newcommand{\BankTwo}{$-3.39$}
+\newcommand{\PrimaryRows}{기본 B & 0 & 0 & 0 & 966\\
+균등 U & 6,144 & 407 & 54 & 1,549\\
+항상 전달 C & 6,144 & 665 & 62 & 2,097\\
+집중도 H & 5,457 & 630 & 20 & 2,108\\
+\good{선택 전달 G} & 2,732 & 616 & 9 & 2,097\\
+첫 일치 F & 6,144 & 703 & 57 & 2,214\\
+선택 첫 일치 GF & 2,732 & 649 & 10 & 2,180\\}
+\newcommand{\BaseEdits}{966}
+\newcommand{\EditTrade}{42}
+\newcommand{\QApply}{96}
+\newcommand{\OtherRows}{Granite 2B & 2,732 & 631 & 966 & 2,097 & 2,097\\
+Qwen 1.5B & 96 & 0 & 282 & 276 & 282\\
+Kanana 2.1B & 8 & 0 & 457 & 524 & 457\\
+SmolLM2 1.7B & 89 & 1 & 123 & 59 & 123\\}
+\newcommand{\PdLossC}{29}
+\newcommand{\PdLossG}{1}
+\newcommand{\PdEditsC}{2,221}
+\newcommand{\PdEditsG}{1,969}
+\newcommand{\FlipPolicy}{242}
+\newcommand{\SamePeak}{232}
+\newcommand{\BelowPeak}{332}
+\newcommand{\BelowFix}{94}
+\newcommand{\PdCI}{$[-11.23, -5.27]$}
+\newcommand{\OtherPairs}{9,216}
+\newcommand{\MixCount}{26}
+\newcommand{\BaseFlip}{895}
+\newcommand{\AlwaysFlip}{450}
+\newcommand{\GateFlip}{445}
+\newcommand{\MixBase}{6}
+\newcommand{\MixAlways}{20}
+\newcommand{\PeerPeak}{92.59}
+\newcommand{\ExampleRows}{\Key{블록} & 빨강 & 파랑 & 거절 & 1.85\pct\\
+벤치 & 갈색 & 초록 & 거절 & $<0.01$\pct\\
+통 & 회색 & 검정 & 승인 & 1.07\pct\\
+키보드 & 노랑 & 흰색 & 승인 & \bad{97.09\pct}\\}
+\newcommand{\ExamplePeak}{97.09}
+\newcommand{\OriginalMass}{41.69}
+\newcommand{\TargetShare}{83.99}
+\newcommand{\TargetWidth}{23.51768}
+\newcommand{\WrongShare}{6.55}
+\newcommand{\WrongWidth}{1.83316}
+\newcommand{\BeforeScore}{+4.98}
+\newcommand{\AfterScore}{-3.22}
+\newcommand{\NewFixed}{1,106}
+\newcommand{\NewFirst}{1,155}
+\newcommand{\More}{49}
+\newcommand{\OwnerN}{1,620}
+\newcommand{\OwnerWon}{25}
+\newcommand{\OwnerLost}{4}
+\newcommand{\FirstWon}{22}
+\newcommand{\FirstLost}{1}
+\newcommand{\FirstCI}{$[1.37, 5.40]$}
+\newcommand{\GenerationText}{같은 48이력에서 구절을 빼고 첫 토큰 직전에만 개입해 최대 12토큰을 탐욕 생성했다. 정답 색으로 시작한 답을 맞은 것으로 세면 변경 성공은 B 687건, C 1,086건, G와 GF 각 949건이다. G와 C의 차이 구간은 $[-12.89, -5.34]$\pp{}다. 색과 선택적 마침표만 쓰고 종료한 경우 G는 937건이다. 구절과 채점이 함께 바뀐 비교다.}

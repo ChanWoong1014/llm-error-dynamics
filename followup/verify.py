@@ -108,6 +108,8 @@ def main():
             execute("followup/anchors.py","--set",stage)
     if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
         execute("followup/explore.py")
+    if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():
+        execute("followup/short_paper.py")
     print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)

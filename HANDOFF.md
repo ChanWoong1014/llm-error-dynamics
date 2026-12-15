@@ -8,6 +8,10 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 
 여러 물건의 색을 각각 바꾸거나 유지하라는 독립적인 판정이 주어질 때, 왜 한 물건의 거절이 다른 물건의 정답까지 옛 색으로 되돌리는지, 어떤 경우에만 그 간섭을 줄일 수 있는지 조사한다. 지금 검증한 범위는 텍스트 LLM이다. 실제 로봇 행동은 [향후 검증안](literature/transfer.md)에 있다.
 
+**최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
+
+네 물건의 판정 간섭을 다룬 익명 검토본이다. 세 쪽인 `ASK-short`는 두 물건으로 시작한 초기 연구다. 현재 원고는 선택적 교정 한 가지에 초점을 맞췄다. 다른 실험은 아래 문서에서 확인한다.
+
 ## 후속 연구 현황
 
 [후속 결과와 근거](followup/RESULTS.md)에서 기준판 뒤의 실험만 확인한다. 첫 Granite 주 비교에서 조건부 교정은 6,144질문 중 2,732개에 적용됐다. 자기 거절 손상이 50개에서 8개로 줄었고, 변경 전후 여덟 답을 모두 맞힌 수는 두 방식 모두 2,097/3,072건이었다. 허용 손실 3%p는 충족했고 2%p는 충족하지 못했다. 같은 횟수에서 첫 일치 행을 쓰면 2,180건이었다. **Qwen과 Kanana에서는 G를 각각 96회, 8회 적용했지만 1위 답은 한 번도 바뀌지 않았다.** Kanana에서 항상 교정하면 얻을 수 있었던 변경 성공 67개도 포기했다. SmolLM2에서는 G가 89번 적용돼 오답 한 개를 다른 오답으로 바꿨다. `decision.json`의 기준 충족만으로 교정 효과를 판정하지 않는다. `benefit.csv`에서 기본 계산과의 차이와 실제로 바뀐 답 수를 함께 본다.
@@ -26,7 +30,8 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **별도 대화 검증** · [변경 개수가 다른 546개 대화](followup/scope_plan.md)에서 항목 점수의 평균을 빼는 방법과 질문 자체를 더 구체화하는 방법을 비교한다. 앞의 19조건을 설계한 뒤 추가한 자료다.
 - [ ] **보정과 한계** · [위치 보정 계획](followup/offset_plan.md)의 새 48이력에서 판정어 배열별로 반복되는 점수를 빼면 해당 행을 더 잘 찾고 답도 고치는지 본다. 원래 15개 조건 이후의 별도 실험이다.
 - [ ] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 기본과 항상 교정은 각각 안정적인데 G만 답이 바뀐 26쌍을 찾았다. [두 보조 입력을 쓰는 Z](followup/anchor_plan.md)를 새 이력에서 확인한다. 추가 모델 추론 없이 두 기존 실험에서 계산한 점수를 사용한다.
-- [ ] **원고** · [추가 선행연구 대조](followup/positioning.md)와 [학회 준비표](followup/submission.md)를 기준으로 후속 결과를 간추린다. 다음 회차 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
+- [x] **원고** · [익명 검토본](output/pdf/selective-transfer.pdf)에 G96과 C48의 복구·손상, 내부 값 교체, 표현·모델·자유 생성의 실패를 실었다. [후속 연구와의 대조](followup/positioning.md)와 [원고 검산](followup/check_short.py)을 참고한다.
+- [ ] **외부 제출 전** · [학회 준비표](followup/submission.md)에 따라 다음 회차 공고, 연구자·지도교수 검토, 저자·소속·사사와 투고 승인을 확인한다. 외부 전송은 별도 결정이다.
 
 ## 새 클론에서 상태와 수치 확인하기
 

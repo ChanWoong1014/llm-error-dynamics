@@ -2,7 +2,11 @@
 
 DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [재현 순서](RUN_STAGE2.md) 순서로 읽는다. 저장소 루트에서 `python -X utf8 scripts/project_status.py`로 모델 없이 핵심 결과와 로컬 상태를 점검할 수 있다. 아래 원고와 수치는 4개 물건 연구의 기준판이다. 이후의 [선택적 교정과 내부 분석 결과](followup/RESULTS.md)는 따로 정리했다.
+> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [재현 순서](RUN_STAGE2.md) 순서로 읽는다. 저장소 루트에서 `python -X utf8 scripts/project_status.py`로 모델 없이 핵심 결과와 로컬 상태를 점검할 수 있다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
+
+**최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
+
+Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답 손상이 50건에서 8건으로 줄었다. 기본 표현과 고정 구절에서 얻은 결과다. 다른 세 모델의 같은 조건에서는 정답을 복구하지 못했고 Granite도 자유 생성에서는 항상 교정할 때보다 137개 변경을 덜 맞혔다.
 
 [오프라인 사례 탐색기](output/decision-gate.html#g2-ar/G/95/47/9/2)에서 네 모델과 여섯 조건을 비교할 수 있다. 깃허브에서는 HTML을 내려받아 열면 된다. 사례 코드 `g2-ar/G/95/47/9/2`에서 벤치의 판정만 바꾸면 블록의 정답은 빨강으로 그대로인데 G의 답은 파랑에서 빨강으로 돌아온다.
 
@@ -12,7 +16,8 @@ DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
-| 처음 읽는 원고 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
+| 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
+| 네 물건 기준판 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
 | 원인과 교정을 함께 보기 | [16쪽 PDF](output/pdf/decision-routing.pdf) · [편집본](output/decision-routing-source.zip) | 다른 물건의 판정에 반응하는 조건, 역할, 한 비트와 실제 내부 경로 |
 | 한 사례를 직접 추적 | [오프라인 실험 탐색기](output/explorer.html) | ‘한 질문 보정’에서 ‘평균 보정 후 위치만 맞음’을 선택하면 대상 판정에 더 큰 몫을 주고도 틀린 질문이 나온다. |
 | 한 가지 실패를 끝까지 보기 | [바지와 지갑](output/explorer.html#purse) · [선정 방법](notes/format_agreement.md) | 지갑을 계속 승인하면서 바지만 거절했을 때 뒤 헤드와 모델의 답이 바뀐 사례 |
@@ -22,11 +27,11 @@ DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 | 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 알려진 아이디어와 이 연구의 검증 범위, DAMI Lab 공개 연구와의 관계 |
 | 재실행 | [재현 순서](RUN_STAGE2.md) · [실험 결과](results/stage2) | 입력, 모델 리비전, 로컬 추론, 집계와 단일 질문 예제 |
 
-각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. 3쪽 원고는 2026년 ASK 양식을 참고한 익명 초안이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
+각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `ASK-short`만 2026년 ASK 양식을 참고했다. 후속 원고 `selective-transfer`는 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
 
 ## 네 물건 연구에서 한 주장을 따라가기
 
-[네 쪽 원고](output/pdf/verdict-interference.pdf)에서 가장 좁은 주장을 먼저 본다. [집중 원고](output/pdf/decision-routing.pdf)는 교정 실험과 내부 경로 분석을 함께 다룬다. 세 쪽짜리 초안과 집중 원고는 질문과 실험 범위가 다르다. 국내 학회의 다음 회차 양식을 확정하거나 논문을 접수한 상태가 아니다.
+[네 쪽 원고](output/pdf/verdict-interference.pdf)에서 가장 좁은 주장을 먼저 본다. [집중 원고](output/pdf/decision-routing.pdf)는 교정 실험과 내부 경로 분석을 함께 다룬다. 세 쪽짜리 초기 원고, 네 물건 기준판, 후속 검토본은 질문과 실험 범위가 다르다. 국내 학회의 다음 회차 양식을 확정하거나 논문을 접수한 상태가 아니다.
 
 1. **다른 물건의 변경 때문에 자기 답이 뒤집히는가.** [바지와 지갑](output/explorer.html#purse)에서 바지의 결정만 바꾼 두 문장을 비교한다. 원래 응답과 뒤 헤드의 배분을 직접 바꾼 응답을 나눈다. 질문한 물건은 그대로다.
 2. **그 단어의 키와 값으로 같은 오류를 만들 수 있는가.** [한 자리 교체](output/explorer.html#site)에서 거절 키로 고정한 경우와 승인 키로 고정한 경우를 한 수신 문장 안에서 비교한다. 같은 자리에서 답이 바뀌어도 그 자리가 유일한 원인이라고 말할 수 없다.

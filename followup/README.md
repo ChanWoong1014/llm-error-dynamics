@@ -199,7 +199,23 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 
 열려 있는 조건만 확인할 때 `python -S -X utf8 followup/explore.py --preview`는 이 PC의 `runs/decision-gate.html`을 만든다. [브라우저 검사](check_explore.cjs)는 로컬 Node.js, Playwright와 Chromium이 있을 때 `node followup/check_explore.cjs --preview`로 실행한다. 별도 설치된 브라우저 경로는 QA_CHROMIUM으로 지정할 수 있다. 로컬 파일을 오프라인으로만 연다. 화면의 모든 합성 질문을 영어 원문으로 복원하고 순서대로 붙인 SHA-256을 Python의 입력 생성과 대조한다. 한 물건의 판정을 누르면 그 판정만 뒤집은 상태로 바뀐다. 주황색은 두 방식이 각각 양쪽에서 같은 답을 내지만, 조건을 적용할지 여부가 달라져 선택한 답이 바뀐 경우다. 탐색기 안에서 조절한 값은 사후 분석이다.
 
-`python -S -X utf8 followup/short_paper.py --preview`는 검토용 XeLaTeX 파일을 `runs/short-check`에 쓴다. 해당 폴더의 selective-transfer.tex을 조판한 뒤 `python -X utf8 followup/check_short.py --preview`로 본문·참조·그림·링크와 로그를 대조한다. 검산에는 pypdf가 필요하다. 완료 전 미리보기 파일에는 진행 중 문구가 나올 수 있으며, 이 임시본은 저장소에 넣지 않는다.
+### 네 물건의 교정을 다룬 세 쪽 검토본
+
+[PDF](../output/pdf/selective-transfer.pdf) · [편집 ZIP](../output/selective-transfer-source.zip) · [주 파일](manuscript/selective-transfer.tex) · [표와 매크로](manuscript/tables.tex) · [근거](CONFIRMATION.md)
+
+빈 클론에서 첫 줄은 표준 라이브러리로 수치를 다시 계산하고 ZIP의 일치를 확인한다. 둘째 줄에는 pypdf가 필요하다. 세 번째부터는 선택 사항이다. 로컬에 TeX 패키지와 한글 글꼴이 설치돼 있고 기존에 조판한 원본 로그까지 있을 때 같은 PC에서 편집 ZIP을 별도 폴더에 풀어 다시 조판한다.
+
+```powershell
+python -S -X utf8 followup/short_paper.py
+python -X utf8 followup/check_short.py
+python -X utf8 followup/check_short.py --extract
+tectonic -C --untrusted --keep-logs --outdir runs/short-rebuilt runs/short-rebuilt/selective-transfer.tex
+python -X utf8 followup/check_short.py --recompiled
+```
+
+[원고 검사기](check_short.py)는 세 쪽의 핵심 수치·그림·표·인용 링크·익명 메타데이터를 검사한다. 재조판 때는 추출한 텍스트, 링크와 참조, 로그를 비교한다. 생성 시각이 다르면 PDF 바이트 자체는 달라질 수 있다. 이 PC의 영문과 한글 글꼴은 Times New Roman, Arial, 맑은 고딕이다. [설정](manuscript/layout.tex)의 대체 글꼴을 사용하면 줄바꿈과 분량을 다시 확인한다.
+
+다른 장치에서 편집할 때는 ZIP 안의 `selective-transfer.tex`을 주 파일로 선택하고 XeLaTeX으로 컴파일한다. 임시 작업은 `python -S -X utf8 followup/short_paper.py --preview`로 만든 `runs/short-check`에서만 한다. 그 폴더에 조판한 뒤 `python -X utf8 followup/check_short.py --preview`로 본문과 로그를 대조한다. `--write`는 검토 후 배포할 때만 사용한다. [초기 두 물건 원고](../output/ASK-short.docx)는 다른 파일이다.
 
 ## 바뀌어야 하는 답과 유지할 답의 대조
 

@@ -2,9 +2,7 @@
 import argparse
 import io
 import math
-from pathlib import Path
-import re
-from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
+from zipfile import ZipFile,ZIP_STORED,ZipInfo
 
 import panel as p
 
@@ -25,7 +23,7 @@ def main_rows(tag):
     return result,extra
 
 
-def commands(preview):
+def commands():
     fields={}
     def store(name,value):
         assert name.isalpha() and name not in fields
@@ -76,8 +74,6 @@ def commands(preview):
     store("EditTrade",number(int(c["edit_fix"])-int(t["edit_fix"])))
     other=[]
     for tag,name in LABELS.items():
-        if preview and not (p.OUT/f"gate_{tag}_ar_benefit.csv").exists():
-            continue
         panel,record=main_rows(tag)
         nums=[record["applied"],record["top_changed"]]+[panel[m]["edits"] for m in ("B","C","G")]
         other.append(" & ".join([name]+[number(x) for x in nums])+r"\\")
@@ -86,13 +82,10 @@ def commands(preview):
         if tag=="s17":
             assert int(record["wrong_to_wrong"])==int(record["top_changed"])==1
             assert record["meets_B_vs_C"]=="True"
-            store("SmolGap",number(int(panel["G"]["edits"])-int(panel["C"]["edits"])))
         if tag=="q15":
             assert int(record["top_changed"])==0 and record["meets_B_vs_C"]=="True"
             assert record["score_changed"]==record["applied"]
             store("QApply",number(nums[0]))
-    if preview and "SmolGap" not in fields:
-        store("SmolGap","?")
     store("OtherRows","\n".join(other))
     pd={r["method"]:r for r in read("gate_g2_pd_summary") if r["group"]=="all"}
     change,=read("wording_g2_changes")
@@ -129,10 +122,7 @@ def commands(preview):
                     FirstLost=summary["gate_on"]["FC_down"]).items():
         store(k,number(v))
     store("FirstCI",interval(z["lo"],z["hi"]))
-    if not preview or (p.OUT/"confirm_free_summary.csv").is_file():
-        store("GenerationText",generation())
-    else:
-        store("GenerationText",r"별도 이력의 생성 결과를 수집 중이다. 이 문구는 내부 조판 검사에서만 사용한다.")
+    store("GenerationText",generation())
     return "% Derived by followup/short_paper.py\n"+"".join(
            "\\newcommand{\\"+k+"}{"+v+"}\n" for k,v in fields.items())
 
@@ -199,13 +189,18 @@ def example(fields):
 
 def generation():
     free={(r["scoring"],r["method"]):r for r in read("confirm_free_summary")}
-    assert int(free["lead","B"]["edges"])==1536
-    lead=[int(free["lead",m]["edits"]) for m in ("B","G","GF")]
+    lead={m:int(free["lead",m]["edits"]) for m in ("B","C","G","GF")}
+    assert int(free["lead","B"]["edges"])==1536 and lead["G"]==lead["GF"]
+    pair,=[r for r in read("confirm_free_paired") if r["scoring"]=="lead"
+           and r["method"]=="G" and r["reference"]=="C" and r["metric"]=="edits"]
+    assert float(pair["hi"])<0 and int(pair["delta"])==lead["G"]-lead["C"]
+    lo,hi=float(pair["lo"]),float(pair["hi"])
     strict=int(free["strict","G"]["edits"])
-    return (f"같은 48이력에서 구절을 빼고 최대 12토큰을 탐욕 생성했다. 첫 단어가 정답 색인 경우의 변경 성공은 "
-            f"B {lead[0]:,}건, G {lead[1]:,}건, GF {lead[2]:,}건이다. "
-            f"색과 선택적 마침표만 쓰고 종료하는 조건에서 G는 {strict:,}건이었다. "
-            "각 방식은 입력 한 건의 정보만으로 첫 토큰 예측 직전에 개입했다.")
+    return (f"같은 48이력에서 구절을 빼고 첫 토큰 직전에만 개입해 최대 12토큰을 탐욕 생성했다. "
+            f"정답 색으로 시작한 답을 맞은 것으로 세면 변경 성공은 B {lead['B']:,}건, C {lead['C']:,}건, "
+            f"G와 GF 각 {lead['G']:,}건이다. G와 C의 차이 구간은 "
+            f"$[{lo:.2f}, {hi:.2f}]$\\pp{{}}다. "
+            f"색과 선택적 마침표만 쓰고 종료한 경우 G는 {strict:,}건이다. 구절과 채점이 함께 바뀐 비교다.")
 
 
 def files(derived):
@@ -223,7 +218,7 @@ def package(parts):
     with ZipFile(content,"w") as z:
         for rel,raw in sorted(parts.items()):
             entry=ZipInfo(rel,(2026,12,15,0,0,0))
-            entry.compress_type=ZIP_DEFLATED
+            entry.compress_type=ZIP_STORED
             entry.create_system=3
             entry.external_attr=0o100644<<16
             z.writestr(entry,raw)
@@ -231,12 +226,14 @@ def package(parts):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError('Keep assertions enabled')
     ap=argparse.ArgumentParser(description=__doc__)
     g=ap.add_mutually_exclusive_group()
     g.add_argument("--preview",action="store_true")
     g.add_argument("--write",action="store_true")
     args=ap.parse_args()
-    body=commands(args.preview).encode()
+    body=commands().encode()
     if args.preview:
         for name,x in files(body).items():
             p.atomic(p.ROOT/"runs"/"short-check"/name,x)
