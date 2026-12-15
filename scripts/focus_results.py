@@ -253,12 +253,31 @@ def natural():
            '변화는 답이 달라진 수, 전과 후는 정답 수다. 비율은 뒤 헤드의 네 위치 안의 상대 비중만 바꿨다. 외부 인덱스는 전달에 사용한 앞 헤드의 선택을 바꿨다. 점수하락은 정답과 같은 물건의 오답 사이 로짓 차의 감소량이다.')
 
 
+def spelling():
+    import paper_results as p
+    from word_tables import outline,FORM
+    tblock('WordPairs','llrrrrrr','모델 바꾼말 거절키 승인키 공통 차이 재표집 점수허용',outline(p,True),
+           '자기 승인 유지 4,608건에서 다른 물건의 값에 따라 자기 옛 색에서 새 색으로 바뀐 건수.',
+           r'공통은 두 키에서 모두 전환한 경우다. 차이와 두 범위는 \%p다. 재표집은 이력 단위의 2.5, 97.5 분위수다. 점수 허용은 로짓을 각각 Granite 0.25, Qwen 0.06까지 움직인 차이의 범위다.')
+    answers=table('word_cross_answers');links=table('word_cross_links')
+    rows=[]
+    for tag in TAGS:
+        for k in FORM:
+            r=only(links,tag=tag,code=k,own=1)
+            v=[only(answers,tag=tag,code=k,method=m)['edits'] for m in ('n000','u00','c00')]
+            rows.append([TAGS[tag] if k=='ar' else '',FORM[k],r['follow'],r['value_fix'],r['value_copy'],
+                         r['joint_copy'],r['need_copy'],*v])
+    tblock('WordLinks','llrrrrrrrr','모델 바꾼말 따라감 값복구 값재현 둘재현 필요 기본 균등 전달',rows,
+           '두 입력에서의 복구와 재현, 전체 변경에서의 교정.',
+           '자기 승인 2,304쌍 중 따라간 경우를 골라 값만 바꾼 복구·재현과 동시 교체 재현을 센다. 필요는 동시 교체에서만 오답을 재현한 수다. 끝 세 열은 1,536개 변경에서 여덟 답이 모두 맞은 수다.')
+
+
 def save(path,s):
     raw=(s.strip()+'\n').encode()
     if not path.is_file() or path.read_bytes()!=raw:path.write_bytes(raw)
 def build():
     assert len(table('multiplicity_detail'))==641
-    example();carry();withhold();peer();sites();overlap();roles();score_bound();natural()
+    example();carry();withhold();peer();sites();overlap();spelling();roles();score_bound();natural()
     main=(DIR/'decision-routing.tex').read_text(encoding='utf8')
     keys=list(dict.fromkeys(k for g in re.findall(r'\\cite\{([^}]+)\}',main) for k in g.split(',')))
     src=(ROOT/'paper'/'refs.tex').read_text(encoding='utf8')
@@ -281,7 +300,7 @@ def package():
     log=pdf.with_suffix('.log').read_text(encoding='utf8')
     assert not re.search(r'(?i)Overfull|Missing character|undefined references|multiply defined|unrecoverable error',log)
     assert f'({len(doc.pages)} pages,' in log
-    assert len(doc.pages) in range(10,14)
+    assert len(doc.pages)==14
     assert '다른물건의판정이' in ''.join(doc.pages[0].extract_text().split())
     names=set()
     for page in doc.pages:
