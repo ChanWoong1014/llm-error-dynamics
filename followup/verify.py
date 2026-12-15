@@ -46,6 +46,7 @@ def main():
     execute("followup/test_orbit_dev.py")
     execute("followup/test_orbit.py")
     execute("followup/test_online.py")
+    execute("followup/recount_correction.py","test")
     execute("followup/contrast.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_pathway","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
@@ -109,6 +110,9 @@ def main():
         if not all(present):
             raise ValueError(f"{name} missing "+", ".join(f for f,ok in zip(files,present) if not ok))
         execute(*cmd)
+    for origin in ("pathway_g2","balance_g2","orbit_g2","orbit_q15"):
+        if origin not in todo:
+            execute("followup/recount_correction.py",origin)
     if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
         execute("followup/explore.py")
     if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():

@@ -33,16 +33,18 @@
 
 ## 재현 및 중단
 
-[입력 설계](orbit_data.py) · [추론 코드](orbit_run.py) · [경로 고정](orbit_branch.py) · [원시 기록 검사](orbit_read.py) · [대응 구간](orbit_ci.py) · [가상 사례](test_orbit.py). 이력마다 모든 질문과 개입을 같이 재표집한다. 구간은 개별 95% 구간이다. 같은 시드의 48이력씩을 따로 뽑는 주 분석과 세 이력씩 묶는 보조 분석을 구별한다. 후보 점수 0.1 이내 경계는 한 방법씩 따로 계산한다.
+[입력 설계](orbit_data.py) · [추론 코드](orbit_run.py) · [경로 고정](orbit_branch.py) · [원시 기록 검사](orbit_read.py) · [대응 구간](orbit_ci.py) · [가상 사례](test_orbit.py) · [문장과 점수에서 별도로 재채점](recount_correction.py). 검산은 주 방법의 판정 위치 복원, 진실값 함수, 변형 선택이나 통계 모듈을 가져오지 않는다. 문장을 다시 만들어 영문 규칙과 명사, 판정과 색을 읽고 문자열이 한 자리 차이인 모든 상태를 묶는다. 단어 생성기와 원시 로짓은 공유한다. 이력마다 모든 질문과 개입을 같이 재표집한다. 구간은 개별 95% 구간이다. 같은 시드의 48이력씩을 따로 뽑는 주 분석과 세 이력씩 묶는 보조 분석을 구별한다. 후보 점수 0.1 이내 경계는 한 방법씩 따로 계산한다.
 
 ```powershell
 python -S -X utf8 followup/orbit_data.py
 python -S -X utf8 followup/test_orbit.py
 python -S -X utf8 followup/orbit_stats.py --tag g2
 python -S -X utf8 followup/orbit_stats.py --tag q15
+python -S -X utf8 followup/recount_correction.py orbit_g2
+python -S -X utf8 followup/recount_correction.py orbit_q15
 ```
 
-위 마지막 두 명령은 원점수와 결과표가 있을 때 쓰며 가중치가 필요 없다. 모델을 실제로 돌리는 경우는 소유자의 PC만 허용한다. 실행 중인 작업과 중지 요청을 먼저 확인하고 아래에서 모형별로 한 번씩 순차 실행한다. 아래 네 번째 줄이 GPU 추론이다. 이미 원본이 있으면 그 줄은 생략한다. `--write`는 결과표를 처음 만들 때 쓴다.
+위 마지막 네 명령은 원점수와 결과표가 있을 때 쓰며 가중치가 필요 없다. 모델을 실제로 돌리는 경우는 소유자의 PC만 허용한다. 실행 중인 작업과 중지 요청을 먼저 확인하고 아래에서 모형별로 한 번씩 순차 실행한다. 아래 네 번째 줄이 GPU 추론이다. 이미 원본이 있으면 그 줄은 생략한다. `--write`는 결과표를 처음 만들 때 쓴다.
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'

@@ -26,12 +26,13 @@
 
 ## 검산과 중단 복구
 
-저장소 루트에서 Python 3.10 이상의 표준 라이브러리만으로 아래 검산이 가능하다. 두 번째 줄까지는 실행 전에도 가능하다. 세 번째 줄은 결과가 저장되어 있을 때 사용한다.
+저장소 루트에서 Python 3.10 이상의 표준 라이브러리만으로 아래 검산이 가능하다. 두 번째 줄까지는 실행 전에도 가능하다. 세 번째 줄부터는 결과가 저장되어 있을 때 사용한다. 네 번째 줄은 [문장에서 정답과 비교할 쌍을 별도로 재구성](recount_correction.py)한다.
 
 ```powershell
 python -S -X utf8 followup/balance_data.py
 python -S -X utf8 followup/test_balance.py
 python -S -X utf8 followup/balance_stats.py --tag g2
+python -S -X utf8 followup/recount_correction.py balance_g2
 ```
 
 [원인 분리와 추론](balance_run.py) · [분석](balance_stats.py) · [정답이 알려진 대조](test_balance.py) · [입력과 설계](balance_data.py). 합산식은 다른 순서로 재구성해 오차를 확인한다. 공동 이동만으로 오답을 만들거나 차이 제거만으로 오답을 만든 가상 점수, 두 조건의 상호작용, 24개 순서, 표본 구간의 엄격한 0 경계를 각각 검사한다.
