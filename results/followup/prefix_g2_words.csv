@@ -1,0 +1,6 @@
+method,questions,edges,brown,brown_correct,brown_gained,brown_lost,either_correct,either_edits,lead_correct,lead_edits,only_either,only_lead,other,other_correct,other_gained,other_lost,split_histories,split_new_edits,vocab_correct,vocab_edits,whole,whole_correct,whole_gained,whole_lost
+B,3072,1536,318,287,7,3,2738,774,2689,687,96,9,82,0,0,53,45,380,2402,307,2672,2402,4,4
+C,3072,1536,318,309,8,3,2951,1174,2910,1086,112,24,63,0,0,46,45,579,2601,507,2691,2601,2,2
+F,3072,1536,304,296,5,2,2965,1214,2916,1100,135,21,67,0,0,51,45,577,2620,523,2701,2620,3,4
+G,3072,1536,322,307,12,2,2898,1028,2861,949,104,25,64,0,0,46,46,528,2554,421,2686,2554,1,2
+GF,3072,1536,321,307,9,1,2904,1044,2863,949,112,17,66,0,0,48,46,529,2556,420,2685,2556,1,2

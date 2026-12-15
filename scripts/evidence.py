@@ -76,10 +76,15 @@ def catalog():
         rows("context_policy","n delta pp low high",scoring="lead",method="G",contrast="fixed-matched",metric="edits"))
     add("prefix","C48","시작 문구와 후보 집합을 따로 바꿀 때 어느 단계가 달라지는가","보조 진단",
         "경로의 순서에 의존하는 수치 분해다. vocab의 첫 토큰과 lead의 첫 단어를 구분한다.",
-        "prefix_plan.md",rows("prefix_g2_summary","edges edits invalid applied",
-            task="fixed_space free_space free_either free_vocab free_lead",method="B G GF"),
-        rows("prefix_g2_path","n delta pp low high",method="G-B",metric="edits",
-             start="fixed_space",end="free_space"))
+        "CONFIRMATION.md",rows("prefix_g2_summary","edges edits correct invalid applied",
+            task="fixed_space free_space free_bare free_either free_vocab free_lead free_strict",method="B C G GF"),
+        *[rows("prefix_g2_path","n delta pp low high",method="G-B",metric="edits",start=a,end=b)
+          for a,b in (("fixed_space","free_space"),("free_space","free_either"),
+                      ("free_either","free_vocab"),("free_vocab","free_lead"),("fixed_space","free_lead"))],
+        rows("prefix_g2_path","n delta pp low high",method="B G",metric="edits",start="fixed_space",end="free_space"))
+    add("spelling","C48","첫 토큰으로만 보면 어떤 색을 놓치는가","첫 토큰 점검 뒤 추가한 사후 대조",
+        "Brown이 두 토큰으로 나뉘었다. 첫 단어 판독의 이득은 재채점 효과다. 첫 단어가 The인 경우는 여전히 오답이다.",
+        "CONFIRMATION.md",rows("prefix_g2_words","questions brown brown_correct other split_histories split_new_edits only_either only_lead",method="B C F G GF"))
     add("rule","R48","규칙을 뒤집어도 무관한 거절 키의 점수가 높은가","Granite 주 비교, Qwen 보조",
         "D는 해당 헤드의 내적이다. 두 방향을 모두 맞힌 단독 물건 비율의 구간 하한이 0.5 이하이면 규칙 이해를 전제하지 않는다.",
         "rule_plan.md",*[source for t in ("g2","q15") for source in (

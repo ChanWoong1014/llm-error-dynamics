@@ -235,6 +235,8 @@ def instructions(reports):
                 job["analysis"].append(prefix+"transitions.py --panel "+key)
             if key=="confirm_repeat":
                 job["requires"]=["gate_g2_ar"]
+            if study=="prefix":
+                job["analysis"].append(prefix+"prefix_words.py")
             if study=="carrier":
                 job["requires"]=["rule_g2"]
                 job["analysis"].append(prefix+"value_pairs.py")

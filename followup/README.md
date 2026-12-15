@@ -213,6 +213,7 @@ python -S -X utf8 followup/confirm_stats.py
 [입력·채점 교차 계획](prefix_plan.md)의 전제는 confirm_fixed와 confirm_free 결과가 모두 있다는 것이다. 새 표본에 추가하지 않는다. [검산기](prefix_stats.py)는 고정 구절의 후보 점수를 confirm_fixed에, 구절 없는 첫 토큰을 confirm_free에, 각 입력 해시와 적용 여부를 각각의 실행 기록에 대조한다. path 표의 차이는 end에서 start를 뺀 값이다. G-B 행은 기본 대비 G의 변화가 단계 사이에서 얼마나 달라졌는지를 나타낸다.
 
 - 모델 없는 환경은 `python -S -X utf8 followup/test_prefix.py`와 `python -S -X utf8 followup/prefix_stats.py`를 사용한다. 최초 집계 때만 뒤 명령에 `--write`를 추가한다.
+- 사후 [단어 경계 대조](prefix_words.py)는 `python -S -X utf8 followup/prefix_words.py`로 검산한다. 최초 생성에는 `--write`가 필요하다. 이 PC에서 `-S`를 빼고 `--tokens`를 붙이면 로컬 토크나이저로 여덟 색의 첫 글자 대문자 표기까지 확인한다. `words`의 only_either와 only_lead는 소문자 16후보와 생성 첫 단어 중 한쪽만 성공한 변경 건수다.
 - 로컬 PC에서는 `python -X utf8 followup/prefix_tokens.py`로 입력 6,144개와 후보 16개의 경계를 모두 확인한다. 실행 후에는 `--recheck`로 입력 해시와 색 토큰 표까지 대조한다. `python -X utf8 -u followup/prefix_run.py g2`가 실제 추론이다. `runs/prefix_check/g2/<해시>/`에 이력마다 저장한다. `runs/prefix_check/STOP`을 이력 사이에서 확인한다.
 - `CUDA_VISIBLE_DEVICES=-1`인 환경에서 `python -X utf8 followup/test_more_native.py`는 로컬 토크나이저와 작은 무작위 모델로 직접 계산과 채점의 일치를 시험한다. 이 값은 결과로 쓰지 않는다.
 

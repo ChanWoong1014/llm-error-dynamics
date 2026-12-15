@@ -37,7 +37,8 @@ def _panels():
     yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
                         "_exchange.csv","_exchange_histories.csv","_examples.csv",
                         "_check.json"],["followup/carrier_stats.py","--tag","g2"]
-    yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json"],["followup/prefix_stats.py"]
+    yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json",
+                         "_words.csv"],["followup/prefix_stats.py"]
     for tag in p.HEADS:
         key="offset_"+tag
         yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
