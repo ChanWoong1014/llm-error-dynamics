@@ -21,7 +21,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다.
 - [x] **교정의 주 비교** · [과거 자료의 탐색](results/followup/development.csv)에서 고른 보수적인 승인 기준을 [고정 계획](followup/gate_plan.md)에 따라 Granite 기본 표현의 96개 새 이력에서 확인했다. [실행·재개 방법과 열 정의](followup/README.md)를 함께 본다. 자기 거절 손상과 여덟 답 성공을 함께 비교한다.
 - [ ] **실제 실행과 추가 진단** · [단일 순전파·자유 생성 계획](followup/confirm_plan.md)에서 기존 G 대조를 재현한 뒤 새 48이력에서 첫 일치 행의 이득과 판정 접두어의 영향을 확인한다.
-- [ ] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 기존에 쓰지 않은 237개 대화에서 정정한 항목과 유지한 항목을 구별하는지 확인한다.
+- [ ] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 다른 237개 대화에서 [Granite의 양방향 유지 오류](followup/DIALOGUE.md)는 정정 때 231건, 동의 때 27건이었다. 양쪽을 바꾼다고 답한 231건 중 정정 항목이 더 높았던 것은 208건이다. 나머지 모델을 대조한다.
 - [ ] **보정과 한계** · [위치 보정 계획](followup/offset_plan.md)의 새 48이력에서 판정어 배열별로 반복되는 점수를 빼면 해당 행을 더 잘 찾고 답도 고치는지 본다. 원래 15개 조건 이후의 별도 실험이다.
 - [ ] **선택 조건의 오류** · [전환의 분해](followup/transition_note.md)에서 기본과 항상 교정은 각각 안정적인데 G만 답이 바뀐 26쌍을 찾았다. [두 보조 입력을 쓰는 Z](followup/anchor_plan.md)를 새 이력에서 확인한다. 추가 모델 추론 없이 두 기존 실험에서 계산한 점수를 사용한다.
 - [ ] **원고** · [추가 선행연구 대조](followup/positioning.md)와 [학회 준비표](followup/submission.md)를 기준으로 후속 결과를 간추린다. 다음 회차 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.

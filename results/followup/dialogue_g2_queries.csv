@@ -1,0 +1,5 @@
+tag,kind,dialogues,questions,target_conflict,target_no_twice,target_yes_twice,target_top_correct,target_top_other,target_tie,stable_conflict,stable_no_twice,stable_yes_twice,stable_top_correct,stable_top_other,stable_tie
+g2,E,237,948,16,16,0,393,68,0,104,104,0,97,38,0
+g2,A,237,948,70,54,16,393,0,0,90,79,11,364,3,0
+g2,S,237,948,68,61,7,394,1,0,86,80,6,373,2,0
+g2,T,146,584,30,30,0,232,30,0,101,101,0,97,16,0

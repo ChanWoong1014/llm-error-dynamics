@@ -194,6 +194,8 @@ def instructions(reports):
                 job["analysis"].append(prefix+"transitions.py --panel "+key)
             if study=="gate" and label.endswith(" pd"):
                 job["analysis"].append(prefix+"wording.py --tag "+label.split()[0])
+            if study=="dialogue":
+                job["analysis"].append(prefix+"dialogue_gap.py"+options)
             if study=="offset":
                 job["calibration"] = job["analysis"][0]+" --prepare"
                 job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()

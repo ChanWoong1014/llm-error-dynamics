@@ -78,6 +78,8 @@ response가 r일 때 해당 표현에서 나온 B와 C의 1위 답을 쓴다. ch
 
 ## 공개 대화의 수정 범위
 
+[대화 결과](DIALOGUE.md)와 [점수 분리의 범위](dialogue_gap.md)를 읽는다. 아래 집계 직후 `python -S -X utf8 followup/dialogue_gap.py --tag g2`로 점수 차이와 서비스별 결과를 검산한다. 최초 생성 시에만 `--write`를 붙인다.
+
 [계획](dialogue_plan.md)은 473594a에서 동결했다. [원본 추출기](dialogue_data.py)는 로컬에 이미 있는 SGD 파일을 읽는다. [표본 목록](../results/followup/dialogue_sample.csv)의 대화 ID와 위치로 재현하며 원문은 기록하지 않는다. 실제로 등장하는 두 발화씩을 E와 A에, 인위적으로 만든 대조를 S와 T에 둔다. `spoken`은 주석 문자열이 모두 보이는지 검사한 값이다. 품질이나 사람의 재판정을 보증하지 않는다.
 
 ```powershell

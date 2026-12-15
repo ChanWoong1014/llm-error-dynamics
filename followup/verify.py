@@ -26,7 +26,7 @@ def checks():
                    "_diagnostics.csv","_sources.csv","_benefit.csv"], ["followup/gate_stats.py","--panel",tag,style]
     for tag in p.HEADS:
         key="dialogue_"+tag
-        yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv"],[
+        yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv","_gap.csv","_services.csv"],[
             "followup/dialogue_stats.py","--tag",tag]
     for tag in ("g2","q15"):
         key="rule_"+tag
@@ -58,6 +58,7 @@ def main():
         raise RuntimeError("Enable assertions")
     execute("scripts/project_status.py")
     execute("scripts/check_sync.py","--self-test")
+    execute("followup/dialogue_gap.py","--self-test")
     for name in ("records","cohorts","development","test_gate","test_dialogue","test_rule","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
@@ -80,6 +81,8 @@ def main():
             needed=[name+ext for ok,ext in zip(found,files) if not ok]
             raise ValueError("Incomplete export: "+", ".join(needed))
         execute(*cmd)
+        if name.startswith("dialogue_"):
+            execute("followup/dialogue_gap.py",*cmd[1:])
         if name.startswith("gate_"):
             execute("followup/recount.py",*cmd[1:])
             execute("followup/benefit.py",*cmd[1:])
