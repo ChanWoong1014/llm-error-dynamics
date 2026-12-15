@@ -107,6 +107,11 @@ def catalog():
         rows("offset_k21_paired","denominator delta pp low high",contrast="T-C",metric="owner edits"),
         rows("offset_k21_paired","denominator delta pp low high",contrast="T-N T-B",metric="edits"),
         rows("offset_k21_overlap","answers_first answers_second answers_different_histories edits_first edits_second edits_shared",contrast="T-C T-J O-T UB-B"))
+    add("offset_models","O48","앞 헤드의 위치 보정이 원래 모델보다도 나은가","Kanana 주 비교, 세 모델의 보조 진단",
+        "C가 B를 악화할 수 있다. UB는 기본과 네 강제 출력을 정답으로 고르는 경계다.","TRANSFER.md",
+        *[source for t in TAGS for source in (
+            rows("offset_"+t+"_summary","questions edges correct fixed lost owner edits",method="B C T O US U4 UB"),
+            rows("offset_"+t+"_paired","denominator delta pp low high",metric="edits",contrast="T-C T-B"))])
     add("role","O48","판정어가 같을 때 질문 대상의 행과 앞 행 중 어디가 유리한가","사후 교차 대조",
         "같은 단어의 두 물건 모두를 질문한 비교이며 같은 질문이 여러 쌍에 들어간다. OF와 OL에는 정답 쪽 판정어를 준다.",
         "row_role.md",*[source for tag in TAGS for source in (
@@ -118,8 +123,8 @@ def catalog():
         rows("offset_g2","bits B_2 B_4 R2_2 R2_4 R1_2 R1_4",index="34",state="3",q="2"))
     add("anchor","C48+O48","두 보조 문장으로 교정을 정하면 무관한 전환이 줄어드는가","G96 개발 후 별도 이력",
         "Granite, 고정 구절. 두 추가 계산을 쓴다. 전환은 G−Z, 갱신과 변경 성공은 Z−G다. 다른 실험과 표본을 더하지 않는다.",
-        "anchor_plan.md",rows("anchor_held_summary","n applied lost kept_flip kept_static_wrong update_ok edits",
-                               tag="g2",bank="both",method="B G A Y Z ZF"),
+        "TRANSFER.md",rows("anchor_held_summary","n applied lost kept_flip kept_ok kept_static_wrong switch mix_only update_ok edits",
+                               tag="g2",bank="both",method="B C G GF A Y Z ZF"),
         rows("anchor_held_paired","denominator delta pp low high",tag="g2",bank="both",contrast="G-Z",metric="kept_flip"),
         rows("anchor_held_paired","denominator delta pp low high",tag="g2",bank="both",contrast="Z-G",metric="update_ok edits"))
     add("dialogue","D237","한 항목을 고칠 때 유지 항목도 바꾼다고 답하는가","SGD 대화와 대조",

@@ -1,0 +1,7 @@
+tag,bank,primary,n,targets,agree,wrong,down_hit,up_hit,reference_n,different_use,different_choice,reduced,preserve_3,joint,joint_2,joint_0
+g2,fixed,False,48,192,184,2,188,184,3072,0,0,False,True,False,False,False
+g2,forced,False,48,192,178,5,182,178,0,0,0,False,False,False,False,False
+g2,both,True,96,384,362,7,370,362,3072,0,0,False,True,False,False,False
+k21,forced,False,48,192,156,3,184,157,0,0,0,False,True,False,False,False
+q15,forced,False,48,192,178,122,61,60,0,0,0,False,True,False,False,False
+s17,forced,False,48,192,140,83,66,76,0,0,0,False,True,False,False,False

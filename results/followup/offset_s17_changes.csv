@@ -1,0 +1,7 @@
+tag,change,own,n,C_owner,T_owner,corrected_owner,broke_owner,T_win,C_win,O_miss,O_miss_US_hit,only_opposite,only_B,none
+s17,new_word,0,868,17,545,545,17,65,5,717,13,0,0,704
+s17,new_word,1,399,167,53,53,167,0,15,16,1,0,0,15
+s17,same_row,0,495,201,201,0,0,0,0,395,6,0,0,389
+s17,same_row,1,717,438,438,0,0,0,0,24,2,1,0,21
+s17,same_word,0,173,34,57,57,34,2,2,131,2,0,0,129
+s17,same_word,1,420,115,226,226,115,1,1,15,0,0,0,15

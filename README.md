@@ -17,6 +17,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
 | 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
+| 교정에 사용할 위치 | [위치 보정과 보조 입력](followup/TRANSFER.md) · [같은 단어의 두 행](followup/row_role.md) | 위치 적중과 변경 정답을 구분하고, 보조 문장 두 개를 추가했을 때 줄어든 전환과 늘어난 손상 확인 |
 | 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
 | 네 물건 기준판 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
 | 원인과 교정을 함께 보기 | [16쪽 PDF](output/pdf/decision-routing.pdf) · [편집본](output/decision-routing-source.zip) | 다른 물건의 판정에 반응하는 조건, 역할, 한 비트와 실제 내부 경로 |
