@@ -100,6 +100,8 @@ def main():
     for tag in ("g2","q15"):
         if f"gate_{tag}_pd" not in todo:
             execute("followup/wording.py","--tag",tag)
+    if not {"confirm_fixed","confirm_free"}.intersection(todo):
+        execute("followup/context_switch.py")
     for stage in ("dev","held"):
         pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
         if args.complete or any(x.exists() for x in pieces):

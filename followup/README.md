@@ -163,6 +163,8 @@ python -S -X utf8 followup/confirm_stats.py
 
 고정 구절 결과가 있으면 [기증 문장 진단](donor_note.md)에 따라 `python -S -X utf8 followup/donor.py`를 실행한다. 첫 생성에만 `--write`가 필요하다. `donor_summary.csv`의 owner는 j가 질문 대상이며 f와 다를 때다. other_changed는 E에서 그 물건의 판정까지 바뀐 경우다. p 뒤의 세 숫자는 각각 C, E, F의 정답 여부다. 예를 들어 p011은 C만 틀린 경우다. EC_up은 C의 오답을 E가 고친 횟수, EC_down은 C의 정답을 E가 잃은 횟수다. `donor_examples.csv`에서 상태 state는 물건 원래 순서의 판정을 이진수에서 십진수로 바꾼 값이다. bits와 E_bits, S_bits는 판정 문장 순서로 읽는다.
 
+[구절별 교정 여부의 교차 계산](context_switch.py)은 고정 구절과 자유 생성 양쪽을 검산한 뒤 `python -S -X utf8 followup/context_switch.py`로 실행한다. 첫 생성에는 `--write`를 붙인다. 결과를 보고 추가한 사후 분석이다. 양쪽에서 교정을 켤지 여부만 교환한다. 두 가지 적용 순서의 변화를 평균해 choice와 response로 나눴다. policy의 차이는 이름에서 앞 방법에서 뒤 방법을 뺀 값이다. 같은 수의 질문을 승인 비중 순으로 뽑은 matched에는 이력 전체가 필요하다. approval은 비중 문턱을 없앴다.
+
 ## 고정 구절과 채점 방법을 따로 바꾸기
 
 [입력·채점 교차 계획](prefix_plan.md)의 전제는 confirm_fixed와 confirm_free 결과가 모두 있다는 것이다. 새 표본에 추가하지 않는다. [검산기](prefix_stats.py)는 고정 구절의 후보 점수를 confirm_fixed에, 구절 없는 첫 토큰을 confirm_free에, 각 입력 해시와 적용 여부를 각각의 실행 기록에 대조한다. path 표의 차이는 end에서 start를 뺀 값이다. G-B 행은 기본 대비 G의 변화가 단계 사이에서 얼마나 달라졌는지를 나타낸다.
