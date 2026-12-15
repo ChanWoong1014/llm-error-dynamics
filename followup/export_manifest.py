@@ -73,3 +73,21 @@ def comparisons():
     for phase,required in (("seen",bases),("extra",bases+["offset_g2"])):
         yield bundle("robustness_"+phase,required,"checks omissions paired summary",
                      "followup/robustness.py","--set",phase)
+
+
+# Reading copies derive from the checked tables and never require new inference.
+MATERIALS = {
+    "example": "output/decision-gate.html",
+    "value_cases": "output/value-exchange.html",
+    "paper": "output/pdf/selective-transfer.pdf",
+    "source": "output/selective-transfer-source.zip",
+    "appendix": "output/pdf/selective-evidence.pdf",
+    "appendix_source": "output/selective-evidence-source.zip",
+}
+
+
+def materials(root=p.ROOT):
+    """Check existence and non-empty size, not the content of the deliverables."""
+    found = {k: v for k, v in MATERIALS.items() if (root/v).is_file() and (root/v).stat().st_size}
+    missing = [v for k, v in MATERIALS.items() if k not in found]
+    return dict(paths=found, missing=missing)

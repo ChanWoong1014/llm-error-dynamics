@@ -1,6 +1,10 @@
 """Keep the offline handoff consistent with actual analysis entry points."""
 import json
 import sys
+import tempfile
+from pathlib import Path
+
+from export_manifest import MATERIALS
 
 import panel as p
 import verify
@@ -38,6 +42,29 @@ def inventory_tests():
         assert row["id"]==owner and row["missing"]==[files[-1]] and not row["blocked_by"]
 
 
+def reading_tests(sample):
+    # A missing or zero-byte reader file must not be diagnosed as a missing run.
+    assert len(MATERIALS)==len(set(MATERIALS.values()))==6
+    with tempfile.TemporaryDirectory() as folder:
+        root=Path(folder)
+        assert status.materials(root)["missing"]==list(MATERIALS.values())
+        for f in MATERIALS.values():
+            path=root/f
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(b"x")
+        assert status.materials(root)=={"paths":MATERIALS,"missing":[]}
+        good=dict(sample["progress"],missing=[],comparisons=[dict(x,ready=True)
+                   for x in sample["progress"]["comparisons"]],materials=status.materials(root))
+        ready=status.brief(dict(sample,progress=good))
+        assert "--complete" in ready["verification"] and ready["missing_materials"]==[]
+        for k,f in MATERIALS.items():
+            (root/f).write_bytes(b"")
+            short=status.brief(dict(sample,progress=dict(good,materials=status.materials(root))))
+            assert short["missing_materials"]==[f] and k not in short["paths"]
+            assert "--complete" not in short["verification"] and not short["missing"]
+            (root/f).write_bytes(b"x")
+
+
 def run():
     inventory_tests()
     reports=dict(gate=status.gate_progress(),**status.more_progress())
@@ -62,6 +89,7 @@ def run():
             job.update(exported=True,summary=True,missing_files=[],incomplete_pair=False,local_cached_by_stamp={})
     sample=dict(**reports,git=None,progress=progress,ok=True,errors=[],
                 queue=[dict(done=False,text="keep"),dict(done=True,text="hide")])
+    reading_tests(sample)
     reports["rule"]["stop_file"]=True
     jobs["rule_g2"].update(exported=False,summary=False,local_cached_by_stamp={"one":4})
     jobs["confirm_fixed"]["summary"]=False
@@ -78,7 +106,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 25 panels, 8 CPU comparisons and simulated missing files agree")
+    print("Compact handoff, 25 panels, 8 CPU comparisons, 6 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

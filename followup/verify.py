@@ -1,7 +1,8 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
 Default mode can be used on a mid-run checkpoint. --complete requires all 25
-panels. --baseline additionally replays five original aggregate checks.
+panels, the two case viewers, both papers and their editable source archives.
+--baseline additionally replays five original aggregate checks.
 """
 import argparse
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import os
 
 import panel as p
-from export_manifest import checks, comparisons
+from export_manifest import checks, comparisons, materials
 
 
 def execute(rel,*args):
@@ -26,6 +27,8 @@ def main():
     args=parser.parse_args()
     if not __debug__:
         raise RuntimeError("Enable assertions")
+    if args.complete and materials()["missing"]:
+        raise SystemExit("Missing reading copies: "+", ".join(materials()["missing"]))
     execute("scripts/project_status.py")
     execute("scripts/check_sync.py","--self-test")
     execute("scripts/evidence.py","--check",*(["--complete"] if args.complete else []))
@@ -95,6 +98,8 @@ def main():
         execute("followup/explore.py")
     if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():
         execute("followup/short_paper.py")
+    if args.complete or (p.ROOT/"output"/"selective-evidence-source.zip").is_file():
+        execute("followup/supplement.py")
     print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)

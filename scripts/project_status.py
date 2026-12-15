@@ -21,7 +21,7 @@ sys.path.insert(0,str(ROOT/"followup"))
 _previous=sys.dont_write_bytecode
 try:
     sys.dont_write_bytecode=True
-    from export_manifest import checks,comparisons
+    from export_manifest import checks,comparisons,materials
     import evidence as ev
 finally:
     sys.dont_write_bytecode=_previous
@@ -267,7 +267,7 @@ def instructions(reports):
     mapped=set(mapping)=={job["id"] for job in jobs} and all(job["cohort"] for job in jobs)
     return dict(total=len(jobs), ready=ready, missing=missing,
                 units="results/followup/cohorts.json", mapped=mapped,
-                comparisons=derived,
+                comparisons=derived, materials=materials(),
                 scope="Presence of the required panel tables and CPU comparisons. No numerical verification or live process check.",
                 check="python -S -X utf8 followup/verify.py --complete --baseline")
 
@@ -295,21 +295,22 @@ def brief(output):
         "entry":"HANDOFF.md", "rules":"AGENTS.md", "replication":"followup/README.md",
         "results":"followup/RESULTS.md", "cohorts":"results/followup/cohorts.json",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",
-        "example":"output/decision-gate.html#g2-ar/G/95/47/9/2",
-        "paper":"output/pdf/selective-transfer.pdf",
-        "source":"output/selective-transfer-source.zip",
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","transfer":"followup/TRANSFER.md",
-        "dialogue":"followup/DIALOGUE.md", "value_cases":"output/value-exchange.html",
+        "dialogue":"followup/DIALOGUE.md",
     }
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]
+    reading=progress["materials"]
+    refs.update(reading["paths"])
+    if "example" in refs:
+        refs["example"]+="#g2-ar/G/95/47/9/2"
     check="python -S -X utf8 followup/verify.py --baseline"
     derived=progress["comparisons"]
     complete=sum(row["ready"] for row in derived)
     pending=[dict(id=row["id"],missing=row["missing"],analysis=row["analysis"])
              for row in derived if not row["ready"] and not row["blocked_by"]]
-    if not progress["missing"] and complete==len(derived) and "source" in refs:
+    if not progress["missing"] and complete==len(derived) and not reading["missing"]:
         check=progress["check"]
     return dict(
         question="When independent updates interfere, what can selective editing fix and what does it break?",
@@ -320,7 +321,7 @@ def brief(output):
         key_results=output.get("key_results",{}), paths=refs,
         exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
         missing_files=missing_files, cpu_comparisons=f"{complete}/{len(derived)}",
-        pending_comparisons=pending,
+        pending_comparisons=pending, missing_materials=reading["missing"],
         partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier")
                           for j in output[study]["jobs"] if j["exported"] and j["summary"] and j["missing_files"]},
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,

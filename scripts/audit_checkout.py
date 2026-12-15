@@ -87,6 +87,8 @@ def main():
             tasks.append(["scripts/check_release.py","--tracked"])
             if args.complete or (base/"output/pdf/selective-transfer.pdf").is_file():
                 tasks.append(["followup/check_short.py"])
+            if args.complete or (base/"output/pdf/selective-evidence.pdf").is_file():
+                tasks.append(["followup/check_supplement.py"])
         for cmd in tasks:
             print("Checking",*cmd,flush=True)
             r=subprocess.run([sys.executable,"-B","-X","utf8",*cmd],cwd=base,
