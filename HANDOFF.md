@@ -13,7 +13,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [ ] **원인** · [규칙 위치 교차 계획](followup/rule_plan.md)에 따라 판정어와 지시문이 정한 뜻을 분리한다. 규칙을 나중에 읽을 때 판정 키·값이 정말 같은지 확인하고, 규칙을 따르는 능력도 따로 측정한다.
 - [ ] **교정** · [과거 자료의 탐색](results/followup/development.csv)에서 고른 보수적인 승인 기준을 [고정 계획](followup/gate_plan.md)에 따라 96개 새 이력에서 검증한다. [실행·재개 방법과 열 정의](followup/README.md)를 함께 본다. 자기 거절 손상과 여덟 답 성공을 함께 비교한다.
 - [ ] **확장** · Kanana와 SmolLM2까지 교정을 비교한다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 기존에 쓰지 않은 237개 대화에서 정정한 항목과 유지한 항목을 구별하는지 확인한다.
-- [ ] **원고** · 현재 기준판과 후속 결과의 범위를 구분해 결론을 정리한다. 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
+- [ ] **원고** · [추가 선행연구 대조](followup/positioning.md)와 [학회 준비표](followup/submission.md)를 기준으로 후속 결과를 간추린다. 다음 회차 공고 확인과 저자·소속·사사 및 투고 승인은 별개로 남겨 둔다.
 
 ## 새 클론에서 상태와 수치 확인하기
 
