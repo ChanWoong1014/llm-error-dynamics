@@ -46,6 +46,8 @@ python -S -X utf8 followup/gate_stats.py --panel g2 ar
 
 [별도 검산기](recount.py)는 `gate_stats`를 불러오지 않고, 1위와 나머지 셋의 지수합 비율이 19보다 큰지로 집중 기준을 확인한다. 정답 후보보다 앞선 후보·뒤선 후보를 직접 비교하고 성공 상태의 모든 쌍에서 해밍 거리가 1인 경우를 센다. `python -S -X utf8 followup/recount.py --panel g2 ar`로 12개 방식의 수치를 대조한다. 첫 검산용 sources 표를 만들 때만 `--write`를 붙인다. sources에서 target은 앞 헤드가 실제 주인 행을 선택한 경우, same은 다른 행을 골랐지만 판정은 일치한 경우, opposite은 판정도 반대인 경우다. high는 비중 0.95 초과 여부다. 표의 정답 정보는 사후 보고에만 쓴다.
 
+[기본 계산과 다시 비교하기](benefit.py)는 Qwen에서 C 대비 세 조건을 만족하고도 1위 답이 그대로였음을 확인한 뒤 추가한 사후 대조다. `python -S -X utf8 followup/benefit.py --panel g2 ar`로 G가 1위를 실제로 바꾼 횟수, B도 C 대비 같은 기준을 만족하는지, 균등과 키 중점의 차이를 확인한다. 최초 집계에는 `--write`를 붙인다. 계획과 decision은 그대로 유지한다. 주 비교는 여전히 Granite 기본 표현뿐이다.
+
 ## 공개 대화의 수정 범위
 
 [계획](dialogue_plan.md)은 473594a에서 동결했다. [원본 추출기](dialogue_data.py)는 로컬에 이미 있는 SGD 파일을 읽는다. [표본 목록](../results/followup/dialogue_sample.csv)의 대화 ID와 위치로 재현하며 원문은 기록하지 않는다. 실제로 등장하는 두 발화씩을 E와 A에, 인위적으로 만든 대조를 S와 T에 둔다. `spoken`은 주석 문자열이 모두 보이는지 검사한 값이다. 품질이나 사람의 재판정을 보증하지 않는다.

@@ -23,7 +23,7 @@ def checks():
     for tag,style in p.PANELS:
         key=f"gate_{tag}_{style}"
         yield key,[".csv",".json","_summary.csv","_decision.json","_histories.csv","_paired.csv",
-                   "_diagnostics.csv","_sources.csv"], ["followup/gate_stats.py","--panel",tag,style]
+                   "_diagnostics.csv","_sources.csv","_benefit.csv"], ["followup/gate_stats.py","--panel",tag,style]
     for tag in p.HEADS:
         key="dialogue_"+tag
         yield key,[".csv",".json","_summary.csv","_cases.csv","_paired.csv","_queries.csv"],[
@@ -69,6 +69,7 @@ def main():
         execute(*cmd)
         if name.startswith("gate_"):
             execute("followup/recount.py",*cmd[1:])
+            execute("followup/benefit.py",*cmd[1:])
         complete+=1
     print("Follow-up panels verified",complete,"/ 15","| missing",todo)
     if args.complete and todo:

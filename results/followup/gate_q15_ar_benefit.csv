@@ -1,0 +1,2 @@
+tag,code,primary,meets_G_vs_C,meets_B_vs_C,applied,score_changed,top_changed,wrong_to_wrong,fixed,lost,G_B_edits_delta,G_B_edits_pp,G_B_edits_low,G_B_edits_high,G_B_correct_delta,G_B_correct_pp,G_B_correct_low,G_B_correct_high,B_C_edits_delta,B_C_edits_pp,B_C_edits_low,B_C_edits_high,C_B_loss0_delta,C_B_loss0_pp,C_B_loss0_low,C_B_loss0_high,D_U_edits_delta,D_U_edits_pp,D_U_edits_low,D_U_edits_high
+q15,ar,False,True,True,96,96,0,0,0,0,0,0.0,0.0,0.0,0,0.0,0.0,0.0,6,0.195312,-0.683594,1.074219,45,1.464844,1.009115,1.953125,4,0.130208,-0.195312,0.488281
