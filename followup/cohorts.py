@@ -38,8 +38,8 @@ def catalog():
          "Test for the frozen G policy. Development for offset and Z. Replaying does not add units.")
     add("C48","Fixed-prefix and unprefixed generation",cd.bank(),["confirm_fixed","confirm_free","prefix_g2"],
          "Single-pass comparison. Only fixed joins the new Z analysis.")
-    add("R48","Rule timing and direction",rd.bank(),["rule_"+k for k in rd.TAGS],
-         "Repeated measurements within history. Inspect the unique single-object sensitivity table.")
+    add("R48","Rule timing and direction",rd.bank(),["rule_"+k for k in rd.TAGS]+["carrier_g2"],
+         "Same histories. The first-row carrier intervention is exploratory, after seeing the Granite rule results. Inspect the unique single-object sensitivity table.")
     add("O48","Forced destinations",od.bank(),["offset_"+k for k in p.HEADS],
          "New test for four-row offsets and an additional Z sample.")
     assert len(used)==60 and len(units)==len(ids)==240
@@ -55,14 +55,14 @@ def catalog():
         source="results/followup/"+dd.SAMPLE.name,source_sha256=p.filehash(dd.SAMPLE),
         role="Paired correction and confirmation. S and T are edited controls. No new human labels.")
     claims.update({k:"D237" for k in tasks})
-    assert len(claims)==20
+    assert len(claims)==21
     extra=sm.validate()
     tasks=["scope_"+k for k in p.HEADS]
     groups["D546"]=dict(title="Matched multi-field confirmations",unit="matched pair",n=273,dialogues=len(extra),reuse=tasks,
         source="results/followup/"+sm.sc.SAMPLE.name,source_sha256=p.filehash(sm.sc.SAMPLE),
         role="Additional generalization test. One assent and one correction from two disjoint IDs per pair.")
     claims.update({k:"D546" for k in tasks})
-    assert len(claims)==24
+    assert len(claims)==25
     return dict(groups=groups,panel_to_group=claims,
          within_followup_only=True,synthetic_histories=240,dialogue_ids=len(new)+len(extra),
          secondary_uses=dict(transition="Gate, confirm_fixed, offset. No added sample.",

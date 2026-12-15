@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 24
+Default mode can be used on a mid-run checkpoint. --complete requires all 25
 panels. --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -47,6 +47,8 @@ def checks():
         yield key,files,["followup/confirm_stats.py","--task",task]
 
 
+    yield "carrier_g2",[".json",".csv","_summary.csv","_paired.csv","_actions.csv","_histories.csv",
+                        "_check.json"],["followup/carrier_stats.py","--tag","g2"]
     yield "prefix_g2",[".json",".csv","_summary.csv","_paired.csv","_path.csv","_check.json"],["followup/prefix_stats.py"]
     for tag in p.HEADS:
         key="offset_"+tag
@@ -68,7 +70,7 @@ def main():
     execute("followup/donor.py","--self-test")
     execute("followup/propagation.py","--self-test")
     execute("followup/robustness.py","--self-test")
-    for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_offset","test_transitions","test_anchors"):
+    for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):

@@ -10,16 +10,16 @@
 |---|---:|---|---|
 | G96 | 합성 이력 96개 | [승인 교정](gate_plan.md) 6조건과 [직접 재현](confirm_plan.md) repeat | G의 평가이자 이후 보정과 Z를 고른 개발 자료 |
 | C48 | 합성 이력 48개 | [고정 구절과 접두어 없는 생성](confirm_plan.md), [첫 토큰 대조](prefix_plan.md) | fixed, free, prefix에서 같은 질문을 재사용 |
-| R48 | 합성 이력 48개 | [규칙의 위치와 방향](rule_plan.md) 2모델 | 단일 물건 대조의 중복 문장은 unique 표 참조 |
+| R48 | 합성 이력 48개 | [규칙의 위치와 방향](rule_plan.md) 2모델 및 [첫 행의 값 교체](carrier_plan.md) Granite | 단일 물건 대조의 중복 문장은 unique 표 참조 |
 | O48 | 합성 이력 48개 | [선택 위치를 하나씩 강제](offset_plan.md) 4모델 | 네 강제 응답을 네 독립 질문으로 세지 않음 |
 | D237 | SGD 대화 237개 | [정정 및 동의](dialogue_plan.md) 4모델 | 편집한 S와 T는 새 대화에 포함하지 않음 |
 | D546 | SGD 대화 546개, 273쌍 | [변경 수를 바꾼 추가 검증](scope_plan.md) 4모델 | D237 및 이전 96개와 ID가 겹치지 않음 |
 
-후속 실험 24조건에서 서로 구별되는 합성 이력은 240개이고, 다섯 난수 시드에 배정한 명사 60개는 서로 다르다. 대화 단위는 이 합계에 더하지 않는다. [전환 분석](transition_note.md)과 [두 보조 입력 비교](anchor_plan.md)는 위 결과를 다시 읽는다. Z의 주 비교에서 C48의 fixed와 O48을 Granite에 한해서만 합친다. 이 설계가 모든 자료의 통계적 독립을 보장하지는 않는다.
+후속 실험 25조건에서 서로 구별되는 합성 이력은 240개이고, 다섯 난수 시드에 배정한 명사 60개는 서로 다르다. 대화 단위는 이 합계에 더하지 않는다. [전환 분석](transition_note.md)과 [두 보조 입력 비교](anchor_plan.md)는 위 결과를 다시 읽는다. Z의 주 비교에서 C48의 fixed와 O48을 Granite에 한해서만 합친다. 이 설계가 모든 자료의 통계적 독립을 보장하지는 않는다.
 
 ## 계획과 근거가 처음 기록된 위치
 
-전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 24개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
+전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 25개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
 
 | 자료 | 계획을 처음 기록한 커밋 | 사후 분석 또는 해석 제한 |
 |---|---|---|
@@ -28,13 +28,14 @@
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
 | D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
+| R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정한 추가 탐색이다. |
 | G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
 
 ## 새로 받은 파일의 검산 범위
 
-`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건과 첫 토큰 대조 1조건을 합한 24개 조건을 요구한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
+`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건과 첫 행의 값 교체 1조건을 합한 25개 조건을 요구한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
 
 ## 보수적인 승인 교정
 
@@ -147,6 +148,21 @@ python -S -X utf8 followup/rule_stats.py --tag g2
 
 - edges에서 물건 번호 기준으로 판정 하나를 0에서 1로 바꾼다. r은 원래 입력의 규칙 방향, s는 해당 위치들에 쓴 마지막 질의의 규칙 방향이다. left_ok와 right_ok는 각각 0과 1의 정답 수다. flip은 어떤 답으로든 바뀐 수이고 to_proposed와 to_original은 그중 자기 두 색 사이의 전환이다. 다른 물건의 색이 답이면 other0, other1에 각각 포함한다.
 - propagation에서 choice는 1위가 원래 색이면 −1, 제안 색이면 +1, 그 외에는 0으로 산출한 응답의 변화다. margin은 제안에서 원래를 뺀 로짓 차이의 변화다. query와 receiver의 합은 mapping이고, interaction은 (Y00−Y01−Y10+Y11)/4다. 위의 내부 키 선호와 달리 실제 답 점수에서 계산한다.
+
+### 첫 판정 위치의 값 교체
+
+Granite의 [R48 결과](MECHANISM.md)를 확인한 뒤 같은 이력에 [추가 개입](carrier_plan.md)을 설계했다. [대상과 계산](carrier_data.py) → [순전파](carrier_run.py) → [분석](carrier_stats.py) 순으로 본다. `rule_g2`의 내보내기와 분석이 먼저 있어야 한다.
+
+```powershell
+python -S -X utf8 followup/test_carrier.py
+& $py -X utf8 followup/test_carrier_native.py
+& $py -X utf8 -u followup/carrier_run.py g2
+python -S -X utf8 followup/carrier_stats.py --tag g2
+```
+
+첫째 줄은 합성 사례와 기존 답으로 검산한다. 둘째 줄은 로컬 설정과 토크나이저를 읽고 CPU에 무작위 가중치의 2층 소형 모형을 만든다. 원래 소형 모형의 규칙 순서 변화가 반올림으로 사라질 수 있어 더 강한 임의 신호의 모형도 함께 쓴다. 두 모형 모두 연구 수치에는 사용하지 않는다. 셋째 줄은 소유자의 로컬 GPU에서 단독으로 실행한다. 768개 묶음 중 각 묶음을 마친 뒤 `runs/carrier/g2/<해시>/`에 저장한다. `runs/carrier/STOP`이 있으면 다음 묶음으로 넘어가지 않는다. 같은 명령으로 재개한다. 마지막 줄은 최초 집계 때만 `--write`를 붙인다.
+
+원시 자료에서 B는 원래 응답이다. W는 첫 행의 판정어만 다른 입력, I는 규칙만 다른 입력, J는 둘 다 다른 입력의 값 하나를 빌렸다. U, C, F는 같은 입력에서 가중치를 직접 바꾼 결과다. r은 규칙 방향이며 e와 a는 앞 헤드의 점수와 뒤 헤드의 가중치다. summary에서 v01은 정방향 문장에 역방향의 값 두 개를 각각 넣어 본 차이다. actions에서 old_lost는 해당 규칙에서 원래 색을 써야 하는 질문의 손상이다. paired와 actions에서 문장 순서 두 가지는 한 이력 안에서 함께 움직인다.
 
 ## 세 실험의 공통 동작 시험
 

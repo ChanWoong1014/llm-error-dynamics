@@ -85,6 +85,10 @@ def catalog():
         "choice는 원래 −1, 제안 +1, 그 외 0인 점수의 변화다. 정답률 단위가 아니다.",
         "propagation_plan.md",rows("rule_g2_propagation","mean lo hi",code="ar",timing="after",
             place="peer self",outcome="choice margin",term="y00 y11 query receiver"))
+    add("carrier","R48","첫 행의 값에 규칙 방향이 남는가","R48을 본 뒤 추가한 탐색",
+        "동일한 수신 입력에 다른 규칙 또는 단어의 값만 넣었다. 다른 세 행이나 모델 전체로 일반화하지 않는다.",
+        "carrier_plan.md",rows("carrier_g2_summary","histories pairs mean low high",place="peer",
+         outcome="margin",code="ar",term="v00 v01 v10 v11 donor receiver y0 y1 rest0 rest1"))
     add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
         "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
         "offset_plan.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",

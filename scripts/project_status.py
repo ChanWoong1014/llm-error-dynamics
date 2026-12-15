@@ -131,6 +131,7 @@ def more_progress():
     for name, tags, need, cache, filenames in [
             ("dialogue", ["g2","q15","k21","s17"], 215, "dialogue_pairs", [".csv",".json"]),
             ("prefix", ["g2"], 48, "prefix_check", [".csv",".json"]),
+            ("carrier", ["g2"], 768, "carrier", [".csv",".json"]),
             ("scope", ["g2","q15","k21","s17"], 602, "scope_size", [".csv",".json"]),
             ("offset", ["k21","g2","q15","s17"], 48, "offset", [".csv",".json"]),
             ("rule", ["g2","q15"], 384, "rule_timing", ["_multi.csv","_single.csv",".json"])]:
@@ -205,6 +206,8 @@ def instructions(reports):
                 job["with_fixed"]=[prefix+"context_switch.py"]
             if key=="confirm_fixed":
                 job["analysis"].append(prefix+"donor.py")
+            if study=="carrier":
+                job["requires"]=["rule_g2"]
             if study=="rule":
                 job["analysis"].append(prefix+"propagation.py"+options)
             if study=="dialogue":
@@ -228,7 +231,7 @@ def brief(output):
     partial = []
     needs_analysis = []
     stop = []
-    for study in ("gate","dialogue","confirm","rule","offset","prefix","scope"):
+    for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier"):
         groups = output[study]
         if groups["stop_file"]:
             stop.append(study)

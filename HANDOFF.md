@@ -18,7 +18,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 
 [표본과 중복 사용](followup/README.md) · [기계가 읽는 표본 목록](results/followup/cohorts.json) · [사례 조회](followup/case.py) · [오프라인 사례 탐색기](output/decision-gate.html#g2-ar/G/95/47/9/2)
 
-후속 24조건은 같은 자료를 여러 번 평가한다. 합성 이력 240개를 네 묶음으로 나눴고 대화는 D237의 237개와 D546의 546개로 구분했다. D546은 대화 두 개가 짝을 이루므로 273쌍을 단위로 분석한다. 모델, 단어, 개입을 바꾸거나 같은 자료를 다시 실행했다고 표본 수를 늘리지 않는다. `scripts/project_status.py --json`의 `cohort`와 `result`가 같은 자료를 추적하는 출발점이다.
+후속 25조건은 같은 자료를 여러 번 평가한다. 합성 이력 240개를 네 묶음으로 나눴고 대화는 D237의 237개와 D546의 546개로 구분했다. D546은 대화 두 개가 짝을 이루므로 273쌍을 단위로 분석한다. 모델, 단어, 개입을 바꾸거나 같은 자료를 다시 실행했다고 표본 수를 늘리지 않는다. `scripts/project_status.py --json`의 `cohort`와 `result`가 같은 자료를 추적하는 출발점이다.
 
 ## 질문에서 수치까지 바로 찾기
 
@@ -29,7 +29,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 | 교정의 이득과 손상, 다른 모델, 판정어를 바꿨을 때 | `gate` · `models` · `words` |
 | 조건이 일으킨 전환, 두 보조 문장, 위치 보정 | `switch` · `anchor` · `offset` |
 | 첫 일치 행, 내부 값, 생성, 같은 개입 횟수, 답변 시작 | `first` · `value` · `free` · `budget` · `prefix` |
-| 단어와 규칙, 답의 변화, 대화 정정, 여러 항목 정정 | `rule` · `answer` · `dialogue` · `scope` |
+| 단어와 규칙, 답의 변화, 첫 행의 값, 대화 정정과 변경 개수 | `rule` · `answer` · `carrier` · `dialogue` · `scope` |
 
 표의 숫자를 별도로 입력해 두지 않는다. 조회 때마다 CSV에서 조건에 맞는 한 행씩 읽어 표본·해석 제한·파일 SHA-256·행 번호와 함께 반환한다. `pending`이면 필요한 표가 덜 갖춰져 있다. `ready`는 조회할 수 있다는 뜻이다. 기초 수치 자체의 검산은 아래의 `verify.py`를 쓴다.
 
@@ -39,6 +39,7 @@ Private text-only LLM study. Start here, then run the offline status check. The 
 - [x] **교정의 주 비교** · [과거 자료의 탐색](results/followup/development.csv)에서 고른 보수적인 승인 기준을 [고정 계획](followup/gate_plan.md)에 따라 Granite 기본 표현의 96개 새 이력에서 확인했다. [실행·재개 방법과 열 정의](followup/README.md)를 함께 본다. 자기 거절 손상과 여덟 답 성공을 함께 비교한다.
 - [x] **실제 실행과 추가 진단** · [단일 순전파·자유 생성 계획](followup/confirm_plan.md)으로 [G의 기존 6,144질문](results/followup/confirm_repeat_check.json)을 직접 재실행했다. 적용 여부와 후보 점수, 1위 차이가 모두 0이다. [새 48이력](followup/CONFIRMATION.md)에서 GF는 G보다 49변경을 더 맞혔다. 같은 자리의 값만 바꿔도 1,620질문에서 25개를 고치고 4개를 잃었다. 구절 없이 생성하면 GF와 G가 모두 949/1,536이고 C는 1,086이다. [명사별 제외](results/followup/robustness_seen_omissions.csv) 36가지에서 GF−G가 모두 양수였고 G−C는 방향이 달라졌다. 이 제외들은 서로 겹친다.
 - [x] **확장** · 네 모델의 기본 표현에서 선택적 전달을 확인했다. Granite에서 approved/denied로 바꾸면 G가 C보다 변경을 252건 덜 맞혔다. Qwen에서는 같은 표현 교체 후 G가 정답 하나를 복구했지만, 변경 성공은 기본과 같은 264건이었다. [SGD 실험 계획](followup/dialogue_plan.md)에 따라 다른 237개 대화에서 [Granite의 양방향 유지 오류](followup/DIALOGUE.md)는 정정 때 231건, 동의 때 27건이었다. 양쪽을 바꾼다고 답한 231건 중 정정 항목이 더 높았던 것은 208건이다. Qwen에서도 정정할 때 유지 오류가 동의 때보다 123건 늘었다. Kanana는 같은 차이가 175건이지만 전체 어휘 1위는 전부 두 후보 밖이었다. SmolLM2에서는 정정 시 두 방향 질문에 모두 No가 1위였다. 네 모델에서 후보 점수와 실제 출력, 상대 순위와 정답률을 구분한다.
+- [ ] **첫 행의 값** · [Granite의 R48을 보고 정한 개입](followup/carrier_plan.md)에서 수신 입력과 비중을 그대로 두고 첫 판정어 위치의 값만 다른 규칙의 값과 교환한다. 같은 표본의 추가 탐색이다. 뒤집힌 규칙에서 G와 GF의 선택 기준도 대조한다.
 - [ ] **답변 시작의 대조** · 같은 C48에서 [후보와 문맥을 따로 바꾸는 진단](followup/prefix_plan.md)을 추가한다. 고정 구절, 여덟 후보, 전체 어휘 첫 토큰, 종료까지의 생성을 구별한다.
 - [ ] **별도 대화 검증** · [변경 개수가 다른 546개 대화](followup/scope_plan.md)에서 항목 점수의 평균을 빼는 방법과 질문 자체를 더 구체화하는 방법을 비교한다. 앞의 19조건을 설계한 뒤 추가한 자료다.
 - [ ] **보정과 한계** · [위치 보정 계획](followup/offset_plan.md)의 새 48이력에서 판정어 배열별로 반복되는 점수를 빼면 해당 행을 더 잘 찾고 답도 고치는지 본다. 원래 15개 조건 이후의 별도 실험이다. Granite에서 [기존 기준의 반복](followup/robustness_plan.md)도 따로 확인한다.
@@ -57,7 +58,7 @@ python -X utf8 scripts/project_status.py --json
 python -S -X utf8 followup/verify.py
 ```
 
-[상태 명령](scripts/project_status.py)은 파일·기준 수치·링크를 읽는다. `--brief`는 현재 질문, 남은 작업, 일부만 저장된 이력, 분석을 기다리는 자료, 검산 명령을 짧은 JSON으로 보여 준다. JSON의 `progress`에서 누락된 실험을 찾고, 각 항목의 `plan`, `command`, `analysis`를 보면 계획과 재개·검산 명령을 얻을 수 있다. `command`는 가중치가 있는 로컬 PC 전용이다. [후속 검산](followup/verify.py)은 표준 라이브러리만 사용해 개발 집계, 합성 테스트, 현재 받은 모든 후속 결과를 다시 계산한다. 결과 파일의 일부만 있으면 실패한다. 기존 15개와 추가 보정 4개, 대화 확장 4개와 첫 토큰 대조 1개를 합한 24개 실행 조건의 최종 검산에는 `--complete`를, 원래 다섯 검산까지 포함하려면 `--baseline`을 추가한다. 모델 실행 여부와 원격의 최신 상태를 추측하지 않는다. 동기화할 때는 저장소가 여전히 비공개인지 확인하고 `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`을 본다. 왼쪽이 로컬에만 있는 커밋 수이고 오른쪽은 원격에만 있는 수다. 둘 다 0이어도 미커밋 파일이 남았는지 따로 본다. [동기화 전 검사](scripts/check_sync.py)로 `python -S -X utf8 scripts/check_sync.py`를 실행한다. 각 로컬 전용 커밋의 변경 경로·내용과 ZIP 내부를 살펴보며 이후에 지운 파일도 확인한다. 지정된 경로, 패턴, 자료 형식만 검사하므로 변경 내역과 저장소의 비공개 설정은 직접 확인한다. 원격에만 있는 커밋이 있으면 우선 비교한다. 일반 push 후 다시 fetch해 두 SHA를 대조한다.
+[상태 명령](scripts/project_status.py)은 파일·기준 수치·링크를 읽는다. `--brief`는 현재 질문, 남은 작업, 일부만 저장된 이력, 분석을 기다리는 자료, 검산 명령을 짧은 JSON으로 보여 준다. JSON의 `progress`에서 누락된 실험을 찾고, 각 항목의 `plan`, `command`, `analysis`를 보면 계획과 재개·검산 명령을 얻을 수 있다. `command`는 가중치가 있는 로컬 PC 전용이다. [후속 검산](followup/verify.py)은 표준 라이브러리만 사용해 개발 집계, 합성 테스트, 현재 받은 모든 후속 결과를 다시 계산한다. 결과 파일의 일부만 있으면 실패한다. 기존 15개와 보정 4개, 대화 확장 4개, 첫 토큰 대조 1개, 규칙에 따른 값 교체 1개를 합한 25개 실행 조건의 최종 검산에는 `--complete`를, 원래 다섯 검산까지 포함하려면 `--baseline`을 추가한다. 모델 실행 여부와 원격의 최신 상태를 추측하지 않는다. 동기화할 때는 저장소가 여전히 비공개인지 확인하고 `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`을 본다. 왼쪽이 로컬에만 있는 커밋 수이고 오른쪽은 원격에만 있는 수다. 둘 다 0이어도 미커밋 파일이 남았는지 따로 본다. [동기화 전 검사](scripts/check_sync.py)로 `python -S -X utf8 scripts/check_sync.py`를 실행한다. 각 로컬 전용 커밋의 변경 경로·내용과 ZIP 내부를 살펴보며 이후에 지운 파일도 확인한다. 지정된 경로, 패턴, 자료 형식만 검사하므로 변경 내역과 저장소의 비공개 설정은 직접 확인한다. 원격에만 있는 커밋이 있으면 우선 비교한다. 일반 push 후 다시 fetch해 두 SHA를 대조한다.
 
 ## 기준판에서 확인한 사실
 

@@ -13,7 +13,7 @@ def run():
     progress=status.instructions(reports)
     checks={key:(files,command) for key,files,command in verify.checks()}
     jobs={job["id"]:job for block in reports.values() for job in block["jobs"]}
-    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==24
+    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==25
     assert checks.keys()==jobs.keys()
     for key,job in jobs.items():
         files,command=checks[key]
@@ -40,7 +40,7 @@ def run():
     assert short["local_checkpoints"][0]["expected"]==384
     assert short["exported_without_summary"][0]["id"]=="confirm_fixed"
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, all 24 analysis commands and local entry points agree")
+    print("Compact handoff, all 25 analysis commands and local entry points agree")
 
 
 if __name__=="__main__":

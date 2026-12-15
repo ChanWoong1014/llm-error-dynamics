@@ -13,7 +13,7 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",offset="dc50898",
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
-           propagation="6f1ffe7",robustness="b2f1192")
+           propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a")
 
 
 def git(*args):
@@ -88,7 +88,8 @@ def check(complete=False,fetched=False):
         if study=="rule":
             if entries[-1]["first"]!=added.get("results/followup/"+key+"_single.csv"):
                 raise ValueError("The two rule tests were not stored together")
-    if len(entries)!=24:
+    n=len(mapping)
+    if n!=25 or len(entries)!=n:
         raise ValueError("Panel catalog has changed")
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")
@@ -99,8 +100,8 @@ def check(complete=False,fetched=False):
         record("answer_"+tag,"propagation","rule_"+tag+"_multi.csv")
     if head!=git("rev-parse","HEAD").decode().strip():
         raise ValueError("Checkout changed")
-    return dict(head=head,tracked=sum(bool(r["first"]) for r in entries[:24]),panels=24,
-                extra_checks=[r["id"] for r in entries[24:] if r["first"]],entries=entries)
+    return dict(head=head,tracked=sum(bool(r["first"]) for r in entries[:n]),panels=n,
+                extra_checks=[r["id"] for r in entries[n:] if r["first"]],entries=entries)
 
 
 if __name__=="__main__":
