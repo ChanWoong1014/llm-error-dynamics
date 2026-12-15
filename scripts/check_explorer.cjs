@@ -725,6 +725,7 @@ const { chromium } = require('playwright');
           e('Reset').click();return {total,reports};
         });
         assert.deepEqual(roleCheck,{total:18432,reports:240});
+        await require('./check_forced.cjs')(page,screenshot);
         for(const width of [810,390,320]){
           await page.setViewportSize({width,height:905});
           if(width===390)await screenshot('roles-mobile');

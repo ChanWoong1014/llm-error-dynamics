@@ -525,7 +525,14 @@ def projection():
                     cnt=int(seq[k,m]==gold(k))+int(seq[u,m]==gold(u))
                     count[('neither','mixed','both')[cnt]]+=1
                     count['turn']+=int(seq[k,m]!=seq[u,m])
-                    count['locations']+=int(choices[k,m] and choices[u,m])
+                    good=choices[k,m]+choices[u,m]
+                    count['locations']+=int(good==2)
+                    if cnt==2:count['right'+str(good)]+=1
+                v=agg['conflict']
+                assert v['right2']+v['right1']+v['right0']==v['both']
+                assert v['right2']<=v['locations']
+                if i==0 and m in ('original','average','subtract','role'):
+                    print(tag,m,'correct answers with 2, 1, 0 owner hits:',v['right2'],v['right1'],v['right0'])
                 for kind,v in agg.items():
                     assert sum(v[t] for t in ('neither','mixed','both'))==1536
                     confirm(one('projection_crossover',tag=tag,method=m,orientation=name,kind=kind),
