@@ -24,11 +24,11 @@
 | 자료 | 계획을 처음 기록한 커밋 | 사후 분석 또는 해석 제한 |
 |---|---|---|
 | G96 | [승인 교정 0133c7b](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0133c7b) | B도 기준을 충족하는지, 선택 조건에 의한 전환, 표현 간 성분 분리는 결과를 보고 보강했다. |
-| C48 | [직접 실행 60aab88](https://github.com/ChanWoong1014/llm-error-dynamics/commit/60aab88) · [첫 토큰 c01f43e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/c01f43e) | G96을 본 뒤 만든 별도 검증이다. [기증 문장 b30d2bf](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b30d2bf)는 실행 중 추가한 탐색이며 물리적 행별 추가 대조는 결과를 본 뒤 구분해 적었다. |
+| C48 | [직접 실행 60aab88](https://github.com/ChanWoong1014/llm-error-dynamics/commit/60aab88) · [첫 토큰 c01f43e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/c01f43e) | G96을 본 뒤 만든 별도 검증이다. [기증 문장 b30d2bf](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b30d2bf)는 실행 중 추가한 탐색이며 물리적 행별 추가 대조와 [첫 단어 대조](prefix_words.py)는 결과를 본 뒤 추가했다. |
 | D237 | [대화 기본 473594a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/473594a) · [점수 분리 e54e2ec](https://github.com/ChanWoong1014/llm-error-dynamics/commit/e54e2ec) | 점수 분리는 추론을 시작한 뒤 추가한 탐색이다. |
-| D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. |
+| D546 | [대화 수 대조 0861607](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0861607) | D237의 관측에서 출발했다. 기존 파이썬 모듈과의 이름 충돌을 해결하며 자료 선택기의 링크만 고쳤다. [불일치 조합 19a524c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/19a524c)은 Granite 결과를 본 뒤 새 조합을 계산하기 전에 기록한 사후 탐색이다. |
 | R48 | [규칙 위치 6ea5261](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6ea5261) | 단독 물건에서 규칙을 따르는지 먼저 보아야 한다. [답 전환 6f1ffe7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6f1ffe7)은 추론을 시작한 뒤 보강했다. |
-| R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정한 추가 탐색이다. |
+| R48의 규칙을 앞에 둔 부분 재사용 | [첫 행 값 057a22a](https://github.com/ChanWoong1014/llm-error-dynamics/commit/057a22a) | Granite의 규칙 대조를 본 뒤 정했다. [응답 쌍 28dc7f1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28dc7f1)은 개입 실행 전, [네 기증 조건 6251db7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/6251db7)은 실행 중 개입 결과를 열기 전에 추가했다. 둘 다 같은 표본의 탐색이다. |
 | G96, C48 재확인과 O48 별도 진단 | [민감도 b2f1192](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b2f1192) | 원래 두 결과를 보고 다음 48개 이력에서의 동일 기준 점검과 명사 하나씩 제외를 추가했다. |
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |

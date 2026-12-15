@@ -2,7 +2,7 @@
 
 DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [재현 순서](RUN_STAGE2.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
+> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
 **최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
 
@@ -19,6 +19,8 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
 | 교정에 사용할 위치 | [위치 보정과 보조 입력](followup/TRANSFER.md) · [같은 단어의 두 행](followup/row_role.md) | 위치 적중과 변경 정답을 구분하고, 보조 문장 두 개를 추가했을 때 줄어든 전환과 늘어난 손상 확인 |
 | 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
+| 실제 답변과 채점 | [고정 문구와 생성](followup/CONFIRMATION.md) · [채점 기준의 선행연구](followup/positioning.md) | 후보 점수·첫 토큰·첫 단어의 차이와 자유 생성에서 사라진 교정 이득 |
+| 대화 속 정정 | [정정 대화와 별도 273쌍](followup/DIALOGUE.md) | 덜 바꿔야 하는 항목을 구분한 점수와 실제로 선택한 항목, 새 자료에서 실패한 평균 기준 |
 | 네 물건 기준판 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
 | 원인과 교정을 함께 보기 | [16쪽 PDF](output/pdf/decision-routing.pdf) · [편집본](output/decision-routing-source.zip) | 다른 물건의 판정에 반응하는 조건, 역할, 한 비트와 실제 내부 경로 |
 | 한 사례를 직접 추적 | [오프라인 실험 탐색기](output/explorer.html) | ‘한 질문 보정’에서 ‘평균 보정 후 위치만 맞음’을 선택하면 대상 판정에 더 큰 몫을 주고도 틀린 질문이 나온다. |
