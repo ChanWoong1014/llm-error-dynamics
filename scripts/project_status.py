@@ -130,6 +130,7 @@ def more_progress():
     reports = {}
     for name, tags, need, cache, filenames in [
             ("dialogue", ["g2","q15","k21","s17"], 215, "dialogue_pairs", [".csv",".json"]),
+            ("offset", ["k21","g2","q15","s17"], 48, "offset", [".csv",".json"]),
             ("rule", ["g2","q15"], 384, "rule_timing", ["_multi.csv","_single.csv",".json"])]:
         folder = ROOT / "runs" / cache
         jobs = []
@@ -157,6 +158,41 @@ def more_progress():
     return reports
 
 
+def instructions(reports):
+    """Identify missing artifacts without reading local weights or starting a job."""
+    ready = 0
+    missing = []
+    prefix = "python -S -X utf8 followup/"
+    jobs = []
+    for study,report in reports.items():
+        for job in report["jobs"]:
+            jobs.append(job)
+            label = job.get("panel") or job["model"]
+            key = study+"_"+label.replace(" ","_")
+            if study=="gate":
+                options = f" --panel {label}"
+            elif study=="confirm":
+                key = study+"_"+label.split()[-1]
+                options = f" --task {label.split()[-1]}"
+            else:
+                options = f" --tag {label}"
+            job["id"] = key
+            job["plan"] = "followup/"+study+"_plan.md"
+            job["analysis"] = [prefix+study+"_stats.py"+options]
+            if study=="gate":
+                job["analysis"].extend(prefix+s+".py"+options for s in ("recount","benefit"))
+            if study=="offset":
+                job["calibration"] = job["analysis"][0]+" --prepare"
+                job["lookup_ready"] = (ROOT/"results"/"followup"/(key+"_lookup.json")).is_file()
+            if job["exported"] and job["summary"]:
+                ready+=1
+            else:
+                missing.append(key)
+    return dict(total=len(jobs), ready=ready, missing=missing,
+                scope="Presence of raw exports and main summaries. No numerical verification or live process check.",
+                check="python -S -X utf8 followup/verify.py --complete --baseline")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
@@ -168,7 +204,8 @@ def main():
     local = local_presence()
     gate = gate_progress()
     more = more_progress()
-    output = dict(gate=gate, **more, ok=not errors, errors=errors, offline=True, git=state, local=local,
+    overview = instructions({"gate":gate,**more})
+    output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True, git=state, local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json:
         print(json.dumps(output, ensure_ascii=False, indent=2))
@@ -180,6 +217,8 @@ def main():
                   "| local-only / remote-only (cached)", state["local_only"], "/", state["remote_only"])
         print("Anchors", len(values), "| links", links, "|", "FAIL" if errors else "OK")
         print("Model files present / expected (names only)", local["model_files_present_expected"])
+        print("Follow-up exports with summaries",overview["ready"],"/",overview["total"],
+              "| check counts and hashes with followup/verify.py")
         for job in gate["jobs"]:
             label = "exported" if job["exported"] else "incomplete pair" if job["incomplete_pair"] else "no export"
             print("gate", job["panel"], label, "| summary", job["summary"], "| local cache counts / 96", job["local_cached_by_stamp"])

@@ -32,7 +32,7 @@ python -X utf8 scripts/project_status.py --json
 python -S -X utf8 followup/verify.py
 ```
 
-[상태 명령](scripts/project_status.py)은 파일·기준 수치·링크를 읽는다. [후속 검산](followup/verify.py)은 표준 라이브러리만 사용해 개발 집계, 합성 테스트, 현재 받은 모든 후속 결과를 다시 계산한다. 결과 파일의 일부만 있으면 실패한다. 전체 15개 실행 조건의 최종 검산에는 `--complete`를, 원래 다섯 검산까지 포함하려면 `--baseline`을 추가한다. 모델 실행 여부와 원격의 최신 상태를 추측하지 않는다. 동기화할 때는 저장소가 여전히 비공개인지 확인하고 `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`을 본다. 왼쪽이 로컬에만 있는 커밋 수이고 오른쪽은 원격에만 있는 수다. 둘 다 0이어도 미커밋 파일이 남았는지 따로 본다. 동기화는 일반 push 후 다시 fetch해 두 SHA를 대조한다.
+[상태 명령](scripts/project_status.py)은 파일·기준 수치·링크를 읽는다. JSON의 `progress`에서 누락된 실험을 찾고, 각 항목의 `plan`, `command`, `analysis`를 보면 계획과 재개·검산 명령을 얻을 수 있다. `command`는 가중치가 있는 로컬 PC 전용이다. [후속 검산](followup/verify.py)은 표준 라이브러리만 사용해 개발 집계, 합성 테스트, 현재 받은 모든 후속 결과를 다시 계산한다. 결과 파일의 일부만 있으면 실패한다. 기존 15개와 추가 보정 4개를 합한 19개 실행 조건의 최종 검산에는 `--complete`를, 원래 다섯 검산까지 포함하려면 `--baseline`을 추가한다. 모델 실행 여부와 원격의 최신 상태를 추측하지 않는다. 동기화할 때는 저장소가 여전히 비공개인지 확인하고 `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`을 본다. 왼쪽이 로컬에만 있는 커밋 수이고 오른쪽은 원격에만 있는 수다. 둘 다 0이어도 미커밋 파일이 남았는지 따로 본다. 동기화는 일반 push 후 다시 fetch해 두 SHA를 대조한다.
 
 ## 기준판에서 확인한 사실
 

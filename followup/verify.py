@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 15
+Default mode can be used on a mid-run checkpoint. --complete requires all 19
 panels. --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -43,6 +43,12 @@ def checks():
         yield key,files,["followup/confirm_stats.py","--task",task]
 
 
+    for tag in p.HEADS:
+        key="offset_"+tag
+        yield key,[".csv",".json","_summary.csv","_changes.csv","_paired.csv","_histories.csv",
+                   "_decision.json"],["followup/offset_stats.py","--tag",tag]
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--complete",action="store_true")
@@ -51,7 +57,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Enable assertions")
     execute("scripts/project_status.py")
-    for name in ("development","test_gate","test_dialogue","test_rule"):
+    for name in ("development","test_gate","test_dialogue","test_rule","test_offset"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):
@@ -60,6 +66,12 @@ def main():
     todo=[]
     for name,files,cmd in checks():
         found=[(p.OUT/(name+ext)).is_file() for ext in files]
+        if name.startswith("offset_"):
+            lookup=p.OUT/(name+"_lookup.json")
+            if lookup.is_file() and not any(found):
+                execute(*cmd,"--prepare")
+            if not lookup.is_file() and any(found):
+                raise ValueError("Missing calibration "+name)
         if not any(found):
             todo.append(name)
             continue
@@ -71,7 +83,7 @@ def main():
             execute("followup/recount.py",*cmd[1:])
             execute("followup/benefit.py",*cmd[1:])
         complete+=1
-    print("Follow-up panels verified",complete,"/ 15","| missing",todo)
+    print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)
 
