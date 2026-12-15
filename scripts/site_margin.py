@@ -10,7 +10,7 @@ from review_routing import DIR, TAGS, N, rows, one, table, confirm, readmax, pai
 
 EPS=(0,.01,.06,.10,.25)
 KEYS=('following','bidirectional','with_carry','also_uniform','carry_only')
-WORDS=('n000','n001','n110','n111','c00','c11','u00','u11')
+WORDS=('n000','n001','n110','n111','c00','c01','c10','c11','u00','u01','u10','u11')
 
 def lead(z,i):
     return z[i]-max(z[:i]+z[i+1:])
@@ -45,7 +45,7 @@ def get(tag):
         guess,z=readmax(r,'z')
         assert int(r['choice'])==guess and v not in bits[k]
         bits[k][v]=(guess,z)
-    assert bits.keys()==feature.keys() and all(len(v)==8 for v in bits.values())
+    assert bits.keys()==feature.keys() and all(len(v)==len(WORDS) for v in bits.values())
     return feature,bits
 
 def classify(tag,own,feature,bits):
@@ -101,6 +101,86 @@ def classify(tag,own,feature,bits):
                                     d=z[new]-z[old],runner_gap=lead(z,guess),
                                     group_margin=flags['carry_only'][1],p=f['p'],pk=f['pk']))
     return out,example
+
+def separate(tag,own,feature,bits):
+    """Direction-specific sufficiency, then invariance to the four donor combinations."""
+    from itertools import product
+    from collections import Counter
+    masks=tuple(product(range(2),repeat=3))
+    suff=Counter()
+    grid=Counter()
+    outside=Counter()
+    safe=Counter()
+    retain=Counter()
+    n=0
+    for story in N:
+        for r,a,q,j in others(own):
+            keys=[(story,h,q,j) for h in [r,a]]
+            old,new=map(int,feature[keys[0]]['colors'][2*q:2*q+2])
+            gold,wrong=(new,old) if own else (old,new)
+            fail,ok=keys[1-own],keys[own]
+            def is_target(k,m,t):
+                guess,z=bits[k][m]
+                return guess==t,lead(z,t)
+            pair=[is_target(fail,'n000',wrong),is_target(ok,'n000',gold)]
+            if not all(y for y,_ in pair):continue
+            n+=1
+            code=[]
+            singles=[]
+            for side,k,want in [('repair',fail,gold),('repeat',ok,wrong)]:
+                conditions=[is_target(k,m,want) for m in ('n110','n001','n111')]
+                flag=tuple(int(y) for y,_ in conditions)
+                suff[side,flag]+=1
+                code.append(flag)
+                pair.append(conditions[2])
+                # Preserve each single success or failure, allowing any competitor to win.
+                singles.extend((True,v if y else -v) for y,v in conditions[:2])
+                for method in ('n110','n001','n111'):
+                    outside[side,flag]+=int(bits[k][method][0] not in (gold,wrong))
+            if not all(y for y,_ in pair):continue
+            i,h=[2*u[0]+u[1] for u in code]
+            grid[i,h]+=1
+            for e in EPS:
+                if not all(stable(z,e) for z in pair):continue
+                safe[e]+=1
+                if all(stable(z,e) for z in singles):
+                    retain[e,i,h]+=1
+                for mode in ['u','c']:
+                    success=True
+                    for suffix in ('00','01','10','11'):
+                        both=all(stable(is_target(k,mode+suffix,gold),e) for k in keys)
+                        success=success and both
+                        retain[e,mode,suffix]+=int(both)
+                    retain[e,mode,'all']+=int(success)
+    direct=[]
+    for side in ['repair','repeat']:
+        assert sum(suff[side,m] for m in masks)==n
+        for col,name in enumerate(['key','value','both']):
+            line=one('linked_rescue_paths',tag=tag,own=own,path=name)
+            assert int(line[side])==sum(suff[side,m] for m in masks if m[col])
+            assert int(line['n'])==n
+        for m in masks:
+            direct.append(dict(tag=tag,own=own,side=side,key=m[0],value=m[1],joint=m[2],
+                               n=n,pairs=suff[side,m],other_choices=outside[side,m]))
+    row=one('linked_rescue_paths',tag=tag,own=own,path='both')
+    assert int(row['two'])==safe[0]==sum(grid.values())
+    assert int(row['intersection'])==retain[0,'c','00']
+    assert int(row['u_intersection'])==retain[0,'u','00']
+    cross=[];policies=[]
+    labels=['neither','value','key','either']
+    for e in EPS:
+        for i,h in product(range(4),repeat=2):
+            assert retain[e,i,h]<=grid[i,h]
+            cross.append(dict(tag=tag,own=own,eps=e,fix=labels[i],copy=labels[h],
+                              original=safe[0],base_four=safe[e],pairs=retain[e,i,h]))
+        assert sum(retain[e,i,h] for i,h in product(range(4),repeat=2))<=safe[e]
+        for m in ('u','c'):
+            cnt=[retain[e,m,s] for s in ('00','01','10','11')]
+            all_ok=retain[e,m,'all']
+            assert max(0,sum(cnt)-3*safe[e])<=all_ok<=min(cnt)<=max(cnt)<=safe[e]
+            policies.append(dict(tag=tag,own=own,eps=e,policy=m,original=safe[0],base_four=safe[e],
+                                 natural=cnt[0],value=cnt[1],key=cnt[2],joint=cnt[3],all_eight=all_ok))
+    return direct,cross,policies
 
 def effects(tag,feature,bits):
     # Bound each linear contrast under a shared box constraint. A single
@@ -184,15 +264,20 @@ def main():
     check()
     if opt.check:return
     counts=[];example=[];curves=[]
+    direct=[];cross=[];policies=[]
     for tag in TAGS:
         feature,bits=get(tag)
         for own in (1,0):
             part,illustration=classify(tag,own,feature,bits)
             counts.extend(part);example.extend(illustration)
+            d,x,p=separate(tag,own,feature,bits)
+            direct.extend(d);cross.extend(x);policies.extend(p)
         curves.extend(effects(tag,feature,bits))
         del feature,bits
     assert (len(counts),len(example),len(curves))==(100,12,50)
     for key,data in [('counts',counts),('example',example),('effects',curves)]:emit(key,data,opt.verify)
+    assert (len(direct),len(cross),len(policies))==(64,320,40)
+    for key,data in [('single',direct),('cross',cross),('policies',policies)]:emit(key,data,opt.verify)
     for x in counts:
         if x['tag']=='g2' and x['own'] and x['condition']=='with_carry':print(x)
     print('Checked 9,216 pairs, 10 contrasts, repeated errors and illustrative case.')

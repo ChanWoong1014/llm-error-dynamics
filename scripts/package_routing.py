@@ -20,6 +20,7 @@ SUMMARY=['carry_tests','carry_summary','carry_lookup']
 REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','withhold_tests',
       'format_agreement','peer_effects','peer_effect_tests','site_swap_summary','site_swap_tests',
       'linked_rescue_paths','site_margin_counts','site_margin_example','site_margin_effects',
+      'site_margin_single','site_margin_cross','site_margin_policies',
       'role_swap_locations','role_swap_scores','role_swap_tests','projection_locations',
       'projection_scores','projection_crossover','multiplicity_detail','four_offsets','four_offsets_stories',
       'four_offsets_scale','four_offsets_single','four_offsets_witness',

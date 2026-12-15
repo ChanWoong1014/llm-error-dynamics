@@ -45,3 +45,32 @@ def margin(p):
     p.tab('sm_example','llrrrr',['면봉 문장','면봉 키','비중','거절 값','승인 값','변화'],items,
        r'렌치가 승인된 한 이력에서 면봉 판정에 할당한 가중치(\%)와 렌치에 답한 색.',
        '표 안의 수는 흰색에서 회색을 뺀 점수다. 마지막 열은 반올림 전에 구한 승인 값과 거절 값의 차이다. 각 행에서 키와 나머지 문맥을 고정했다.')
+    single=p.table('site_margin_single')
+    cross=p.table('site_margin_cross')
+    policies=p.table('site_margin_policies')
+    assert [len(z) for z in [single,cross,policies]]==[64,320,40]
+    items=[]
+    combos=[(0,0),(0,1),(1,0),(1,1)]
+    for side,title in [('repair','오답 복구'),('repeat','오답 재현')]:
+        for j in (0,1):
+            rr=[p.only(single,tag='g2',own=1,side=side,key=k,value=v,joint=j) for k,v in combos]
+            assert all(r['n']=='304' and r['other_choices']=='0' for r in rr)
+            vals=[int(r['pairs']) for r in rr]
+            items.append([title if not j else '','성공' if j else '실패',*[str(z) for z in vals],str(sum(vals))])
+        if side=='repair':items.append(None)
+    p.tab('sm_single','llrrrrr',['방향','동시 교체','둘 다 실패','값만 성공','키만 성공','각각 성공','계'],items,
+          '자기 승인에서 상대 판정을 따라간 Granite 304쌍을 방향별로 두 번 분류한 결과.',
+          '각 방향에서 키와 값을 동시에 바꾼 결과로 행을 정하고, 따로 바꾼 두 결과로 열을 정했다. 둘 다 실패 열은 두 단독 조작이 모두 실패한 수다. 세 조작에서 다른 물건의 색이 나온 경우는 없다.')
+    items=[]
+    for e in (0,.25):
+        for m,title in [('u','균등'),('c','전달')]:
+            r=p.only(policies,tag='g2',own=1,eps=e,policy=m)
+            items.append([p.fmt(e,2) if m=='u' else '',title,*[r[k] for k in
+                          ['base_four','natural','value','key','joint','all_eight']]])
+        if not e:items.append(None)
+    p.tab('sm_policies','llrrrrrr',[r'$\epsilon$','방식','양방향','그대로','값 교체','키 교체','동시 교체','전부'],items,
+          '한 자리 교체로 정답과 오답을 서로 바꿀 수 있던 쌍에서 두 문장의 정답을 함께 지킨 수.',
+          '양방향은 기본 두 선택과 동시 교체 두 선택이 모두 유지되는 쌍이다. 뒤의 다섯 열은 이들 중 교정 후 두 답을 맞히는 수다. 전부는 같은 쌍에서 네 조건의 여덟 답이 모두 맞은 수다.')
+    for e,expected in [(0,75),(.25,43)]:
+        cells=[r for r in cross if (r['tag'],r['own'],r['eps'])==('g2','1',str(e))]
+        assert len(cells)==16 and sum(int(r['pairs']) for r in cells)==expected
