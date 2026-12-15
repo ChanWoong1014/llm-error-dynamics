@@ -7,7 +7,7 @@ def generate(p,partial):
     for stamp,analysis in [('linked_rescue_paths',linked),('role_swap_tests',roles),
                            ('calendar_formats',calendar),('kref_calendar',korean),
                            ('withhold_scores',cost),('four_offsets',four_offsets),
-                           ('projection_scores',projection),('natural_path_terms',natural),
+                           ('projection_scores',projection),('role_bounds',projection_range),('natural_path_terms',natural),
                            ('site_margin_example',margin),('word_cross_terms',spelling)]:
         if partial and not (p.D/(stamp+'.csv')).exists():continue
         if partial and stamp=='role_swap_tests' and not (p.D/'multiplicity_detail.csv').exists():continue
@@ -348,3 +348,35 @@ def natural(p):
     p.tab('np_audit','llrrrr',['모델','대조','입력','선택 변화','평균 오차','최대 오차'],f,
           '질문 한 단어를 바꾼 대조에서 완전한 순전파, 무변경과 종전 실행 비교.',
           '종전 두 행은 한 이름 실험에서 같은 입력을 묶는 방법을 바꾸기 전과의 비교다. 오차는 여덟 색 로짓 차이의 절댓값이다.')
+
+
+def projection_range(p):
+    src=p.table('role_bounds')
+    assert len(src)==100
+    a=[];b=[]
+    names={'original':'원래','average':'평균','subtract':'차이','role':'역할','reverse':'반대'}
+    for tag,eta in [('g2',.25),('q15',.06)]:
+        if a:a.append(None);b.append(None)
+        def fields(m,e):
+            base=dict(tag=tag,method=m,delta=e)
+            z=p.only(src,**base,tau=0.)
+            t=p.only(src,**base,tau=eta)
+            assert int(t['low_ans'])<=int(z['low_ans'])<=int(z['high_ans'])<=int(t['high_ans'])
+            assert z['low_pos']==t['low_pos'] and z['high_pos']==t['high_pos']
+            def band(r,k='ans'):
+                l,u=[r[s+'_'+k] for s in ('low','high')]
+                if l==u:return l
+                return '['+l+', '+u+']'
+            return [z['one'],band(z,'pos'),band(z),band(t),z['joint'],z['loose']]
+        for d in [0,256,64,16,4]:
+            a.append([p.NAMES[tag] if not d else '',('1/'+str(d)) if d else '0',
+                      *fields('role',1/d if d else 0)])
+        for k in names:
+            b.append([p.NAMES[tag] if k=='original' else '',names[k],*fields(k,1/64)])
+    header=['고정','두 위치','두 답','최종 점수 포함','제약','과대']
+    p.tab('rp_range','llrrrrrr',['모델',r'$\delta$',*header],a,
+          '같은 네 입력에서 얻은 역할 점수를 서로 반대로 사용할 때의 정확한 범위.',
+          r'고정은 오차를 허용해도 위치 조합이 하나뿐인 수다. 두 위치와 두 답은 1,536쌍 중 모두 맞는 쌍의 최소와 최대다. 네 번째 수는 후보 점수에도 Granite 0.25, Qwen 0.06의 변동을 허용했다. 제약은 위치 둘을 독립으로 고를 수 없는 쌍의 수, 과대는 이 제약을 풀 때 두 답의 상한에 더해지는 수다.',True)
+    p.tab('rp_range_methods','llrrrrrr',['모델','선택',*header],b,
+          r'앞 헤드 점수의 허용폭 $\delta=1/64$에서 대조 방법의 결과.',
+          '방법별로 가능한 범위다. 방법 사이에 같은 문장과 점수를 재사용하므로 서로 다른 끝점이 동시에 달성된다고 가정할 수 없다.',True)
