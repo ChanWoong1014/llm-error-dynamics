@@ -43,6 +43,8 @@ def _panels():
         yield "later_"+tag,[".json",".csv","_summary.csv","_histories.csv","_paired.csv","_profiles.csv",
                    "_pairs.csv","_endpoints.csv","_sites.csv","_energy.csv","_check.json"],[
                    "followup/later_stats.py","--tag",tag]
+        yield "blend_"+tag,[".json",".csv","_cropped.csv","_summary.csv","_histories.csv","_paired.csv",
+                   "_near.csv","_agreement.csv","_motions.csv","_check.json"],["followup/blend_stats.py","--tag",tag]
     yield "balance_g2",[".json",".csv","_summary.csv","_histories.csv","_paired.csv","_sources.csv",
                        "_contributions.csv","_paths.csv","_decomposition.csv","_decomp_histories.csv",
                        "_signs.csv","_changes.csv","_check.json"],["followup/balance_stats.py","--tag","g2"]
@@ -79,6 +81,7 @@ def comparisons():
                      "followup/orbit_development.py","--bank",bank)
         yield bundle("contrast_"+bank,[prior],"summary histories","followup/contrast.py","--bank",bank)
     for tag in ("g2","q15"):
+        yield bundle("combine_"+tag,["orbit_"+tag],"summary histories agreement recovery","followup/combine_development.py","--tag",tag)
         yield bundle("rescue_"+tag,["orbit_"+tag],"summary paired pairs endpoints slices","followup/rescue.py","--tag",tag)
     yield "cancel",["pathway_g2"],["cancel_"+part for part in ("terms.csv","terms_histories.csv","by_sign.csv",
          "changes.csv","policies.csv","policy_histories.csv","examples.json")],["followup/cancellation.py"]

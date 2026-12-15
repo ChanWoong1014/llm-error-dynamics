@@ -49,8 +49,8 @@ def extend(out,early,other,small_other):
     return out
 
 
-def measure(out,early,gold,allow_m):
-    pred={name:{k:cc.top(z) for k,z in out[name].items()} for name in METHODS}
+def measure(out,early,gold,allow_m,methods=METHODS):
+    pred={name:{k:cc.top(z) for k,z in out[name].items()} for name in methods}
     metrics={}
     for name,h in pred.items():
         z=cc.measure(h,gold,pred["B"])
@@ -83,5 +83,5 @@ def measure(out,early,gold,allow_m):
                 rescue[name,part].update(n=1,correct=int(h[k]==g))
     assert sum(r["n"] for r in splits.values())==64
     assert sum(r["correct"] for r in splits.values())==metrics["J"]["correct"]
-    assert sum(r["n"] for r in rescue.values())==48*int(allow_m)*len(METHODS)
+    assert sum(r["n"] for r in rescue.values())==48*int(allow_m)*len(methods)
     return metrics,splits,rescue

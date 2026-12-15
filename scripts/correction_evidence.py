@@ -118,3 +118,25 @@ def extend(add,rows):
         "LATER.md",*[rows("later_"+t+"_pairs","n both wrong split",
             group="all",part="born_clean removed_clean",method="B M MP MW MD F T") for t in ("g2","q15")],
         *[rows("later_"+t+"_profiles","n",group="all",b_z_k_m="0001 0011 0101 0111") for t in ("g2","q15")])
+    add("combine","H96","짧은 입력과 원문의 계산을 평균하면 어떤 답을 고치거나 잃는가",
+        "Granite 단순 축약 결과를 본 뒤 방법을 고른 개발 분석",
+        "두 이력 집합을 재사용했다. 최종 확인에는 J96을 쓴다.",
+        "BLEND.md",*[rows("combine_"+t+"_summary","correct lost edits switch fix_F lose_F fix_Unit lose_Unit",
+            code="ab ar",rule="1 0",method="B F Unit T J BU CU Prob Norm Unit2") for t in ("g2","q15")])
+    add("blend","J96","선택한 물건만 남긴 입력과 원문 F를 합치면 두 단독 방법의 약점이 함께 줄어드는가",
+        "주 조건은 Granite 색 A/B 역규칙",
+        "단독 F와 Unit을 비교한 여섯 기준과 같은 계산 횟수의 BU·CU에 대한 두 기준을 구분한다.",
+        "BLEND.md",rows("blend_g2_summary","questions edges unrelated edits correct fixed lost switch hit right_miss",
+              domain="color",code="ab",rule="1",group="all",method="B C F T Unit J BU CU Unit2 J2 J3 UnitKnown"),
+        rows("blend_g2_paired","pp low high cycle_low cycle_high order0 order1 bank0 bank1",
+              domain="color",code="ab",rule="1",contrast="J-Unit J-F J-BU J-CU",metric="edits correct lost switch"))
+    add("blend_transfer","J96","표지 의미, 정답 어휘와 모델을 바꿀 때 여덟 답과 손상은 어떻게 변하는가",
+        "같은 시나리오를 장소와 색에 사용한 대조다.",
+        "같은 가중치나 표지 조건을 여러 번 센 독립 표본으로 해석하지 않는다.",
+        "BLEND.md",*[rows("blend_"+t+"_summary","edges edits correct lost switch fix_F lose_F fix_Unit lose_Unit",
+              domain="color location",code="ab ar",rule="1 0",group="all",method="F Unit J BU CU") for t in ("g2","q15")])
+    add("blend_errors","J96","추정한 위치와 두 방법의 정오에 따른 J의 답은 무엇인가",
+        "관측된 위치와 결과에 따른 기술 통계",
+        "Fchosen과 Uchosen은 같은 답일 때 둘 다 센다. other는 두 답 모두와 다르다.",
+        "BLEND.md",*[rows("blend_"+t+"_agreement","n correct Fchosen Uchosen other",
+              domain="color location",code="ab",rule="1",anchor="hit miss",part="both F_only Unit_only same_wrong other_wrong") for t in ("g2","q15")])

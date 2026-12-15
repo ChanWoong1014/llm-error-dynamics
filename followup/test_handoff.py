@@ -16,7 +16,7 @@ def inventory_tests():
     # Simulate a complete copy, then drop a less visible file in each family.
     # Never move current outputs or mutate the working directory.
     collections=list(verify.comparisons())
-    assert len(collections)==len({r[0] for r in collections})==15
+    assert len(collections)==len({r[0] for r in collections})==17
     names={key+part for key,parts,_ in verify.checks() for part in parts}
     names.update("offset_"+tag+"_lookup.json" for tag in p.HEADS)
     for _,deps,files,cmd in collections:
@@ -34,6 +34,7 @@ def inventory_tests():
                            ("pathway_g2_orders.csv","pathway_g2"),
                            ("balance_g2_decomp_histories.csv","balance_g2"),
                            ("online_q15_differences.csv","online_q15"),
+                           ("blend_g2_near.csv","blend_g2"),("blend_q15_motions.csv","blend_q15"),
                            ("later_g2_profiles.csv","later_g2"),("later_q15_energy.csv","later_q15"),
                            ("orbit_g2_trace.csv","orbit_g2"),("orbit_q15_unique.csv","orbit_q15"),
                            ("pathway_g2_signs.csv","pathway_g2"),
@@ -79,7 +80,7 @@ def run():
     progress=status.instructions(reports)
     checks={key:(files,command) for key,files,command in verify.checks()}
     jobs={job["id"]:job for block in reports.values() for job in block["jobs"]}
-    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==33
+    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==35
     assert checks.keys()==jobs.keys()
     assert jobs["pathway_g2"]["analysis"][-2].endswith("followup/pathway_case.py")
     assert jobs["pathway_g2"]["analysis"][-1].endswith("followup/pathway_review.py")
@@ -116,7 +117,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 33 panels, 15 CPU comparisons, 8 reading copies and simulated missing files agree")
+    print("Compact handoff, 35 panels, 17 CPU comparisons, 8 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

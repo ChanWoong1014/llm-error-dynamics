@@ -1,6 +1,6 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
-Default mode can be used on a mid-run checkpoint. --complete requires all 33
+Default mode can be used on a mid-run checkpoint. --complete requires all 35
 panels, the three case viewers, P48 figure, both papers and their editable source archives.
 --baseline additionally replays five original aggregate checks.
 """
@@ -47,6 +47,7 @@ def main():
     execute("followup/test_orbit.py")
     execute("followup/test_online.py")
     execute("followup/test_later.py")
+    execute("followup/test_blend.py")
     execute("followup/recount_correction.py","test")
     execute("followup/contrast.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_pathway","test_offset","test_transitions","test_anchors"):
@@ -83,6 +84,8 @@ def main():
             execute("followup/pathway_case.py")
             execute("followup/pathway_case.py","ab/0/0/0/0")
             execute("followup/pathway_review.py")
+        if name.startswith("blend_"):
+            execute("followup/blend_recount.py",name.split("_")[1])
         if name=="carrier_g2":
             execute("followup/value_pairs.py")
             execute("followup/value_margins.py","--identity")
