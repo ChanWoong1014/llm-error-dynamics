@@ -241,7 +241,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","scope")
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","scope")
 
 
 def highlights():
@@ -319,6 +319,11 @@ def highlights():
             r=get("cancel_terms",code="ab",order="both")
             value=(f"개발 A/B, 무관한 첫 판정의 값 평균. 새 전환 {r['born']}쌍, 사라진 전환 {r['removed']}쌍. "
                    f"새 전환 중 {r['path011']}쌍은 출력의 양 끝 평균에서도 전환.")
+        elif topic=="triple":
+            h=get("orbit_g2_summary",group="all",code="ab",rule="1",method="B")
+            v=series("orbit_g2_summary","B F T","edits",group="all",code="ab",rule="1")
+            value=("Granite A/B 역규칙, 기본·첫 일치·세 문장 교정 순 여덟 답 성공 "+v+" / "+h["edges"]+
+                   ". 다른 표지 및 모델은 별도 확인.")
         elif topic=="center":
             v=[get("balance_g2_paired",code="ab",order="both",contrast=k,metric="first_switch")
                for k in ("M-B","Z1-B","Z1-K")]

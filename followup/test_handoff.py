@@ -33,6 +33,7 @@ def inventory_tests():
                            ("carrier_g2_margin_histories.csv","carrier_g2"),
                            ("pathway_g2_orders.csv","pathway_g2"),
                            ("balance_g2_decomp_histories.csv","balance_g2"),
+                           ("orbit_g2_trace.csv","orbit_g2"),("orbit_q15_unique.csv","orbit_q15"),
                            ("pathway_g2_signs.csv","pathway_g2"),
                            ("pathway_g2_sign_histories.csv","pathway_g2"),
                            ("scope_g2_vote_fields.csv","scope_g2"),
@@ -76,7 +77,7 @@ def run():
     progress=status.instructions(reports)
     checks={key:(files,command) for key,files,command in verify.checks()}
     jobs={job["id"]:job for block in reports.values() for job in block["jobs"]}
-    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==27
+    assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==29
     assert checks.keys()==jobs.keys()
     assert jobs["pathway_g2"]["analysis"][-2].endswith("followup/pathway_case.py")
     assert jobs["pathway_g2"]["analysis"][-1].endswith("followup/pathway_review.py")
@@ -113,7 +114,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 27 panels, 13 CPU comparisons, 8 reading copies and simulated missing files agree")
+    print("Compact handoff, 29 panels, 13 CPU comparisons, 8 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

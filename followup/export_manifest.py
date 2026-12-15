@@ -35,6 +35,10 @@ def _panels():
         yield key,files,["followup/confirm_stats.py","--task",task]
 
 
+    for tag in ("g2","q15"):
+        yield "orbit_"+tag,[".json",".csv","_cropped.csv","_trace.csv","_summary.csv","_histories.csv",
+                   "_paired.csv","_triples.csv","_responsiveness.csv","_transitions.csv","_trace_counts.csv",
+                   "_unique.csv","_check.json","_examples.json"],["followup/orbit_stats.py","--tag",tag]
     yield "balance_g2",[".json",".csv","_summary.csv","_histories.csv","_paired.csv","_sources.csv",
                        "_contributions.csv","_paths.csv","_decomposition.csv","_decomp_histories.csv",
                        "_signs.csv","_changes.csv","_check.json"],["followup/balance_stats.py","--tag","g2"]

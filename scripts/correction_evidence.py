@@ -43,3 +43,40 @@ def extend(add,rows):
                 "cost_avg edges questions correct fixed lost vs_F_fix vs_F_lose switch edits own_both response bias weak_response constant inverse",
                 code="ab ar",order="both",
                 method="F_src B_match1 C_match1 F_match0 F_match1 F_match2 F_match3 F_match1_both F_match1_sub F_match3_both"))
+
+    hs="orbit_g2"
+    for stem,topic,model in ((hs,"triple","Granite"),("orbit_q15","transfer_h","Qwen")):
+        add(topic,"H96",model+"에서 2대2로 만든 세 입력은 원래 전달과 비교해 나아졌는가",
+            "Granite A/B 역규칙이 주 조건이다. 같은 표본으로 Qwen과 두 방향을 확인한다.",
+            "T는 추정 위치, Known은 참 위치를 보존한다. switch가 줄어도 틀린 답들이 같아졌을 수 있다.",
+            "TRIPLES.md",rows(stem+"_summary",
+                "questions edges unrelated correct lost vs_F_fix vs_F_lose hits edits switch own_both unique_prompts",
+                code="ab ar",rule="1 0",group="all",method="B C F TB TC T Two All Known Shift"),
+            rows(stem+"_paired","histories denominator delta pp low high cycle_low cycle_high bank0 bank1 order0 order1",
+                 code="ab ar",rule="1 0",contrast="T-F T-B",metric="edits correct switch"))
+    add("later","H96","첫 값 평균과 첫 일치 전달 뒤의 계산은 오답에 어떤 영향을 주었는가",
+        "A/B 역규칙. direct는 후속 주의와 MLP를 함께 고정한다.",
+        "attn은 주의만, mlp는 MLP만 변화할 수 있다. 세 입력에서는 각 변형의 원래 계산을 고정한다.",
+        "TRIPLES.md",*[rows("orbit_"+tag+"_paired","denominator delta pp low high",code="ab",rule="1",
+            contrast="M-B Z1-B Z1-K M_direct-B M-M_direct M_attn_avg M_mlp_avg M_interaction F-F_direct T-T_direct T_direct-TB T_attn_avg T_mlp_avg T_interaction",
+            metric="edits first_switch") for tag in ("g2","q15")],
+        rows(hs+"_trace_counts","peers before after born removed born_clean born_also_direct lost own_color first_color fixed",
+             code="ab",rule="1",group="all",method="M M_direct M_attn M_mlp"))
+    add("ranks","H96","같은 세 입력을 쓰는 다른 선택과 비교하면 개수 균형이 더 유리한가",
+        "Granite A/B 역규칙", "124는 같은 표지가 한 자리, 356은 두 자리다. 세 비트의 순서는 고정 행 외의 판정 순서다.",
+        "TRIPLES.md",rows(hs+"_triples","correct edits switch unique_prompts",code="ab",rule="1",group="all",
+                           pattern="124 356"),
+        rows(hs+"_paired","denominator delta pp low high",code="ab",rule="1",contrast="T-Mean56 T-Two T-F4 T-Full T-TB T-TC",
+             metric="edits correct switch"))
+    add("crops","H96","불필요한 판정이나 물건을 지운 짧은 문장과 비교하면 어떤가",
+        "단순한 대안 및 별도 참 행 대조", "One은 판정 한 곳, Unit은 판정과 해당 물건의 두 사실만 남긴다. Known은 질문의 실제 물건을 안다.",
+        "TRIPLES.md",*[rows("orbit_"+tag+"_summary","questions correct lost edges edits switch",code="ab ar",rule="1 0",
+              group="all",method="T One Unit OneKnown UnitKnown") for tag in ("g2","q15")],
+        *[rows("orbit_"+tag+"_unique","raw distinct correct",code="ab ar",rule="1 0",kind="unit") for tag in ("g2","q15")])
+    add("target_words","H96","자기 판정에 따라 두 색의 순위가 뒤바뀌고 유지할 답이 보존되는가",
+        "추정 위치와 답 변화의 진단","두 색의 엄격한 순위 요건만 맞아도 나머지 여섯 색에 질 수 있다.",
+        "TRIPLES.md",*[rows("orbit_"+tag+"_responsiveness",
+            "edges both_good constant inverse response bias nonpositive_n biased_n strict_n strict_other",
+            code="ab ar",rule="1 0",group="all",method="B F TB T All") for tag in ("g2","q15")],
+        rows(hs+"_transitions","n switch both stable_wrong born removed",code="ab ar",rule="1",group="all",
+            method="F T",anchor="right_position wrong_same wrong_flip moved"))

@@ -15,7 +15,7 @@ LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",of
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
            value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7",value_margins="97fd51f",pathway="9ed93f4",
-           pathway_cases="9666524",cancellation="8641fb3",balance="875878c",orbit_dev="1d8b3c3",contrast_dev="c0f3769")
+           pathway_cases="9666524",cancellation="8641fb3",balance="875878c",orbit_dev="1d8b3c3",contrast_dev="c0f3769",orbit="9f55555")
 
 
 def git(*args):
@@ -90,11 +90,15 @@ def check(complete=False,fetched=False):
         study=key.split("_")[0]
         suffix="_multi.csv" if study=="rule" else ".csv"
         record(key,study,key+suffix)
+        if study=="orbit":
+            for tail in ("_cropped.csv","_trace.csv"):
+                if entries[-1]["first"]!=added.get("results/followup/"+key+tail):
+                    raise ValueError("H96 exports were not stored together")
         if study=="rule":
             if entries[-1]["first"]!=added.get("results/followup/"+key+"_single.csv"):
                 raise ValueError("The two rule tests were not stored together")
     n=len(mapping)
-    if n!=27 or len(entries)!=n:
+    if n!=29 or len(entries)!=n:
         raise ValueError("Panel catalog has changed")
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")
