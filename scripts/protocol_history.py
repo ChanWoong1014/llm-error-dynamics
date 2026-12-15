@@ -13,7 +13,7 @@ import subprocess
 ROOT=Path(__file__).resolve().parents[1]
 LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",offset="dc50898",
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
-           propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a")
+           propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7")
 
 
 def git(*args):
@@ -63,7 +63,7 @@ def check(complete=False,fetched=False):
     def record(key,study,output):
         lock=rev(LOCKS[study])
         first=added.get("results/followup/"+output)
-        plan={"gap":"dialogue_gap.md","donor":"donor_note.md"}.get(study,study+"_plan.md")
+        plan={"gap":"dialogue_gap.md","donor":"donor_note.md","scope_checks":"scope_checks.md"}.get(study,study+"_plan.md")
         path="followup/"+plan
         if lock!=head and not precedes(lock,head):
             raise ValueError("Missing plan ancestry "+key)
@@ -98,6 +98,8 @@ def check(complete=False,fetched=False):
     record("robustness_extra","robustness","offset_g2.csv")
     for tag in ("g2","q15"):
         record("answer_"+tag,"propagation","rule_"+tag+"_multi.csv")
+    for tag in ("g2","q15","k21","s17"):
+        record("composition_"+tag,"scope_checks","scope_"+tag+".csv")
     if head!=git("rev-parse","HEAD").decode().strip():
         raise ValueError("Checkout changed")
     return dict(head=head,tracked=sum(bool(r["first"]) for r in entries[:n]),panels=n,

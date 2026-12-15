@@ -61,6 +61,8 @@ def main():
         if name.startswith("rule_"):
             execute("followup/propagation.py",*cmd[1:])
             execute("followup/rule_order.py",*cmd[1:])
+        if name.startswith("scope_"):
+            execute("followup/scope_controls.py",*cmd[1:])
         if name.startswith("dialogue_"):
             execute("followup/dialogue_gap.py",*cmd[1:])
         if name.startswith("gate_"):

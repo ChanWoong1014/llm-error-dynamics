@@ -126,9 +126,10 @@ python -S -X utf8 followup/dialogue_stats.py --tag g2
 python -S -X utf8 followup/scope_metrics.py
 python -S -X utf8 followup/test_scope.py
 python -S -X utf8 followup/scope_metrics.py --tag g2
+python -S -X utf8 followup/scope_controls.py --tag g2
 ```
 
-위 세 명령은 표준 라이브러리로 동작한다. 세 번째는 g2의 원시 점수와 분석 결과가 있을 때 사용하며 최초 집계에는 `--write`를 한 번 붙인다. D237과 같은 SGD test 원본을 가지고 있으면 `python -S -X utf8 followup/scope_select.py`로 표본을 다시 고른다. 로컬 모델이 있으면 `python -X utf8 followup/scope_infer.py all --tokens-only`로 전체 질문의 답변 경계와 기존 입력 해시를 대조한다. `python -X utf8 -u followup/scope_infer.py g2`는 실제 추론이다. 다른 태그는 q15, k21, s17이다. 모델별 602배치의 재개 파일은 `runs/scope_size/<모델>/<해시>/`에 저장한다. `runs/scope_size/STOP`은 다음 배치 전에 확인한다.
+위 네 명령은 표준 라이브러리로 동작한다. 뒤의 두 명령은 g2의 점수와 분석표가 있을 때 순서대로 검산한다. 새 집계에는 각각 `--write`를 한 번 붙인다. [5be48a7](https://github.com/ChanWoong1014/llm-error-dynamics/commit/5be48a7)에서 정한 보조 진단의 overlap은 대화별 성공의 교집합과 차집합, omissions는 서비스 한 곳씩 제외한 차이, mixtures는 가정한 정정 비율별 정답률이다. 방법 0은 항상 유지다. D237과 같은 SGD test 원본을 가지고 있으면 `python -S -X utf8 followup/scope_select.py`로 표본을 다시 고른다. 로컬 모델이 있으면 `python -X utf8 followup/scope_infer.py all --tokens-only`로 전체 질문의 답변 경계와 기존 입력 해시를 대조한다. `python -X utf8 -u followup/scope_infer.py g2`는 실제 추론이다. 다른 태그는 q15, k21, s17이다. 모델별 602배치의 재개 파일은 `runs/scope_size/<모델>/<해시>/`에 저장한다. `runs/scope_size/STOP`은 다음 배치 전에 확인한다.
 
 이 절의 B, C, K, V, F, M, T, VM, FM은 [해당 과제의 판정 규칙](scope_plan.md)이다. 색상 실험의 같은 기호와 뜻이 다르다. [집계](scope_metrics.py)에서 exact는 대화의 모든 항목이 정답인 수, both는 같은 서비스·항목으로 연결한 서로 다른 두 대화가 모두 정답인 수다. other는 전체 어휘 1위가 후보 두 개에 없던 질문 수다. 이 지표는 그 후보가 자유 생성 답인지 판단하는 자료의 일부다. 전체 문장의 의미를 채점하지 않는다.
 

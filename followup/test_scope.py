@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import panel as p
 import scope_metrics as m
+import scope_controls as control
 
 
 def check():
@@ -56,7 +57,17 @@ def check():
     assert int(results["M"]["pair_success"])==245 and int(results["T"]["pair_success"])==179
     assert all(int(r["top_correct"])==2408 for r in saved["scope_test_coverage"])
     assert not saved["scope_test_decision"]["both_lower_positive"]
-    print("Field order, ties, matched pairs, forced failures and score reporting passed")
+    controls=control.calculate("test",sample,saved["scope_test_cases"],saved["scope_test_overview"])
+    assert len(controls["overlap"])==28 and len(controls["omissions"])==112
+    both,=[x for x in controls["overlap"] if x["contrast"]=="M-B" and x["group"]=="both2"]
+    assert both["first_only"]==both["shared"]==0 and both["second_only"]==28
+    cases=[x for x in controls["mixtures"] if x["contrast"]=="V-0"]
+    assert [r["delta_pp"] for r in cases]==[10.,50.,90.]
+    assert all(x["first_percent"]==100 for x in cases)
+    for row in controls["omissions"]:
+        if row["contrast"]=="V-0":
+            assert row["both_pp"]==100 and row["exact_pp"]==50
+    print("Field order, ties, matched pairs, forced failures, omissions and prevalence checks passed")
 
 
 if __name__=="__main__":
