@@ -92,6 +92,8 @@ def main():
         pieces=[p.OUT/f"anchor_{stage}_{name}.csv" for name in ("checks","histories","paired","summary")]
         if args.complete or any(x.exists() for x in pieces):
             execute("followup/anchors.py","--set",stage)
+    if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
+        execute("followup/explore.py")
     print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)

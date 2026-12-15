@@ -1,6 +1,6 @@
 # 네 물건 연구의 후속 결과
 
-[현재 작업과 재개](../HANDOFF.md) · [재현 순서](README.md) · [선행연구](positioning.md)
+[현재 작업과 재개](../HANDOFF.md) · [재현 순서](README.md) · [선행연구](positioning.md) · [오프라인 사례 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)
 
 ## 보수적으로 골라서 개입하면 무엇을 잃고 얻는가
 
@@ -46,6 +46,7 @@ Qwen2.5 1.5B에서 나온 반례를 본 뒤 이 질문을 추가했다. 원래 �
 | [Kanana ar](../results/followup/gate_k21_ar_benefit.csv) | 8 | 8 | 0 | 0 / 0 | 457 → 524 → 457 | 둘 다 실패 |
 | [SmolLM2 ar](../results/followup/gate_s17_ar_benefit.csv) | 89 | 89 | 1 | 0 / 0 | 123 → 59 → 123 | 둘 다 |
 | [Granite pd](../results/followup/gate_g2_pd_benefit.csv) | 2,548 | 2,548 | 745 | 736 / 2 | 757 → 2,221 → 1,969 | 둘 다 실패 |
+| [Qwen pd](../results/followup/gate_q15_pd_benefit.csv) | 62 | 62 | 1 | 1 / 0 | 264 → 270 → 264 | 둘 다 |
 
 Qwen은 [표](../results/followup/gate_q15_ar_summary.csv)에서 G로 복구·손상이 모두 0이고, B의 4,204개 정답이 그대로 남는다. C는 자기 거절 75개를 고치고 45개를 잃는 한편 자기 승인 15개를 고치고 39개를 잃었다. G가 C 대비 자기 거절 손상을 줄이고 변경 성공률도 유지했다는 숫자만 보면 이득이 있는 듯 보인다. 같은 모델에서 기본 B도 두 조건과 적용량 조건을 모두 충족한다. G의 개선으로 해석하지 않는다. [원시 점수](../results/followup/gate_q15_ar.csv) · [대응 차이](../results/followup/gate_q15_ar_paired.csv)
 
@@ -75,6 +76,8 @@ ar은 accepted/rejected, pd는 approved/denied다. 지시문과 실제 판정 �
 | pd | pd | 1,969 | −252 |
 
 pd의 B와 C에서 ar의 적용 조건만 쓰면 129건을 되찾지만 123건은 여전히 부족하다. 두 순서의 평균으로 차이 −252건을 나누면 선택 변경에 −83.5건, B와 C 응답 변경에 −168.5건이 해당한다. [대응 구간](../results/followup/wording_g2_paired.csv)에서 전체 차이의 차이는 −8.20%p, 구간은 −11.62~−5.08%p였다. 앞에서 보고한 pd에서의 G−C와는 추정 대상이 다르다. [산술 분해와 가정](README.md)을 확인한다.
+
+Qwen에서는 [네 조합](../results/followup/wording_q15_cells.csv) 중 답이 ar이면 어떤 선택 조건에서도 변경 282건, pd이면 264건이다. C 대비 G의 차이는 +6건에서 −6건으로 바뀌었다. [차이의 차이](../results/followup/wording_q15_paired.csv)는 −12건으로, 95% 구간 −1.37~+0.62%p가 0을 포함한다. 이 모델에서 선택 기준 변경이 뚜렷한 원인이라는 근거는 얻지 못했다.
 
 ## 무엇이 바뀌어야 하고 무엇은 그대로 남아야 하나
 
