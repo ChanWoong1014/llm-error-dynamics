@@ -1,7 +1,7 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
 Default mode can be used on a mid-run checkpoint. --complete requires all 26
-panels, the two case viewers, both papers and their editable source archives.
+panels, the three case viewers, P48 figure, both papers and their editable source archives.
 --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -40,6 +40,7 @@ def main():
     execute("followup/rule_order.py","--self-test")
     execute("followup/robustness.py","--self-test")
     execute("followup/pathway_case.py","--self-test")
+    execute("followup/pathway_review.py","--self-test")
     for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_pathway","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
@@ -73,6 +74,7 @@ def main():
         if name=="pathway_g2":
             execute("followup/pathway_case.py")
             execute("followup/pathway_case.py","ab/0/0/0/0")
+            execute("followup/pathway_review.py")
         if name=="carrier_g2":
             execute("followup/value_pairs.py")
             execute("followup/value_margins.py","--identity")

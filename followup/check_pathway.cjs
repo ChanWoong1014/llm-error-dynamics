@@ -112,6 +112,26 @@ const {chromium}=require("playwright")
   await fit(390)
   await page.locator("#grid").screenshot({path:path.join(out,"pathway-grid.png")})
   assert.deepEqual(errors,[])
-  console.log({...results,externalRequests:0})
+  const figure=pathToFileURL(path.join(root,preview?"runs":"output","pathway-summary.svg")).href
+  const chart=await browser.newPage({offline:true,viewport:{width:1160,height:874}})
+  chart.on("pageerror",e=>errors.push(e.message))
+  chart.on("request",r=>{if(r.url()!==figure)errors.push("Unexpected "+r.url())})
+  await chart.goto(figure)
+  const checked=await chart.evaluate(async()=>{
+   await document.fonts.ready
+   const boxes=[...document.querySelectorAll("text")].map(t=>[t.textContent,t.getBBox()])
+   const bad=boxes.filter(([t,b])=>b.x<0||b.y<0||b.x+b.width>1159||b.y+b.height>873).map(([t])=>t)
+   for(const [i,[t,x]] of boxes.entries()){
+    for(const [u,y] of boxes.slice(i+1)){
+     if(x.x<y.x+y.width&&y.x<x.x+x.width&&x.y<y.y+y.height&&y.y<x.y+x.height)bad.push(t+" / "+u)
+    }
+   }
+   return {bad,labels:boxes.length,marks:document.querySelectorAll("circle,path").length,
+      mock:boxes.some(([t])=>t.includes("화면 검사용 가상 값"))}
+  })
+  assert.deepEqual(checked.bad,[]);assert.equal(checked.marks,16);assert.equal(checked.mock,preview)
+  await chart.screenshot({path:path.join(out,"pathway-summary.png")})
+  assert.deepEqual(errors,[])
+  console.log({...results,chartLabels:checked.labels,externalRequests:0})
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack||e);process.exitCode=1})

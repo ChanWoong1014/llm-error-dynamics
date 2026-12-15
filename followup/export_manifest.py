@@ -84,6 +84,7 @@ MATERIALS = {
     "example": "output/decision-gate.html",
     "value_cases": "output/value-exchange.html",
     "pathway_cases": "output/pathway.html",
+    "pathway_figure": "output/pathway-summary.svg",
     "paper": "output/pdf/selective-transfer.pdf",
     "source": "output/selective-transfer-source.zip",
     "appendix": "output/pdf/selective-evidence.pdf",

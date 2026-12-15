@@ -48,7 +48,7 @@ def inventory_tests():
 
 def reading_tests(sample):
     # A missing or zero-byte reader file must not be diagnosed as a missing run.
-    assert len(MATERIALS)==len(set(MATERIALS.values()))==7
+    assert len(MATERIALS)==len(set(MATERIALS.values()))==8
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
         assert status.materials(root)["missing"]==list(MATERIALS.values())
@@ -77,7 +77,8 @@ def run():
     jobs={job["id"]:job for block in reports.values() for job in block["jobs"]}
     assert progress["mapped"] and progress["total"]==len(checks)==len(jobs)==26
     assert checks.keys()==jobs.keys()
-    assert jobs["pathway_g2"]["analysis"][-1].endswith("followup/pathway_case.py")
+    assert jobs["pathway_g2"]["analysis"][-2].endswith("followup/pathway_case.py")
+    assert jobs["pathway_g2"]["analysis"][-1].endswith("followup/pathway_review.py")
     for key,job in jobs.items():
         files,command=checks[key]
         assert job["analysis"][0].split()[4:]==command
@@ -111,7 +112,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 26 panels, 8 CPU comparisons, 7 reading copies and simulated missing files agree")
+    print("Compact handoff, 26 panels, 8 CPU comparisons, 8 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

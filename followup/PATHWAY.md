@@ -10,7 +10,11 @@
 
 ## 검토할 결과
 
+<!-- P48 generated begin -->
+
 아직 새 입력의 계산과 검산을 마치지 않았다. 결과 파일이 모두 모이면 아래 조회 명령으로 접근한다. 이전 R48 수치로 새 자료의 표를 채우지 않는다.
+
+<!-- P48 generated end -->
 
 ## 표와 사례를 읽는 방법
 
@@ -28,26 +32,30 @@
 
 [사례 조회 코드](pathway_case.py)는 네 요소의 24가지 교체 순서를 계산한 뒤 각 부분집합에 가중치를 주는 식으로 다시 계산한다. V·Y·Z와 네 기여도는 모든 이력에서 주 표와 대조한다. 기본과 M의 전환 수, 두 답 모두 정답인 쌍 수, 질문 단위 복구와 손상도 별도로 대조한다. `--list`는 기본 사례와 집단별 수를 표시한다. 다섯 필드는 **판정어 / 이력 / 설명 순서 / 질문 대상 / 시작 상태**다. 모두 0부터 시작하는 번호를 쓴다. `--json` 사례에는 입력문, 원자료 행, 입력 해시와 후보 점수가 있다.
 
-오프라인 화면에서 주소 끝에 `#ab/0/0/0/0/PSAX`처럼 붙이면 교체 순서까지 지정된다. 첫 화면은 계획에 따라 조건을 충족한 첫 쌍을 고른다. 필터를 바꾸면 사례와 집단별 분모를 함께 바꾼다. `--preview`는 가상 점수로만 `runs/pathway.html`을 만든다. [선택 검사](check_pathway.cjs)는 Playwright와 Chromium이 설치된 경우 `node followup/check_pathway.cjs`로 실행한다. 가상 화면은 여기에 `--preview`를 덧붙인다. 저장소의 실제 결과 화면과 가상 화면은 경로와 표시가 다르다.
+오프라인 화면에서 주소 끝에 `#ab/0/0/0/0/PSAX`처럼 붙이면 교체 순서까지 지정된다. 첫 화면은 계획에 따라 조건을 충족한 첫 쌍을 고른다. 필터를 바꾸면 사례와 집단별 분모를 함께 바꾼다. `pathway_case.py --preview`와 `pathway_review.py --preview`는 가상 자료로만 `runs/pathway.html`과 `runs/pathway-summary.svg`를 만든다. [선택 검사](check_pathway.cjs)는 Playwright와 Chromium이 설치된 경우 `node followup/check_pathway.cjs`로 실행한다. 가상 화면은 여기에 `--preview`를 덧붙인다. 저장소의 실제 결과 화면과 가상 화면은 경로와 표시가 다르다.
 
 ## 모델 없이 검산하기
 
-기준 폴더는 저장소 루트다. Python 3.10 이상 표준 라이브러리만 필요하다. 첫 세 명령은 추론 전에도 실행할 수 있다. 나머지는 P48 내보내기 완료 후 쓴다.
+기준 폴더는 저장소 루트다. Python 3.10 이상 표준 라이브러리만 필요하다. 첫 네 명령은 추론 전에도 실행할 수 있다. 나머지는 P48 내보내기 완료 후 쓴다.
 
 ```powershell
 python -S -X utf8 followup/pathway_data.py
 python -S -X utf8 followup/test_pathway.py
 python -S -X utf8 followup/pathway_case.py --self-test
+python -S -X utf8 followup/pathway_review.py --self-test
 python -S -X utf8 followup/pathway_stats.py --tag g2
 python -S -X utf8 scripts/evidence.py pathway --json
 python -S -X utf8 scripts/evidence.py midpoint --json
 python -S -X utf8 scripts/evidence.py pair_signs --json
 python -S -X utf8 followup/pathway_case.py
+python -S -X utf8 followup/pathway_review.py
 python -S -X utf8 followup/pathway_case.py --list
 python -S -X utf8 followup/pathway_case.py ab/0/0/0/0 --json
 ```
 
 [합성 검산](test_pathway.py)은 순서를 모두 열거하는 계산과 부분집합의 크기로 가중치를 정하는 계산을 대조한다. 가상 입력에서 첫 행 효과와 전체 효과의 부호가 다르고 어느 쪽의 기여가 큰지 알려진 예를 넣어 판정과 분모를 검사한다. 실제 데이터를 읽지 않는다.
+
+[표와 그림 검산](pathway_review.py)은 주 분석기의 메모리나 구간 함수를 쓰지 않는다. 이력별 효과와 방법별 이력 집계를 읽고, 같은 시드로 복원추출 번호를 만들어 점수와 교정 비교의 구간 36개를 다시 계산한다. 같은 이력에 대한 두 방법의 결과를 함께 뽑는다. 이력별 소수점 아홉 자리 반올림을 감안해 구간 끝과 평균의 차이가 0.00000001 미만인지 확인한다. 이 검사는 구현을 대조한다. 같은 자료에서 다시 계산한 구간을 독립 표본 근거로 더하지 않는다.
 
 ## 소유자의 로컬 PC에서만 실행하기
 
@@ -63,6 +71,8 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -S -X utf8 followup/pathway_stats.py --tag g2
 & $py -S -X utf8 followup/pathway_case.py --write
 & $py -S -X utf8 followup/pathway_case.py
+& $py -S -X utf8 followup/pathway_review.py --write
+& $py -S -X utf8 followup/pathway_review.py
 ```
 
-셋째 줄이 추론이다. 768묶음 각각을 `runs/pathway/g2/<설정 해시>/`에 저장한다. `runs/pathway/STOP`이 있으면 다음 묶음에 진입하지 않는다. 중지 요청이 해제된 뒤 같은 명령으로 재개한다. `--check`는 새 원점수의 입력 해시 12,288개를 모두 로컬에서 재생성해 대조한다. 집계기의 `--write`는 최초 집계에만 사용한다. 실험 내보내기와 표, 코드, 계획은 비공개 Git에서 공유한다. 모델 파일·로컬 체크포인트·로그는 공유하지 않는다.
+셋째 줄이 추론이다. 768묶음 각각을 `runs/pathway/g2/<설정 해시>/`에 저장한다. `runs/pathway/STOP`이 있으면 다음 묶음에 진입하지 않는다. 중지 요청이 해제된 뒤 같은 명령으로 재개한다. `--check`는 새 원점수의 입력 해시 12,288개를 모두 로컬에서 재생성해 대조한다. `--write`는 최초 생성에만 사용한다. `pathway_review.py --write`는 요약 그림과 이 문서 안의 자동 생성 영역만 갱신한다. 다른 설명은 수동으로 검토한다. 실험 내보내기와 표, 코드, 계획은 비공개 Git에서 공유한다. 모델 파일·로컬 체크포인트·로그는 공유하지 않는다.

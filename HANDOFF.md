@@ -64,7 +64,7 @@ python -S -X utf8 followup/verify.py --baseline
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
 | `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 26조건, 별도 집계 8묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
-| `missing_materials` | PDF·편집 ZIP 두 쌍과 오프라인 사례 화면 세 개 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
+| `missing_materials` | PDF·편집 ZIP 두 쌍, 오프라인 사례 화면 세 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
 | `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
 
 **동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.
