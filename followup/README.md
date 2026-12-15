@@ -118,6 +118,8 @@ python -S -X utf8 followup/dialogue_stats.py --tag g2
 
 ## 변경 수가 0개, 1개, 2개일 때의 추가 검증
 
+[항상 유지하는 방식과 서비스별 민감도](scope_checks.md)는 D546의 점수만 다시 읽는 보조 진단이다. 새 모델 추론을 추가하지 않는다.
+
 [실험 계획](scope_plan.md)과 [선정된 273쌍](../results/followup/scope_sample.csv)은 이전 대화 실험을 본 뒤 고정했다. 두 대화의 순서와 정답 수를 숨기기 위해 개별 질문에는 첫 확인과 그에 대한 응답, 항목을 묻는 질문만 넣는다. 규칙에는 해당 대화의 점수 배열만 전달한다. `scope_select.py`와 `scope_infer.py`는 기준판 experiments 폴더의 scope 파일과 구분한다.
 
 ```powershell
