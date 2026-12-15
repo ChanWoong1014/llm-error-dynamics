@@ -118,7 +118,8 @@ def load():
             qa[bank,'base_replay'].append((1,int(pred!=y['base'][0]),0.,0.))
         if len(set(x))==1:
             assert y['word']==y['uniform'] and y['late_word']==y['late_uniform'] and g[1]==g[2]
-        end[p]=dict(index=i,sha=r['input_sha'],g=g,choice={k:v[0] for k,v in y.items()},
+        dist={k:v[1][gold]-max(v[1][:gold]+v[1][gold+1:]) for k,v in y.items()}
+        end[p]=dict(index=i,distance=dist,sha=r['input_sha'],g=g,choice={k:v[0] for k,v in y.items()},
              margin={k:v[1][gold]-v[1][alt] for k,v in y.items()},gold=gold)
     assert len(end)==6144
     for r in rows(STEM+'_rows'):
@@ -133,7 +134,9 @@ def load():
             v=[abs(u-w) for u,w in zip(old16(z),f,strict=True)]
             qa[bank,'previous16'].append((16,sum(a>0 for a in v),fmean(v),max(v)))
         vals=split(z)
-        if len(set(x))==1:assert abs(vals[3])<1.e-9
+        if len(set(x))==1:
+            assert all(z[i]==z[i^2] for i in range(64)),(bank,s,x,q,d,'identical token block')
+            assert vals[3]==0
         v=[float(r[k]) for k in ['start','finish']]
         assert max(v)<.05 and min(v)>=0
         qa[bank,'ends'].append((2,sum(a>0 for a in v),fmean(v),max(v)))
@@ -255,6 +258,52 @@ def summary(end,cases):
     return dict(terms=groups,conditions=conditions,scores=set_results,term_stories=by_story,score_stories=scores)
 
 
+def sensitivity(end,scores):
+    """Post hoc. No restrictions on the dependence of errors across logits.
+
+    Each mode retains its stored winner at epsilon zero. At positive radii
+    equality at the boundary counts in both directions. Distinct computations
+    may err differently even when their observed logits agree.
+    """
+    results=[]
+    for ref in scores:
+        b=ref['bank'];f=ref['base'];t=ref['method']
+        for eps in (.25,.50):
+            counts=Counter()
+            for s in N:
+                policy={}
+                for m in (f,t):
+                    low=set();high=set();actual=set()
+                    for x,q in product(STATES,Q):
+                        u=end[b,s,x,q];a=u['distance'][m]
+                        if a>2*eps+1.e-12:low.add((x,q))
+                        if a>=-2*eps-1.e-12:high.add((x,q))
+                        if u['choice'][m]==u['gold']:actual.add((x,q))
+                    def edges(items):
+                        ok={x for x in STATES if all((x,q) in items for q in Q)}
+                        return {(x,y) for x,y in EDGES if x in ok and y in ok}
+                    assert low<=actual<=high
+                    policy[m]=[(low,actual,high),tuple(edges(i) for i in (low,actual,high))]
+                for i,name in enumerate(('answers','edges')):
+                    l,c,h=policy[f][i]
+                    v,d,w=policy[t][i]
+                    assert l<=c<=h and v<=d<=w
+                    counts[name+'_gain']+=len(d-c)
+                    counts[name+'_lost']+=len(c-d)
+                    counts[name+'_certain_gain']+=len(v-h)
+                    counts[name+'_certain_lost']+=len(l-w)
+                    counts[name+'_low']+=len(v)-len(h)
+                    counts[name+'_high']+=len(w)-len(l)
+            for name in ('answers','edges'):
+                for suffix in ('gain','lost'):
+                    k=name+'_'+suffix
+                    assert counts[k]==ref[k] and counts[name+'_certain_'+suffix]<=counts[k]
+                assert counts[name+'_low']<=ref[name+'_net']<=counts[name+'_high']
+            results.append(dict(bank=b,base=f,method=t,eps=eps,**counts))
+    assert len(results)==28
+    return results
+
+
 def emit(name,records,verify):
     target=DIR/('verdict_path_'+name+'.csv')
     f=io.StringIO(newline='')
@@ -279,6 +328,16 @@ def fixture():
                 z=-1 if x[q]!=x[d] else 0
                 cases[b,s,x,q,d]=[1,z,0,z,0,z,0,0,0,1]
     out=summary(end,cases)
+    for u in end.values():u['distance']={k:(.75 if v==u['gold'] else -.75) for k,v in u['choice'].items()}
+    for r in sensitivity(end,out['scores']):
+        for name in ('answers','edges'):
+            n=name+'_'
+            if r['eps']==.25:
+                assert r[n+'low']==r[n+'high']==r[n+'gain']-r[n+'lost']
+                assert all(r[n+'certain_'+k]==r[n+k] for k in ('gain','lost'))
+            else:
+                assert r[n+'low']==-r[n+'high']==-(3072 if name=='answers' else 1536)
+                assert r[n+'certain_gain']==r[n+'certain_lost']==0
     assert len(out['terms'])==16 and all(v['all_met']==1 for v in out['conditions'])
     assert any(r['answers_gain']==1536 and r['edges_gain']==1536 for r in out['scores'])
     print('Checked both banks of synthetic verdict partitions.')
@@ -294,6 +353,7 @@ def main():
     if opt.check:fixture();return
     end,cases,checks=load()
     out=summary(end,cases)
+    out['sensitivity']=sensitivity(end,out['scores'])
     for name,tab in dict(**out,checks=checks).items():emit(name,tab,opt.verify)
     print('Verified',len(end),'questions,',len(cases),'directions and',len(checks),'control rows.')
 

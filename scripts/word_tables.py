@@ -1,4 +1,4 @@
-"""Tables for the additional same-receiver test. All rows load the prespecified CSVs."""
+"""Tables for the additional same-receiver test. Rows include planned contrasts and post hoc receiver-level diagnostics."""
 FORM={'ar':'기본','ad':'거절만','pr':'승인만','pd':'둘 다'}
 TAGS=('g2','q15')
 
@@ -252,7 +252,7 @@ def receivers(p):
                 paired.append([name,label]+take(h,'same many same_u same_c pair_u pair_c same_twice twice_u twice_c'))
     p.tab('wc_unique','lll'+'r'*9,['모델','자기','변경','R건','R질','둘 이상','셋','A건','A질','겹침','오답','R오답'],units,
           '같은 질문의 세 상대 물건을 하나로 합친 사후 비교.',
-          'R과 A는 거절 키와 승인 키다. 건은 4,608건 중 전환, 질은 1,536질문 중 한 번 이상 전환이다. 둘 이상와 셋은 R에서 두 곳 이상과 세 곳 모두인 수다. 겹침은 R질과 A질의 교집합, R오답은 R질 중 원래 틀린 수다.',True)
+          'R과 A는 거절 키와 승인 키다. 건은 4,608건 중 전환, 질은 1,536질문 중 한 번 이상 전환이다. 둘 이상과 셋은 R에서 각각 두 곳 이상과 세 곳 모두에서 전환한 수다. 겹침은 R질과 A질의 교집합, R오답은 R질 중 원래 틀린 수다.',True)
     p.tab('wc_direct','lll'+'r'*10,['모델','자기','변경','오답','값','문장','공통','같은 곳','두 배','U복','U손','C복','C손'],direct,
           '원래 오답을 고칠 수 있는 상대 위치와 전체 질문에서의 복구와 손실.',
           '교체할 위치는 세 곳 중 하나라도 성공하면 센다. 공통은 값과 문장 둘 다 복구, 같은 곳은 동일한 상대에서 둘 다 복구, 두 배는 이 중 오차 폭을 두 배로 해도 남은 수다. 뒤 네 열은 전체 1,536질문의 균등 U, 위치 전달 C다.',True)

@@ -124,3 +124,24 @@ def verdict(p):
     p.tab('vp_qa','llrrrr',['이력','대조','개수','차이','평균 오차','최대 오차'],qtab,
           '판정 부분을 나눈 계산에서 이전 실행, 양 끝, 역방향과 순전파를 대조한 결과.',
           '기존 답과 모델 대조는 선택이 달라진 입력 수, 기존 조합·양 끝·역방향은 수치가 하나라도 다른 비교 수다. 기존 답은 선택만 비교하고, 모델 대조 오차는 여덟 색의 로짓을 비교했다.')
+    sens=p.table('verdict_path_sensitivity')
+    assert len(sens)==28
+    band=[]
+    for bank,title in BANKS.items():
+        if band:band.append(None)
+        for r in [row for row in scores if row['bank']==bank]:
+            h=[title if r['base']=='base' and r['method']=='word' else '',LABELS[r['base']],LABELS[r['method']]]
+            entries=[]
+            for eps in (.25,.5):
+                w=p.only(sens,bank=bank,base=r['base'],method=r['method'],eps=eps)
+                for unit in ('answers','edges'):
+                    def get(col):return int(w[unit+'_'+col])
+                    assert get('low')<=int(r[unit+'_net'])<=get('high')
+                    for k in ('gain','lost'):assert get(k)==int(r[unit+'_'+k])
+                def interval_(unit):return '['+w[unit+'_low']+', '+w[unit+'_high']+']'
+                entries.extend([w['answers_certain_gain']+'/'+w['answers_certain_lost'],
+                                interval_('answers'),interval_('edges')])
+            band.append(h+entries)
+    p.tab('vp_sense','lllcccccc',['이력','시작','교체','복/손','질문','변경','복/손','질문','변경'],band,
+          '색 하나당 허용폭 0.25와 0.50에서, 반드시 성립하는 복구와 손실 및 전체 순증의 보수적 범위.',
+          '처음 세 수치 열이 0.25, 뒤 세 열이 0.50이다. 복/손은 확실한 개별 복구와 손실이다. 질문은 3,072개, 변경은 1,536개 중 성공 수의 차이다.',True)

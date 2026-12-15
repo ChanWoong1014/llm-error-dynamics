@@ -27,7 +27,7 @@ REST=['calendar_effects','calendar_formats','withhold_scores','withhold_cost','w
       'natural_path_terms','natural_path_scores','natural_path_endpoints','natural_path_checks',
       'natural_path_term_stories','natural_path_score_stories','natural_path_endpoint_stories',
       'verdict_path_terms','verdict_path_scores','verdict_path_conditions','verdict_path_term_stories',
-      'verdict_path_score_stories','verdict_path_checks','g2_verdict_path_checks','g2_verdict_path_answers',
+      'verdict_path_score_stories','verdict_path_sensitivity','verdict_path_checks','g2_verdict_path_checks','g2_verdict_path_answers',
       'g2_verdict_path_rows']
 
 
@@ -59,6 +59,8 @@ def contents(preview):
     if not preview:yield 'scripts/site_margin.py',(ROOT/'scripts/site_margin.py').read_bytes()
     if not preview:yield 'scripts/four_offsets.py',(ROOT/'scripts/four_offsets.py').read_bytes()
     if not preview:
+        yield 'scripts/check_verdict_rounding.py',(ROOT/'scripts/check_verdict_rounding.py').read_bytes()
+        yield place('verdict_path_precision.json'),(DIR/'verdict_path_precision.json').read_bytes()
         yield 'scripts/verdict_stats.py',(ROOT/'scripts/verdict_stats.py').read_bytes()
         yield place('g2_verdict_path_config.json'),(DIR/'g2_verdict_path_config.json').read_bytes()
     yield 'README.md',(ROOT/'notes/routing_readme.md').read_bytes()
@@ -116,6 +118,7 @@ def write(target,preview):
                 subprocess.run(cmd[:-1]+['scripts/role_bounds.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/natural_stats.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/verdict_stats.py','--verify'],cwd=folder,check=True)
+                subprocess.run(cmd[:-1]+['scripts/check_verdict_rounding.py','--verify'],cwd=folder,check=True)
                 subprocess.run(cmd[:-1]+['scripts/site_margin.py','--verify'],cwd=folder,check=True)
     return hashes
 

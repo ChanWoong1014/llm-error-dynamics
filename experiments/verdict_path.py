@@ -17,7 +17,7 @@ SEED=426781
 NAMES='lock clock wheel seat board ring robot bus train fan camera window'.split()
 MODES='base word uniform identity late_word late_uniform'.split()
 SITES=carry.SITES[TAG]
-CACHE=BASE/'runs'/'verdict_path'
+CACHE=BASE/'runs'/'verdict_path_canonical'
 STEM='g2_verdict_path'
 
 
@@ -87,6 +87,15 @@ def cube(b,sites,sender,rank,parts,all_a,keys,late):
     # Align the two exact endpoints with the original 16-entry experiment.
     shift[:,0]=0
     shift[:,7]=all_a[sender]-all_a
+    # When the between-token component is exactly zero, its toggle is a
+    # duplicate intervention. Reuse the same FP32 shifts for these pairs.
+    # In particular the joint M,W endpoint must use the original A delta,
+    # not its separately rounded expansion. Both input endpoints stay intact.
+    null=(parts[:,1]==0).all(1)
+    assert torch.equal(null,null[sender])
+    for target,anchor in [(2,0),(3,1),(6,4),(5,7)]:
+        shift[:,target]=torch.where(null[:,None],shift[:,anchor],shift[:,target])
+        assert torch.equal(shift[null,target],shift[null,anchor])
     ix=torch.arange(64,device=b.dev)//8
     row=b.clean[j][:,h]
     source=row.float()[:,None]+shift
@@ -110,6 +119,8 @@ def cube(b,sites,sender,rank,parts,all_a,keys,late):
     end=(d[:,63]-late.score[sender]).abs().amax(1)
     assert max(float(start.max()),float(end.max()))<.05
     gaps=d[b.pos,:,rank]-d[b.pos,:,rank[sender]]
+    paired=gaps[null,:64].reshape(-1,8,8)
+    assert torch.equal(paired[:,:,[0,1,4,5]],paired[:,:,[2,3,6,7]])
     return gaps,start,end
 
 
@@ -252,6 +263,8 @@ def check():
         for row in prev['rows']:
             q,r,x=row['q'],row['donor'],row['status']
             u=lookup[q,r,x];w=lookup[r,q,x]
+            if len(set(x))==1:
+                assert all(u['z'+str(i)]==u['z'+str(i^2)] for i in range(64))
             for i in range(16):
                 c=(i&1)+((i>>2)<<1)
                 assert abs(row[f'g{i}']-u['z'+str(c*8+(7 if i&2 else 0))])<lim

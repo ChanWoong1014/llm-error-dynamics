@@ -409,7 +409,15 @@ foreach ($item in (& $py -X utf8 scripts/check_studies.py)) {
 & $py -X utf8 scripts/reproduce_stage2.py --phases verdict_path --execute
 & $py -X utf8 scripts/verdict_stats.py
 & $py -X utf8 scripts/verdict_stats.py --verify
+# 아래는 이번에 보관한 두 실행의 원자료 차이를 검산하는 선택 명령이다.
+& $py -I -S -X utf8 scripts/check_verdict_rounding.py --verify
 & $py -X utf8 scripts/package_word.py
 ```
 
 `ar, ad, pr, pd`는 차례로 accepted/rejected, accepted/denied, approved/rejected, approved/denied다. 네 경우 모두 규칙 설명과 해당 판정 단어가 함께 바뀐다. 한 경우 안에서만 한 단어 교체를 비교한다. 스크립트는 16입력씩 로컬에 저장하며 설정, 원천 코드와 중간 자료가 일치하는 묶음을 재사용한다. `--verify`는 점수와 통계의 일치만 확인한다. 토큰 검산은 앞 단계에서 각 모델의 원래 토크나이저가 필요하다. [앞선 판정 대조](notes/word_order.md)는 실제 실행의 캐시에서 지문을 수집한다. 두 분석과 압축 내 검산은 저장된 지문을 사용한다. [한 비트 실험](notes/one_bit.md)은 같은 입력에서 네 자리를 차례로 선택한다. 표현 교차의 저장된 자료가 필요하다. [질문별 집계](scripts/word_receivers.py)는 같은 질문을 다른 상대 세 자리에서 중복해 세는 경우를 구분하고, 원래 틀린 질문의 복구와 개입 후 손실을 따로 검산한다. 주 비교 이후 추가한 사후 분석이다.
+
+### 한 판정어만 있을 때의 수치 대조
+
+`verdict_path`의 첫 실행은 세 성분의 합과 원래 전체 벡터의 차이를 서로 다른 덧셈 순서로 구했다. 같은 토큰만 있는 네 줄에서는 단어 사이 항이 정확히 0이므로 이를 바꾸거나 유지한 결과가 같아야 한다. 처음 검산에서는 이 기준을 통과하지 못했다. 원래 16조합과 맞춘 끝점은 그대로 두고 두 위치의 변화량을 같은 부동소수점 수로 계산한 뒤 96이력 전체를 다시 실행했다. `scripts/verdict_stats.py`는 2,304방향의 해당 조합이 하나라도 다르면 중단한다.
+
+`verdict_path_precision.json`에는 이 PC의 두 실행에서 달랐던 항목과 파일 해시가 있다. `check_verdict_rounding.py --verify`는 저장된 판정 점수에서 이전 파일을 메모리 안에 복원하고, 전후 파일 및 응답과 수치 대조의 SHA-256을 검사한다. 이 명령은 해당 실행의 이력을 확인하기 위한 것이다. 다른 환경에서 저장된 파일을 교체했다면 제공된 검산 압축본을 별도 폴더에 풀어 실행한다. `--export`는 두 실행의 원본이 있는 로컬 작업 폴더에서만 사용한다. 점수 오차 폭에 따른 개별 복구·손실과 전체 성공 수의 범위는 `verdict_path_sensitivity.csv`에 있다.
