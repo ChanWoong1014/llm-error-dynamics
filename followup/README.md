@@ -178,13 +178,19 @@ python -S -X utf8 followup/test_carrier.py
 & $py -X utf8 -u followup/carrier_run.py g2
 python -S -X utf8 followup/carrier_stats.py --tag g2
 python -S -X utf8 followup/value_pairs.py
+python -S -X utf8 followup/donor_patterns.py
+python -S -X utf8 followup/value_case.py
 ```
 
-첫째 줄은 합성 사례와 기존 답으로 검산한다. 둘째 줄은 로컬 설정과 토크나이저를 읽고 CPU에 무작위 가중치의 2층 소형 모형을 만든다. 원래 소형 모형의 규칙 순서 변화가 반올림으로 사라질 수 있어 더 강한 임의 신호의 모형도 함께 쓴다. 두 모형 모두 연구 수치에는 사용하지 않는다. 셋째 줄은 소유자의 로컬 GPU에서 단독으로 실행한다. 768개 묶음 중 각 묶음을 마친 뒤 `runs/carrier/g2/<해시>/`에 저장한다. `runs/carrier/STOP`이 있으면 다음 묶음으로 넘어가지 않는다. 같은 명령으로 재개한다. 마지막 두 줄은 각각 최초 집계 때만 `--write`를 붙인다.
+첫째 줄은 합성 사례와 기존 답으로 검산한다. 둘째 줄은 로컬 설정과 토크나이저를 읽고 CPU에 무작위 가중치의 2층 소형 모형을 만든다. 원래 소형 모형의 규칙 순서 변화가 반올림으로 사라질 수 있어 더 강한 임의 신호의 모형도 함께 쓴다. 두 모형 모두 연구 수치에는 사용하지 않는다. 셋째 줄은 소유자의 로컬 GPU에서 단독으로 실행한다. 768개 묶음 중 각 묶음을 마친 뒤 `runs/carrier/g2/<해시>/`에 저장한다. `runs/carrier/STOP`이 있으면 다음 묶음으로 넘어가지 않는다. 같은 명령으로 재개한다. 마지막 네 줄은 각각 최초 집계 및 HTML 생성 때만 `--write`를 붙인다.
 
 원시 자료에서 B는 원래 응답이다. W는 첫 행의 판정어만 다른 입력, I는 규칙만 다른 입력, J는 둘 다 다른 입력의 값 하나를 빌렸다. U, C, F는 같은 입력에서 가중치를 직접 바꾼 결과다. r은 규칙 방향이며 e와 a는 앞 헤드의 점수와 뒤 헤드의 가중치다. summary에서 v01은 정방향 문장에 역방향의 값 두 개를 각각 넣어 본 차이다. actions에서 old_lost는 해당 규칙에서 원래 색을 써야 하는 질문의 손상이다. paired와 actions에서 문장 순서 두 가지는 한 이력 안에서 함께 움직인다.
 
 [응답 쌍 대조](value_pairs.py)는 첫 행이 질문과 무관한 경우만 쓴다. `exchange`에서 flip 중 양방향 교환은 full, 한 방향만 교환은 one이다. single_ok는 한쪽만 정답인 쌍, new_loss는 원래 둘 다 맞은 쌍 중 새 오답이 생긴 수다. W_fixed와 W_lost는 개별 응답 단위다. `exchange_histories`에서 이력별 편중을 보고 `examples`에서 처음 나타난 사례의 기본 1위(n0, n1)와 교환 후 1위(w0, w1)를 확인한다.
+
+[단어·규칙의 네 조합](donor_patterns.md)은 [집계기](donor_patterns.py)의 `--self-test`로 1위의 가능한 모양 4,096개를 확인한다. `--identity`는 원래 R48의 출력을 네 칸에 그대로 넣는 대조다. [합성 시험](test_patterns.py)은 단어 또는 두 요인의 상호작용으로 1위가 바뀌도록 만든다. patterns는 표현별 수신 입력 9,216개의 1위, power는 부호 있는 계수 평균과 제곱 평균, pattern_histories는 이력별 값이다. isolated는 질문 대상(target)과 첫 행(peer)의 단독 통과로 전체를 나눈다. 이력 수가 열마다 중복될 수 있다.
+
+[사례 조회와 화면 생성](value_case.py)은 조건별 첫 사례를 `--list --json`으로 출력한다. `python -S -X utf8 followup/value_case.py ar/0/0/0/0/0 --json`으로 0번 이력에서 패치 판정만 바꾼 두 마스크 질문을 비교한다. ID는 표현, 규칙 방향, 이력, 설명 순서, 질문 물건, 첫 행이 0인 상태 순이다. 화면 주소 끝의 # 뒤에도 같은 ID를 쓴다. `--preview`는 기존 R48의 기본 값만 쓰는 표시 시험으로, 분석 결과가 아니다. [오프라인 검사](check_value.cjs)는 로컬 Playwright와 Chromium으로 `node followup/check_value.cjs`를 실행한다. 입력 18,432개를 원래 합성 문장과 대조하고 네 칸의 위치와 답, 필터, 주소 및 화면 폭을 확인한다.
 
 ## 세 실험의 공통 동작 시험
 

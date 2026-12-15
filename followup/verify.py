@@ -31,10 +31,11 @@ def main():
     execute("scripts/evidence.py","--check",*(["--complete"] if args.complete else []))
     execute("followup/dialogue_gap.py","--self-test")
     execute("followup/donor.py","--self-test")
+    execute("followup/value_case.py","--self-test")
     execute("followup/propagation.py","--self-test")
     execute("followup/rule_order.py","--self-test")
     execute("followup/robustness.py","--self-test")
-    for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_offset","test_transitions","test_anchors"):
+    for name in ("records","cohorts","test_handoff","development","test_gate","test_dialogue","test_scope","test_prefix","test_rule","test_carrier","test_patterns","test_offset","test_transitions","test_anchors"):
         execute(f"followup/{name}.py")
     if args.baseline:
         for name in ("word_cross_stats","word_receivers","bit_stats","verdict_stats","check_verdict_rounding"):
@@ -66,6 +67,9 @@ def main():
             execute("followup/prefix_words.py")
         if name=="carrier_g2":
             execute("followup/value_pairs.py")
+            execute("followup/donor_patterns.py")
+            execute("followup/value_case.py")
+            execute("followup/value_case.py","ar/0/0/0/0/0")
         if name.startswith("scope_"):
             execute("followup/scope_controls.py",*cmd[1:])
             execute("followup/scope_vote.py",*cmd[1:])

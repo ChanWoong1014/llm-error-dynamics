@@ -240,6 +240,8 @@ def instructions(reports):
             if study=="carrier":
                 job["requires"]=["rule_g2"]
                 job["analysis"].append(prefix+"value_pairs.py")
+                job["analysis"].append(prefix+"donor_patterns.py")
+                job["analysis"].append(prefix+"value_case.py")
             if study=="rule":
                 job["analysis"].append(prefix+"propagation.py"+options)
                 job["analysis"].append(prefix+"rule_order.py"+options)
@@ -297,7 +299,7 @@ def brief(output):
         "source":"output/selective-transfer-source.zip",
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","transfer":"followup/TRANSFER.md",
-        "dialogue":"followup/DIALOGUE.md",
+        "dialogue":"followup/DIALOGUE.md", "value_cases":"output/value-exchange.html",
     }
     refs = {k:v for k,v in more.items() if (ROOT/v.split("#")[0]).is_file()}
     progress=output["progress"]

@@ -110,6 +110,15 @@ def catalog():
         "flip은 기본 답이 다른 쌍이다. full과 one은 각각 양방향과 단방향 교환이다. new_loss의 분모는 원래 양쪽 모두 맞은 쌍이다.",
         "value_pairs.md",rows("carrier_g2_exchange","histories pairs flip full one neither single_ok fix_and_lose fix_only both_correct new_loss W_fixed W_lost I_changed J_changed",
                                code="ar ab",r="0 1"))
+    add("patterns","R48","값을 제공한 단어나 규칙이 같으면 1위도 같은가","값 교환 실행 중에 추가한 탐색",
+        "한 수신 입력에 넣은 네 값 사이의 제곱 평균 분해다. 상호작용은 선택 종류와 겹치고 규칙 이해 자체를 보여 주지 않는다.",
+        "donor_patterns.md",rows("carrier_g2_patterns","histories receivers word rule mapping constant mixed word_direct word_reverse mapping_direct mapping_reverse",code="ar ab"),
+        rows("carrier_g2_power","receivers mean share low high",code="ar ab",
+             term="word rule mapping word2 rule2 mapping2 total mapping2_word2 mapping2_rule2"))
+    add("isolated","R48","단독 규칙의 여덟 답을 다 맞힌 물건에서도 간섭이 남는가","값 교환 실행 중에 추가한 탐색",
+        "target은 질문 대상, peer는 다른 첫 행의 단독 통과 여부다. 열마다 같은 이력이 들어갈 수 있다. 각 조합을 16쌍에 재사용한다.",
+        "donor_patterns.md",rows("carrier_g2_isolated","histories units pairs flip full one neither single_ok both_correct new_loss",
+                                 code="ar ab",r="0 1",target="0 1",peer="0 1"))
     add("offset","O48","Kanana가 위치를 더 잘 찾으면 답도 개선되는가","새 이력, Kanana 주 비교",
         "T−C의 행 적중과 변경 성공 모두 양의 구간이 필요하다. O는 실제 행을 알려 주며 UB는 정답을 쓴 사후 경계다.",
         "TRANSFER.md",rows("offset_k21_summary","questions edges applied owner label fixed lost edits",

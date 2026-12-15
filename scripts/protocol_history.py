@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 LOCKS=dict(gate="0133c7b",dialogue="473594a",confirm="60aab88",rule="6ea5261",offset="dc50898",
            prefix="c01f43e",scope="0861607",anchor="d45fb6c",gap="e54e2ec",donor="b30d2bf",
            propagation="6f1ffe7",robustness="b2f1192",carrier="057a22a",scope_checks="5be48a7",
-           value_pairs="28dc7f1",scope_vote="19a524c")
+           value_pairs="28dc7f1",scope_vote="19a524c",donor_patterns="6251db7")
 
 
 def git(*args):
@@ -65,7 +65,8 @@ def check(complete=False,fetched=False):
         lock=rev(LOCKS[study])
         first=added.get("results/followup/"+output)
         plan={"gap":"dialogue_gap.md","donor":"donor_note.md","scope_checks":"scope_checks.md",
-              "value_pairs":"value_pairs.md","scope_vote":"scope_vote.md"}.get(study,study+"_plan.md")
+              "value_pairs":"value_pairs.md","scope_vote":"scope_vote.md",
+              "donor_patterns":"donor_patterns.md"}.get(study,study+"_plan.md")
         path="followup/"+plan
         if lock!=head and not precedes(lock,head):
             raise ValueError("Missing plan ancestry "+key)
@@ -96,6 +97,8 @@ def check(complete=False,fetched=False):
     record("dialogue_gap","gap","dialogue_g2.csv")
     record("paired_value","donor","confirm_fixed.csv")
     record("value_pairs","value_pairs","carrier_g2.csv")
+    # Documented during inference, before reading the interventions or tracking their export.
+    record("four_cells","donor_patterns","carrier_g2.csv")
     record("anchor_first","anchor","confirm_fixed.csv")
     record("anchor_second","anchor","offset_g2.csv")
     record("robustness_extra","robustness","offset_g2.csv")
