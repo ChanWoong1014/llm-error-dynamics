@@ -27,7 +27,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 2 | J96 중 24 [위치 탐색](MAPPROBE.md) | [mapprobe_run](mapprobe_run.py) | [mapprobe_stats](mapprobe_stats.py) |
 | 3 | 같은 24 [시제·은닉 상태](signal_plan.md) | [signal_run](signal_run.py) | [signal_stats](signal_stats.py), [signal_detail](signal_detail.py), [signal_mask](signal_mask.py), [signal_recount](signal_recount.py) |
 | 4 | 같은 24 [비중 개입 대상 선정](fact_plan.md) | [fact_screen](fact_screen.py) | [fact_select](fact_select.py) |
-| 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py) |
+| 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py), [비용 대조](transfer_budget.py) |
 | 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py), [상한 보조 분석](transfer_exhaust.py) |
 | 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py), [역할별 손익과 조합 범위](transfer_composed.py) |
 | 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py), [정답과 경쟁 후보의 거리](transfer_cue_gap.py) |
@@ -37,7 +37,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
 | 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
-| 15 | [한 단어를 공유하는 R48V](repeat_plan.md) | [repeat_run](repeat_run.py) | [repeat_stats](repeat_stats.py), [repeat_recount](repeat_recount.py) |
+| 15 | [한 단어를 공유하는 R48V](repeat_plan.md) | [repeat_run](repeat_run.py) | [repeat_stats](repeat_stats.py), [repeat_recount](repeat_recount.py), [비용 대조](repeat_budget.py) |
 | 16 | [V96 중 48이력의 공통 헤드 분리](overlap_plan.md) | [overlap_run](overlap_run.py) | [overlap_stats](overlap_stats.py), [과제 차이 사후 분해](transfer_overlap_pair.py), [개입 검산](test_overlap_native.py) |
 
 표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. R48V도 이때 정한 새로운 명사·후보·중복 어휘 검증이다. 겹치는 두 헤드 집합의 분리는 J96에서 대상 목록을 확인한 뒤 V96의 두 값 개입 결과를 보기 전에 정했다. 어느 보조 분석도 주 평가를 교체하지 않는다.
@@ -79,6 +79,8 @@ python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.
 [배정 비교](ALLOCATION.md)에서는 입력을 검증한 다음 `python -B -S -X utf8 followup/allocation_predict.py --replay q15/color/4/3/BBBB --order 1`로 실제 한 사례를 점검한다. 추론을 원하면 위와 같은 별도 입력에 `allocation_predict.py --input runs/transfer-example.txt --model q15`를 적용한다. 물건 이름을 사실의 최초 등장 순서로 놓고 4개 질문을 만든다. 원문 4개와 축약문 16개에서 답을 얻으며 원본 점수 파일이나 정답을 읽지 않는다. 두 실행기 모두 작은 임의 가중치 CPU 모델의 [테스트](test_transfer_predict.py)에서 입력 및 계산을 점검한다.
 
 [같은 점수 이동의 상한](OFFSET_LIMIT.md)은 `python -B -S -X utf8 followup/transfer_offset_limit.py q15`, `transfer_offset_check.py q15`, `transfer_calibration.py q15` 및 `g2`로 검산한다. 각각 실수 구간, 정수 검산, J96 계수를 이용한 대조를 담당한다. 새 이력 R48V에는 [계획](offset_transfer_plan.md)에 따라 `repeat_calibration.py`를 쓴다. 두 calibration 프로그램의 `compare` 인자는 같은 이력에서 모델 차이의 구간을 출력한다. 이 계산은 기존 결과에서 파생하므로 새 실행 수에 포함하지 않는다.
+
+[네 축약문의 대조](MATCHED_COST.md)는 V96에서 `python -B -S -X utf8 followup/transfer_budget.py q15`, R48V에서는 `repeat_budget.py q15`로 검산한다. 두 모델에서 각각 실행한다. `test_budget.py`는 계수가 알려진 자료, 읽을 행이 설명 순서에 따라 달라지는 경우, 동점과 판정 경계에서 코드를 점검한다.
 
 [설명 순서의 영향](ORDER.md)을 점검하려면 `transfer_order.py q15 cross`와 `transfer_gap.py q15 cross`를 같은 방식으로 실행한다. 단일 입력을 처리할 때에는 선택 사항인 `--a-first`로 A가 원래 값을 지시하는 규칙 두 문장을 A 먼저로 정렬한다. `--r48v`는 R48V의 새 값 목록과 두 물건의 값 하나가 같은 지문을 허용한다. [배정 실행기](allocation_predict.py)에서 이 옵션을 쓰면 추가로 `--method perm_open_X`, `--method perm_center_X`, `--method perm_low_X` 또는 `--method perm_join_X`를 명시한다. 마지막 방법만 후보에 중복 금지를 강제한다. 결과 최상단의 method와 answer는 선택한 방법에 해당한다. details의 answer는 일대일 제약을 적용한 대조다. 배정과 단일 입력의 작은 모형 비교는 [R48V 검산기](test_repeat_native.py)를 사용한다.
 

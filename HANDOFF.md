@@ -22,7 +22,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 49개 실행과 25개 CPU 비교, 82개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 49개 실행과 25개 CPU 비교, 83개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
 
 - [x] **V96 Qwen 검산** · [주 조건과 실패 사례](followup/CROSS.md). A가 원래 값인 조건에서 변경 성공이 원문 색 47·장소 64건에서 N_X 5,585·5,956건으로 늘었다. 분모는 각각 6,144쌍이다. 같은 계산량의 규칙 차이와 두 설명 순서는 색에서 5,921건으로 더 높았다. [한 질문 확인](followup/transfer_case.py)은 `python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB`로 실행한다. 같은 입력을 모델에 다시 넣는 [단건 코드](followup/transfer_predict.py)는 모델 실행이 없는 상태에서만 사용한다.
 - [x] **Qwen의 남은 두 오류** · [행·단어 배정 결과](followup/ALLOCATION.md). 위 A/B 조건에서 지문별 물건 네 개와 후보 여덟 개를 중복 없이 배정하고 X를 쓰면 색·장소 모두 6,144쌍 전부 성공했다. 배정한 뒤 U만 쓰면 색 23쌍, 장소 20쌍이다. 사후 비교이며 단건 비용은 N_X의 네 배다. 영어 판정에는 오답이 남았다. [오프라인 사례](followup/allocation_predict.py)를 본다.
@@ -77,6 +77,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 | 확인할 내용 | 조회할 ID |
 |---|---|
+| 설명 순서와 표지에 무관한 성분의 영향 | `matched` |
 | 겹치는 헤드의 기여와 교정, 장소와 색에서 남은 차이 | `overlap` · `overlap_answer` · `overlap_tasks` · `overlap_motion` |
 | 사실과 응답의 동사, 관사와 경쟁 후보 | `cue` · `cue_answers` · `cue_rivals` |
 | 제안과 원래 점수의 공통 차감으로 풀 수 있는 범위와 개발 계수의 성적 | `offset_limit` · `offset_role` |

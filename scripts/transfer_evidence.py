@@ -182,3 +182,8 @@ def extend(add,rows):
         "OVERLAP.md",*block("overlap","motion","color_heads location_heads histories change low high cycle_low cycle_high bank0 bank1",
              domain="color location location_minus_color",method="minus_selected_2 minus_control_2 plus flat_selected_2",
              measure="mass moved local sum_mass sum_moved sum_local drop_a drop_d"))
+    add("matched","V96","같은 입력 수의 규칙 차이가 색과 장소에서 X보다 나아지거나 나빠진 이유는 무엇인가","두 경로를 평균한 사후 산술 분해",
+        "R은 이 표에서만 규칙 4회다. X와 R은 같은 비용, Z와 XV는 여덟 축약문이 필요하다. 변화량은 R에서 X를 뺀 방향이다.",
+        "MATCHED_COST.md",*block("cross","budget","histories den X Z XV R changed fixed lost both_wrong gained_edits lost_edits "
+            "delta change low high cycle_low cycle_high bank0 bank1",domain="color location color_minus_location",vocab="old",
+            mode="single",metric="edits correct switch",term="total order rule"))

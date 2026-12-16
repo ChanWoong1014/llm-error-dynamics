@@ -16,6 +16,7 @@ import interaction_catalog as extra
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+MATCHED='3564c218b28b96923c8294c4bf2eb16fc484fb1e'
 CALIBRATION='3febf75b485ccae0c818fa69613568c39af1b6a5'
 
 
@@ -100,7 +101,14 @@ def check(complete=False,fetched=False):
     plan2="followup/offset_transfer_plan.md"
     if (frozen!=head and not precedes(frozen,head)) or tree(frozen)[plan2]!=seen[plan2]:
         raise ValueError("Missing or changed role calibration plan")
+    matched=rev(MATCHED)
+    plan3="followup/matched_cost_plan.md"
+    if (matched!=head and not precedes(matched,head)) or tree(matched)[plan3]!=seen[plan3]:
+        raise ValueError("Missing or changed matched-input plan")
     for tag in extra.TAGS:
+        prior=added["results/followup/cross_"+tag+".json"]
+        if not precedes(prior,matched):
+            raise ValueError("V96 comparison should be labeled post hoc")
         forward=["results/followup/"+name for name in extra.expected(tag)]
         first=added.get(forward[0])
         if first:
@@ -119,6 +127,8 @@ def check(complete=False,fetched=False):
         # The plan for the new-word test must also precede the original R48V export.
         main=added.get(f"results/followup/repeat_{tag}.json")
         if main:
+            if not precedes(matched,main) or tree(main)[plan3]!=seen[plan3]:
+                raise ValueError("Matched-input plan not intact before R48V")
             deriv=f"results/followup/center_{tag}_parameters.csv"
             if not precedes(frozen,main) or tree(main)[plan2]!=seen[plan2]:
                 raise ValueError("Calibration plan not intact before R48V")

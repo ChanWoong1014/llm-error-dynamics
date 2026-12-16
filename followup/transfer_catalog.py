@@ -12,8 +12,8 @@ STUDIES={
     "signal":("J96",96,"signal_stats signal_detail signal_mask signal_recount",
               "summary donor mask paired profile residual sentence units"),
     "fact_screen":("J96",96,"fact_select","grid"),
-    "cross":("V96",1536,"cross_stats cross_ci cross_recount",
-             "summary histories predictions selection errors intervals decisions"),
+    "cross":("V96",1536,"cross_stats cross_ci cross_recount transfer_budget",
+             "summary histories predictions selection errors intervals decisions budget budget_histories"),
     "center":("V96",0,"center","summary parameters histories intervals"),
     # The ceilings are post hoc diagnostics. See ceiling_plan.md for timing.
     "limits":("V96",0,"limits transfer_exhaust","boundary joint loss edges units ceiling context ceiling_intervals"),
@@ -27,8 +27,8 @@ STUDIES={
     "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals"),
     "allocation2":("V96",0,"allocation2 check_allocation2","summary histories predictions ties intervals"),
     "allocation3":("V3-48",0,"allocation3 check_allocation3","summary histories predictions ties intervals"),
-    "repeat":("R48V",768,"repeat_stats repeat_recount repeat_calibration",
-              "summary order support histories predictions intervals decisions calibrated calibration_histories calibration_intervals"),
+    "repeat":("R48V",768,"repeat_stats repeat_recount repeat_calibration repeat_budget",
+              "summary order support histories predictions intervals decisions calibrated calibration_histories calibration_intervals budget budget_histories"),
     "overlap":("V96",192,"overlap_stats transfer_overlap_pair","summary histories contributions intervals decisions paired motion")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
@@ -39,7 +39,7 @@ PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",
              "allocation2":"allocation","allocation3":"allocation"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
            "editable":"output/transfer-study-source.zip"}
-BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap","test_allocation","test_repeat","test_overlap")
+BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap","test_allocation","test_repeat","test_overlap","test_budget")
 
 
 def expected(study,tag):
