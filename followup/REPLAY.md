@@ -35,8 +35,8 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
 | 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |
 | 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
-| 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py) |
-| 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py) |
+| 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
+| 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
 
 표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 
@@ -62,6 +62,8 @@ python -B -S -X utf8 followup/transfer_predict.py --example color | Set-Content 
 python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.txt
 .\.venv\Scripts\python.exe -B -X utf8 followup/transfer_predict.py --input runs/transfer-example.txt --model q15
 ```
+
+[배정 비교](ALLOCATION.md)에서는 입력을 검증한 다음 `python -B -S -X utf8 followup/allocation_predict.py --replay q15/color/4/3/BBBB --order 1`로 실제 한 사례를 점검한다. 추론을 원하면 위와 같은 별도 입력에 `allocation_predict.py --input runs/transfer-example.txt --model q15`를 적용한다. 물건 이름을 사실의 최초 등장 순서로 놓고 4개 질문을 만든다. 원문 4개와 축약문 16개에서 답을 얻으며 원본 점수 파일이나 정답을 읽지 않는다. 두 실행기 모두 작은 임의 가중치 CPU 모델의 [테스트](test_transfer_predict.py)에서 입력 및 계산을 점검한다.
 
 ## 로컬 체크포인트를 이어야 할 때
 

@@ -8,6 +8,7 @@ import allocation_stats as s
 import allocation2 as b
 import allocation3 as t
 import panel as p
+from check_allocation import solve,tally,b as binary,t as triple
 
 
 def possibilities(n,k):
@@ -28,7 +29,7 @@ def fixture():
     return grid
 
 
-def verify(k,inputs,answers,truth,keys,module):
+def verify(k,inputs,answers,truth,keys,module,raw_input):
     m,read,literal,words,base=inputs
     decisions,slots,ties=s.evaluate(k,m,read,literal,words)
     ref={name:p.digits(group[key] for key in keys) for name,group in dict(answers,gold=truth).items()}
@@ -40,6 +41,10 @@ def verify(k,inputs,answers,truth,keys,module):
             assert metrics["row_hit"]==metrics["exact_set"]==len(keys)
         if "_open_" in name:
             assert metrics["exact_set"]==0 and metrics["contains"]==len(keys)
+    job,*raw=raw_input
+    row={**dict(enumerate(job)),**{name:packed for name,metrics,packed in rows}}
+    actual=tally(k,job,*raw,row)
+    assert all(actual[name][key]==value for name,metrics,_ in rows for key,value in metrics.items())
     return len(rows)
 
 
@@ -55,10 +60,12 @@ class Assignment(unittest.TestCase):
                 shifted=[[x+13*i-7*q for q,x in enumerate(row)] for i,row in enumerate(score)]
                 goal=brute(score,choices)
                 self.assertEqual(a.assign(score,k),goal)
+                self.assertEqual(solve(tuple(map(tuple,score))),goal[0])
                 self.assertEqual(a.assign(shifted,k),goal)
         # Summing in floating point would turn two distinct objectives into a tie.
         rows=[[2.**58,2.**58,0.],[1.,0.,0.],[0.,0.,5.]]
         self.assertEqual(a.assign(rows),(((1,),(0,),(2,)),False))
+        self.assertEqual(solve(tuple(map(tuple,rows))),a.assign(rows)[0])
         with self.assertRaises(AssertionError):
             a.assign([[float("nan")]*3]*3)
 
@@ -79,11 +86,14 @@ class Assignment(unittest.TestCase):
         h=b.d.bank()[48]
         tabs={(r,o):{**{j:grid(64,4) for j in b.r.READERS},"B":grid(64,8),
               "F":grid(64,8),"U":grid(32,8)} for r,o in product(range(2),repeat=2)}
+        _,_,short=binary.inputs(h,"location","ar",tabs)
         for rule,order in tabs:
             full=b.d.prompts(h,"location","ar",rule,order)
             ans=b.c.predict(full,tabs,rule,order)[0]
             truth={(q,x):b.d.d.target(h,q,x,rule) for q,x in b.d.POINTS}
-            count=verify(2,b.inputs(full,tabs,rule,order),ans,truth,b.d.POINTS,b)
+            count=verify(2,b.inputs(full,tabs,rule,order),ans,truth,b.d.POINTS,b,
+                ((48,"location","ar",rule,order),[x for group in full for x in group],short,
+                 tabs[rule,order]["N_noun_colon"],tabs[rule,order]["B"]))
             self.assertEqual(count,20)
 
     def test_three(self):
@@ -95,7 +105,8 @@ class Assignment(unittest.TestCase):
         for pi,tab in tabs.items():
             ans=t.c.predictions(full[pi],tab,lookup,{})[0]
             truth={(q,x):t.d.target(h,pi,q,x) for q,x in t.d.ASK}
-            count=verify(3,t.inputs(full[pi],tab,lookup),ans,truth,t.d.ASK,t)
+            count=verify(3,t.inputs(full[pi],tab,lookup),ans,truth,t.d.ASK,t,
+                ((20,"color","alias",pi),full[pi],triple.index(full,tabs),tab["N"],tab["B"]))
             self.assertEqual(count,30)
 
 

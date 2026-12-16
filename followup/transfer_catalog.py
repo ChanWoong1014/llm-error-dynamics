@@ -23,8 +23,8 @@ STUDIES={
     "latin":("V3-48",0,"latin","summary histories energy diagnostic intervals"),
     "swap":("V96",96,"swap_stats","summary histories effects intervals decisions"),
     "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals"),
-    "allocation2":("V96",0,"allocation2","summary histories predictions ties intervals"),
-    "allocation3":("V3-48",0,"allocation3","summary histories predictions ties intervals")
+    "allocation2":("V96",0,"allocation2 check_allocation2","summary histories predictions ties intervals"),
+    "allocation3":("V3-48",0,"allocation3 check_allocation3","summary histories predictions ties intervals")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
        "limits":["cross"],"fact":["fact_screen","cross"],"cue":["fact"],"three":["mapprobe"],
