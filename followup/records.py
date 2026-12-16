@@ -1,4 +1,4 @@
-"""Verify only the five older JSON manifests that Git normalizes to LF.
+"""Verify seven pinned baseline JSON records that Git normalizes to LF.
 
 Raw experiment CSVs, signed code, model weights and run metadata always
 retain strict byte hashes. Never use this for general file comparison.
@@ -9,8 +9,10 @@ import panel as p
 
 
 # SHA-256 of the tracked LF blobs. The inference PC had a CRLF checkout
-# of these five original manifests. Pin the contents independently.
+# of the model manifests, data source and two J96 head-selection files.
 PIN={
+    "results/stage2/g2_locator.json": "548c2cb4fcf7c5f4cf47371819a997ca74c52cc30169bbea1f52a1cde266ed87",
+    "results/stage2/q15_locator.json": "0a7f48b43af32981f3af6c64aa56b104ed0efaec083aa2455a3f75029407d5b8",
     "results/g2_model.json": "c98f51b9651e0895051dd48760320ce7806d9bd3212e4949076dc5825f633803",
     "results/q15_model.json": "5eac64c17f9f2837fe6ce397bfea50203dc4ba7dffc52b88e172c531dec52a83",
     "results/k21_model.json": "eb9bbfbf23537fac473b1854dfea7d766e4cafc56f944e5ad076c5bbcd0417a6",
@@ -48,7 +50,13 @@ def self_test():
         windows=lf.replace(b"\n",b"\r\n")
         for version in (lf,windows):
             assert variants(name,version)=={p.sha(lf),p.sha(windows)}
-        for bad in (lf+b" ",lf.replace(b"\n",b"\r\n",1),lf[1:]):
+        invalid=[lf+b" ",lf.replace(b"\n",b"\r\n",1),lf[1:]]
+        if name.endswith("_locator.json"):
+            item=json.loads(lf)
+            n=str(item["recipient"][0]).encode()
+            assert n in lf
+            invalid.append(lf.replace(n,b"99",1))
+        for bad in invalid:
             try:
                 variants(name,bad)
             except ValueError:
@@ -59,7 +67,7 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError("Accepted another hash")
-    print("Verified five pinned JSON records in both line endings and rejected mutations")
+    print("Verified seven pinned JSON records in both line endings and rejected mutations")
 
 
 if __name__=="__main__":

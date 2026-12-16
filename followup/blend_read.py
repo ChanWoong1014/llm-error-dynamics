@@ -6,7 +6,7 @@ import panel as p
 import blend_data as bd
 import orbit_data as d
 from orbit_read import vec
-from records import verify_model
+from records import verify_model, verify_record
 from cancellation_core import top,mean
 
 
@@ -22,9 +22,9 @@ def meta(tag):
     for k in ("tag","model","revision","sites","dtype","torch","transformers","chat_date"):
         assert cfg[k]==prior[k]
     assert cfg["bank"]==p.fingerprint(bd.bank()) and cfg["jobs"]==p.fingerprint(bd.JOBS)
-    locator=p.ROOT/"results"/"stage2"/(tag+"_locator.json")
-    assert p.filehash(locator)==cfg["locator_file"]
-    spec=json.loads(locator.read_bytes())
+    # Legacy locator JSON was CRLF at inference and LF in the baseline Git tree.
+    spec=verify_record(f"results/stage2/{tag}_locator.json",cfg["locator_file"])
+    assert spec["tag"]==tag and spec["split"]=="dev"
     assert cfg["locators"]==spec["locator"] and cfg["recipient"]==spec["recipient"]
     assert set(bd.SOURCES)<=cfg["sources"].keys()
     for rel,digest in cfg["sources"].items():
