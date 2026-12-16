@@ -1,7 +1,7 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
 Default mode can be used on a mid-run checkpoint. --complete requires all 35
-panels, the three case viewers, P48 figure, both papers and their editable source archives.
+panels, the four case viewers, P48 figure, both papers and their editable source archives.
 --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -119,6 +119,8 @@ def main():
             execute("followup/recount_correction.py",origin)
     if args.complete or (p.ROOT/"output"/"decision-gate.html").is_file():
         execute("followup/explore.py")
+    if args.complete or (p.ROOT/"output"/"correction-review.html").is_file():
+        execute("followup/correction_view.py")
     if args.complete or (p.ROOT/"output"/"selective-transfer-source.zip").is_file():
         execute("followup/short_paper.py")
     if args.complete or (p.ROOT/"output"/"selective-evidence-source.zip").is_file():

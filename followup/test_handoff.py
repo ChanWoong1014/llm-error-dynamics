@@ -53,7 +53,7 @@ def inventory_tests():
 
 def reading_tests(sample):
     # A missing or zero-byte reader file must not be diagnosed as a missing run.
-    assert len(MATERIALS)==len(set(MATERIALS.values()))==8
+    assert len(MATERIALS)==len(set(MATERIALS.values()))==9
     with tempfile.TemporaryDirectory() as folder:
         root=Path(folder)
         assert status.materials(root)["missing"]==list(MATERIALS.values())
@@ -117,7 +117,7 @@ def run():
     assert short["local_checkpoints"][0]["id"]=="rule_g2"
     assert short["local_checkpoints"][0]["expected"]==384
     assert json.loads(json.dumps(short))==short
-    print("Compact handoff, 35 panels, 17 CPU comparisons, 8 reading copies and simulated missing files agree")
+    print("Compact handoff, 35 panels, 17 CPU comparisons, 9 reading copies and simulated missing files agree")
 
 
 if __name__=="__main__":

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>하나만 바꾼 두 문장 · 언어 모델의 판정 간섭</title>
+<style>
+:root{--paper:#f5f6f3;--ink:#132f43;--gray:#526774;--edge:#dbe2e4;--teal:#076e61;--mist:#e6f4ee;--bad:#a43c23;--light:#fff0e9;--line:#afbfca}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1090px,93%);margin:auto}
+header{background:var(--ink);color:white}
+header>div,.between,.row,.answers,.steps,.chip,.seg{display:flex;align-items:center}
+header>div,.between{justify-content:space-between;gap:12px}
+header>div{min-height:53px;font-size:13px;letter-spacing:.03em}
+header span{color:#c5dbde}
+i{font-style:normal}
+mark{border-radius:3px;background:#f8e6d5;color:#823016;padding:0 .18em}
+button,select{cursor:pointer;border:1px solid var(--line);font:inherit;font-weight:600;font-size:14px;background:#fff;color:var(--ink);padding:7px 13px;border-radius:7px;max-width:100%}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #dd852a;outline-offset:3px}
+.seg{padding:3px;border:1px solid var(--edge);background:#fff;border-radius:10px;flex:none}
+.seg button{border:none;background:transparent;padding:7px 14px;border-radius:7px}
+.seg button[aria-pressed=true]{background:var(--ink);color:white}
+.kicker,.tag{font-weight:700;color:var(--teal);font-size:12px;letter-spacing:.04em}
+.intro{margin:23px 0 19px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.05em;line-height:1.35}
+h2{font-size:19px;letter-spacing:-.04em;line-height:1.45}
+h3{font-size:16px}
+.intro p{color:var(--gray);margin-top:6px}
+.small,.note,small{font-size:13px;color:var(--gray)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--edge);padding-top:15px;margin-bottom:15px}
+.steps{margin-left:auto;gap:8px}
+.steps b{text-align:center;min-width:84px;font-size:14px}
+.steps button{line-height:20px}
+.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:16px}
+.card{border-radius:14px;background:#fff;border:1px solid var(--edge);padding:21px 22px;min-width:0}
+.context{display:flex;flex-direction:column;gap:15px}
+.context .note{line-height:1.6}
+.kicker{margin-bottom:5px}
+.fact{border-block:1px solid var(--edge)}
+.fact>div{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;min-height:54px;padding:5px 10px;gap:5px}
+.fact .labels,.predhead{font-size:12px;font-weight:600;color:var(--gray);min-height:33px}
+.fact>div+div,.pred>button+button{border-top:1px solid #e6ebec}
+.fact .edit{background:#fff6ed}
+.fact .q{background:var(--mist);color:#105840}
+.fact small{display:block;font-size:11px}
+.chip{gap:6px}
+.chip i{display:inline-block;width:13px;height:13px;border-radius:50%;border:1px solid #14304632;flex:none}
+.fact .chip{font-size:14px}
+.box{background:#f2f5f7;border-radius:9px;padding:14px 15px}
+.box p{margin-top:4px;font-size:14px}
+#why{min-height:112px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair div{padding:8px 10px;background:#f3f6f6;text-align:center;border-radius:7px}
+.pair span{display:block;color:var(--gray);font-size:12px}
+.pair strong{letter-spacing:.35em}
+.pair b{color:#a34021}
+.key{font-size:13px;line-height:1.65}
+.predhead,.pred>button{display:grid;grid-template-columns:1.5fr 1fr 1fr;align-items:center;gap:5px;padding:7px 8px;text-align:left}
+.predhead{margin-top:11px}
+.pred>button{border:none;border-radius:0;width:100%;font-size:14px;background:white;position:relative}
+.pred>button:hover{background:#f2f5f8}
+.pred>button[aria-pressed=true]{background:#eaf0f4;color:var(--ink);box-shadow:inset 3px 0 var(--ink)}
+.pred small{display:inline-block;width:34px;font-size:11px;letter-spacing:0}
+.chip em{font-style:normal;font-size:11px}
+.right em,.right{color:var(--teal)}
+.wrong em,.wrong{color:var(--bad)}
+#compare .note{margin-top:10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--mist);padding:2px 8px;border-radius:5px}
+.summary{margin:16px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:19px 0;gap:16px}
+.meter{border-left:1px solid var(--edge);padding-left:17px}
+.meter:first-child{border:0;padding-left:0}
+.meter strong{font-size:24px;letter-spacing:-.03em}
+.meter b{font-size:14px}
+.meter small{font-weight:400}
+.track{height:9px;background:#eef1f2;margin:5px 0 8px;border-radius:4px;position:relative}
+.track i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.track i.lower{background:#bb5937}
+.track span{position:absolute;width:2px;top:-3px;height:15px;background:var(--ink)}
+details{margin-top:14px}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+#eight{margin:14px 0 9px}
+#eight .group{display:grid;grid-template-columns:1fr repeat(4,1fr);gap:6px;align-items:center;border-top:1px solid var(--edge);padding:9px 0;font-size:13px}
+footer{padding:2px 2px 28px}
+footer p{margin:4px 0}
+#message{font-size:14px;margin-top:10px}
+noscript{color:var(--bad);font-weight:700}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.intro{align-items:start;flex-direction:column}.meter:nth-child(3){border:0;padding:0}.card{padding:17px}.bar{gap:8px}}
+@media(max-width:540px){body{font-size:14px}.small,small,.note{font-size:12px}main,header>div{width:94%}header>div{font-size:11px}
+header span{white-space:nowrap}.intro{margin:17px 0}.seg{width:100%}.seg button{flex:1;padding:7px 2px;font-size:13px}.card{padding:14px}.bar label{display:none}.bar select{flex:1;min-width:200px;width:100%}.steps{justify-content:space-between;width:100%}.fact>div{padding:5px 7px}.predhead,.pred>button{grid-template-columns:1.42fr 1fr 1fr;font-size:12px;padding:8px 3px 8px 7px;gap:4px}.pred small{display:none}.chip{gap:4px}.chip i{width:10px;height:10px}.chip em{font-size:10px}.fact .chip{font-size:13px}.meter{padding-left:8px}.meter strong{font-size:21px}.metrics{gap:9px}.summary .between{flex-wrap:wrap}#eight .group{font-size:11px;gap:3px}#eight .chip{display:block}#eight .chip i{display:none}#eight .chip em{display:block}}
+@media print{body{background:#fff}.bar,.seg{display:none}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div><b>LLM 실험 노트　/　H96</b><span>비공개 검토용 · 저장된 응답</span></div></header>
+<main>
+<noscript>로컬 사례를 비교하려면 브라우저에서 JavaScript를 허용해 주세요.</noscript>
+<div class="between intro">
+  <div><h1>하나만 바꿨는데, 다른 답도 바뀔까?</h1>
+  <p>첫 물건의 판정만 바꾼 실제 실험 문장 두 개를 비교합니다.</p></div>
+  <div role="group" aria-label="언어 모델" class="seg"><button id="g2">Granite 3.3 2B</button><button id="q15">Qwen2.5 1.5B</button></div>
+</div>
+<div class="bar">
+<label for="kind"><b>사례</b></label>
+<select id="kind" aria-label="사례 종류"></select>
+<div class="steps"><button id="prev" aria-label="이전 사례">이전</button><b id="counter"></b><button id="next" aria-label="다음 사례">다음</button></div>
+</div>
+<div class="grid">
+  <section class="card context">
+    <div><div class="kicker">01　두 질문의 정답</div><h2 id="question"></h2></div>
+    <div class="fact" id="facts"></div>
+    <div class="pair" id="prompt"></div>
+    <div class="key" id="key"></div>
+    <div class="box" id="why" aria-live="polite"></div>
+    <div class="note" id="where"></div>
+  </section>
+  <section id="compare" class="card">
+    <div class="kicker">02　같은 모델에서 계산만 바꿔 보기</div>
+    <h2>바꾸기 전과 후에 모두 맞혔나요?</h2>
+    <div class="predhead"><span>방법을 선택하세요</span><span>첫 판정 B</span><span>첫 판정 A</span></div>
+    <div id="pred" class="pred" role="group" aria-label="비교할 방법"></div>
+    <p id="message"></p>
+    <p class="note">원래 모델은 추가 학습이나 내부 교정 없이 네 물건을 그대로 읽었습니다. 모든 답은 같은 여덟 색 후보 중에서 고른 결과입니다.</p>
+  </section>
+</div>
+<section class="card summary">
+  <div class="between"><h2 id="overall"></h2><div class="tags"><span class="tag">시나리오 96개</span><span class="tag">설명 순서 2개</span></div></div>
+  <div class="metrics" id="metrics"></div>
+  <p class="note" id="metricnote"></p>
+  <details id="full"><summary id="fulltitle">이번 변경의 여덟 답 확인</summary><div id="eight"></div>
+    <p class="note">제안한 색을 적용하는 B에서 원래 색을 유지하는 A로 첫 판정만 바꿨습니다. 네 물건을 양쪽에서 모두 맞혀야 변경 한 건이 성공합니다.</p>
+  </details>
+</section>
+<footer class="note"><p id="locator"></p>
+<p>영어 원문에서 A는 원래 색, B는 제안 색을 뜻합니다. 첫 판정이 바뀌는 4,608쌍 중에서 골라 보고 있습니다. 같은 시나리오에 여러 질문을 했습니다. 통계에서는 시나리오 96개를 단위로 삼았습니다.</p>
+<p>짧은 문장과 원문의 결합은 이 자료를 보며 개발했습니다. 새 자료인 J96의 검증 결과와 구분해 주세요. 이 화면은 모형을 실행하거나 외부에 접속하지 않습니다.</p></footer>
+</main>
+<script id="payload" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s),data=JSON.parse($('payload').textContent);
+const fmt=x=>x.toLocaleString('ko-KR'), models={g2:"Granite",q15:"Qwen"};
+const colors=["빨강","파랑","초록","노랑","검정","흰색","갈색","회색"],inks=["#dd4b42","#3976cb","#2b8959","#fac44e","#222222","#fdfdfd","#8d533c","#98a2ad"];
+const names={B:'원래 모델',M:'첫 값 평균',MP:'뒤 내용 조정',MW:'뒤 비중 조정',MD:'둘 다 조정',F:'원문 강조',T:'세 문장',Unit:'짧은 문장',J:'두 점수 결합'};
+const note={
+ B:'네 물건이 모두 있는 원문에서 답을 바로 골랐습니다. 이 행이 나머지 방법을 평가할 기준입니다.',
+ M:'질문한 물건과 관계없는 첫 판정에서 읽어 온 값을 두 문장의 평균으로 바꿨습니다. 그 위치에 두는 비중은 각 문장 그대로입니다.',
+ MP:'첫 값 평균에 더해 뒤 세 판정에서 읽는 내용이 달라져서 생긴 차이만 없앴습니다.',
+ MW:'첫 값 평균에 더해 뒤 세 판정에 주는 비중이 달라져서 생긴 차이만 없앴습니다.',
+ MD:'첫 값 평균에 더해 뒤 세 판정에서 읽는 내용과 비중이 만든 차이를 함께 없앴습니다.',
+ F:'모델이 질문 대상이라고 짚은 행의 기호를 확인하고, 그 기호가 처음 나오는 판정 행으로 네 판정의 주의 비중을 모았습니다.',
+ T:'모델이 짚은 행의 기호를 유지한 채 A와 B가 둘씩인 세 문장을 만들었습니다. 각각 원문 강조를 적용하고 색마다 점수를 평균했습니다.',
+ Unit:'모델이 짚은 물건의 사실과 판정만 남겼습니다. 엉뚱한 행을 짚으면 정답을 찾는 데 필요한 정보도 사라집니다.',
+ J:'원문 강조와 짧은 문장의 점수를 색마다 반씩 섞었습니다. 이 자료에서 고른 방법이라 효과를 별도 자료에서 다시 확인합니다.'
+};
+const kinds={split:'맞혔다가 첫 값 평균으로 갈린 답',back:'갈린 두 답을 모두 복구한 경우',stuck:'원문 강조 후 갈린 답이 같은 오답으로',lost:'짧은 문장이 잃은 정답',help:'짧은 문장의 오류를 결합으로 복구',damage:'두 점수 결합이 잃은 정답',all:'무관한 첫 판정 변경 전체'};
+const chip=(n,answer)=>'<span class="chip '+(answer==null?'':n===answer?'right':'wrong')+'"><i style="background:'+inks[n]+'"></i>'+colors[n]+(answer==null?'':'<em>'+(n===answer?'정답':'오답')+'</em>')+'</span>';
+const bit=(x,j)=>(x>>(3-j))&1;
+const truth=(s,x,j)=>Number(s.colors[j][1-bit(x,j)]);
+const pair=(p,n,x,j)=>[+p[n][4*x+j],+p[n][4*(x+8)+j]];
+const right=(a,z)=>a[0]===z && a[1]===z;
+const split=a=>a[0]!==a[1];
+const story=g=>data.stories[Math.floor(g/2)];
+function cases(model){
+ const pool=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]]));
+ data.models[model].pred.forEach((p,g)=>{
+   for(let x=0;x<8;x++)for(let j=1;j<4;j++){
+    const id=[g,x,j],gold=truth(story(g),x,j),a=k=>pair(p,k,x,j),b=a('B'),u=a('Unit'),m=a('M'),t=a('T'),mix=a('J');
+    if(right(b,gold)&&split(m)){
+      pool.split.push(id);
+      if(right(a('MD'),gold))pool.back.push(id);
+    }
+    if(!split(t)&&t[0]!==gold&&split(a('F')))pool.stuck.push(id);
+    if(right(b,gold)&&!right(u,gold))pool.lost.push(id);
+    if(!right(u,gold)&&right(mix,gold))pool.help.push(id);
+    if(right(b,gold)&&!right(mix,gold))pool.damage.push(id);
+    pool.all.push(id);
+   }
+ });
+ return pool;
+}
+const pool={g2:cases('g2'),q15:cases('q15')};
+let model='g2',scope='split',num=0,k='M';
+function selected(){return pool[model][scope][num]}
+function switchModel(next){
+ const id=selected().join('/');
+ model=next;
+ num=pool[model][scope].findIndex(a=>a.join('/')===id);
+ if(num<0){scope='all';num=pool[model].all.findIndex(a=>a.join('/')===id)}
+ draw();
+}
+function renderFull(h,p,x,n){
+ let count=0;
+ let table='<div class="group"><b>물건</b><b>전 정답</b><b>전 응답</b><b>후 정답</b><b>후 응답</b></div>';
+ for(let j=0;j<4;j++){
+    table+='<div class="group"><b>'+data.words[h.names[j]]+'</b>';
+    for(let state of [x,x+8]){
+      const a=truth(h,state,j),v=+p[n][4*state+j];
+      count+=Number(v===a);
+      table+=chip(a)+chip(v,a);
+    }
+    table+='</div>';
+ }
+ $('fulltitle').textContent='이번 변경은 '+count+' / 8개 정답 · '+(count===8?'성공':'실패')+'　 '+names[n]+'의 여덟 답 보기';
+ $('eight').innerHTML=table;
+}
+function display(){
+ const [g,x,j]=selected(),h=story(g),raw=data.models[model],p=raw.pred[g],z=truth(h,x,j);
+ const a=pair(p,k,x,j),b=pair(p,'B',x,j);
+ const gains=a.filter((r,i)=>r===z&&b[i]!==z).length,loss=a.filter((r,i)=>r!==z&&b[i]===z).length;
+ const event=right(a,z)?'두 답 모두 정답':split(a)?'같은 정답을 묻는데 답이 바뀜':'두 번 다 같은 오답';
+ const title=k==='B'?'기준 응답':'기준 대비 '+gains+'개 복구 · '+loss+'개 손상';
+ $('why').innerHTML='<div class="kicker">선택한 방법　/　'+(k==='B'?'기준':k)+'</div><h3>'+names[k]+'</h3><p>'+note[k]+'</p>';
+ $('message').innerHTML='<b class="'+(right(a,z)?'right':'wrong')+'">'+event+'</b><br>'+title;
+ for(const btn of $('pred').children)btn.setAttribute('aria-pressed',String(btn.dataset.key===k));
+ const diagnostic=['M','MP','MW','MD'].includes(k);
+ const original=raw.stats.B,stat=raw.stats[k];
+ const items=[['개별 정답','correct',12288],['변경 성공','edits',6144],['무관한 답의 전환','first_switch',4608],['원래 정답 손상','lost',original.correct]];
+ $('overall').textContent='전체 결과　/　'+models[model]+' · '+names[k];
+ $('metrics').innerHTML=items.map(([s,f,n],i)=>{
+   const value=stat[f],base=original[f],v=100*value/n;
+   return '<div class="meter"><b>'+s+'</b><div><strong>'+fmt(value)+'</strong> <small>/ '+fmt(n)+'</small></div><div class="track"><i class="'+(i>=2?'lower':'')+'" style="width:'+v+'%"></i><span style="left:'+100*base/n+'%"></span></div><small>'+v.toFixed(1)+'% · 원래 '+fmt(base)+'</small></div>';
+ }).join('');
+ $('metricnote').textContent='세로선은 원래 모델입니다. 정답과 성공은 높을수록, 전환과 손상은 낮을수록 좋습니다. 전환은 첫 물건의 판정만 바뀐 두 문장에서 다른 물건의 답이 달라진 수입니다. 사례를 바꿔도 전체 결과는 유지됩니다.'+
+ (diagnostic?' 이 조작은 두 문장을 함께 써서 원인을 조사합니다. 첫 물건 자체를 물으면 원래 응답을 유지합니다.':'')+
+ (k==='J'?' 이 결과는 방법을 고른 개발 자료에서 얻었습니다.':'');
+ renderFull(h,p,x,k);
+ const pos=[+raw.anchor[g][x*4+j],+raw.anchor[g][(x+8)*4+j]];
+ $('where').textContent='원문에서 모델이 짚은 물건　'+pos.map(t=>data.words[h.names[t]]).join(' → ')+' · 실제 질문은 '+data.words[h.names[j]]+'입니다.';
+ const url='#'+[model,scope,num,k].join('/');
+ if(location.hash!==url)location.replace(url);
+}
+function draw(){
+ const [g,x,j]=selected(),h=story(g),p=data.models[model].pred[g],z=truth(h,x,j);
+ const name=t=>data.words[h.names[t]],count=pool[model][scope].length;
+ for(const t of Object.keys(models))$(t).setAttribute('aria-pressed',String(t===model));
+ $('kind').innerHTML=Object.entries(kinds).map(([id,label])=>'<option value="'+id+'" '+(!pool[model][id].length?'disabled':'')+'>'+label+' ('+fmt(pool[model][id].length)+'쌍)</option>').join('');
+ $('kind').value=scope;
+ $('counter').textContent=fmt(num+1)+' / '+fmt(count);
+ $('prev').disabled=$('next').disabled=count<2;
+ $('question').innerHTML='<mark>'+name(0)+'</mark> 판정만 바꿉니다. '+name(j)+'의 최종 색은?';
+ $('facts').innerHTML='<div class="labels"><span>판정 순서</span><span>A　원래 색</span><span>B　제안 색</span></div>'+
+ h.names.map((n,t)=>'<div class="'+(t===0?'edit':t===j?'q':'')+'"><b>'+name(t)+'<small>'+n+(t===0?' · 변경':t===j?' · 질문':'')+'</small></b>'+chip(+h.colors[t][0])+chip(+h.colors[t][1])+'</div>').join('');
+ const other=[1,2,3].map(t=>bit(x,t)?'A':'B').join('');
+ $('prompt').innerHTML=['B','A'].map((c,i)=>'<div><span>'+(i?'바꾼 뒤':'바꾸기 전')+'</span><strong><b>'+c+'</b>'+other+'</strong></div>').join('');
+ $('key').innerHTML='<b>'+name(j)+'</b>의 판정은 두 번 다 '+(bit(x,j)?'A(유지)':'B(변경)')+'입니다. 따라서 정답은 두 번 모두 <b class="right">'+colors[z]+'</b>입니다.';
+ $('pred').innerHTML=data.methods.map(t=>'<button data-key="'+t+'"><span><small>'+(t==='B'?'기준':t)+'</small>'+names[t]+'</span>'+pair(p,t,x,j).map(v=>chip(v,z)).join('')+'</button>').join('');
+ for(const btn of $('pred').children)btn.onclick=()=>{k=btn.dataset.key;display()};
+ $('locator').textContent='검산용 번호　'+model+' / H96 이력 '+Math.floor(g/2)+' / 설명 순서 '+g%2+' / 질문 행 '+(j+1)+' / 판정 '+(x+16).toString(2).slice(1)+' → '+(x+24).toString(2).slice(1)+'　·　0은 B, 1은 A';
+ display();
+}
+$('kind').onchange=e=>{
+ scope=e.target.value;num=0;
+ k=({back:'MD',split:'M',stuck:'T',lost:'Unit',help:'J',damage:'J'})[scope]||k;draw();
+};
+for(const t of Object.keys(models))$(t).onclick=()=>switchModel(t);
+for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{const n=pool[model][scope].length;num=(num+delta+n)%n;draw()};
+function fromHash(){
+ const [m,s,i,method]=location.hash.slice(1).split('/');
+ if(Object.hasOwn(models,m)&&Object.hasOwn(kinds,s)&&/^\d{1,4}$/.test(i)&&Number(i)<pool[m][s].length&&data.methods.includes(method)){
+  if(model===m&&scope===s&&num===Number(i)&&k===method&&$('pred').children.length)return;
+  model=m;scope=s;num=Number(i);k=method;
+ }
+ draw();
+}
+window.addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>
