@@ -1,0 +1,68 @@
+# 모델·과제별 전이 검증 재현
+
+[진행 상황](../HANDOFF.md) · [기존 실험 재현](README.md) · [선행연구와 경계](transfer_related.md) · [추가 이력 설계](../results/followup/transfer_cohorts.json)
+
+## 먼저 확인할 것
+
+저장소 루트에서 Python 3.10 이상으로 실행한다. 첫 네 명령은 표준 라이브러리만 쓰며 모델을 실행하지 않는다. 전이 실험 원자료가 모두 갖춰지면 두 번째에 `--results`, 사례와 원고까지 갖추면 `--complete`를 추가할 수 있다. 첫 명령의 파일 수는 실행 중인 프로세스나 검산 성공을 뜻하지 않는다.
+
+```powershell
+python -B -S -X utf8 scripts/project_status.py --brief
+python -B -S -X utf8 followup/verify_transfer.py
+python -B -S -X utf8 scripts/transfer_history.py
+python -B -S -X utf8 followup/verify.py --complete --baseline
+```
+
+- [전체 파일 명세](transfer_catalog.py)의 study별 ID와 모델로 자료를 찾는다. 예를 들어 `cross_q15`는 결과 폴더의 `cross_q15.json`과 이름 앞부분이 같은 CSV·감사 파일이다. `fact_screen_q15`의 산출물만 원자료와 접두사가 달라 `fact_q15_spec.json`, `fact_q15_grid.csv`도 확인한다. `--brief`의 exports와 cpu_comparisons는 전체 합계이며 transfer_study는 이 확장분만 가리킨다.
+- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96과 V3-48은 다른 명사를 쓴 96개와 48개다. 추가 실험이 모두 끝나면 전체는 51회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 25개이며 서로 다른 합성 이력은 672개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
+- [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
+
+## 계획과 측정 순서
+
+아래는 연구 설계와 의존 관계다. 새 실행 시에는 [상태 조회](../scripts/project_status.py)로 이미 완료된 단계를 확인한다. 표 안의 프로그램은 모두 이 폴더에 있다. 매 단계마다 `q15`와 `g2`를 각각 한 번씩 사용한다. 두 모델은 Qwen2.5 1.5B Instruct와 Granite 3.3 2B Instruct의 이번 로컬 체크포인트를 뜻한다.
+
+| 단계 | 자료와 계획 | 모델 실행 파일 | 원자료 검산과 집계 파일 |
+|---|---|---|---|
+| 1 | J96 [오류 분리](shift_plan.md) | 기존 점수 | [shift](shift.py) |
+| 2 | J96 중 24 [위치 탐색](MAPPROBE.md) | [mapprobe_run](mapprobe_run.py) | [mapprobe_stats](mapprobe_stats.py) |
+| 3 | 같은 24 [시제·은닉 상태](signal_plan.md) | [signal_run](signal_run.py) | [signal_stats](signal_stats.py), [signal_detail](signal_detail.py), [signal_mask](signal_mask.py), [signal_recount](signal_recount.py) |
+| 4 | 같은 24 [비중 개입 대상 선정](fact_plan.md) | [fact_screen](fact_screen.py) | [fact_select](fact_select.py) |
+| 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py) |
+| 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py) |
+| 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py) |
+| 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py) |
+| 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
+| 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
+| 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |
+
+표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계 및 행 선택과 실제 기여 비교는 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
+
+## 모델 실행 없이 한 결과 재현
+
+검산 기본값은 새로 계산한 값과 저장값을 비교한다. 숫자가 맞지 않으면 입력·실행 해시와 실패한 단계부터 확인한다. 결과를 덮어써서 통과시키지 않는다. 처음으로 파일을 만들 때만 표의 통계·선정 스크립트에 `--write`를 붙인다. `recount`, `test`, `transfer_case`에는 붙이지 않는다. 5단계 완료 후 아래처럼 질문 하나와 판정 변경 하나를 지정할 수 있다.
+
+```powershell
+python -B -S -X utf8 followup/cross_stats.py q15
+python -B -S -X utf8 followup/cross_ci.py q15
+python -B -S -X utf8 followup/cross_recount.py q15
+python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB --change 0
+```
+
+사례 키는 모델/과제/이력/질문/표지다. 물건 순서는 사실에서 처음 등장한 순서이며 이력·질문·변경할 물건은 0부터 센다. 표지 문자열은 판정문 순서로 재정렬하지 않는다. A가 원래 값이고 A를 먼저 설명한 조건이다. `--json`으로 원문, 응답 시작, 네 축약문과 후보별 원시 로짓, 42가지 답, 변경한 물건과 전후 여덟 답을 읽는다. [사례 모음 생성기](transfer_cases.py)는 두 모델이 모두 갖춰지면 원자료에서 새로 만든 파일과 보관본을 비교한다. `node followup/check_transfer_cases.cjs`는 같은 결과를 자바스크립트로 다시 채점한다. 선택 사항인 `--browser`는 로컬 Playwright와 Chromium 경로 `QA_CHROMIUM`을 사용한다.
+
+## 로컬 체크포인트를 이어야 할 때
+
+현재 소유자의 PC와 로컬 모델을 전제로 한다. 원본 모델과 토크나이저의 파일 해시는 실행기에 포함된 검사를 거친다. 아래 예시는 이미 모두 내보낸 단계에서 실행할 필요가 없다. 활성 추론이 없고 해당 실행이 중단된 상태에서 **한 모델씩** 실행한다.
+
+```powershell
+$env:HF_HUB_OFFLINE='1'
+$env:TRANSFORMERS_OFFLINE='1'
+$env:OMP_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+.\.venv\Scripts\python.exe -B -X utf8 -u followup/cross_run.py q15
+```
+
+- 예시 실행의 `runs/cross/STOP`은 현재 묶음을 마친 뒤 중단할 때 사용하는 빈 파일이다. 다시 실행할 때는 의도한 실행의 STOP만 해제하고 같은 명령을 쓴다. 다른 실험은 각 실행기에 정의된 `CACHE` 위치를 사용한다. 대상 선정과 본 개입은 같은 `runs/fact` 안에서 서로 다른 해시를 사용한다. `--limit`은 새로 처리할 개수가 아니라 처음부터 세는 상한이다.
+- V96의 1,536묶음은 96이력 × 과제 2 × 표지 체계 2 × 규칙 방향 2 × 설명 순서 2다. 한 묶음에 원문 64개와 한 물건 입력 32개가 있다. 같은 점수를 여러 대조에서 공유한다. 실시간 질문 한 건을 처리할 때의 계산 비용은 방법별로 따로 센다.
+- 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`를 인자 없이 실행한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
+- 배치 체크포인트, 모델, 토크나이저, 원문 대화와 실행 로그는 커밋하지 않는다. 검증한 합성 점수·집계·재현 코드와 익명 원고만 기존 비공개 연구 저장소에 동기화한다.

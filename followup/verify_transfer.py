@@ -1,0 +1,58 @@
+"""Replay the transfer extension from published-in-repository scores. Offline stdlib.
+
+Use --complete to require all model outputs, derived tables, the case viewer and
+the manuscript. Does not need the model cache. Earlier cohorts: followup/verify.py.
+"""
+import argparse
+import os
+import subprocess
+import sys
+
+import transfer_catalog as m
+
+
+def execute(name,*args):
+    if not (m.ROOT/"followup"/(name+".py")).is_file():
+        raise FileNotFoundError(name)
+    cmd=[sys.executable,"-B","-S","-X","utf8","followup/"+name+".py",*args]
+    print("Running",*cmd[5:],flush=True)
+    subprocess.run(cmd,cwd=m.ROOT,check=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES="-1",
+        PYTHONPATH="",PYTHONNOUSERSITE="1",HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1"))
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("Active assertions required")
+    args=argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--complete",action="store_true")
+    args.add_argument("--results",action="store_true",help="Require scores and derived tables even before typesetting")
+    a=args.parse_args()
+    meta=m.inventory()
+    missing=[j["id"] for j in meta["jobs"] if not j["ready"]]
+    if (a.complete or a.results) and missing:
+        raise ValueError("Missing panels or prerequisites "+str(missing))
+    if a.complete and meta["missing_materials"]:
+        raise ValueError("Missing review files "+str(meta["missing_materials"]))
+    execute("transfer_cohorts")
+    for name in m.BASICS:
+        execute(name)
+    for j in meta["jobs"]:
+        if not j["ready"]:
+            if (len(j["missing"])!=len(j["files"]) or j["has_raw"]):
+                raise ValueError("Partial tables for "+j["id"]+" "+str(j["missing"]+j["blocked_by"]))
+            continue
+        for program in j["analyzers"]:
+            execute(program,j["tag"])
+    if a.complete or (m.ROOT/m.MATERIALS["viewer"]).is_file():
+        execute("transfer_cases")
+        execute("transfer_case","q15/color/0/0/ABBB")
+        execute("transfer_case","g2/location/95/3/BAAB","--change","1")
+    if a.complete or (m.ROOT/m.MATERIALS["editable"]).is_file():
+        execute("transfer_paper")
+    print("Transfer verified",meta["ready"],"/",meta["total"],"model exports,",
+          meta["cpu_ready"],"/",meta["cpu_total"],"CPU comparisons")
+    print("Pending:",", ".join(missing+meta["missing_materials"]) or "none")
+
+
+if __name__=="__main__":
+    main()

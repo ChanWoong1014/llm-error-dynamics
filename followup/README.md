@@ -1,5 +1,7 @@
 # 네 물건의 독립 갱신과 교정 실험 재현
 
+같은 연구의 [모델·과제별 실패와 후속 재현](REPLAY.md), [문헌과 구별할 점](transfer_related.md), [기존 교정이 실패하는 두 조건](SHIFT.md)도 함께 읽는다.
+
 [현재 익명 원고](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [표와 부록별 원자료](correction/README.md). 본문과 부록은 같은 논문이다. 아래의 이전 짧은 원고는 해당 실험 시점의 검토본이다.
 
 [H96 사례를 직접 비교](../output/correction-review.html#g2/split/0/M). A가 원래 색을 뜻하는 조건이다. 두 모델의 첫 행 무관 4,608쌍씩을 모두 보존했다. 방법을 고르면 전체 표와 선택한 변경의 여덟 응답을 함께 본다. 사례 선택은 전체 표에 영향을 주지 않는다. [생성기](correction_view.py)는 원시 점수에서 다시 고른 후보로 방법당 6개 지표를 검사한다. GPU 없이 `python -S -X utf8 followup/correction_view.py`로 확인하고 최초 생성 때만 `--write`를 붙인다. 로컬 Chromium과 Playwright가 있는 환경에서는 `node followup/check_correction_view.cjs`로 브라우저 검산을 한다. `QA_CHROMIUM`은 로컬 실행 파일 위치를 지정한다.

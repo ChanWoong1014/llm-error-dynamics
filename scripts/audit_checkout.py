@@ -83,6 +83,7 @@ def main():
         count=unpack(rev,base)
         print("Archived files",count,"| offline, no model weights or local caches",flush=True)
         tasks=[["-S","followup/verify.py","--baseline"]+(["--complete"] if args.complete else [])]
+        tasks.append(["-S","followup/verify_transfer.py"]+(["--complete"] if args.complete else []))
         if args.papers:
             tasks.append(["scripts/check_release.py","--tracked"])
             if args.complete or (base/"output/pdf/selective-transfer.pdf").is_file():
@@ -91,6 +92,8 @@ def main():
                 tasks.append(["followup/check_supplement.py"])
             if args.complete or (base/"output/pdf/correction-study.pdf").is_file():
                 tasks.append(["followup/check_correction.py"])
+            if args.complete or (base/"output/pdf/transfer-study.pdf").is_file():
+                tasks.append(["followup/check_transfer_paper.py"])
         for cmd in tasks:
             print("Checking",*cmd,flush=True)
             r=subprocess.run([sys.executable,"-B","-X","utf8",*cmd],cwd=base,

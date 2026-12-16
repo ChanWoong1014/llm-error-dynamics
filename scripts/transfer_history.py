@@ -1,0 +1,104 @@
+"""Compare tracked plans, selection specifications and exports of the transfer extension.
+
+Git ancestry alone does not establish the time of a local run, blind analysis, or preregistration.
+"""
+import argparse
+from functools import lru_cache
+import json
+import re
+import sys
+
+from protocol_history import ROOT,git,precedes,rev
+
+sys.path.insert(0,str(ROOT/"followup"))
+from transfer_catalog import jobs
+
+LOCK={"shift":"26c5681","mapprobe":"26c5681","signal":"436005f",
+      "cross":"4dcf32b","fact_screen":"88e5cf3","fact":"88e5cf3",
+      "cue":"4666796","three":"199a7c4","bridge":"41791ae","center":"c33c806",
+      "limits":"41791ae","latin":"c9c578f"}
+
+
+@lru_cache(maxsize=None)
+def tree(commit):
+    buf=git("ls-tree","-r","-z",commit,"--","followup","results/followup")
+    return {k.decode("utf-8"):v.split()[-1].decode("ascii") for name in buf.split(b"\0") if name
+            for v,k in [name.split(b"\t",1)]}
+
+
+def check(complete=False,fetched=False):
+    if not (ROOT/".git").exists() or git("rev-parse","--is-shallow-repository").strip()!=b"false":
+        raise ValueError("Full repository history required")
+    head=rev("HEAD")
+    if fetched and head!=rev("refs/remotes/origin/main"):
+        raise ValueError("Fetch and compare the remote revision before running --fetched")
+    changes=git("log","--reverse","--no-renames","--diff-filter=A","--format=%H","--name-only",
+                "f3256b8.."+head,"--","results/followup").decode("utf8").splitlines()
+    added={}
+    for line in changes:
+        if re.fullmatch("[a-f0-9]{40}",line):
+            commit=line
+        elif line:
+            added.setdefault(line,commit)
+    entries=[]
+    progress=0
+    cpu=0
+    seen=tree(head)
+    for j in jobs():
+        name=j["id"]
+        study=j["study"]
+        plan=j["plan"]
+        tag=j["tag"]
+        locked=rev(LOCK[study])
+        if locked!=head and not precedes(locked,head):
+            raise ValueError("Plan not in current history "+study)
+        blob=tree(locked)[plan]
+        if seen[plan]!=blob:
+            raise ValueError("Plan changed "+plan)
+        exported=["results/followup/"+f for f in j["files"]]
+        main=exported[0]
+        first=added.get(main)
+        if first:
+            if not precedes(locked,first) or tree(first)[plan]!=blob:
+                raise ValueError("Plan not intact before data "+name)
+            if seen[main]!=tree(first)[main]:
+                raise ValueError("Primary tracked evidence changed "+name)
+            if study in ("fact","cue"):
+                spec=f"results/followup/fact_{tag}_spec.json"
+                onset=added[spec]
+                if not precedes(onset,first) or not tree(onset)[spec]==tree(first)[spec]==seen[spec]:
+                    raise ValueError("Attention sites not frozen "+name)
+            if study in ("cross","bridge","three"):
+                row=f"results/followup/mapprobe_{tag}_screen.csv"
+                onset=added[row]
+                if not precedes(onset,first) or not tree(onset)[row]==tree(first)[row]==seen[row]:
+                    raise ValueError("Row selection not frozen "+name)
+            if j["raw"]:
+                progress+=1
+            else:
+                cpu+=1
+        elif complete or any(v in seen for v in exported):
+            raise ValueError("Missing initial export "+name)
+        if complete and not all(v in seen for v in exported):
+            raise ValueError("Missing derived files "+name)
+        entries.append(dict(id=name,cohort=j["cohort"],plan=plan,lock=locked,export=main,
+                            first=first,mode="inference" if j["raw"] else "CPU"))
+    if head!=git("rev-parse","HEAD").decode().strip():
+        raise ValueError("Checkout changed")
+    return dict(head=head,inference=progress,comparisons=cpu,entries=entries)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--fetched",action="store_true",help="Require cached origin/main to agree")
+    ap.add_argument("--json",action="store_true")
+    ap.add_argument("--complete",action="store_true")
+    args=ap.parse_args()
+    out=check(args.complete,args.fetched)
+    if args.json:
+        print(json.dumps(out,indent=2))
+    else:
+        for j in out["entries"]:
+            print(j["id"],j["cohort"],j["lock"][:9],(j["first"] or "pending")[:9])
+        print("Tracked transfer plans",out["inference"],"/ 16 model exports,",out["comparisons"],"/ 8 CPU comparisons")
+        print("Git order only. No assertion about untracked runs or external registration.")

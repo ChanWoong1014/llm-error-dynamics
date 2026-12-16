@@ -23,6 +23,7 @@ try:
     sys.dont_write_bytecode=True
     from export_manifest import checks,comparisons,materials
     import evidence as ev
+    import transfer_catalog as extension
 finally:
     sys.dont_write_bytecode=_previous
     sys.path.pop(0)
@@ -316,6 +317,12 @@ def brief(output):
     more = {
         "entry":"HANDOFF.md", "quick_start":"LLM-RESEARCH-START.md", "rules":"AGENTS.md", "replication":"followup/README.md",
         "results":"followup/RESULTS.md", "cohorts":"results/followup/cohorts.json",
+        "transfer_cohorts":"results/followup/transfer_cohorts.json", "prior_art":"followup/transfer_related.md",
+        "why":"followup/SHIFT.md", "query":"followup/MAPPROBE.md", "signal":"followup/SIGNAL.md",
+        "heldout_transfer":"followup/CROSS.md", "wording":"followup/CUE.md", "three_roles":"followup/THREE.md",
+        "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "replicate_transfer":"followup/REPLAY.md",
+        "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
+        "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","pathway":"followup/PATHWAY.md","transfer":"followup/TRANSFER.md",
@@ -335,22 +342,35 @@ def brief(output):
              for row in derived if not row["ready"] and not row["blocked_by"]]
     if not progress["missing"] and complete==len(derived) and not reading["missing"]:
         check=progress["check"]
+    recent=output["transfer_study"]
+    now=extension.brief(recent)
+    replay="python -S -X utf8 followup/verify_transfer.py"
+    if not now["pending"] and not now["missing_materials"]:
+        replay+=" --complete"
+    total=progress["total"]+recent["total"]
+    done=progress["ready"]+recent["ready"]
+    cpu=complete+recent["cpu_ready"]
+    cpu_total=len(derived)+recent["cpu_total"]
+    for j in recent["jobs"]:
+        if j["missing"] and j["has_raw"]:
+            missing_files[j["id"]]=j["missing"]
+    absent=progress["missing"]+[j["id"] for j in recent["jobs"] if j["raw"] and not j["ready"]]
     return dict(
-        question="When independent updates interfere, what can selective editing fix and what does it break?",
+        question="Why does a selective correction fail across models and attributes, and when can separating row choice and rule use fix it?",
         scope="Text LLMs. No evidence about robot actions. Never pool repeated measurements as independent samples.",
         access="Private, owner PC only. No original utterances, weights, secrets or logs in Git. No submission.",
         ok=output["ok"], errors=output["errors"], git=output["git"],
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         key_results=output.get("key_results",{}), paths=refs,
-        exports=f'{progress["ready"]}/{progress["total"]}', missing=progress["missing"],
-        missing_files=missing_files, cpu_comparisons=f"{complete}/{len(derived)}",
-        pending_comparisons=pending, missing_materials=reading["missing"],
+        exports=f"{done}/{total}", missing=absent, transfer_study=now,
+        missing_files=missing_files, cpu_comparisons=f"{cpu}/{cpu_total}",
+        pending_comparisons=pending, missing_materials=reading["missing"]+recent["missing_materials"],
         partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit","online","later","blend")
                           for j in output[study]["jobs"] if j["exported"] and j["summary"] and j["missing_files"]},
         local_checkpoints=partial, stop_markers=stop, exported_without_summary=needs_analysis,
         topics="python -S -X utf8 scripts/evidence.py --json",
         example_lookup="python -S -X utf8 scripts/evidence.py value --json",
-        verification=check, details="python -S -X utf8 scripts/project_status.py --json",
+        verification=check, verification_transfer=replay, details="python -S -X utf8 scripts/project_status.py --json",
         caution="Key results are excerpts from available tables. Counts check file presence. No network, process checks, weight reads or numerical replay."
     )
 
@@ -376,7 +396,14 @@ def main():
     except (KeyError,ValueError,OSError,TypeError,csv.Error) as exc:
         errors.append(f"Check highlighted result tables. {exc}")
         facts={}
-    output = dict(gate=gate, **more, progress=overview, ok=not errors, errors=errors, offline=True,
+    recent=extension.inventory(local=True)
+    try:
+        ref=json.loads((ROOT/"results"/"followup"/"transfer_cohorts.json").read_bytes())
+        if ref["panel_to_group"]!={j["id"]:j["cohort"] for j in recent["jobs"] if j["raw"]}:
+            errors.append("Transfer cohort map does not match expected panels")
+    except (OSError,KeyError,ValueError,TypeError):
+        errors.append("Missing or invalid results/followup/transfer_cohorts.json")
+    output = dict(gate=gate, **more, progress=overview, transfer_study=recent, ok=not errors, errors=errors, offline=True,
                   key_results=facts,git=state,local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json or args.brief:
@@ -392,6 +419,13 @@ def main():
         print("Follow-up panel files",overview["ready"],"/",overview["total"],
               "| CPU comparisons",sum(t["ready"] for t in overview["comparisons"]),"/",len(overview["comparisons"]),
               "| check counts and hashes with followup/verify.py")
+        print("Transfer panel files",recent["ready"],"/",recent["total"],
+              "| CPU comparisons",recent["cpu_ready"],"/",recent["cpu_total"],
+              "| verify with followup/verify_transfer.py")
+        for task in recent["jobs"]:
+            if not task["ready"]:
+                print(task["id"],"pending","raw present" if task["has_raw"] else "",
+                      "cache counts",task.get("local_cached_by_stamp",{}))
         for job in gate["jobs"]:
             label = "exported" if job["exported"] else "incomplete pair" if job["incomplete_pair"] else "no export"
             print("gate", job["panel"], label, "| summary", job["summary"], "| local cache counts / 96", job["local_cached_by_stamp"])
