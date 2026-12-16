@@ -35,6 +35,12 @@ POINTS=c.POINTS
 RANGE=range(4)
 
 
+def audit_metadata(raw):
+    """The scored export extends the raw-reader audit by the ordered method list."""
+    assert set(raw)=={"stamp","jobs","max_relative","direct","max_direct_delta","sizes","entries"}
+    return dict(raw,methods=list(METHODS))
+
+
 def mean(a,b):
     return tuple((x+y)*.5 for x,y in zip(a,b,strict=True))
 
@@ -194,7 +200,7 @@ def build(tag):
     for k,v in errors.items():
         assert v["total_lost"]==v["right_row_lost"]+v["wrong_row_lost"]==12288-overview[(*k,"N_X")]["correct"]
     keys=("domain","code","rule")
-    meta["methods"]=list(METHODS)
+    meta=audit_metadata(meta)
     return dict(summary=summaries,histories=emit(by_history,("index",*keys,"method")),
            predictions=recorded,selection=emit(route,(*keys,"reader")),errors=emit(errors,keys)),meta
 

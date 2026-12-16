@@ -10,6 +10,7 @@ import blend_data as bd
 import blend_read
 import cross_data as c
 import cross_read as cr
+import cross_stats as cs
 import cross_text as ct
 from cross_ci import rounded
 from orbit_ci import effect
@@ -136,7 +137,7 @@ def compare(tag):
             read(group,table,r,o,dom,code,words,coeff,values,bd.rd.WORDS[code])
             selected[i,dom,code,r,o]=values
             batches[dom,code,r,o].extend(u for _,u in values.values())
-    assert audit==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
+    assert cs.audit_metadata(audit)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
     assert len(selected)==1536 and len(batches)==16 and all(len(a)==6144 for a in batches.values())
     centers={k:average(v) for k,v in batches.items()}
     overview=defaultdict(Counter)

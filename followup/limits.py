@@ -7,6 +7,7 @@ import json
 import panel as p
 import cross_data as c
 import cross_read as cr
+import cross_stats as cs
 import cross_text as ct
 from shift import emit,EDGES
 
@@ -156,7 +157,7 @@ def compute(tag):
                 v=units(h,tables,r,o,q)
                 detail[i,dom,code,r,o,q]=v
                 numbers[key].update(v)
-    assert audit==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes()) and not pred
+    assert cs.audit_metadata(audit)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes()) and not pred
     for i,(code,r),o,q in product(range(96),product(("ab","ar"),(1,0)),range(2),range(4)):
         v=joint(*(detail[i,dom,code,r,o,q] for dom in c.bd.DOMAINS))
         paired[code,r].update(v)

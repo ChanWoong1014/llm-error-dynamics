@@ -9,6 +9,7 @@ import struct
 import blend_data as bd
 import cross_data as c
 import cross_read as cr
+import cross_stats as cs
 import panel as p
 
 HERE=Path(__file__).resolve().parent
@@ -34,7 +35,7 @@ def buffer(tag):
         assert len(floats)==2048
         assert (i,dom) not in keep
         keep[i,dom]=struct.pack("<2048f",*floats)
-    assert len(keep)==192 and audit==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
+    assert len(keep)==192 and cs.audit_metadata(audit)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
     return keep
 
 

@@ -11,6 +11,18 @@ from shift import totals
 
 
 def check():
+    raw=dict(stamp="a",jobs=1536,max_relative=0.,direct=1024,max_direct_delta=0.,sizes={},entries="b")
+    scored=s.audit_metadata(raw)
+    assert scored==dict(raw,methods=list(s.METHODS)) and len(scored["methods"])==42
+    assert "methods" not in raw and s.audit_metadata(dict(raw,entries="x"))!=scored
+    assert scored!=dict(scored,methods=list(reversed(s.METHODS)))
+    for bad in ({},scored):
+        try:
+            s.audit_metadata(bad)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("Incorrect report fields accepted")
     bank=c.bank()
     state=random.Random(5729)
     n=0

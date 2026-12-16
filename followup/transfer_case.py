@@ -58,7 +58,7 @@ def case(key,changed=None):
     h=c.bank()[i]
     report={}
     blocks=[t for k,t in cr.load(tag,report) if k==(i,dom,"ab")]
-    assert report==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
+    assert cs.audit_metadata(report)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
     tables,=blocks
     result=explain(h,dom,tables,q,x,q if changed is None else changed)
     row,=[r for r in p.read_csv(p.OUT/f"cross_{tag}_predictions.csv")
