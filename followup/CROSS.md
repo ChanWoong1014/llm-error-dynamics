@@ -1,6 +1,6 @@
 # 새 물건에서 행 선택과 규칙 대조를 검증한 결과
 
-[주 계획](cross_plan.md) · [기존 교정의 실패 원인](SHIFT.md) · [방향과 경계](limits_plan.md) · [평균 교정](center_plan.md) · [후보 배정](ALLOCATION.md) · [점수를 읽는 위치](READERS.md) · [설명 순서의 영향](ORDER.md) · [재현](REPLAY.md)
+[주 계획](cross_plan.md) · [기존 교정의 실패 원인](SHIFT.md) · [방향과 경계](limits_plan.md) · [평균 교정](center_plan.md) · [후보 배정](ALLOCATION.md) · [축약문이 잃은 정보와 변경 성공 상한](CEILING.md) · [점수를 읽는 위치](READERS.md) · [설명 순서의 영향](ORDER.md) · [재현](REPLAY.md)
 
 2026-12-17. **두 모델의 원자료·대응 구간·직접 실행 검산 완료.** [같은 이력의 손익 비교](COMPARE.md) · [질문 한 건과 전체 집계](../output/transfer-cases.html). 아래 값은 명사를 바꾼 V96에서 측정했다. J96으로 방법을 정했다. 이력을 생성하는 방식과 값 단어, 영어 문형은 J96과 같다. 두 묶음 각 48이력을 쓰고 매 이력에서 두 설명 순서와 모든 판정 조합, 네 질문을 평가한다. 같은 문제의 질문을 독립 표본으로 세지 않는다. 주 조건은 A가 원래 값, B가 제안을 선택한다. 양 끝의 여덟 답이 모두 맞아야 변경이 성공한다.
 

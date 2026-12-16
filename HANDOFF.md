@@ -20,13 +20,14 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 43개 실행과 25개 CPU 비교, 67개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 43개 실행과 25개 CPU 비교, 69개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
 
 - [x] **V96 Qwen 검산** · [주 조건과 실패 사례](followup/CROSS.md). A가 원래 값인 조건에서 변경 성공이 원문 색 47·장소 64건에서 N_X 5,585·5,956건으로 늘었다. 분모는 각각 6,144쌍이다. 같은 계산량의 규칙 차이와 두 설명 순서는 색에서 5,921건으로 더 높았다. [한 질문 확인](followup/transfer_case.py)은 `python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB`로 실행한다. 같은 입력을 모델에 다시 넣는 [단건 코드](followup/transfer_predict.py)는 모델 실행이 없는 상태에서만 사용한다.
 - [x] **Qwen의 남은 두 오류** · [행·단어 배정 결과](followup/ALLOCATION.md). 위 A/B 조건에서 지문별 물건 네 개와 후보 여덟 개를 중복 없이 배정하고 X를 쓰면 색·장소 모두 6,144쌍 전부 성공했다. 배정한 뒤 U만 쓰면 색 23쌍, 장소 20쌍이다. 사후 비교이며 단건 비용은 N_X의 네 배다. 영어 판정에는 오답이 남았다. [오프라인 사례](followup/allocation_predict.py)를 본다.
 - [x] **Qwen에서 읽는 위치의 영향** · [같은 헤드의 네 위치](followup/READERS.md). 색에서 기존 헤드와 키 위치를 유지하고 질의를 답변 시작의 마지막 토큰에서 질문의 이름으로 옮기면 행 적중이 3,397→11,427건이다. 새 헤드만 기존 위치에 두면 3,067건이다. 새 방법의 행 오선택 47·63개는 두 과제 모두 같은 두 이력에 모였다. 외부에서 읽는 위치의 효과와 원문 내부 개입을 구분한다.
 - [x] **설명 순서와 경쟁 단어** · [순서별 Qwen 결과](followup/ORDER.md). A를 먼저 쓰면 B를 먼저 쓸 때보다 N_X로 색 192답을 복구하고 1답을 잃었다. 장소는 25답을 복구하고 0답을 잃었다. 원문만 쓰면 정답은 오히려 줄었다. 사례를 본 뒤의 분해다. [같은 이력의 손익 비교](followup/COMPARE.md)에서 개별 정답과 변경 성공을 구분했다.
 
+- [x] **축약 뒤 남은 정보와 변경 성공** · [축약문만 쓰는 경우의 사후 상한](followup/CEILING.md). 정답을 보고 이력별로 최적의 응답표를 만들어도 기존 R이 고른 입력만으로는 Qwen 색 399·장소 1,175쌍, Granite 색 5,912·장소 5,402쌍까지 가능했다. 분모는 6,144쌍이다. 원문을 함께 보는 J에는 적용되지 않는다. 16개 판정 조합의 모든 부분집합과 두 그래프 계산으로 검산했다.
 - [x] **Granite와 Qwen의 V96 주 비교** · [모델·과제별 손익](followup/COMPARE.md), [주 판정과 손상](followup/CROSS.md), [판정과 규칙을 직접 바꾸는 사례](output/transfer-cases.html). Granite 색·장소의 변경 성공은 B에서 609·718건, J에서 4,296·1,287건, N_X에서 각 6,080건이다. 장소 J는 B보다 266답을 더 맞히고 F보다 533답을 덜 맞힌다. N_X는 네 조건에서 B와 J를 앞섰고 두 단계 중 하나만 바꾼 대조보다 변경 성공도 많았다. 같은 계산량의 세 대조 모두를 앞선 칸은 없다.
 - [x] **검증 이력에서 남은 손실** · [단일 물건의 두 후보](followup/limits_plan.md), [공통 성분](followup/READERS.md), [개발 평균](followup/center_plan.md)과 [행·후보 배정](followup/ALLOCATION.md). Granite에서는 기존 읽기 위치에서 질의만 이름으로 옮기면 두 과제의 행 적중이 모두 낮아졌다. 네 질문의 행만 배정해도 N_X의 오선택이 모두 사라졌다. 두 모델 모두 주 조건에서 두 배정과 X로 전부 맞힌 결과는 Qwen을 본 뒤의 비교다. 중복 없는 구조와 단건 비용을 명시한다.
 - [x] **원인을 찾은 순서** · [개발 계획](followup/shift_plan.md), [은닉 상태 대조](followup/SIGNAL.md), [J96 재분석](followup/SHIFT.md), [선택기 탐색](followup/MAPPROBE.md), [검증 설계](followup/cross_plan.md). V96은 두 묶음 96이력이다. 여기에서 아래 여러 실험을 반복하므로 이력 수를 중복해서 더하지 않는다.
@@ -72,6 +73,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 | 확인할 내용 | 조회할 ID |
 |---|---|
+| 축약문만 볼 때의 변경 상한과 위치 선택 효과 | `ceiling` · `ceiling_sites` |
 | 새 행 선택과 네 입력 대조, 선택 오류와 실패 조건 | `cross` · `rows` · `limits` |
 | 같은 비용과 구조 정보, 평균 교정, 다른 규칙 | `cost` · `calibration` · `directions` |
 | 행·후보 배정과 두 값의 순위 반전 | `allocation` · `assignment_words` |

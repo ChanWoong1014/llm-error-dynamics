@@ -28,7 +28,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 3 | 같은 24 [시제·은닉 상태](signal_plan.md) | [signal_run](signal_run.py) | [signal_stats](signal_stats.py), [signal_detail](signal_detail.py), [signal_mask](signal_mask.py), [signal_recount](signal_recount.py) |
 | 4 | 같은 24 [비중 개입 대상 선정](fact_plan.md) | [fact_screen](fact_screen.py) | [fact_select](fact_select.py) |
 | 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py) |
-| 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py) |
+| 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py), [상한 보조 분석](transfer_exhaust.py) |
 | 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py) |
 | 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py) |
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
@@ -59,6 +59,8 @@ python -B -S -X utf8 followup/transfer_case.py q15/color/4/3/BBBB/BA
 사례 키는 모델/과제/이력/질문/표지다. 물건 순서는 사실에서 처음 등장한 순서이며 이력·질문·변경할 물건은 0부터 센다. 표지 문자열은 판정문 순서로 재정렬하지 않는다. A는 원래 값, B는 제안이다. 기본값은 A 먼저이며 맨 끝에 `/BA`를 붙이면 두 규칙 설명의 순서만 바꾼다. 화면의 이력 번호는 01부터 시작하므로 명령의 이력 4는 화면의 05다. `--json`으로 원문, 응답 시작, 네 축약문과 후보별 원시 로짓, 42가지 답, 변경한 물건과 전후 여덟 답을 읽는다. [사례 모음 생성기](transfer_cases.py)는 두 모델이 모두 갖춰지면 원자료에서 새로 만든 파일과 보관본을 비교한다. `node followup/check_transfer_cases.cjs`는 두 설명 순서의 실제 입력 해시, 49,152질문의 11방법 540,672답과 200개 합계, 올바른 행의 두 표지 성공 여부를 자바스크립트로 다시 검산한다. 한 질문에서 바꿀 물건을 따로 고르면 `--change`로 그 번호를 지정할 수 있다. 화면의 주소에는 질문과 네 표지, 설명 순서를 포함한다. 변경할 물건은 주소를 다시 열 때 질문한 물건으로 돌아온다. 선택 사항인 `--browser`는 로컬 Playwright와 Chromium 경로 `QA_CHROMIUM`을 사용한다.
 
 [같은 헤드에서 읽는 위치의 차이](READERS.md)는 `python -B -S -X utf8 followup/transfer_heads.py q15 --json`으로 확인한다. 12개 행 선택과 열 평균 차감의 집계, 같은 크기의 대조, N의 오선택 목록과 15개 대응 차이를 원자료에서 다시 계산한다. 원문 개입 F를 고정한다. `g2`도 같은 방식이다.
+
+[축약문의 상한](CEILING.md)은 `python -B -S -X utf8 followup/transfer_exhaust.py g2` 또는 `q15`로 검산한다. `limits`에 포함한 보조 진단이며 V96 결과를 본 후 [사후 조건](ceiling_plan.md)을 정했다. `context` 표의 조합과 설명 순서마다 16개 상태의 모든 부분집합을 확인한다.
 
 [기존 교정의 손익 차이](COMPARE.md)는 `python -B -S -X utf8 followup/transfer_compare.py --json`으로 두 모델을 동시에 대조한다. [한 물건의 원래 값과 제안 값](FACT_ROLES.md)은 `python -B -S -X utf8 followup/transfer_fact_roles.py q15 --json`과 `g2`에서 각각 읽는다. 두 값 실험의 주 판정은 원래의 `fact_stats.py`로 재계산한다. 내부 개입 뒤 외부의 네 점수 대조까지 적용한 결과는 `python -B -S -X utf8 followup/transfer_gap.py q15 fact --json`과 `g2`에서 확인한다.
 

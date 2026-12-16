@@ -243,7 +243,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("cross","limits","shift","signal","gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
+HIGHLIGHTS=("ceiling","cross","limits","shift","signal","gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
 
 
 def highlights():
@@ -294,6 +294,13 @@ def highlights():
                     v=get("limits_"+t+"_boundary",domain=dom)
                     parts.append(f"{name} {task} {v['strict']} → {v['X_strict']}")
             value="올바른 물건에서 표지 양쪽 정답(각 768단위). 축약 U → 대조 X. "+" / ".join(parts)+"."
+        elif topic=="ceiling":
+            parts=[]
+            for tag,name in (("g2","Granite"),("q15","Qwen")):
+                for domain,task in (("color","색"),("location","장소")):
+                    r,n=[get("limits_"+tag+"_ceiling",reader=key,domain=domain) for key in ("R","N")]
+                    parts.append(f"{name} {task} {r['hi_edits']} / {n['hi_edits']} / {n['X_edits']}")
+            value="6,144변경 중 R 축약문 상한 / N 축약문 상한 / N_X 실측. "+", ".join(parts)+". 원문 혼합 J는 상한의 대상에서 제외한다."
         elif topic=="models":
             value="accepted/rejected에서 조건부 G가 고친 오답 수 "+", ".join(
                 name+" "+get("gate_"+t+"_ar_benefit")["fixed"] for t,name in

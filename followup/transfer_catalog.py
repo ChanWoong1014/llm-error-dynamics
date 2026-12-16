@@ -15,7 +15,8 @@ STUDIES={
     "cross":("V96",1536,"cross_stats cross_ci cross_recount",
              "summary histories predictions selection errors intervals decisions"),
     "center":("V96",0,"center","summary parameters histories intervals"),
-    "limits":("V96",0,"limits","boundary joint loss edges units"),
+    # The ceilings are post hoc diagnostics. See ceiling_plan.md for timing.
+    "limits":("V96",0,"limits transfer_exhaust","boundary joint loss edges units ceiling context ceiling_intervals"),
     "fact":("V96",384,"fact_stats","summary histories intervals decisions"),
     "cue":("V96",192,"cue_stats","summary histories intervals decisions"),
     "three":("V3-48",1152,"three_stats three_recount",

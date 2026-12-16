@@ -89,3 +89,15 @@ def extend(add,rows):
         "miss_order는 허용 집합에 정답이 들어 있는데도 다른 역할이 이긴 수다. 표지마다 두 규칙의 결과가 독립적이지 않다.",
         "ORDER.md",*block("allocation2","summary",supports,domain=QUESTIONS,code="ab ar",rule="1 0",method="perm_join_X"),
         *block("cross","errors","n right_row_lost wrong_row_lost off_pair ordering masked_fixed masked_lost",**MAIN))
+    add("ceiling","V96","기존 축약문만 받는 방법이 동시에 맞힐 수 있는 변경은 몇 쌍인가","입력 충돌의 사후 상한",
+        "정답을 알고 묶음마다 응답표를 새로 만든 상한이다. local은 한 쌍씩, hi_edits는 동시에 가능하다. 원문을 읽는 F·J에는 적용할 수 없다.",
+        "CEILING.md",*block("limits","ceiling","hits cells ambiguous hi_correct local hi_edits joint_loss forced U_edits X_edits U_correct X_correct",
+                         domain=QUESTIONS,reader="R N W"),
+        *block("limits","ceiling_intervals","change low high cycle_low cycle_high bank0 bank1",
+               domain=QUESTIONS,contrast="N_cap-R_cap N_X-R_cap N_U-R_cap N_cap-N_X R_cap-R_X",measure="edits correct"))
+    add("ceiling_sites","V96","헤드를 유지하고 질의를 읽는 위치를 바꿔도 상한이 달라지는가","사후 추가한 위치 대조",
+        "행 점수 자체를 전달하지 않고 한 질문의 축약문만 허용한다. N_end는 기존 위치의 새 헤드다. 각 상한은 6,144쌍 기준이다.",
+        "CEILING.md",*block("limits","ceiling","hits cells ambiguous hi_correct local hi_edits joint_loss forced",
+                         domain=QUESTIONS,reader="R R_name N_end N"),
+        *block("limits","ceiling_intervals","change low high cycle_low cycle_high bank0 bank1",
+               domain=QUESTIONS,contrast="R_name-R N_end-R N-N_end N-R_name",measure="edits correct"))
