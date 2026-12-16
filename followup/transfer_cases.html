@@ -27,11 +27,11 @@ header{background:var(--card);border-top:5px solid var(--ink);border-bottom:1px 
 .kicker{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--new)}
 .sub,.guide,small{font-size:13px;color:var(--sub)}
 .num,td,th,select,output{font-variant-numeric:tabular-nums}
-.pick{display:grid;grid-template-columns:minmax(135px,1fr) minmax(94px,.7fr) minmax(180px,2fr);gap:16px;margin:16px 0 11px}
+.pick{display:grid;grid-template-columns:minmax(135px,1fr) minmax(90px,.6fr) minmax(112px,.7fr) minmax(180px,2fr);gap:16px;margin:16px 0 11px}
 .pick label{font-size:13px;color:var(--sub);font-weight:600;display:grid;gap:2px;min-width:0}
 .pick select{font-weight:500;font-size:15px;color:var(--ink)}
 .inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.inline button{min-height:34px;font-size:13px;padding:6px 11px}
+.inline button{min-height:40px;font-size:13px;padding:6px 11px}
 #help{min-height:20px;margin-top:6px;color:var(--sub);font-size:13px}
 section,details{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:21px 23px;margin-top:16px;min-width:0}
 .step{display:inline-block;margin-right:9px;font-weight:700;font-size:15px;color:var(--new)}
@@ -105,7 +105,6 @@ footer p{margin:6px 0}
 }
 @media(max-width:670px){
   .pick{grid-template-columns:1.35fr 1fr;gap:7px}
-  .pick label:last-child{grid-column:1/-1}
   .fact.labels{display:none}
   .fact:not(.labels){display:grid;grid-template-columns:minmax(86px,1fr) minmax(88px,1fr);padding:10px 8px 12px;gap:6px 8px}
   .fact:first-of-type{border-top:1px solid var(--line)}
@@ -142,6 +141,8 @@ footer p{margin:6px 0}
   .pick select{font-size:14px}
   .score em{font-size:10px}
   .tag{display:block;margin:0}
+  #counts td,#counts small,#counts th{font-size:12px}
+  #counts th{max-width:76px}
   .detail tr{gap:2px}
   td,th{font-size:13px}
 }
@@ -166,12 +167,14 @@ footer p{margin:6px 0}
  <div class="pick">
   <label>모델<select id="model"></select></label>
   <label>과제<select id="domain"><option value="color">색</option><option value="location">장소</option></select></label>
+  <label>규칙 설명 순서<select id="order"><option value="0">A 먼저</option><option value="1">B 먼저</option></select></label>
   <label>이력<select id="story"></select></label>
  </div>
  <div class="inline">
   <button type="button" id="need">두 단계를 바꿔 맞힌 사례</button>
   <button type="button" id="recover">다음 회복 사례</button>
   <button type="button" id="miss">다음 교정 실패</button>
+  <button type="button" id="outside">설명 순서로 회복되는 오답</button>
   <button type="button" id="again">처음 사례</button>
  </div>
  <div id="help" role="status"></div>
@@ -216,6 +219,55 @@ footer p{margin:6px 0}
   </table>
   <p class="guide">변경 전후에 네 물건을 모두 맞혀야 성공입니다. 바꾸지 않은 세 물건에서 답이 달라지면 무관 전환입니다. 같은 오답을 유지하면 전환은 0입니다.</p>
  </section>
+ <section>
+  <h2><span class="step">04</span>두 규칙의 설명 순서만 바꾸면</h2>
+  <p class="sub">같은 이력과 질문입니다. 사실, 판정, 정답, 후보 목록을 고정하고 A와 B를 정의하는 두 문장의 순서만 바꿉니다.</p>
+  <table aria-label="같은 질문의 두 설명 순서에서 고른 답">
+   <thead><tr><th>방법</th><th>A 먼저</th><th>B 먼저</th></tr></thead>
+   <tbody id="both-orders"></tbody>
+  </table>
+  <p class="guide" id="pair-explain"></p>
+  <p class="guide">‘이름으로 찾기’는 질문과 판정문의 물건 이름을 직접 맞춰 축약문을 만듭니다. 이 경우 물건을 잘못 고를 가능성을 없애고 설명 순서의 효과를 볼 수 있습니다.</p>
+ </section>
+ <details id="competition">
+  <summary>두 사실을 구별해도 다른 단어가 이기는 이유</summary>
+  <div class="content">
+   <p id="target-pair" class="sub"></p>
+   <table aria-label="두 설명 순서에서 정답 두 단어와 다른 후보 여섯 개 비교">
+    <thead><tr><th>먼저 설명</th><th>구분 폭 h</th><th>경쟁 거리 R</th><th>두 판정 모두</th></tr></thead>
+    <tbody id="gap-rows"></tbody>
+   </table>
+   <p class="guide">구분 폭 h는 제안 점수에서 원래 값 점수를 뺀 차이의 절반입니다. 경쟁 거리 R은 나머지 여섯 후보 중 두 점수의 중점에서 가장 멀리 떨어진 거리입니다. A 표지에서는 모든 점수 부호가 바뀝니다.</p>
+   <p class="guide">따라서 동점이 없을 때 h가 양수면 두 값의 순위가 맞고, h가 R보다 커야 여덟 후보에서도 A와 B를 모두 맞힙니다. 동점은 후보 목록 순서를 따릅니다. 이 계산은 이름으로 정확한 행을 찾은 대조에만 해당합니다.</p>
+  </div>
+ </details>
+ <details id="fusing">
+  <summary>기존 교정이 원래 맞힌 답을 잃었는지 확인하기</summary>
+  <div class="content">
+   <p class="sub">F는 원문을 읽으면서 기존에 고른 행과 표지가 같은 첫 위치로 판정 네 곳의 비중을 모은 결과입니다. 세 교정은 같은 F에 서로 다른 물건의 축약문 점수를 절반씩 섞습니다.</p>
+   <table aria-label="원문 개입과 선택한 물건에 따른 답 비교">
+    <thead><tr><th>방법</th><th>축약문에 남긴 물건</th><th>최종 답</th></tr></thead>
+    <tbody id="blend-rows"></tbody>
+   </table>
+   <p id="blend-text" class="guide"></p>
+  </div>
+ </details>
+ <details id="counts">
+  <summary>전체 이력에서 실제로 몇 건이나 맞혔을까</summary>
+  <div class="content">
+   <p id="scope" class="sub"></p>
+   <table aria-label="설명 순서별 전체 변경 성공과 개별 정답">
+    <thead><tr><th>방법</th><th>A 먼저</th><th>B 먼저</th><th>두 순서 합계</th></tr></thead>
+    <tbody id="group-totals"></tbody>
+   </table>
+   <p class="guide">무관한 판정의 영향은 정답을 지켰는지와 별개입니다. 두 순서의 정답 손상과 복구는 각 순서의 기본 모델을 기준으로 셉니다.</p>
+   <table aria-label="교정 후 두 설명 순서에서 생긴 손상 복구 전환">
+    <thead><tr><th>방법</th><th>손상</th><th>복구</th><th>무관 전환</th></tr></thead>
+    <tbody id="group-changes"></tbody>
+   </table>
+   <p id="unit-note" class="guide"></p>
+  </div>
+ </details>
  <details id="points">
   <summary>후보별 점수를 직접 계산해 보기</summary>
   <div class="content">
@@ -236,13 +288,13 @@ footer p{margin:6px 0}
    <p class="sub">모델별 채팅 서식 안에 넣은 사용자 지문과 응답 시작 구절입니다.</p>
    <pre class="prompt" id="source"></pre>
    <p class="guide" id="sites"></p>
-   <p class="guide">V96의 96개 이력 중 A가 원래 값을 뜻하고 A 규칙을 먼저 소개한 조건만 표시합니다. 물건과 행 이름을 문자로 맞추면 위치를 알 수 있는 형식입니다. 전체 규칙을 직접 읽는 프로그램은 이 과제를 모두 풀 수 있습니다.</p>
+   <p class="guide">V96에서 A가 원래 값, B가 제안 값인 규칙을 두 순서로 설명한 조건입니다. 물건과 행 이름을 문자로 맞추면 위치를 알 수 있는 형식입니다. 전체 규칙을 직접 읽는 프로그램은 이 과제를 모두 풀 수 있습니다.</p>
    <p class="guide">새 선택기는 질문에 나온 이름과 판정문의 콜론 사이 점수를 읽습니다. 표지와 규칙을 각각 바꾸면 네 입력 대조의 점수 부호는 계산상 반전됩니다. 그 방향이 맞는지와 나머지 후보를 이기는지는 별도의 문제입니다.</p>
   </div>
  </details>
 </main>
 <footer>
- <p>저장된 모델 점수로 다시 계산합니다. 사례 바로가기는 현재 모델과 과제 안에서 조건을 만족하는 다음 사례를 찾습니다. 설명용 사례로 전체 성공률을 추정할 수 없습니다.</p>
+ <p>저장된 모델 점수로 다시 계산합니다. 사례 바로가기는 같은 모델과 과제에서 다음 사례를 찾습니다. ‘설명 순서로 회복되는 오답’은 올바른 행을 골라도 무관한 후보가 앞선 오답을 두 설명 순서에서 찾습니다. 설명용 사례로 전체 성공률을 추정할 수 없습니다.</p>
  <p id="ref"></p>
 </footer>
 <script type="application/json" id="meta">@@DATA@@</script>
@@ -262,18 +314,24 @@ if(new Uint8Array(new Uint16Array([1]).buffer)[0]!==1){
 }
 const calc=createTrace(dataset,array);
 const ko={g2:'Granite 3.3 2B',q15:'Qwen2.5 1.5B'};
-const names={B:'기본 모델',J:'기존 교정 J',N_X:'새 교정',N_mask_X:'두 후보 제한'};
+const names={B:'기본 모델',F:'원문 조정 F',J:'기존 교정 J',N_J:'F + 새 행',W_J:'F + 이름 일치',N_X:'새 교정',N_mask_X:'두 후보 제한',R_X:'기존 행 + 대조',N_U:'새 행 + 한 번',W_X:'이름으로 찾기 + 대조'};
 const option=(key,name)=>'<option value="'+key+'">'+name+'</option>';
 dataset.models.forEach(tag=>get('model').add(new Option(ko[tag],tag)));
-const initial={model:dataset.models.includes('q15')?'q15':dataset.models[0],domain:'color',i:0,q:0,x:0};
-const first=calc.seek(initial,'need')||calc.seek(initial,'recover')||initial;
+const initial={model:dataset.models.includes('q15')?'q15':dataset.models[0],domain:'color',i:0,q:0,x:8,order:0};
+const first=initial;
 let state=calc.parse(location.hash)||first;
 let changed=state.q;
 let message=location.hash?'':'첫 화면은 기존 교정이 틀리고 두 단계를 함께 바꾸면 맞히는 사례를 골라 보여 줍니다.';
 const objects=i=>dataset.stories[i].names.map(w=>dataset.names[w]);
 const number=i=>String(i+1).padStart(2,'0');
-get('story').innerHTML=dataset.stories.map((h,i)=>option(i,number(i)+'　'+objects(i).join(' · '))).join('');
-const fmt=v=>v.toFixed(2).replace('-','−');
+function storyNames(){
+ const compact=get('story').clientWidth<305;
+ get('story').innerHTML=dataset.stories.map((h,i)=>option(i,compact?number(i):number(i)+'　'+objects(i).join(' · '))).join('');
+ get('story').value=String(state.i);
+}
+storyNames();
+window.addEventListener('resize',storyNames);
+const fmt=(v,n=2)=>Number(v.toFixed(n)).toFixed(n).replace('-','−');
 function explain(h,z){
  const a=z.answers, ok=method=>a[method]===z.gold;
  const selected=z.old===z.actual, found=z.next===z.actual;
@@ -290,6 +348,19 @@ function explain(h,z){
  return lines.join(' ');
 }
 
+const numeral=n=>n.toLocaleString('ko-KR');
+function renderTotals(){
+ const {model,domain}=state;
+ const n=dataset.stories.length;
+ const data=[0,1].map(order=>calc.overview(model,domain,order));
+ const groups=['B','F','J','N_J','W_J','R_X','N_U','N_X','W_X','N_mask_X'];
+ const metric=(k,field)=>data[0][k][field]+data[1][k][field];
+ const listing=(k,field)=>[data[0][k][field],data[1][k][field],metric(k,field)];
+ get('scope').textContent=ko[model]+' · '+(domain==='color'?'색':'장소')+' · '+n+'이력. 칸마다 위는 변경 성공 수, 아래는 맞힌 답입니다. 순서당 변경 '+numeral(n*32)+'건, 질문 '+numeral(n*64)+'개이며, 같은 이력에서 두 순서를 모두 검사했습니다.';
+ get('group-totals').innerHTML=groups.map(k=>'<tr><th>'+names[k]+'</th>'+listing(k,'edits').map((v,j)=>'<td><b>'+numeral(v)+'</b><br><small>'+numeral(listing(k,'correct')[j])+'</small></td>').join('')+'</tr>').join('');
+ get('group-changes').innerHTML=groups.map(k=>'<tr><th>'+names[k]+'</th>'+['harm','repair','switches'].map(f=>'<td>'+numeral(metric(k,f))+'</td>').join('')+'</tr>').join('');
+ get('unit-note').textContent='두 순서를 합친 질문은 '+numeral(n*128)+'개, 무관 전환을 확인한 답변 쌍은 '+numeral(n*192)+'개입니다. 선택한 물건과 판정 조합은 이 합계에 영향을 주지 않습니다.';
+}
 function render(){
  const {model,domain:d,i,q,x}=state;
  const z=calc.trace(state);
@@ -304,6 +375,7 @@ function render(){
  const answer=k=>values[z.answers[k]]+mark(z.answers[k],z.gold);
  get('model').value=model;
  get('domain').value=d;
+ get('order').value=String(state.order);
  get('story').value=String(i);
  get('help').textContent=message;
  get('question').textContent=asked+'의 최종 '+topic+(d==='color'?'은?':'는?');
@@ -331,11 +403,35 @@ function render(){
   const {count,spills}=pair[k];
   return '<tr><th>'+names[k]+'</th><td>'+count+' / 8<span aria-hidden="true" class="progress'+(count===8?' all':'')+'"><i style="width:'+(100*count/8)+'%"></i></span></td><td class="'+(count===8?'pass':'fail')+'">'+(count===8?'성공':'실패')+'</td><td>'+spills+' / 3</td></tr>';
  }).join('');
+ const orders=[0,1].map(order=>calc.trace({...state,order}));
+ const compared=['B','J','N_X','W_X'];
+ get('both-orders').innerHTML=compared.map(k=>'<tr><th>'+names[k]+'</th>'+orders.map((obs,j)=>{
+   const hit=obs.answers[k];
+   return '<td'+(state.order===j?' class="near"':'')+'>'+values[hit]+mark(hit,obs.gold)+'</td>';
+ }).join('')+'</tr>').join('');
+ const winner=obs=>obs.answers.N_X===obs.gold;
+ const current=orders[state.order], away=orders[1-state.order];
+ const sameRow=current.next===away.next;
+ const rowNote=sameRow?'새 선택기가 같은 물건을 골랐습니다.':'새 선택기가 고른 물건도 바뀌었습니다.';
+ const contrast=current.answers.N_X===away.answers.N_X?'새 교정의 답은 같습니다.':
+   (winner(current)?'반대 순서에서 새 교정이 정답을 잃습니다.':winner(away)?'반대 순서에서 새 교정이 정답을 회복합니다.':'두 순서에서 서로 다른 오답을 냈습니다.');
+ get('pair-explain').textContent='지금은 '+(state.order?'B':'A')+' 먼저입니다. '+rowNote+' '+contrast;
+ const gaps=[0,1].map(order=>calc.margins({...state,order}));
+ const {original,proposed}=gaps[0];
+ get('target-pair').textContent=asked+'의 원래 값은 '+values[original]+', 제안 값은 '+values[proposed]+'입니다. 이름으로 정확한 행을 고른 뒤 제안을 요구하는 표지 B를 기준으로 네 입력 대조의 점수를 비교합니다.';
+ get('gap-rows').innerHTML=gaps.map((g,j)=>'<tr><th>'+(j?'B':'A')+'</th><td>'+fmt(g.h,3)+'</td><td>'+fmt(g.radius,3)+'<br><small>'+values[g.rival]+'</small></td><td class="'+(g.both?'pass':'fail')+'">'+(g.both?'성공':'실패')+'</td></tr>').join('');
+ const mix=[['B','—'],['F','—'],['J',list[z.left.owner]],['N_J',list[z.right.owner]],['W_J',list[q]]];
+ get('blend-rows').innerHTML=mix.map(([k,obj])=>'<tr><th>'+names[k]+'</th><td>'+obj+'</td><td>'+answer(k)+'</td></tr>').join('');
+ const hit=k=>z.answers[k]===z.gold;
+ const lost=hit('F')&&!hit('J');
+ get('blend-text').textContent=lost?('기존 축약문을 섞자 F의 정답을 잃었습니다. '+(hit('W_J')?'축약문에 정확한 물건을 남기면 회복됩니다.':'이름으로 정확한 물건을 찾아도 섞은 답은 틀립니다.')):
+  (!hit('F')&&hit('J')?'이 질문에서는 기존 축약문을 섞어 F의 오답을 고쳤습니다.':'이 질문에서 F와 기존 교정의 정오 여부가 같습니다.');
+ if(get('counts').open)renderTotals();
  const loc=get('toggle-scores').value==='next'?z.right:z.left;
  get('formula').textContent=list[loc.owner]+'의 두 사실과 판정 '+label[loc.owner]+'를 남겼습니다. 질문한 물건은 '+asked+'입니다.';
  const heads=['+ 그대로','− 표지','− 규칙','+ 둘 다','대조값'];
  get('contrasts').innerHTML=values.map((v,n)=>'<tr><th>'+v+(z.gold===n?' (정답)':'')+'</th>'+[...loc.values,loc.X].map((a,k)=>'<td'+(calc.top(a)===n?' class="marked"':'')+'><span class="cue">'+heads[k]+' </span>'+fmt(a[n])+'</td>').join('')+'</tr>').join('');
- get('source').textContent=calc.english(h,d,q,x);
+ get('source').textContent=calc.english(h,d,q,x,state.order);
  const pairname=k=>dataset.heads[model][k][0]+'층 '+dataset.heads[model][k][1]+'번';
  get('sites').textContent=ko[model]+'의 기존 선택기는 '+pairname('old')+'에서 응답 시작 구절의 마지막 토큰과 판정 표지를 비교합니다. 새 선택기는 '+pairname('new')+'을 사용합니다. 층과 헤드 번호는 0부터 셉니다.';
  get('ref').textContent='V96 · '+key+' · 원자료 SHA-256 '+dataset.scores[model];
@@ -351,6 +447,8 @@ function select(part,reset=false){
 }
 get('model').onchange=e=>select({model:e.target.value});
 get('domain').onchange=e=>select({domain:e.target.value});
+get('order').onchange=e=>select({order:Number(e.target.value)});
+get('counts').ontoggle=()=>{if(get('counts').open)renderTotals();};
 get('story').onchange=e=>select({i:Number(e.target.value)},true);
 get('items').onchange=e=>{
  if(e.target.name==='ask')select({q:Number(e.target.value)},true);
@@ -365,13 +463,13 @@ get('items').onclick=e=>{
 };
 get('edge-select').onchange=e=>{changed=Number(e.target.value);render();};
 get('toggle-scores').onchange=render;
-for(const kind of ['need','recover','miss']){
+for(const kind of ['need','recover','miss','outside']){
  get(kind).onclick=()=>{
    const next=calc.seek(state,kind);
    if(next){
-     message=calc.key(next)===calc.key(state)?'이 조합에서는 현재 사례만 조건을 만족합니다.':'현재 모델과 과제에서 조건에 맞는 다음 사례입니다.';
+     message=calc.key(next)===calc.key(state)?'이 조합에서는 현재 사례만 조건을 만족합니다.':kind==='outside'?'맨 위에서 설명 순서를 바꾸거나 04의 두 열을 비교해 보세요.':'현재 모델과 과제 및 설명 순서에서 조건에 맞는 다음 사례입니다.';
      state=next;changed=next.q;
-   }else message='이 모델과 과제의 표시 범위에는 해당 사례가 없습니다.';
+   }else message='지금 표시할 수 있는 범위에는 조건을 만족하는 사례가 없습니다.';
    render();
  };
 }

@@ -88,6 +88,11 @@ class Checks(unittest.TestCase):
             self.assertEqual(len({tuple(z) for z in x.values()}),5)
         key=trace.parse("#q15/color/0/0/ABBB")
         self.assertEqual(key,("q15","color",0,0,8))
+        self.assertEqual(trace.ordered_key("#q15/color/0/0/ABBB"),(key,0))
+        self.assertEqual(trace.ordered_key("#q15/color/0/0/ABBB/BA"),(key,1))
+        for suffix in ("/BA/BA","/BB","/BA/","/BAA","/ba","/"):
+            with self.assertRaises(ValueError):
+                trace.ordered_key("q15/color/0/0/ABBB"+suffix)
         for value in ("q15/color/96/0/ABBB","g2/location/0/4/BABB","q15/color/0/0/XAAA"):
             with self.assertRaises(ValueError):
                 trace.parse(value)

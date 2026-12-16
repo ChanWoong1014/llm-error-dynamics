@@ -2,7 +2,7 @@
 function createTrace(dataset, array) {
   const {stories,models,tasks} = dataset;
   const length = stories.length;
-  if(array.length !== length*models.length*tasks.length*2048) throw Error('Invalid block count');
+  if(array.length !== length*models.length*tasks.length*2*2048) throw Error('Invalid block count');
   function top(values) {
     return values.indexOf(Math.max(...values));
   }
@@ -13,19 +13,22 @@ function createTrace(dataset, array) {
     return [0,1,2,3].map(q=>flag(state,q)?'A':'B').join('');
   }
   function key(s){
-    return [s.model,s.domain,s.i,s.q,labels(s.x)].join('/');
+    return [s.model,s.domain,s.i,s.q,labels(s.x)].join('/')+(s.order===1?'/BA':'');
   }
   function parse(text){
     const bits=text.replace(/^#/,'').split('/');
+    const order=Number(bits.length===6 && bits[5]==='BA');
+    if(order) bits.pop();
     if(bits.length!==5 || !models.includes(bits[0]) || !tasks.includes(bits[1])) return null;
     if(!/^\d{1,2}$/.test(bits[2]) || Number(bits[2])>=length || !/^[0123]$/.test(bits[3]) || !/^[AB]{4}$/.test(bits[4]))return null;
     const x=[...bits[4]].reduce((n,w)=>2*n+Number(w==='A'),0);
-    return {model:bits[0],domain:bits[1],i:Number(bits[2]),q:Number(bits[3]),x};
+    return {model:bits[0],domain:bits[1],i:Number(bits[2]),q:Number(bits[3]),x,order};
   }
-  function english(h,d,q,x) {
+  function english(h,d,q,x,order=0) {
    const heading='Each object has its own '+(d==='color'?'paint':'move')+' decision. Treat the labels as codes and use the key below.';
    const article=d==='color'?'':' the';
-   const info=[heading,'The label A selects the original '+d+'. The label B selects the proposed '+d+'.'];
+   const rules=['The label A selects the original '+d+'.','The label B selects the proposed '+d+'.'];
+   const info=[heading,(order?rules.reverse():rules).join(' ')];
    const push=(i,k)=>info.push('The '+(k?'proposed':'original')+' '+d+' of the '+h.names[i]+(k?' is':' was')+article+' '+dataset.values[d][Number(h.colors[2*i+k])]+'.');
    const kinds=h.frame[1]==='0'?[0,1]:[1,0];
    const all=[0,1,2,3];
@@ -38,7 +41,8 @@ function createTrace(dataset, array) {
   function trace(s){
     const {model,domain,i,q,x}=s;
     const story=stories[i];
-    const offset=((i*models.length+models.indexOf(model))*tasks.length+tasks.indexOf(domain))*2048;
+    const block=(i*models.length+models.indexOf(model))*tasks.length+tasks.indexOf(domain);
+    const offset=(block*2+(s.order||0))*2048;
     const row=q*16+x;
     const take=(j,n)=>Array.from(array.subarray(offset+j,offset+j+n));
     const B=take(row*8,8);
@@ -59,11 +63,25 @@ function createTrace(dataset, array) {
       const mask=X.map((v,k)=>only.includes(k)?v:-Infinity);
       return {owner,b,U,X,values,mask};
     }
-    const left=read(old), right=read(next);
+    const left=read(old), right=read(next), literal=read(actual);
+    const blended=location=>top(F.map((v,i)=>(v+location.U[i])*.5));
     const J=F.map((v,i)=>(v+left.U[i])*.5);
     const answers={B:top(B),F:top(F),J:top(J),R_U:top(left.U),R_X:top(left.X),
-      N_U:top(right.U),N_X:top(right.X),N_mask_X:top(right.mask)};
-    return {B,F,J,R,N,old,next,actual,left,right,gold,answers};
+      N_U:top(right.U),N_X:top(right.X),N_mask_X:top(right.mask),N_J:blended(right),W_J:blended(literal),W_X:top(literal.X)};
+    return {B,F,J,R,N,old,next,actual,left,right,literal,gold,answers};
+  }
+  // Keep the noun fixed and orient the contrast toward the proposed role.
+  function margins(s){
+    const z=trace(s);
+    const [original,proposed]=[...stories[s.i].colors.slice(2*s.q,2*s.q+2)].map(Number);
+    const x=z.literal.X.map(v=>z.literal.b?-v:v);
+    const h=(x[proposed]-x[original])/2;
+    const midpoint=(x[proposed]+x[original])/2;
+    const offsets=x.map((v,i)=>[original,proposed].includes(i)?-Infinity:Math.abs(v-midpoint));
+    const rival=top(offsets);
+    const radius=offsets[rival];
+    const both=top(x)===proposed&&top(x.map(v=>-v))===original;
+    return {original,proposed,h,midpoint,rival,radius,both};
   }
   function edge(s,changed) {
     const other=s.x^(8>>changed);
@@ -81,17 +99,55 @@ function createTrace(dataset, array) {
   }
   function seek(s,kind) {
     const first=(s.i*4+s.q)*16+s.x;
-    for(let k=1;k<=length*64;k++){
-      const j=(first+k)%(length*64);
+    const total=length*64;
+    // Only the explicit paired-order shortcut can change the displayed order.
+    for(let k=1;k<=total*(kind==='outside'?2:1);k++){
+      const j=(first+k)%total;
       const t={...s,i:Math.floor(j/64),q:(j>>4)%4,x:j%16};
+      if(k>total)t.order=1-s.order;
       const {old,next,actual,gold,answers:a}=trace(t);
       if(kind==='miss' && a.N_X!==gold) return t;
+      if(kind==='outside' && a.N_X!==gold && a.N_mask_X===gold &&
+         trace({...t,order:1-t.order}).answers.N_X===gold)return t;
       if(kind==='recover' && a.J!==gold && a.N_X===gold) return t;
       if(kind==='need' && old!==actual && next===actual && a.J!==gold &&
            a.R_X!==gold && a.N_U!==gold && a.N_X===gold) return t;
     }
     return null;
   }
-  return {flag,labels,key,parse,english,trace,edge,seek,top};
+  // Within a history, each unordered edit is counted once. Use raw scores
+  // throughout. This table is independent of the Python summary exports.
+  const groupCache=new Map();
+  function overview(model,domain,order){
+    const cacheKey=[model,domain,order].join('/');
+    if(groupCache.has(cacheKey))return groupCache.get(cacheKey);
+    const totals={};
+    for(const method of ['B','F','J','W_J','N_J','R_X','N_U','N_X','N_mask_X','W_X']){
+      totals[method]={correct:0,edits:0,switches:0,harm:0,repair:0};
+    }
+    for(let i=0;i<length;i++){
+      const cases=Array.from({length:16},(_,x)=>[0,1,2,3].map(q=>trace({model,domain,order,i,q,x})));
+      for(const [m,r] of Object.entries(totals)){
+        const all=cases.map(a=>a.every(z=>z.answers[m]===z.gold));
+        cases.forEach((a,x)=>{
+          a.forEach(z=>{
+            const good=z.answers[m]===z.gold;
+            r.correct+=Number(good);
+            r.harm+=Number(!good&&z.answers.B===z.gold);
+            r.repair+=Number(good&&z.answers.B!==z.gold);
+          });
+          for(let j=0;j<4;j++){
+            const y=x|(8>>j);
+            if(y===x)continue;
+            r.edits+=Number(all[x]&&all[y]);
+            r.switches+=a.filter((z,q)=>q!==j&&z.answers[m]!==cases[y][q].answers[m]).length;
+          }
+        });
+      }
+    }
+    groupCache.set(cacheKey,totals);
+    return totals;
+  }
+  return {flag,labels,key,parse,english,trace,edge,seek,top,overview,margins};
 }
 if(typeof module!=='undefined') module.exports={createTrace};

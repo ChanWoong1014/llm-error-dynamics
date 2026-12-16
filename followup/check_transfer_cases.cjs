@@ -18,33 +18,56 @@ const trace=createTrace(meta,new Float32Array(buffer.buffer,buffer.byteOffset,bu
 assert.ok(html.replaceAll('\r','').includes(fs.readFileSync(path.join(__dirname,'transfer_logic.cjs'),'utf8').replaceAll('\r','')));
 const prompts=crypto.createHash('sha256');
 for(const h of meta.stories)for(const d of meta.tasks){
-  for(let q=0;q<4;q++)for(let x=0;x<16;x++) prompts.update(trace.english(h,d,q,x)+'\n','utf8');
+  for(const order of [0,1])for(let q=0;q<4;q++)for(let x=0;x<16;x++) prompts.update(trace.english(h,d,q,x,order)+'\n','utf8');
 }
 assert.equal(prompts.digest('hex'),meta.prompts);
 function offline(){
-  let rows=0;
+  let rows=0,answers=0;
+  assert.equal(meta.stories.length,96);
+  assert.equal(meta.models.length,preview?1:2);
+  assert.equal(meta.tasks.length,2);
+  for(const key of ['q15/color/0/0/AAAA/BB','q15/location/0/0/AAAA/BA/BA','g2/color/96/1/BBBB','q15/color/1/1/BBBB/'])assert.equal(trace.parse(key),null);
   for(const model of meta.models){
     const all=fs.readFileSync(path.join(root,'results','followup','cross_'+model+'_predictions.csv'),'utf8').trim().split(/\r?\n/);
     const keys=all.shift().split(',');
     for(const row of all){
       const cells=row.split(',');
       const fields=Object.fromEntries(keys.map((k,j)=>[k,cells[j]]));
-      if(fields.rule!=='1'||fields.code!=='ab'||fields.order!=='0')continue;
+      if(fields.rule!=='1'||fields.code!=='ab')continue;
       const domain=fields.domain,i=Number(fields.index);
       for(let q=0;q<4;q++)for(let x=0;x<16;x++){
-        const s={model,domain,i,q,x};
+        const s={model,domain,i,q,x,order:Number(fields.order)};
         assert.deepEqual(trace.parse(trace.key(s)),s);
         const z=trace.trace(s);
         assert.equal(z.gold,Number(fields.gold[16*q+x]));
         for(const [method,ans] of Object.entries(z.answers)){
-          assert.equal(ans,Number(fields[method][16*q+x]));
+          assert.equal(ans,Number(fields[method][16*q+x]));answers++;
         }
+        const gap=trace.margins(s);
+        const other=trace.trace({...s,x:x^(8>>q)});
+        assert.equal(gap.both,z.answers.W_X===z.gold&&other.answers.W_X===other.gold);
+        if(gap.h!==gap.radius)assert.equal(gap.h>gap.radius,gap.both);
         rows++;
       }
     }
+    const summary=fs.readFileSync(path.join(root,'results','followup','cross_'+model+'_summary.csv'),'utf8').trim().split(/\r?\n/);
+    const labels=summary.shift().split(',');
+    const cards=summary.map(t=>Object.fromEntries(labels.map((k,i)=>[k,t.split(',')[i]])));
+    for(const domain of meta.tasks){
+      const a=trace.overview(model,domain,0), b=trace.overview(model,domain,1);
+      assert.equal(Object.keys(a).length,10);
+      for(const method of Object.keys(a)){
+        const selected=cards.filter(r=>r.domain===domain&&r.rule==='1'&&r.code==='ab'&&r.method===method);
+        assert.equal(selected.length,1);
+        for(const [k,v] of Object.entries({edits:'edits',correct:'correct',harm:'lost',repair:'fixed',switches:'switch'})){
+          assert.equal(a[method][k]+b[method][k],Number(selected[0][v]));
+        }
+      }
+    }
   }
-  assert.equal(rows,24576);
-  console.log('Independent JS replay',rows,'questions, 196608 answers');
+  assert.equal(rows,24576*meta.models.length);
+  assert.equal(answers,rows*11);
+  console.log('Independent JS replay',rows,'questions,',answers,'answers,',meta.models.length*100,'aggregate counts');
 }
 async function check(){
   const {chromium}=require('playwright');
@@ -75,6 +98,33 @@ async function check(){
     assert.equal(await page.locator('#items .fact').count(),4);
     await shot('desktop');
     const before=state(), changed=(before.q+1)%4;
+    assert.equal(trace.key(before),'q15/color/0/0/ABBB');
+    await page.locator('#outside').click();
+    const competing=state();
+    const bad=trace.trace(competing);
+    assert.equal(competing.order,1);
+    assert.ok(bad.answers.N_X!==bad.gold&&bad.answers.N_mask_X===bad.gold);
+    assert.equal(await page.locator('#both-orders tr').count(),4);
+    assert.equal(await page.locator('#blend-rows tr').count(),5);
+    assert.ok((await page.locator('#source').textContent()).includes('The label B selects the proposed color. The label A selects the original color.'));
+    await page.reload();
+    assert.deepEqual(state(),competing);
+    await page.locator('#competition summary').click();
+    assert.equal(await page.locator('#gap-rows tr').count(),2);
+    assert.match(await page.locator('#gap-rows').textContent(),/성공.*실패/);
+    await page.locator('#fusing summary').click();
+    await page.locator('#counts summary').click();
+    await page.locator('#group-totals tr').first().waitFor();
+    assert.equal(await page.locator('#group-totals tr').count(),10);
+    assert.equal(await page.locator('#group-changes tr').count(),10);
+    assert.ok((await page.locator('#group-totals').textContent()).includes('5,585'));
+    await shot('competing',true);
+    await page.selectOption('#order','0');
+    const repaired=trace.trace(state());
+    assert.deepEqual(state(),{...competing,order:0});
+    assert.equal(bad.gold,repaired.gold);
+    assert.equal(repaired.answers.N_X,repaired.gold);
+    await page.locator('#again').click();
     await page.locator('#q'+changed).check();
     assert.equal(state().q,changed);
     const other=trace.flag(before.x,changed)?'B':'A';
@@ -82,6 +132,7 @@ async function check(){
     assert.equal(state().x,before.x^(8>>changed));
     if(meta.models.length>1)await page.selectOption('#model','g2');
     await page.selectOption('#domain','location');
+    await page.selectOption('#order','1');
     await page.selectOption('#story',String(meta.stories.length-1));
     await page.selectOption('#edge-select',String((changed+2)%4));
     const selected=state();
@@ -97,7 +148,7 @@ async function check(){
       await page.setViewportSize({width,height:840});
       await shot(width,true);
     }
-    for(const k of ['need','recover','miss','again']){
+    for(const k of ['need','recover','miss','outside','again']){
       const start=state();
       const next=k==='again'?before:(trace.seek(start,k)||start);
       await page.locator('#'+k).click();
@@ -107,8 +158,8 @@ async function check(){
     await page.reload();
     assert.equal(trace.key(state()),key);
     assert.deepEqual(errors,[]);
-    console.log('Browser QA: fixed and changed states, both tasks, scores, edge comparison, 320 through 1200 px');
+    console.log('Browser QA: fixed and changed states, both tasks and orders, fusion, counts, scores, edge comparison, 320 through 1200 px');
   }finally{await browser.close();}
 }
-if(!preview)offline();
+offline();
 if(process.argv.includes('--browser'))check().catch(e=>{console.error(e);process.exitCode=1;});

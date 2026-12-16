@@ -28,14 +28,15 @@ def buffer(tag):
     for (i,dom,code),tables in cr.load(tag,audit):
         if code!="ab":
             continue
-        table=tables[1,0]
-        arrays=[table[x] for x in ("B","F","R_last_label","N_noun_colon")]
-        arrays.extend([tables[r,0]["U"] for r in (0,1)])
-        floats=[x for a in arrays for row in a for x in row]
-        assert len(floats)==2048
-        assert (i,dom) not in keep
-        keep[i,dom]=struct.pack("<2048f",*floats)
-    assert len(keep)==192 and cs.audit_metadata(audit)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
+        for order in (0,1):
+            table=tables[1,order]
+            arrays=[table[x] for x in ("B","F","R_last_label","N_noun_colon")]
+            arrays.extend([tables[r,order]["U"] for r in (0,1)])
+            floats=[x for a in arrays for row in a for x in row]
+            assert len(floats)==2048
+            assert (i,dom,order) not in keep
+            keep[i,dom,order]=struct.pack("<2048f",*floats)
+    assert len(keep)==384 and cs.audit_metadata(audit)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
     return keep
 
 
@@ -43,9 +44,10 @@ def prompt_digest(stories):
     digest=hashlib.sha256()
     for h in stories:
         for domain in bd.DOMAINS:
-            for group in c.prompts(h,domain,"ab",1,0):
-                for _,text,suffix,_ in group:
-                    digest.update((text+"\n\n"+suffix+"\n").encode("utf8"))
+            for order in (0,1):
+                for group in c.prompts(h,domain,"ab",1,order):
+                    for _,text,suffix,_ in group:
+                        digest.update((text+"\n\n"+suffix+"\n").encode("utf8"))
     return digest.hexdigest()
 
 
@@ -58,8 +60,9 @@ def package():
         values={k:bd.palette(k) for k in bd.DOMAINS},heads=heads,
         prompts=prompt_digest(histories),scores={tag:p.filehash(p.OUT/f"cross_{tag}.json") for tag in bd.TAGS})
     data={tag:buffer(tag) for tag in bd.TAGS}
-    raw=b"".join(data[tag][i,dom] for i in range(96) for tag in bd.TAGS for dom in bd.DOMAINS)
-    assert len(raw)==3145728
+    raw=b"".join(data[tag][i,dom,order] for i in range(96) for tag in bd.TAGS
+                 for dom in bd.DOMAINS for order in (0,1))
+    assert len(raw)==6291456
     metadata["digest"]=p.sha(raw)
     return render(metadata,raw)
 

@@ -54,6 +54,7 @@ def main():
         execute("transfer_cases")
         execute("transfer_case","q15/color/0/0/ABBB")
         execute("transfer_case","g2/location/95/3/BAAB","--change","1")
+        execute("transfer_case","q15/color/4/3/BBBB/BA","--change","0")
     if a.complete or (m.ROOT/m.MATERIALS["editable"]).is_file():
         execute("transfer_paper")
     print("Transfer verified",meta["ready"],"/",meta["total"],"model exports,",

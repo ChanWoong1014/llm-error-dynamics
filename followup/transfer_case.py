@@ -19,28 +19,34 @@ def parse(key):
     return tag,domain,int(i),int(q),x
 
 
-def explain(h,domain,tables,q,x,changed):
-    prompts=c.prompts(h,domain,"ab",1,0)
+def ordered_key(key):
+    # Preserve the original five-field keys and the parser used by allocation_predict.
+    reverse=key.endswith("/BA")
+    return parse(key[:-3] if reverse else key),int(reverse)
+
+
+def explain(h,domain,tables,q,x,changed,order=0):
+    prompts=c.prompts(h,domain,"ab",1,order)
     record=prompts[q][x]
     words=record[-1]
-    methods,routes,_,_=cs.predict(prompts,tables,1,0)
+    methods,routes,_,_=cs.predict(prompts,tables,1,order)
     output={}
     for name,reader in (("R","R_last_label"),("N","N_noun_colon")):
         j=routes[reader][x][q]
         group=ct.quartet(record,j)
         bit=int(group[0][1].splitlines()[4].endswith(": A."))
-        raw=cr.short(tables,1,0,q,j,bit)
+        raw=cr.short(tables,1,order,q,j,bit)
         local=ct.contrast(raw)
         assert all(ct.best(v)==methods[name+"_"+k][q,x] for k,v in local.items())
         output[name]=dict(position=j,object=h["names"][int(h["order"][j])],
-            scores=tables[1,0][reader][q*16+x],
+            scores=tables[1,order][reader][q*16+x],
             texts=[item[1] for item in group],logits=raw,contrast=local["X"])
     original=c.d.target(h,q,x,1)
     other=x^(8>>changed)
     gold=[c.d.target(h,k,z,1) for z in (x,other) for k in range(4)]
     assert [j for j in range(4) if gold[j]!=gold[j+4]]==[changed]
     edge={}
-    for key in ("B","J","R_U","R_X","N_U","N_X","N_mask_X"):
+    for key in ("B","F","J","N_J","W_J","R_U","R_X","N_U","N_X","N_mask_X","W_X"):
         answers=[methods[key][k,z] for z in (x,other) for k in range(4)]
         edge[key]=dict(values=[words[j] for j in answers],
             correct=sum(a==b for a,b in zip(answers,gold,strict=True)),
@@ -53,25 +59,25 @@ def explain(h,domain,tables,q,x,changed):
 
 
 def case(key,changed=None):
-    tag,dom,i,q,x=parse(key)
+    (tag,dom,i,q,x),order=ordered_key(key)
     label=key.lstrip("#")
     h=c.bank()[i]
     report={}
     blocks=[t for k,t in cr.load(tag,report) if k==(i,dom,"ab")]
     assert cs.audit_metadata(report)==json.loads((p.OUT/f"cross_{tag}_audit.json").read_bytes())
     tables,=blocks
-    result=explain(h,dom,tables,q,x,q if changed is None else changed)
+    result=explain(h,dom,tables,q,x,q if changed is None else changed,order)
     row,=[r for r in p.read_csv(p.OUT/f"cross_{tag}_predictions.csv")
-          if (int(r["index"]),r["domain"],r["code"],r["rule"],r["order"])==(i,dom,"ab","1","0")]
+          if (int(r["index"]),r["domain"],r["code"],r["rule"],r["order"])==(i,dom,"ab","1",str(order))]
     for key,value in dict(gold=result["gold"],**result["answers"]).items():
         assert result["candidates"][int(row[key][16*q+x])]==value
-    return dict(id=label,raw=p.filehash(p.OUT/f"cross_{tag}.json"),**result)
+    return dict(id=label,rule_order="BA" if order else "AB",raw=p.filehash(p.OUT/f"cross_{tag}.json"),**result)
 
 
 if __name__=="__main__":
     assert __debug__
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("id",help="q15/color/0/0/ABBB, label order follows first mention")
+    ap.add_argument("id",help="q15/color/0/0/ABBB, append /BA to put the B rule first. Labels follow first mention.")
     ap.add_argument("--change",type=int,choices=range(4),help="object to change in order of mention (0 to 3)")
     ap.add_argument("--json",action="store_true")
     a=ap.parse_args()

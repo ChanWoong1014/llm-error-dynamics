@@ -53,9 +53,10 @@ python -B -S -X utf8 followup/cross_stats.py q15
 python -B -S -X utf8 followup/cross_ci.py q15
 python -B -S -X utf8 followup/cross_recount.py q15
 python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB --change 0
+python -B -S -X utf8 followup/transfer_case.py q15/color/4/3/BBBB/BA
 ```
 
-사례 키는 모델/과제/이력/질문/표지다. 물건 순서는 사실에서 처음 등장한 순서이며 이력·질문·변경할 물건은 0부터 센다. 표지 문자열은 판정문 순서로 재정렬하지 않는다. A가 원래 값이고 A를 먼저 설명한 조건이다. `--json`으로 원문, 응답 시작, 네 축약문과 후보별 원시 로짓, 42가지 답, 변경한 물건과 전후 여덟 답을 읽는다. [사례 모음 생성기](transfer_cases.py)는 두 모델이 모두 갖춰지면 원자료에서 새로 만든 파일과 보관본을 비교한다. `node followup/check_transfer_cases.cjs`는 같은 결과를 자바스크립트로 다시 채점한다. 선택 사항인 `--browser`는 로컬 Playwright와 Chromium 경로 `QA_CHROMIUM`을 사용한다.
+사례 키는 모델/과제/이력/질문/표지다. 물건 순서는 사실에서 처음 등장한 순서이며 이력·질문·변경할 물건은 0부터 센다. 표지 문자열은 판정문 순서로 재정렬하지 않는다. A는 원래 값, B는 제안이다. 기본값은 A 먼저이며 맨 끝에 `/BA`를 붙이면 두 규칙 설명의 순서만 바꾼다. 화면의 이력 번호는 01부터 시작하므로 명령의 이력 4는 화면의 05다. `--json`으로 원문, 응답 시작, 네 축약문과 후보별 원시 로짓, 42가지 답, 변경한 물건과 전후 여덟 답을 읽는다. [사례 모음 생성기](transfer_cases.py)는 두 모델이 모두 갖춰지면 원자료에서 새로 만든 파일과 보관본을 비교한다. `node followup/check_transfer_cases.cjs`는 두 설명 순서의 실제 입력 해시, 49,152질문의 11방법 540,672답과 200개 합계, 올바른 행의 두 표지 성공 여부를 자바스크립트로 다시 검산한다. 한 질문에서 바꿀 물건을 따로 고르면 `--change`로 그 번호를 지정할 수 있다. 화면의 주소에는 질문과 네 표지, 설명 순서를 포함한다. 변경할 물건은 주소를 다시 열 때 질문한 물건으로 돌아온다. 선택 사항인 `--browser`는 로컬 Playwright와 Chromium 경로 `QA_CHROMIUM`을 사용한다.
 
 ## 원문 하나를 모델에 직접 넣기
 
