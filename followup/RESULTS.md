@@ -2,7 +2,11 @@
 
 [현재 작업과 재개](../HANDOFF.md) · [재현 순서](README.md) · [선행연구](positioning.md) · [오프라인 사례 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)
 
-[현재 원고 한 편](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [지면별 근거](correction/README.md) · [같은 질문의 답을 직접 비교](../output/correction-review.html#g2/split/0/M)
+[세 쪽 Word 원고](../output/transfer-short.docx) · [V96 주 결과](CROSS.md) · [계산기 사례](../output/transfer-cases.html#q15/color/0/0/ABBB) · [전이 실험 재현](REPLAY.md)
+
+모델·과제별 차이는 [두 실패의 분리](SHIFT.md)와 [원문의 손익](COMPARE.md)부터 읽는다. 기존 교정에서 가장 큰 차이를 보인 조건과 이후 평가를 합쳐 독립 표본으로 세지 않는다. 아래는 같은 연구의 초기 결과부터 J96까지를 설명한다.
+
+[J96 단계의 검토본](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [지면별 근거](correction/README.md) · [같은 질문의 답을 직접 비교](../output/correction-review.html#g2/split/0/M)
 
 ## 첫 판정의 값을 평균한 뒤 어떤 문제가 남았는가
 

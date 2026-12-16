@@ -2,9 +2,22 @@
 
 Windows의 저장소 루트에서 PowerShell을 사용한다. 모델 추론에는 이 PC의 NVIDIA RTX 5060 8GB 한 장만 썼다. 실험용 Python은 3.14.2, torch는 2.14.1+cu130, transformers는 4.57.6이다. 필요한 패키지와 버전은 [requirements.txt](requirements.txt)에 기록했다. 주 실험은 FP16이고, GPU가 없는 환경에서 같은 수치나 속도를 보장하지 않는다. 모델별 리비전과 파일 SHA-256은 `results/*_model.json`에 있다. 소스 내려받기와 실험 실행은 분리했다.
 
-## 현재 원고와 후속 실험부터 확인하기
+## 현재 연구의 검산
 
-[본문 3쪽과 검증 부록 8쪽](output/pdf/correction-study.pdf) · [편집본](output/correction-study-source.zip) · [표와 재조판](followup/correction/README.md) · [후속 실험 35개와 CPU 비교 17개](followup/README.md). 아래는 두 물건과 네 물건 기준판에서 시작한 실행 기록이다. 현재 원고의 수치만 확인하려면 모델 로딩은 필요 없다.
+[세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
+
+저장소 루트에서 아래 명령으로 현재 자료를 확인한다. 지금까지 보관한 모델별 점수를 다시 읽으며 GPU를 사용하지 않는다. [실행 범위와 파일별 검증](followup/REPLAY.md)에 자료가 모두 갖춰진 경우의 검사도 있다.
+
+```powershell
+python -B -S -X utf8 scripts/project_status.py --brief
+python -B -S -X utf8 scripts/evidence.py cross --json
+python -B -S -X utf8 followup/transfer_case.py q15/location/0/1/BBBB
+python -B -S -X utf8 followup/verify_transfer.py
+```
+
+## J96까지의 이전 원고와 실험
+
+[본문 3쪽과 검증 부록 8쪽](output/pdf/correction-study.pdf) · [편집본](output/correction-study-source.zip) · [표와 재조판](followup/correction/README.md) · [후속 실험 35개와 CPU 비교 17개](followup/README.md). 아래는 두 물건과 네 물건 기준판에서 시작한 실행 기록이다. 이전 원고의 수치만 확인하려면 모델 로딩은 필요 없다.
 
 ```powershell
 python -S -X utf8 scripts/project_status.py --brief

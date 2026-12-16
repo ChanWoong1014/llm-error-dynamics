@@ -2,7 +2,11 @@
 
 같은 연구의 [모델·과제별 실패와 후속 재현](REPLAY.md), [문헌과 구별할 점](transfer_related.md), [기존 교정이 실패하는 두 조건](SHIFT.md)도 함께 읽는다.
 
-[현재 익명 원고](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [표와 부록별 원자료](correction/README.md). 본문과 부록은 같은 논문이다. 아래의 이전 짧은 원고는 해당 실험 시점의 검토본이다.
+[세 쪽 Word 원고](../output/transfer-short.docx) · [V96 주 결과](CROSS.md) · [계산기 사례](../output/transfer-cases.html#q15/color/0/0/ABBB) · [전이 실험 재현](REPLAY.md)
+
+아래는 J96까지의 실험 재현 설명이다. J96은 기존 교정의 평가에 쓰였고 이후 새 방법의 개발에 활용됐다. 새 방법의 주 검증은 V96이다.
+
+[J96까지의 익명 원고](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [표와 부록별 원자료](correction/README.md). 본문과 부록은 같은 논문이다. 아래의 이전 짧은 원고는 해당 실험 시점의 검토본이다.
 
 [H96 사례를 직접 비교](../output/correction-review.html#g2/split/0/M). A가 원래 색을 뜻하는 조건이다. 두 모델의 첫 행 무관 4,608쌍씩을 모두 보존했다. 방법을 고르면 전체 표와 선택한 변경의 여덟 응답을 함께 본다. 사례 선택은 전체 표에 영향을 주지 않는다. [생성기](correction_view.py)는 원시 점수에서 다시 고른 후보로 방법당 6개 지표를 검사한다. GPU 없이 `python -S -X utf8 followup/correction_view.py`로 확인하고 최초 생성 때만 `--write`를 붙인다. 로컬 Chromium과 Playwright가 있는 환경에서는 `node followup/check_correction_view.cjs`로 브라우저 검산을 한다. `QA_CHROMIUM`은 로컬 실행 파일 위치를 지정한다.
 
@@ -10,7 +14,7 @@
 
 ## 먼저 확인할 표본 범위
 
-모든 경로와 명령은 저장소 루트 기준이다. 모델이 없는 환경에서 `python -S -X utf8 followup/verify.py`만 실행해도 현재까지 동기화된 수치를 다시 계산한다. [상태 명령](../scripts/project_status.py)의 JSON에서 각 실험의 `cohort`가 같은 행은 같은 표본을 사용한다. [표본 목록](../results/followup/cohorts.json)은 [표본 검산기](cohorts.py)로 다시 만들 수 있다.
+모든 경로와 명령은 저장소 루트 기준이다. 모델이 없는 환경에서 `python -S -X utf8 followup/verify.py`로 이 단계까지 동기화한 수치를 다시 계산한다. [상태 명령](../scripts/project_status.py)의 JSON에서 각 실험의 `cohort`가 같은 행은 같은 표본을 사용한다. [표본 목록](../results/followup/cohorts.json)은 [표본 검산기](cohorts.py)로 다시 만들 수 있다.
 
 | 묶음 | 실제 단위 | 같은 표본을 어디에 썼나 | 분리할 것 |
 |---|---:|---|---|

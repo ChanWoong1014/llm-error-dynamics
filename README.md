@@ -1,14 +1,26 @@
-# 언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용
+# 언어 모델의 상태 추적 교정에서 개체 선택과 규칙 반응의 분리
 
 개인 단독 연구 · 2026년 12월 · 비공개 연구 초안
 
 > [다른 LLM에 넘길 짧은 요청과 실행 명령](LLM-RESEARCH-START.md)
 >
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
+> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [주 결과 재현](followup/REPLAY.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [이전 단계](followup/RESULTS.md)는 개발 과정을 확인할 때 읽는다.
 
-**현재 원고 한 편**  [익명 검토본 PDF](output/pdf/correction-study.pdf) · [XeLaTeX 원본](output/correction-study-source.zip) · [부록 A–H 및 검산](followup/correction/README.md) · [실제 답을 비교하는 화면](output/correction-review.html#g2/split/0/M)
+**현재 원고 한 편**  [세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
 
-선반의 판정만 바뀌었는데 퍼즐의 답이 왜 바뀔까. 한 어텐션 헤드에서 선반의 값을 같게 만들자 원래 둘 다 맞던 답 중 하나가 틀렸다. 이 연구는 **무관한 정보에 덜 반응하는지, 바꿔야 할 답을 맞히는지, 전에 맞힌 답을 지키는지** 따로 검사한다. 본문은 3쪽이고 검증 부록은 8쪽이다.
+여권과 침대에 같은 판정이 적혔다. 여권을 어디로 옮길지 묻자 원래는 도서관을 고르던 Qwen이 교정 후 창고를 골랐다. 창고는 침대의 원래 위치였다. [이 사례](output/transfer-cases.html#q15/location/0/1/BBBB)와 [표지가 일치한 오선택 전부](followup/COMPARE.md#판정이-같아도-물건이-다르면-틀리는가)를 대조한다. 다른 물건을 남기면 질문의 단서가 사라질 수 있다. 물건을 정확히 남겨도 판정이 요구한 값보다 제안된 값을 더 선호할 수 있다.
+
+1. **두 오류를 구분한다.** 같은 축약문에 다른 답이 필요하면 한 번에 맞힐 수 있는 변경 수에 [상한](followup/CEILING.md)이 생긴다. 정확한 물건만 남긴 뒤에는 [두 후보의 점수](followup/CROSS.md)를 확인한다.
+2. **질문과 판정문 사이 점수로 물건을 고른다.** [선택 위치](followup/READERS.md)를 옮기고 판정 표지와 규칙을 각각 바꾼 네 축약문을 대조한다. [V96](followup/CROSS.md)의 A/B 주 조건에서 판정 변경 전후 여덟 답이 모두 맞은 경우가 6,144쌍 중 모델·과제별 5,585~6,080쌍이었다.
+3. **이득의 범위를 확인한다.** [같은 입력 수의 다른 방법](followup/MATCHED_COST.md)이 앞선 경우도 있다. [두 값의 어텐션](followup/FACT.md)과 [세 값에서 역할 표현을 바꾼 결과](followup/THREE.md)에서 한계를 확인한다. 영문 합성 지문과 다음 한 토큰 후보를 쓴 결과다. 이 비교로 다른 모델이나 실제 행동까지 판단할 수 없다.
+
+[선행연구와 구분할 점](followup/transfer_related.md) · [저자가 확인할 질문](LLM-RESEARCH-START.md#저자가-혼자-확인해-볼-여섯-가지)
+
+## 기존 교정을 만들고 검증한 과정
+
+**J96까지의 이전 원고**  [익명 검토본 PDF](output/pdf/correction-study.pdf) · [XeLaTeX 원본](output/correction-study-source.zip) · [부록 A–H 및 검산](followup/correction/README.md) · [실제 답을 비교하는 화면](output/correction-review.html#g2/split/0/M)
+
+선반의 판정만 바뀌었는데 퍼즐의 답이 왜 바뀔까. 한 어텐션 헤드에서 선반의 값을 같게 만들자 원래 둘 다 맞던 답 중 하나가 틀렸다. 이 연구는 **무관한 정보에 덜 반응하는지, 바꿔야 할 답을 맞히는지, 전에 맞힌 답을 지키는지** 따로 검사한다. 이 시점의 본문은 3쪽이고 검증 부록은 8쪽이다.
 
 - [처음 발견한 실패](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [첫 입력쌍](output/pathway.html#ab/0/0/0/0/PSAX). 첫 값을 평균한 뒤 무관한 전환이 P48에서 646→713쌍으로 늘었다. [N48](followup/BALANCE.md)의 세 검정으로는 첫 값의 차이 제거 자체가 원인이라는 주장을 확인하지 못했다.
 - [뒤 계산의 역할](followup/LATER.md). Granite의 H96 색 조건에서 새로 갈린 274쌍 중 후속 어텐션과 MLP의 출력을 원래대로 고정해도 갈린 쌍은 하나였다. 뒤 세 판정의 기여 차이까지 없애자 전환은 줄었으나 여덟 답을 모두 맞힌 변경은 694→696건에 그쳤다.
@@ -28,7 +40,8 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
-| 최신 원고와 편집 | [본문과 부록](output/pdf/correction-study.pdf) · [원본](output/correction-study-source.zip) | 한 위치의 값을 평균했을 때 생기는 실패, 뒤쪽 판정과 추가 계산의 효과, 새로운 물건과 과제에서의 한계 |
+| 현재 원고와 근거 | [Word](output/transfer-short.docx) · [전이 실험 재현](followup/REPLAY.md) | V96에서 모델과 과제를 나눠 해석하는 방법 |
+| J96까지의 검토본 | [본문과 부록](output/pdf/correction-study.pdf) · [원본](output/correction-study-source.zip) | 한 위치의 값을 평균했을 때 생기는 실패, 뒤쪽 판정과 추가 계산의 효과, 새로운 물건과 과제에서의 한계 |
 | 두 모델의 같은 질문 | [오프라인 비교](output/correction-review.html#g2/split/0/M) · [후속 검증](followup/ONLINE.md) | H96에서 첫 행이 무관한 4,608쌍씩, 교정이 고친 답과 망가뜨린 답 |
 | 이전 선택적 교정 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
 | 첫 행에서 읽은 값 | [실제 개입 사례](output/value-exchange.html#ar/0/0/0/3/4) · [실험과 반례](followup/MECHANISM.md) · [부록 사용법](followup/appendix/README.md) | 첫 행의 값을 맞바꿀 때 정답까지 바뀌는 경우와, 문장을 바꾼 효과가 내부 값 효과와 반대인 경우 |
@@ -46,7 +59,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 밝혀진 사실, 검증한 차이와 한계 |
 | 재실행 | [재현 순서](RUN_STAGE2.md) · [실험 결과](results/stage2) | 입력, 모델 리비전, 로컬 추론, 집계와 단일 질문 예제 |
 
-각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `ASK-short`만 2026년 ASK 양식을 참고했다. 현재 원고 `correction-study`와 이전의 `selective-transfer`는 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
+각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `transfer-short`와 더 이른 `ASK-short`는 서로 다른 시점의 Word 검토본이다. `correction-study`와 `selective-transfer`는 이전 단계의 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
 
 ## 네 물건 기준판에서 한 주장을 따라가기
 
