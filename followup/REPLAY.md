@@ -60,6 +60,8 @@ python -B -S -X utf8 followup/transfer_case.py q15/color/4/3/BBBB/BA
 
 [같은 헤드에서 읽는 위치의 차이](READERS.md)는 `python -B -S -X utf8 followup/transfer_heads.py q15 --json`으로 확인한다. 12개 행 선택과 열 평균 차감의 집계, 같은 크기의 대조, N의 오선택 목록과 15개 대응 차이를 원자료에서 다시 계산한다. 원문 개입 F를 고정한다. `g2`도 같은 방식이다.
 
+[기존 교정의 손익 차이](COMPARE.md)는 `python -B -S -X utf8 followup/transfer_compare.py --json`으로 두 모델을 동시에 대조한다. [한 물건의 원래 값과 제안 값](FACT_ROLES.md)은 `python -B -S -X utf8 followup/transfer_fact_roles.py q15 --json`과 `g2`에서 각각 읽는다. 두 값 실험의 주 판정은 원래의 `fact_stats.py`로 재계산한다. 내부 개입 뒤 외부의 네 점수 대조까지 적용한 결과는 `python -B -S -X utf8 followup/transfer_gap.py q15 fact --json`과 `g2`에서 확인한다.
+
 ## 원문 하나를 모델에 직접 넣기
 
 [단일 질문 실행기](transfer_predict.py)는 답이나 기존 추론 점수를 입력으로 받지 않는다. 주 실험과 같은 15줄 영어 서식과 후보 목록을 사용한다. 표지 두 개, 한 토큰 이름의 물건 네 개와 값 여덟 개, 이름당 한 판정이 필요하다. 다른 이름을 쓸 때 각 토크나이저에서 단일 토큰인지 검사한다. 첫 명령은 예시 파일을 기존의 로컬 작업 폴더에 만든다. 두 번째는 형식만 확인하고, 마지막은 현재 PC에서 다른 GPU 실행이 없을 때 한 모델의 개별 입력을 계산하는 선택 사항이다. 주 실험의 배치 크기 16과 달라 마지막 자리나 동점 부근의 결과가 달라질 수 있다.

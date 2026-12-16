@@ -47,8 +47,11 @@ def main():
             execute("transfer_order",j["tag"],"cross" if j["study"]=="allocation2" else "repeat")
         if j["study"] in ("limits","fact"):
             execute("transfer_gap",j["tag"],"cross" if j["study"]=="limits" else "fact")
+        if j["study"]=="fact":
+            execute("transfer_fact_roles",j["tag"])
         if j["study"]=="cross":
             execute("transfer_heads",j["tag"])
+    execute("transfer_fact_roles","--test")
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")
     if not {"cross_q15","cross_g2"}.intersection(missing):
