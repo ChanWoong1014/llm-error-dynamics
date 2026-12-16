@@ -74,7 +74,36 @@ def reading_tests(sample):
             (root/f).write_bytes(b"x")
 
 
+def checkpoint_tests():
+    import os
+    with tempfile.TemporaryDirectory() as temp:
+        folder=Path(temp)
+        now=1726000000
+        assert status.checkpoint_note(folder,30,now,False) is None
+        for j in range(10):
+            path=folder/f"{j:05d}.json"
+            path.write_bytes(b"{}")
+            t=now-(9-j)*12
+            os.utime(path,(t,t))
+        (folder/"00010.json").touch()
+        (folder/"00010-partial.json").write_bytes(b"{}")
+        before=sorted(v.name for v in folder.iterdir())
+        def read(delay=0,end=30,stop=False):
+            return status.checkpoint_note(folder,end,now+delay,stop)
+        assert "10/30" in read() and "약 4분" in read()
+        assert "최근 10분 10개" in read() and "마지막 저장" in read()
+        assert "약 " not in read(121) and "최근 10분 0개" in read(601)
+        assert "약 " not in read(end=10) and "약 " not in read(end=None)
+        assert "STOP" in read(stop=True) and "약 " not in read(stop=True)
+        assert before==sorted(v.name for v in folder.iterdir())
+        os.utime(folder/"00001.json",(now,now))
+        assert "약 " not in read()
+        (folder/"00014.json").write_bytes(b"{}")
+        assert "11/30" in read() and "약 " not in read()
+
+
 def run():
+    checkpoint_tests()
     inventory_tests()
     reports=dict(gate=status.gate_progress(),**status.more_progress())
     progress=status.instructions(reports)

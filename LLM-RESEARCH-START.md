@@ -63,8 +63,11 @@
 
 아래 명령은 **이 문서가 있는 폴더**에서 PowerShell로 실행한다. 추론이나 네트워크 연결을 시작하지 않는다. 결과의 Git 정보는 마지막으로 받아 둔 원격 기록 기준이다.
 
+**지금 어디까지 저장됐는지만 보려면** `--progress` 명령 하나면 된다. 실험별 결과 파일 수, 진행 중이던 묶음의 마지막 저장 시각, 최근 10분에 저장된 수를 보여 준다. 같은 속도일 때의 예상 시간은 해당 실행 하나에만 적용한다. 프로세스가 실행 중인지와 원고 검토 여부는 파일 수로 판단할 수 없다.
+
 ```powershell
 git status --short --branch
+.\.venv\Scripts\python.exe -B -S -X utf8 scripts/project_status.py --progress
 .\.venv\Scripts\python.exe -S -X utf8 scripts/project_status.py --brief
 .\.venv\Scripts\python.exe -S -X utf8 scripts/evidence.py
 .\.venv\Scripts\python.exe -S -X utf8 scripts/evidence.py cross --json

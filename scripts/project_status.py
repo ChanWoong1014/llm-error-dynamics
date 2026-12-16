@@ -380,12 +380,82 @@ def brief(output):
     )
 
 
+def checkpoint_note(folder,expected,now,stop):
+    """One timestamp sample. No model, process, network or polling access."""
+    from datetime import datetime
+    from math import ceil
+    times={}
+    for path in folder.glob("[0-9]*.json"):
+        if re.fullmatch(r"[0-9]{5}\.json",path.name):
+            try:
+                info=path.stat()
+            except FileNotFoundError:
+                continue
+            if info.st_size and path.is_file():
+                times[int(path.stem)]=info.st_mtime
+    if not times:
+        return None
+    n=len(times)
+    last=max(times.values())
+    recent=sum(now-600<=v<=now for v in times.values())
+    saved=datetime.fromtimestamp(last).astimezone().strftime("%m-%d %H:%M:%S %z")
+    total=f"{n}/{expected} ({100*n/expected:.1f}%)" if expected else f"{n} (전체 수 가변)"
+    line=f"{total} 묶음 | 마지막 저장 {saved} | 최근 10분 {recent}개"
+    if stop:
+        return line+" | STOP 표시 있음"
+    if expected and 0<n<expected and n>=9 and set(times)==set(range(n)) and 0<=now-last<=120:
+        first=max(0,n-17)
+        steps=[times[j]-times[j-1] for j in range(first+1,n)]
+        # A long break or a non-monotone copy is not a speed estimate.
+        if min(steps)>0 and max(steps)<=120:
+            remaining=ceil(sum(steps)/len(steps)*(expected-n)/60)
+            line+=f" | 같은 속도라면 이 실행 약 {remaining}분 남음"
+    return line
+
+
+def progress_lines():
+    """Fast file counts, deliberately separate from the full status and replay."""
+    import time
+    available={f.name for f in (ROOT/"results"/"followup").glob("*") if f.is_file() and f.stat().st_size}
+    gaps,derived=inventory(available)
+    new=extension.inventory(local=True)
+    extra=additional.inventory(local=True)
+    gpu=sum(not v for v in gaps.values())+new["ready"]
+    cpu=sum(k["ready"] for k in derived)+new["cpu_ready"]
+    yield (f'결과 파일 기준 | 본 실험 {gpu}/{len(gaps)+new["total"]} | '
+           f'CPU 비교 {cpu}/{len(derived)+new["cpu_total"]} | 보충 실험 {extra["ready"]}/{extra["total"]}')
+    now=time.time()
+    notes=[]
+    for job in new["jobs"]+extra["jobs"]:
+        if job["has_raw"] is None:
+            continue
+        if job["has_raw"]:
+            if not job["ready"]:
+                yield job["id"]+" | 원자료 있음, 일부 결과 또는 의존 파일 미완료"
+            continue
+        kind=job.get("study","interaction")
+        root=ROOT/"runs"/("fact" if kind=="fact_screen" else kind)
+        for stamp in job.get("local_cached_by_stamp",job.get("local",{})):
+            if not re.fullmatch(r"[a-f0-9]{64}",stamp):
+                continue
+            folder=root/job["tag"]/stamp
+            note=checkpoint_note(folder,job.get("expected_checkpoints"),now,(root/"STOP").is_file())
+            if note:
+                notes.append(f'{job["id"]} [{stamp[:8]}] | {note}')
+    yield from notes or ["완료 전인 전이·보충 실험의 로컬 저장 기록 없음"]
+    yield "파일 수와 저장 시각의 스냅숏입니다. 프로세스 실행 여부, 정답 검산, 논문 완성도는 별도로 확인합니다."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     fmt=parser.add_mutually_exclusive_group()
     fmt.add_argument("--json", action="store_true")
     fmt.add_argument("--brief",action="store_true",help="Compact JSON handoff without the full execution catalog")
+    fmt.add_argument("--progress",action="store_true",help="One read-only snapshot of local saves and result counts")
     args = parser.parse_args()
+    if args.progress:
+        print(*progress_lines(),sep="\n")
+        return
     tasks, links, errors = navigation()
     values, checks = anchors()
     errors += checks
