@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-16 · 33/35 실행 완료 · H96 추가 기전 대조 완료 · 새 J96 검증 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 34/35 실행 완료 · J96 Granite 검산 완료 · Qwen 실행 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -28,7 +28,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **P48에서 교정 선택** · [추가 개발](followup/contrast_dev.md). P48에서 판정 수를 2대2로 맞춘 F가 1,669건을 맞혔다. 영어에서는 F 한 입력 대비 정답이 114개 줄었다. N48은 이 방법의 개발 대조에만 썼다.
 - [x] **H96 교정과 후속 층 검증** · [두 모델 비교](followup/TRIPLES.md)와 [같은 실패 복구](followup/ONLINE.md)를 검산했다. Granite A/B에서 T−F는 변경 성공 +9.10%p였으나 세 입력 56정책 중 40위였다. M 때문에 생긴 전환 274쌍 중 이후 어텐션과 MLP를 고정해도 갈린 쌍은 1개다. Qwen의 T는 F보다 무관 전환과 변경 성공이 모두 줄었다. 참 행을 알려 준 Unit도 자기 판정 변경 전후 정답은 104/6,144쌍이었다.
 - [x] **뒤 판정과 첫 일치의 기전 대조** · [계획](followup/later_plan.md)과 [두 모델 결과](followup/LATER.md). M 뒤에 나머지 세 판정의 기여 차이를 없애자 첫 행 무관 전환은 Granite 1,456→937쌍, Qwen 269→249쌍으로 줄었다. 값 차이를 없애는 쪽의 감소가 더 컸다. 여덟 답 성공은 694→696건과 59→58건이다. Granite에서 원문 첫 일치의 마지막 일치 대비 우위는 앞 문맥별 값을 평균하자 +14.39%p에서 +4.52%p로 줄었다. Qwen에서는 확인되지 않았다.
-- [ ] **짧은 입력과 원문의 결합** · H96 Granite에서 [사후 개발](followup/combine_dev.md)한 J는 F와 선택한 한 물건의 짧은 입력을 반씩 합친다. A/B에서 Unit보다 변경 성공이 4,004→4,460건으로 늘고 기존 정답 손상은 683→296답으로 줄었다. 무관 전환은 558→795쌍으로 늘었고 영어 역규칙에서는 성공이 줄었다. [마지막 새 검증 계획](followup/blend_plan.md)에 따라 별도 J96에서 색과 장소 문제를 비교한다. 명사 24개·이력 96개 추가이며 같은 물건의 장소 문제를 독립 단위로 더하지 않는다. 실행 중단 파일은 `runs/blend/STOP`이다.
+- [ ] **짧은 입력과 원문의 결합** · [개발 H96](followup/combine_dev.md), [새 J96 계획](followup/blend_plan.md), [결과](followup/BLEND.md). 새 96이력의 색 A 원래 조건에서 Granite는 F 2,498건, Unit 3,838건, J 4,263건이다. 여섯 기준과 추가 두 대조를 통과했다. F 대비 손상 110개, Unit 대비 전환 251쌍이 늘었다. 여섯 기준을 통과한 조건은 색에서 2개, 장소에서 0개다. Qwen 실행 중이며 중단 파일은 `runs/blend/STOP`이다.
 
 - [x] **실패한 문장의 회복과 구현 검산** · [미리 정한 대조](followup/online_plan.md)와 [검산 결과](followup/ONLINE.md). 16문장 배치에서 두 모델 각각 12,288개 원문과 세 변형의 로짓이 전부 일치했다. 지정한 단건 48개에서 Granite는 T의 답 1개, Qwen은 추정한 행 1개가 달라졌다. Granite에서 M 때문에 잃은 203답을 F·T·S가 각각 194·192·196개 복구했다. 같은 문장을 다시 계산한 결과다.
 - [ ] **재개 후 원고 검토** · 한 논문에서 P48의 실패 사례, N48의 원인 분리와 미확인 결과, H96의 교정·경계 조건을 연결한다. 기존 3쪽과 5쪽은 이전 시점의 검토본이다. `runs/corr-preview/`는 이 PC의 조판 초안이며 완성 원고가 아니다. H96과 직접 구현을 검산한 뒤 본문과 부록, 수치 생성 코드를 함께 정리한다.
