@@ -101,6 +101,17 @@ def run():
     sample=dict(**reports,git=None,progress=progress,ok=True,errors=[],
                 queue=[dict(done=False,text="keep"),dict(done=True,text="hide")])
     reading_tests(sample)
+    assert status.brief(sample)["exports"].endswith("/35")
+    recent=status.extension.inventory()
+    both=status.brief(dict(sample,transfer_study=recent))
+    assert both["exports"].endswith("/51") and both["cpu_comparisons"].endswith("/25")
+    assert both["transfer_study"]["pending"]==[j["id"] for j in recent["jobs"] if not j["ready"]]
+    assert both["missing_materials"]==progress["materials"]["missing"]+recent["missing_materials"]
+    missing=dict(recent,missing_materials=["output/transfer-cases.html"])
+    unbuilt=status.brief(dict(sample,transfer_study=missing))
+    assert "--complete" not in unbuilt["verification_transfer"]
+    assert unbuilt["exports"]==both["exports"]
+    assert unbuilt["missing_materials"][-1]=="output/transfer-cases.html"
     reports["rule"]["stop_file"]=True
     jobs["rule_g2"].update(exported=False,summary=False,local_cached_by_stamp={"one":4})
     jobs["confirm_fixed"]["summary"]=False

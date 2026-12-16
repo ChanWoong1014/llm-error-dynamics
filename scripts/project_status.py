@@ -342,10 +342,12 @@ def brief(output):
              for row in derived if not row["ready"] and not row["blocked_by"]]
     if not progress["missing"] and complete==len(derived) and not reading["missing"]:
         check=progress["check"]
-    recent=output["transfer_study"]
+    # Prior archived snapshots have the 35 panels only.
+    recent=output.get("transfer_study",dict(jobs=[],ready=0,total=0,cpu_ready=0,cpu_total=0,
+                 missing_materials=[],status="Earlier study only"))
     now=extension.brief(recent)
     replay="python -S -X utf8 followup/verify_transfer.py"
-    if not now["pending"] and not now["missing_materials"]:
+    if recent["total"] and not now["pending"] and not now["missing_materials"]:
         replay+=" --complete"
     total=progress["total"]+recent["total"]
     done=progress["ready"]+recent["ready"]
