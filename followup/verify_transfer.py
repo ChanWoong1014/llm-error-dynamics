@@ -43,6 +43,10 @@ def main():
             continue
         for program in j["analyzers"]:
             execute(program,j["tag"])
+        if j["study"] in ("allocation2","repeat"):
+            execute("transfer_order",j["tag"],"cross" if j["study"]=="allocation2" else "repeat")
+        if j["study"] in ("limits","fact"):
+            execute("transfer_gap",j["tag"],"cross" if j["study"]=="limits" else "fact")
     if a.complete or (m.ROOT/m.MATERIALS["viewer"]).is_file():
         execute("transfer_cases")
         execute("transfer_case","q15/color/0/0/ABBB")

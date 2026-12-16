@@ -19,6 +19,8 @@ def decide(record,matrix,chosen,grids):
     palette=record[3]
     masses=[a.pool(grid,2) for grid in grids]
     columns,tie=a.assign(masses,2)
+    from repeat_decode import sets
+    reuse=sets(masses)
     table=[]
     for q,(full,site,raw,score,pair) in enumerate(zip(questions,chosen,grids,masses,columns,strict=True)):
         w=t.difference(raw)
@@ -28,8 +30,11 @@ def decide(record,matrix,chosen,grids):
             assigned=site,line=text[10+site],average=[v/4 for v in score],X=w,
             top_two=[palette[v] for v in top],assigned_words=[palette[v] for v in pair],
             unrestricted=palette[t.best(w)],top_answer=palette[a.best(w,top)],answer=palette[a.best(w,pair)],
-            raw_answer=palette[a.best(raw[0],pair)]))
-    return dict(answer=table[ix]["answer"],asked=ix,candidates=palette,word_tie=tie,details=table,
+            raw_answer=palette[a.best(raw[0],pair)],
+            center_answer=palette[a.best(w,reuse["center"][q])],low_answer=palette[a.best(w,reuse["low"][q])]))
+    return dict(answer=table[ix]["answer"],method="perm_join_X",
+                alternatives=dict(perm_open_X=table[ix]["unrestricted"],perm_center_X=table[ix]["center_answer"],
+                                  perm_low_X=table[ix]["low_answer"]),asked=ix,candidates=palette,word_tie=tie,details=table,
                 original=record[1],prefix=record[2])
 
 
@@ -99,15 +104,25 @@ if __name__=="__main__":
     mode.add_argument("--input",type=Path)
     parser.add_argument("--order",type=int,choices=[0,1],default=0)
     parser.add_argument("--model",choices=d.bd.TAGS)
+    z.options(parser)
+    parser.add_argument("--method",choices=("perm_join_X","perm_open_X","perm_center_X","perm_low_X"))
     args=parser.parse_args()
     if args.replay:
-        if args.model:
-            parser.error("Replay is offline. Omit --model.")
+        if args.model or args.a_first or args.r48v or args.method:
+            parser.error("Use --input for model or formatting options.")
         result=replay(args.replay,args.order)
     else:
         if args.model is None or args.order:
             parser.error("Use --model for inference. The order is set by the input file.")
-        record=z.parse(args.input.read_text(encoding="utf-8-sig"))
+        record=z.from_input(args)
+        if args.r48v and not args.method:
+            parser.error("Specify --method for R48V. perm_join_X assumes distinct values.")
         import native as n
         result=predict(n.load(args.model),record)
+        if args.method and args.method!=result["method"]:
+            result["alternatives"][result["method"]]=result["answer"]
+            result["method"]=args.method
+            result["answer"]=result["alternatives"].pop(args.method)
+        if args.r48v:
+            result["note"]="In each detail, answer is the unique-word comparison. It cannot share one word between objects."
     print(json.dumps(result,ensure_ascii=False,indent=2))

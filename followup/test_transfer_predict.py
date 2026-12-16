@@ -31,6 +31,16 @@ def verify():
             got=z.parse(point[1])
             assert got[1:]==point[1:]
             z.check_words(m.t,got)
+            if (code,r)==("ab",1):
+                canonical=c.prompts(b[i],dom,code,r,0)[q][x]
+                assert z.a_first(got)[1:]==canonical[1:]
+            else:
+                try:
+                    z.a_first(got)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Unexpected canonicalization of a different rule")
             if i not in (0,48):
                 continue
             one=z.predict(m,got,[1,3])

@@ -6,6 +6,8 @@ import test_native as tiny
 import native as n
 import repeat_data as d
 import repeat_apply as a
+import allocation_predict as jnt
+import transfer_predict as single
 from allocation import routes
 from repeat_decode import score
 
@@ -16,7 +18,27 @@ def verify(tag):
     h=d.bank()
     for j,(dom,vocab,mode) in enumerate(product(d.DOMAINS,d.VOCAB,d.MATCH)):
         groups=d.prompts(h[6*j],dom,vocab,mode,j%2)
+        sample=groups[0][0]
+        record=single.parse(sample[1],r48v=True)
+        assert record[1:]==sample[1:]
+        assert single.a_first(record)[1:]==d.prompts(h[6*j],dom,vocab,mode,0)[0][0][1:]
+        if vocab=="new" or mode=="shared":
+            try:
+                single.parse(sample[1])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Strict V96 input checker accepted an R48V variant")
         packet=a.block(m,groups,(1,2),True)
+        entry=packet["direct"][0]
+        assert d.STATES[0]==0
+        now=jnt.predict(m,record,[1,2])
+        assert now["method"]=="perm_join_X"
+        assert now["answer"]==sample[3][entry["votes"]["join_X"][0]]
+        for k,v in now["alternatives"].items():
+            assert v==sample[3][entry["votes"][k[5:]][0]]
+        one=single.predict(m,record,[1,2])
+        assert one["row"]==d.t.best(entry["N"][0])
         stored=d.c.unpack(packet["N"],4,64)
         orig=d.c.unpack(packet["B"],8,64)
         unit=d.c.unpack(packet["U"],8,64)
