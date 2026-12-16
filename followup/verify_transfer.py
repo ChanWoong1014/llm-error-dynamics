@@ -10,6 +10,7 @@ import sys
 
 import transfer_catalog as m
 import interaction_catalog as extra
+import framing_catalog as frame
 
 
 def execute(name,*args):
@@ -55,17 +56,18 @@ def main():
     for study,program in (("fact","transfer_calibration"),("repeat","repeat_calibration")):
         if not {study+"_"+t for t in m.TAGS}.intersection(missing):
             execute(program,"compare")
-    execute("test_interaction")
-    supplement=extra.inventory()
-    for job in supplement["jobs"]:
-        if job["partial"] or (not job["ready"] and (a.results or a.complete)):
-            raise ValueError("Missing supplemental results "+job["id"]+" "+str(job["missing"]))
-        if job["ready"]:
-            if set(job["requires"]).intersection(missing):
-                raise ValueError("Missing reference data for "+job["id"])
-            for program in extra.PROGRAMS:
-                execute(program,job["tag"])
-    print("Supplements verified",supplement["ready"],"/ 2")
+    for catalog,test in ((extra,"test_interaction"),(frame,"test_framing")):
+        execute(test)
+        supplement=catalog.inventory()
+        for job in supplement["jobs"]:
+            if job["partial"] or (not job["ready"] and (a.results or a.complete)):
+                raise ValueError("Missing supplemental results "+job["id"]+" "+str(job["missing"]))
+            if job["ready"]:
+                if set(job["requires"]).intersection(missing):
+                    raise ValueError("Missing reference data for "+job["id"])
+                for program in catalog.PROGRAMS:
+                    execute(program,job["tag"])
+        print(catalog.PLAN,"verified",supplement["ready"],"/",supplement["total"])
     execute("transfer_fact_roles","--test")
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")

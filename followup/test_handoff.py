@@ -136,6 +136,17 @@ def run():
     assert both["exports"].endswith("/57") and both["cpu_comparisons"].endswith("/29")
     assert both["transfer_study"]["pending"]==[j["id"] for j in recent["jobs"] if not j["ready"]]
     assert both["missing_materials"]==progress["materials"]["missing"]+recent["missing_materials"]
+    assert both["supplement"]["exports"].endswith("/2") and both["framing"]["exports"].endswith("/2")
+    filled=dict(recent,jobs=[dict(j,ready=True) for j in recent["jobs"]],missing_materials=[])
+    def fake(module,done=True):
+        item=module.inventory()
+        return dict(item,ready=2 if done else 0,jobs=[dict(j,ready=done,partial=False) for j in item["jobs"]])
+    whole=dict(sample,transfer_study=filled,supplement=fake(status.additional),framing=fake(status.wording))
+    assert "--complete" in status.brief(whole)["verification_transfer"]
+    for name,module in (("framing",status.wording),("supplement",status.additional)):
+        reduced=status.brief(dict(whole,**{name:fake(module,False)}))
+        assert "--complete" not in reduced["verification_transfer"]
+        assert len(reduced[name]["pending"])==2
     missing=dict(recent,missing_materials=["output/transfer-cases.html"])
     unbuilt=status.brief(dict(sample,transfer_study=missing))
     assert "--complete" not in unbuilt["verification_transfer"]

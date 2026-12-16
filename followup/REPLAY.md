@@ -86,10 +86,10 @@ python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.
 
 ## 내부 개입과 최종 대조를 함께 쓴 보충 검증
 
-[보충 계획](interaction_plan.md)은 Qwen에서 참 물건의 비중을 바꾼 결과를 읽고 R48V의 모델 출력을 보기 전에 정했다. 기존 57개 실행, 29개 CPU 비교와 별도로 두 번 실행한다. V96의 오선택 문장과 R48V에서 바꾼 어휘만 사용하며 새로운 이력은 없다. 이력 수와 묶음을 고정한 주 설계표는 그대로 둔다. [보충 실행표](interaction_catalog.py)는 상태 조회의 `supplement` 항목으로 확인한다. 프로그램의 `--results` 또는 `--complete`에서는 두 모델의 보충 결과까지 확인한다.
+[보충 계획](interaction_plan.md)은 Qwen에서 참 물건의 비중을 바꾼 결과를 읽고 R48V의 모델 출력을 보기 전에 정했다. 기존 57개 실행, 29개 CPU 비교와 별도로 두 번 실행한다. V96의 오선택 문장과 R48V에서 바꾼 어휘만 사용하며 새로운 이력은 없다. 이력 수와 묶음을 고정한 주 설계표는 그대로 둔다. [보충 실행표](interaction_catalog.py)는 상태 조회의 `supplement` 항목으로 확인한다. `verify_transfer.py`에 `--results` 또는 `--complete`를 붙이면 두 모델의 이 검증과 아래 명칭 검증까지 보충 실행 네 개가 모두 있어야 한다.
 
 - 원자료에서의 집계는 `python -B -S -X utf8 followup/interaction_stats.py q15`, 별도 검산은 `python -B -S -X utf8 followup/interaction_recount.py q15`로 한다. 두 번째는 각 후보의 점수와 표지 문장을 읽어 답을 다시 구하고, 16개 상태의 정답 여부를 비트로 묶어 변경 성공·손상을 센다. 272개 비교의 차이·구간은 이력별 정수로 다시 계산한다. `g2`도 같다. [토큰 확인](interaction_tokens.py)에는 각 모델의 로컬 토크나이저가 필요하다.
-- [실행기](interaction_run.py)는 기존 V96과 R48V, J96의 선택표를 읽는다. 독립 실행을 요청한 경우에만 위 연구 순서의 맨 마지막에 모델별로 한 번 실행한다. 정답 파일은 입력하지 않는다. 설명 순서와 물건마다 같은 문장이 한 번만 필요하다. 선택기가 한 물건에 대해 여러 행을 고른 경우는 가능한 각 문장을 모두 계산하므로 체크포인트 수는 고정되지 않는다. `runs/interaction/STOP`을 사용한다.
+- [실행기](interaction_run.py)는 기존 V96과 R48V, J96의 선택표를 읽는다. 독립 실행을 요청한 경우에만 주 실험을 마친 뒤 명칭 교환에 앞서 모델별로 한 번 실행한다. 정답 파일은 입력하지 않는다. 설명 순서와 물건마다 같은 문장이 한 번만 필요하다. 선택기가 한 물건에 대해 여러 행을 고른 경우는 가능한 각 문장을 모두 계산하므로 체크포인트 수는 고정되지 않는다. `runs/interaction/STOP`을 사용한다.
 - 단일 질문 실행은 위 예시에서 `transfer_predict.py` 대신 [interaction_predict.py](interaction_predict.py)를 사용한다. A/B 표지만 받는다. 같은 판정 이름의 입력 네 개를 한꺼번에 내부 개입하고 마지막 로짓에서도 두 번의 차이를 구한다. 단일 질문으로 평가하려고 같은 표본을 복제하여 검산용 배치 16개를 채운다. 서로 다른 물건을 묶어서 답을 결정하지 않는다. 네 개의 논리적 입력과 실제 계산량을 구분한다.
 - 동점과 입력 정렬을 점검하는 [표준 검사](test_interaction.py)는 표준 라이브러리만 필요하다. [작은 모델 검사](test_interaction_native.py)는 두 모델의 토크나이저와 임의 가중치를 사용해 전체 어텐션을 직접 다시 계산한다. 검산용 점수는 결과로 저장하지 않는다.
 
@@ -110,3 +110,12 @@ $env:MKL_NUM_THREADS='1'
 - 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`, `repeat_tokens.py`를 인자 없이 실행한다. 주의 비율 교환은 문구 검증과 응답별 토큰 해시, 로짓, 공통 헤드의 점수 차이를 대조한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
 - Qwen의 V96 원자료에서 압축 문자열 내부 한 곳이 토큰 패턴과 우연히 일치했다. 저장된 0기준 1,102번 묶음의 B 행렬이고 원본 체크포인트와 같은 64 × 8개의 유한한 FP32 값이다. [동기화 검사](../scripts/check_sync.py)는 확인한 전체 파일과 압축 해제한 행렬의 SHA-256, 무손실 재압축 결과, 검사 위치를 대조하고 나머지 파일 내용과 해제한 숫자도 재검사한다. 다른 파일이나 한 바이트라도 바뀐 사본에 대한 동일 검출은 계속 실패한다. `python -B -S -X utf8 scripts/check_sync.py --self-test`로 확인한다.
 - 배치 체크포인트, 모델, 토크나이저, 원문 대화와 실행 로그는 커밋하지 않는다. 검증한 합성 점수·집계·재현 코드와 익명 원고만 기존 비공개 연구 저장소에 동기화한다.
+
+## 과제 명칭 교체와 두 값의 비중 교환
+
+[설계](framing_plan.md)는 [V96 문구 분해](WORDING.md) 뒤 R48V 점수가 저장되기 전에 정했다. R48V의 새 값·단독 조건을 그대로 쓰고 원문의 행 선택도 유지한다. 추가 이력은 없다. [명칭 실행표](framing_catalog.py)는 상태 조회의 `framing`이며, 위 결합 대조 두 실행과 이 두 실행을 더한 수가 `--progress`의 보충 실험 분모 4다. `--complete`는 원자료부터 검산하며 추가 추론을 하지 않는다.
+
+- `python -B -S -X utf8 followup/test_framing.py`로 주입한 후보 점수에서 행 선택, 두 교정 규칙, 분해식과 판정 기준을 확인한다. [전체 모의 검사](test_framing_roundtrip.py)는 가상의 점수로 주 집계와 독립 검산을 메모리에서 연결한다. 모델 파일과 GPU가 필요 없고 실험 결과를 쓰지 않는다.
+- 실제 모델을 다시 실행할 때에는 로컬 토크나이저로 `python -B -X utf8 followup/framing_tokens.py q15 --design-only`를 먼저 실행한다. 같은 방식으로 `g2`도 검사하고, [작은 무작위 모델 검사](test_framing_native.py)로 개입 식을 확인한다. `q15`와 `g2`는 동시에 추론하지 않는다.
+- [실행기](framing_run.py)는 맨 마지막에 모델마다 한 번 실행한다. 예시는 `python -B -X utf8 followup/framing_run.py q15`다. 적중한 행과 빗나간 행을 구분해 계산하고, 후자는 실제 예측에 포함한다. 일시정지 파일은 `runs/framing/STOP`이다. 크기가 16인 묶음의 마지막 여분은 같은 네 입력을 반복하고 다시 세지 않는다. 원자료가 만들어지면 `framing_tokens.py q15`처럼 `--design-only`를 빼고 입력 해시를 대조한다.
+- 저장한 점수로만 검산하려면 `python -B -S -X utf8 followup/framing_stats.py q15`와 `python -B -S -X utf8 followup/framing_recount.py q15` 순서로 실행한다. 두 번째 프로그램은 판정문별 후보, 단위별 정답, 무관 전환, 손익, 540개 대응 비교와 구간을 별도 식으로 계산한다. `g2`도 같다. 새 산출물을 처음 만들 때에만 첫 프로그램에 `--write`를 붙인다.

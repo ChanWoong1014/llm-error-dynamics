@@ -25,6 +25,7 @@ try:
     import evidence as ev
     import transfer_catalog as extension
     import interaction_catalog as additional
+    import framing_catalog as wording
 finally:
     sys.dont_write_bytecode=_previous
     sys.path.pop(0)
@@ -322,6 +323,7 @@ def brief(output):
         "why":"followup/SHIFT.md", "query":"followup/MAPPROBE.md", "signal":"followup/SIGNAL.md",
         "heldout_transfer":"followup/CROSS.md", "wording":"followup/CUE.md", "three_roles":"followup/THREE.md",
         "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "odds_swap":"followup/SWAP.md", "replicate_transfer":"followup/REPLAY.md",
+        "framing_plan":"followup/framing_plan.md", "wording_transfer":"followup/FRAMING.md",
         "supplement_plan":"followup/interaction_plan.md", "combined_measurements":"followup/INTERACTION.md",
         "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
         "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
@@ -350,7 +352,9 @@ def brief(output):
     now=extension.brief(recent)
     replay="python -S -X utf8 followup/verify_transfer.py"
     supplement=output.get("supplement",additional.inventory())
-    if recent["total"] and supplement["ready"]==2 and not now["pending"] and not now["missing_materials"]:
+    frame=output.get("framing",wording.inventory())
+    if (recent["total"] and all(j["ready"]==j["total"] for j in (supplement,frame))
+            and not now["pending"] and not now["missing_materials"]):
         replay+=" --complete"
     total=progress["total"]+recent["total"]
     done=progress["ready"]+recent["ready"]
@@ -368,6 +372,7 @@ def brief(output):
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         key_results=output.get("key_results",{}), paths=refs,
         exports=f"{done}/{total}", missing=absent, transfer_study=now, supplement=additional.brief(supplement),
+        framing=wording.brief(frame),
         missing_files=missing_files, cpu_comparisons=f"{cpu}/{cpu_total}",
         pending_comparisons=pending, missing_materials=reading["missing"]+recent["missing_materials"],
         partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit","online","later","blend")
@@ -420,13 +425,14 @@ def progress_lines():
     gaps,derived=inventory(available)
     new=extension.inventory(local=True)
     extra=additional.inventory(local=True)
+    frame=wording.inventory(local=True)
     gpu=sum(not v for v in gaps.values())+new["ready"]
     cpu=sum(k["ready"] for k in derived)+new["cpu_ready"]
     yield (f'결과 파일 기준 | 본 실험 {gpu}/{len(gaps)+new["total"]} | '
-           f'CPU 비교 {cpu}/{len(derived)+new["cpu_total"]} | 보충 실험 {extra["ready"]}/{extra["total"]}')
+           f'CPU 비교 {cpu}/{len(derived)+new["cpu_total"]} | 보충 실험 {extra["ready"]+frame["ready"]}/{extra["total"]+frame["total"]}')
     now=time.time()
     notes=[]
-    for job in new["jobs"]+extra["jobs"]:
+    for job in new["jobs"]+extra["jobs"]+frame["jobs"]:
         if job["has_raw"] is None:
             continue
         if job["has_raw"]:
@@ -478,7 +484,8 @@ def main():
             errors.append("Transfer cohort map does not match expected panels")
     except (OSError,KeyError,ValueError,TypeError):
         errors.append("Missing or invalid results/followup/transfer_cohorts.json")
-    output = dict(gate=gate, **more, progress=overview, transfer_study=recent, supplement=additional.inventory(local=True), ok=not errors, errors=errors, offline=True,
+    output = dict(gate=gate, **more, progress=overview, transfer_study=recent, supplement=additional.inventory(local=True),
+                  framing=wording.inventory(local=True),ok=not errors, errors=errors, offline=True,
                   key_results=facts,git=state,local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json or args.brief:
@@ -494,7 +501,8 @@ def main():
         print("Follow-up panel files",overview["ready"],"/",overview["total"],
               "| CPU comparisons",sum(t["ready"] for t in overview["comparisons"]),"/",len(overview["comparisons"]),
               "| check counts and hashes with followup/verify.py")
-        print("Supplement files",output["supplement"]["ready"],"/ 2 | no new histories")
+        for key in ("supplement","framing"):
+            print(key,"files",output[key]["ready"],"/",output[key]["total"],"| no new histories")
         print("Transfer panel files",recent["ready"],"/",recent["total"],
               "| CPU comparisons",recent["cpu_ready"],"/",recent["cpu_total"],
               "| verify with followup/verify_transfer.py")
