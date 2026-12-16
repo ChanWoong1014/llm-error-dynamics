@@ -6,6 +6,8 @@
 
 For another LLM: read this queue and AGENTS.md, then check the offline status. Verify the evidence before editing. Keep all inference on the owner's PC and all project material private.
 
+**다른 AI가 이 문서만 받았다면** 먼저 [쉬운 설명과 실제 사례](LLM-RESEARCH-START.md), [재현 순서](followup/REPLAY.md)를 연다. `python -B -S -X utf8 scripts/project_status.py --progress`는 결과 파일과 로컬 저장 시각을, `--brief`는 대기 항목과 누락 파일을 알려 준다. 이 문서는 두 모델이 함께 검산된 묶음 단위로 갱신하므로 파일 수가 한 단계 먼저 늘 수 있다. 각 실행은 Qwen(q15), Granite(g2) 순서다. 로컬의 실제 프로세스와 STOP, 체크포인트를 확인한 뒤에만 이어서 실행한다. 이전 대화나 도구 세션의 메모리는 필요하지 않다.
+
 ## 연구 질문과 읽을 순서
 
 [H96의 원래 답과 교정한 답 비교](output/correction-review.html#g2/split/0/M) · [처음 보는 사람을 위한 설명](LLM-RESEARCH-START.md). 두 모델의 무관한 첫 행 변경 사례를 모두 열 수 있다. 같은 사례에서 모델을 전환하거나, 처음 갈린 답을 복구하면서 다른 답을 잃었는지 볼 수 있다.
@@ -38,6 +40,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [ ] **읽기 위치의 모델 내부 역할** · [선택과 실제 기여](followup/bridge_plan.md)는 V96 중 24이력에서 같은 위치의 가중치를 직접 바꾼다.
 - [ ] **과제 사이 비율 교환** · [주의 비율 교환](followup/swap_plan.md)은 문구 대조와 같은 48이력에서 두 값의 비율을 바꾼다.
 - [ ] **중복 단어와 새 어휘** · [한 단어 공유](followup/repeat_plan.md)는 새 48이력 R48V에서 바꾼 후보와 중복된 값을 각각 시험한다.
+- [ ] **같은 비용에서 방법의 우열이 달라지는 이유** · [입력 네 번의 규칙 대조](followup/matched_cost_plan.md)는 V96에서 본 차이를 분해하고 R48V에서 새 값 단어로 방향을 재확인한다. 두 실험 내 저장 점수만 쓴다.
 - [ ] **내부와 출력의 결합 대조** · [제한된 보충 실행](followup/interaction_plan.md)은 V96에서 관측하지 못한 오선택 문장을 채우고 R48V 새 어휘에서 같은 층 대조와 비교한다. 주 설계의 57개 실행에 더해 모델별로 한 번씩 별도로 센다. 같은 이력을 재사용한다.
 - [ ] **검토본과 독립 재현** · 모델별 표와 부록을 한 편으로 정리하고, 같은 원자료에서 재계산한 표와 익명 PDF, 편집용 원본 및 본문만의 재빌드를 확인한다.
 
