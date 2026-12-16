@@ -17,6 +17,7 @@ import framing_catalog as frame
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+FACTOR='ad8310b1ddcd5327279d4517f6318feff54cfc1d'
 RESPONSE='96c1a9a0d978ce88240d2b8e039f313934579739'
 ROLE_CHECK='cc902e6cf08d363d0e8f93a69c75462aff8cdf6c'
 FRAMING='025f2cf6d8134f45ee39abd3c71b219c72f5c776'
@@ -119,6 +120,15 @@ def check(complete=False,fetched=False):
     note="followup/latin_role_plan.md"
     if (diagnostic!=head and not precedes(diagnostic,head)) or tree(diagnostic)[note]!=seen[note]:
         raise ValueError("Missing or changed role wording diagnostic")
+    split=rev(FACTOR)
+    proposal="followup/transfer_factor_plan.md"
+    for ext in ("csv","json"):
+        path="results/followup/transfer_factor."+ext
+        start=added.get(path)
+        if not start or not precedes(split,start) or tree(start)[path]!=seen[path]:
+            raise ValueError("Missing or changed post hoc fusion audit "+path)
+        if not tree(split)[proposal]==tree(start)[proposal]==seen[proposal]:
+            raise ValueError("Fusion audit plan changed")
     response=rev(RESPONSE)
     post="followup/bridge_response_plan.md"
     if (response!=head and not precedes(response,head)) or tree(response)[post]!=seen[post]:

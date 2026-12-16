@@ -71,9 +71,11 @@ def main():
     execute("transfer_fact_roles","--test")
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")
+    execute("transfer_factor","--test")
     if not {"cross_q15","cross_g2"}.intersection(missing):
         execute("transfer_compare")
         execute("transfer_stability")
+        execute("transfer_factor")
     if not {"three_q15","three_g2"}.intersection(missing):
         execute("three_case","--verify")
     if a.complete or (m.ROOT/m.MATERIALS["viewer"]).is_file():

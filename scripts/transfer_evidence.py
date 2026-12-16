@@ -224,3 +224,8 @@ def extend(add,rows):
              **scope3,method="ind_open_I perm_open_I ind_top_I perm_join_U perm_join_I perm_join_P perm_mask_I"),
         *block("allocation3","intervals","histories delta change low high cycle_low cycle_high bank0 bank1",
              **scope3,measure="edits correct"))
+    add("factor","V96","표지를 바로잡으면 물건을 잘못 골랐을 때도 복구되는가","원문 F 고정, 물건과 표지 교체의 사후 분해",
+        "same은 틀린 물건과 같은 표지, different는 두 부분 다 오선택이다. 00은 J, 10은 물건만 교체, 01은 표지만 교체, 11은 W_J다. 참 정보가 필요하다.",
+        "COMPARE.md",rows("transfer_factor","n F J object_only label_only W_J object_effect label_effect joint net "
+            "00_01_fixed 00_01_lost 00_01_wrong 10_11_fixed 10_11_lost 10_11_wrong 00_11_fixed 00_11_lost 00_11_wrong",
+            tag="g2 q15",domain=QUESTIONS,group="all right same different"))

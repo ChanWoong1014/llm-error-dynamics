@@ -238,8 +238,12 @@ def cross(put,cells=CELLS):
         right=int(loss["right_R_gain"])-int(loss["right_R_loss"])
         wrong=int(loss["wrong_R_gain"])-int(loss["wrong_R_loss"])
         assert right+wrong==int(loss["J"])-int(loss["F"])
+        same=next(x for x in p.read_csv(p.OUT/"transfer_factor.csv")
+                  if (x["tag"],x["domain"],x["group"])==(tag,domain,"same"))
+        assert same["J"]==same["label_only"] and same["W_J"]==same["object_only"]
         append("FuseRows",label,int(loss["R_right"]),diff(right),diff(wrong),
-               *values(loss,"wrong_R_loss wrong_R_own wrong_R_N_rescue wrong_R_W_rescue"))
+               *values(loss,"wrong_R_loss wrong_R_own wrong_R_N_rescue wrong_R_W_rescue"),
+               *values(same,"n J W_J"))
         append("ReaderSlots",label,*(int(obs("selection",reader=h+"_"+place)["hits"])
                  for h in ("R","N") for place in ("last_label","last_colon","noun_label","noun_colon")))
         append("Transfers",label,*(int(obs("selection",reader=k)["hits"]) for k in
