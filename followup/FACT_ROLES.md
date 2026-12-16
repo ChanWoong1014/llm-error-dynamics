@@ -18,3 +18,7 @@ python -B -S -X utf8 followup/transfer_fact_roles.py --test
 python -B -S -X utf8 followup/transfer_fact_roles.py q15 --json
 python -B -S -X utf8 followup/transfer_fact_roles.py g2
 ```
+
+## 검산 과정에서 수정한 점
+
+Qwen 첫 실행에서 새로 만든 보조 검산기가 비트 0을 A로 잘못 읽어 개별 정답 합계 일치 검사에서 중단됐다. 저장 순서는 규칙 방향마다 B 다음 A다. 네 입력의 실제 요구는 원래, 제안, 제안, 원래 순서다. 주 실험의 입력과 정답, [기존 주 집계 코드](fact_stats.py)는 이 순서를 이미 맞게 사용했다. 보조 검산기의 배치를 수정하고 모든 지문의 설명 문장과 판정을 별도로 읽어 확인한다. 두 규칙의 성공 수, 종합 정답 수, 외부 후보 수와 두 계수는 이력별 원표와도 맞춰 본다. 역할별 복구·손상은 수정 후 검산한 결과만 보고한다.

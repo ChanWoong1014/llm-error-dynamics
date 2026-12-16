@@ -6,6 +6,7 @@ import argparse
 from collections import Counter,defaultdict
 from itertools import product
 import json
+import re
 from math import fsum,isfinite
 
 import fact_stats as fs
@@ -25,18 +26,30 @@ def classify(pred,old,new):
             (old,old):"original",(new,old):"opposite"}.get(pred,"outside")
 
 
+def read_roles(records):
+    """Confirm both label identities and intended roles from the actual prompt text."""
+    labels=[]
+    for _,text,_,_ in records:
+        lines=text.splitlines()
+        definitions=dict(re.findall(r"The label ([AB]) selects the (original|proposed) ",lines[1]))
+        assert set(definitions)=={"A","B"} and set(definitions.values())=={"original","proposed"}
+        key=re.fullmatch(r"Change for the .+: ([AB])\.",lines[4])[1]
+        labels.append((key,definitions[key]))
+    assert labels==[("B","original"),("A","proposed"),("B","proposed"),("A","original")]*4
+
+
 def score(z,old,new,base):
-    """The four input slots are (rule,bit)=00,01,10,11 in that order."""
+    """Within each rule bit=0 is B. Inputs 00,01,10,11 request old,new,new,old."""
     assert 0<=old<8 and 0<=new<8 and old!=new and len(z)==len(base)==4
     assert all(len(v)==8 and all(isfinite(x) for x in v) for v in list(z)+list(base))
     choose=lambda vs:tuple(v.index(max(v)) for v in vs)
     now,ref=choose(z),choose(base)
-    source=classify(ref[2:],old,new)
-    dest=classify(now[2:],old,new)
-    tally=Counter(units=1,pair=int(dest=="both"),reverse=int(now[:2]==(new,old)),
-                  complete=int(now==(new,old,old,new)))
+    source=classify((ref[3],ref[2]),old,new)
+    dest=classify((now[3],now[2]),old,new)
+    tally=Counter(units=1,pair=int(dest=="both"),reverse=int(now[:2]==(old,new)),
+                  complete=int(now==(old,new,new,old)))
     margins=[]
-    for j,(label,solution) in enumerate((("new",new),("old",old),("old",old),("new",new))):
+    for j,(label,solution) in enumerate((("old",old),("new",new),("new",new),("old",old))):
         correct=now[j]==solution
         was=ref[j]==solution
         tally[label]+=int(correct)
@@ -45,10 +58,10 @@ def score(z,old,new,base):
         tally[label+"_outside"]+=int(now[j] not in (new,old))
         tally[label+"_tie"]+=int(z[j].count(max(z[j]))>1)
         margins.append(z[j][new]-z[j][old])
-    tally["old_margin"]=-(margins[1]+margins[2])/2
-    tally["new_margin"]=(margins[0]+margins[3])/2
+    tally["old_margin"] = -(margins[0]+margins[3])/2
+    tally["new_margin"] = (margins[1]+margins[2])/2
     tally["a"]=fsum(margins)/4
-    tally["d"]=fsum((margins[0],-margins[1],-margins[2],margins[3]))/4
+    tally["d"]=fsum((-margins[0],margins[1],margins[2],-margins[3]))/4
     for field,sign in (("old_margin",-1),("new_margin",1)):
         assert abs(tally[field]-tally["d"]-sign*tally["a"])<1.e-9
     return tally,(source,dest)
@@ -88,6 +101,7 @@ def report(tag):
     matrix=defaultdict(Counter)
     for (i,dom,order),history,packet in fs.check(tag,audit):
         assert order in (0,1)
+        read_roles(fs.d.prompts(history,dom,order))
         for q in range(4):
             old,new=map(int,history["colors"][2*q:2*q+2])
             subset=slice(4*q,4*q+4)
@@ -136,11 +150,13 @@ def report(tag):
 
 
 def test():
+    for dom,order in product(DOMAINS,range(2)):
+        read_roles(fs.d.prompts(fs.c.bank()[0],dom,order))
     old,new,outsider=5,2,3
     vectors=lambda ids:[[8*int(j==n) for j in range(8)] for n in ids]
     source=vectors([new]*4)
     for pair,state in zip(((old,new),(new,new),(old,old),(new,old),(outsider,new)),CONDITIONS,strict=True):
-        z=vectors((new,old,*pair))
+        z=vectors((old,new,pair[1],pair[0]))
         q,cell=score(z,old,new,source)
         assert cell==("proposed",state) and q["reverse"]==1
         assert q["pair"]==q["complete"]==int(state=="both")
