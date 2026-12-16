@@ -78,6 +78,8 @@ python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.
 
 [배정 비교](ALLOCATION.md)에서는 입력을 검증한 다음 `python -B -S -X utf8 followup/allocation_predict.py --replay q15/color/4/3/BBBB --order 1`로 실제 한 사례를 점검한다. 추론을 원하면 위와 같은 별도 입력에 `allocation_predict.py --input runs/transfer-example.txt --model q15`를 적용한다. 물건 이름을 사실의 최초 등장 순서로 놓고 4개 질문을 만든다. 원문 4개와 축약문 16개에서 답을 얻으며 원본 점수 파일이나 정답을 읽지 않는다. 두 실행기 모두 작은 임의 가중치 CPU 모델의 [테스트](test_transfer_predict.py)에서 입력 및 계산을 점검한다.
 
+[같은 점수 이동의 상한](OFFSET_LIMIT.md)은 `python -B -S -X utf8 followup/transfer_offset_limit.py q15`, `transfer_offset_check.py q15`, `transfer_calibration.py q15` 및 `g2`로 검산한다. 각각 실수 구간, 정수 검산, J96 계수를 이용한 대조를 담당한다. 새 이력 R48V에는 [계획](offset_transfer_plan.md)에 따라 `repeat_calibration.py`를 쓴다. 두 calibration 프로그램의 `compare` 인자는 같은 이력에서 모델 차이의 구간을 출력한다. 이 계산은 기존 결과에서 파생하므로 새 실행 수에 포함하지 않는다.
+
 [설명 순서의 영향](ORDER.md)을 점검하려면 `transfer_order.py q15 cross`와 `transfer_gap.py q15 cross`를 같은 방식으로 실행한다. 단일 입력을 처리할 때에는 선택 사항인 `--a-first`로 A가 원래 값을 지시하는 규칙 두 문장을 A 먼저로 정렬한다. `--r48v`는 R48V의 새 값 목록과 두 물건의 값 하나가 같은 지문을 허용한다. [배정 실행기](allocation_predict.py)에서 이 옵션을 쓰면 추가로 `--method perm_open_X`, `--method perm_center_X`, `--method perm_low_X` 또는 `--method perm_join_X`를 명시한다. 마지막 방법만 후보에 중복 금지를 강제한다. 결과 최상단의 method와 answer는 선택한 방법에 해당한다. details의 answer는 일대일 제약을 적용한 대조다. 배정과 단일 입력의 작은 모형 비교는 [R48V 검산기](test_repeat_native.py)를 사용한다.
 
 ## 내부 개입과 최종 대조를 함께 쓴 보충 검증

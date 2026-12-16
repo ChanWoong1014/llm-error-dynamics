@@ -16,6 +16,9 @@ import interaction_catalog as extra
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+CALIBRATION='3febf75b485ccae0c818fa69613568c39af1b6a5'
+
+
 LOCK={"shift":"26c5681","mapprobe":"26c5681","signal":"436005f",
       "cross":"4dcf32b","fact_screen":"88e5cf3","fact":"88e5cf3",
       "cue":"4666796","three":"199a7c4","bridge":"41791ae","center":"c33c806",
@@ -93,6 +96,10 @@ def check(complete=False,fetched=False):
     spec=tree(freeze)[plan]
     if seen[plan]!=spec or (freeze!=head and not precedes(freeze,head)):
         raise ValueError("Missing or changed supplementary plan")
+    frozen=rev(CALIBRATION)
+    plan2="followup/offset_transfer_plan.md"
+    if (frozen!=head and not precedes(frozen,head)) or tree(frozen)[plan2]!=seen[plan2]:
+        raise ValueError("Missing or changed role calibration plan")
     for tag in extra.TAGS:
         forward=["results/followup/"+name for name in extra.expected(tag)]
         first=added.get(forward[0])
@@ -111,6 +118,12 @@ def check(complete=False,fetched=False):
             raise ValueError("Missing supplementary export "+tag)
         # The plan for the new-word test must also precede the original R48V export.
         main=added.get(f"results/followup/repeat_{tag}.json")
+        if main:
+            deriv=f"results/followup/center_{tag}_parameters.csv"
+            if not precedes(frozen,main) or tree(main)[plan2]!=seen[plan2]:
+                raise ValueError("Calibration plan not intact before R48V")
+            if not precedes(added[deriv],frozen) or tree(frozen)[deriv]!=tree(main)[deriv] or seen[deriv]!=tree(main)[deriv]:
+                raise ValueError("Development coefficients changed before R48V")
         if main and not precedes(freeze,main):
             raise ValueError("New-word outcomes already tracked at supplemental plan")
         entries.append(dict(id="interaction_"+tag,cohort="V96+R48V",plan=plan,lock=freeze,

@@ -128,3 +128,15 @@ def extend(add,rows):
                 domain=QUESTIONS,operator="base subtract center joint",mode="U X"),
         *block("fact","ranges","delta n change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
                 operator="subtract center joint",mode="U X",metric="edits correct",side="lo hi W"))
+    add("offset_limit","V96","제안과 원래의 점수 차이만 바꾸면 몇 단위까지 맞힐 수 있는가","네 입력에서 같은 실수만큼 점수 차를 옮기는 사후 상한",
+        "두 표지에 같은 크기로 보정한다. main은 A 원래, reverse는 B 원래, both는 두 규칙에서 모두 성공하는 수다. unit은 정답을 알고 물건마다 최적으로 이동한 수다.",
+        "OFFSET_LIMIT.md",*block("fact","offset","units main_8_zero main_8_common main_8_order main_8_unit reverse_8_unit "
+            "separate_8 both_8_zero both_8_common both_8_order mean_only_8 both_8_unit positive label_dominant rule_dominant outside cross",
+            domain=QUESTIONS,operator="base subtract center joint"))
+    add("offset_role","V96","개발 집합에서 정한 차감, 물건별 최적 차감, 네 점수 대조가 어떻게 다른가","V96 단일 물건에서의 출력 보정",
+        "단일 보정인 role과 입력마다 달라지는 main을 구분한다. max는 정답을 보고 물건별로 유리한 이동을 택한 상한이다. four는 두 규칙 네 답이 모두 맞아야 한다.",
+        "OFFSET_LIMIT.md",*block("fact","calibrated","units U_two U_four role_two role_four main_two main_four positive label_dominant "
+            "rule_dominant outside X_two X_four X_correct max_two max_four beyond missed",domain=QUESTIONS,vocab="V96",mode="single"),
+        *[q for size in ("two","four") for q in block("fact","calibration_intervals",
+            "units delta change low high cycle_low cycle_high bank0 bank1 passes",domain=QUESTIONS,vocab="V96",mode="single",
+            left="X_"+size,right=" ".join(m+"_"+size for m in ("max","role","main")))])

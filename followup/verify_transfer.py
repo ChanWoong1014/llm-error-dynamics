@@ -52,6 +52,9 @@ def main():
             execute("transfer_rescue",j["tag"])
         if j["study"]=="cross":
             execute("transfer_heads",j["tag"])
+    for study,program in (("fact","transfer_calibration"),("repeat","repeat_calibration")):
+        if not {study+"_"+t for t in m.TAGS}.intersection(missing):
+            execute(program,"compare")
     execute("test_interaction")
     supplement=extra.inventory()
     for job in supplement["jobs"]:

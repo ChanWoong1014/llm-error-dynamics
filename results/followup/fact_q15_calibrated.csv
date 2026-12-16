@@ -1,0 +1,3 @@
+vocab,mode,domain,units,U_two,U_four,role_two,role_four,main_two,main_four,positive,label_dominant,rule_dominant,outside,X_two,X_four,X_correct,max_two,max_four,beyond,missed
+V96,single,color,768,14,0,282,65,360,292,768,175,119,0,744,744,1512,764,474,293,23
+V96,single,location,768,20,0,344,27,402,305,768,359,32,0,765,765,1533,714,377,389,1

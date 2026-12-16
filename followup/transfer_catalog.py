@@ -17,8 +17,8 @@ STUDIES={
     "center":("V96",0,"center","summary parameters histories intervals"),
     # The ceilings are post hoc diagnostics. See ceiling_plan.md for timing.
     "limits":("V96",0,"limits transfer_exhaust","boundary joint loss edges units ceiling context ceiling_intervals"),
-    "fact":("V96",384,"fact_stats transfer_composed",
-            "summary histories intervals decisions composition ranges roles role_intervals"),
+    "fact":("V96",384,"fact_stats transfer_composed transfer_offset_limit transfer_offset_check transfer_calibration",
+            "summary histories intervals decisions composition ranges roles role_intervals offset calibrated calibration_histories calibration_intervals"),
     "cue":("V96",192,"cue_stats","summary histories intervals decisions"),
     "three":("V3-48",1152,"three_stats three_recount",
              "summary histories selection predictions intervals decisions"),
@@ -27,13 +27,14 @@ STUDIES={
     "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals"),
     "allocation2":("V96",0,"allocation2 check_allocation2","summary histories predictions ties intervals"),
     "allocation3":("V3-48",0,"allocation3 check_allocation3","summary histories predictions ties intervals"),
-    "repeat":("R48V",768,"repeat_stats repeat_recount","summary order support histories predictions intervals decisions"),
+    "repeat":("R48V",768,"repeat_stats repeat_recount repeat_calibration",
+              "summary order support histories predictions intervals decisions calibrated calibration_histories calibration_intervals"),
     "overlap":("V96",192,"overlap_stats","summary histories contributions intervals decisions")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
-       "limits":["cross"],"fact":["fact_screen","cross","limits"],"cue":["fact"],"three":["mapprobe"],
+       "limits":["cross"],"fact":["fact_screen","cross","limits","center"],"cue":["fact"],"three":["mapprobe"],
        "bridge":["cross"],"latin":["three"],"swap":["cue"],
-       "allocation2":["cross"],"allocation3":["latin"],"repeat":["mapprobe"],"overlap":["fact"]}
+       "allocation2":["cross"],"allocation3":["latin"],"repeat":["mapprobe","center"],"overlap":["fact"]}
 PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",
              "allocation2":"allocation","allocation3":"allocation"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
