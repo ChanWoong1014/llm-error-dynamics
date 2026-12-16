@@ -14,7 +14,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 ```
 
 - [전체 파일 명세](transfer_catalog.py)의 study별 ID와 모델로 자료를 찾는다. 예를 들어 `cross_q15`는 결과 폴더의 `cross_q15.json`과 이름 앞부분이 같은 CSV·감사 파일이다. `fact_screen_q15`의 산출물만 원자료와 접두사가 달라 `fact_q15_spec.json`, `fact_q15_grid.csv`도 확인한다. `--brief`의 exports와 cpu_comparisons는 전체 합계이며 transfer_study는 이 확장분만 가리킨다.
-- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 추가 실험이 모두 끝나면 전체는 55회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
+- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 추가 실험이 모두 끝나면 전체는 57회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
 - [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
 
 ## 계획과 측정 순서
@@ -38,8 +38,9 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
 | 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
 | 15 | [한 단어를 공유하는 R48V](repeat_plan.md) | [repeat_run](repeat_run.py) | [repeat_stats](repeat_stats.py), [repeat_recount](repeat_recount.py) |
+| 16 | [V96 중 48이력의 공통 헤드 분리](overlap_plan.md) | [overlap_run](overlap_run.py) | [overlap_stats](overlap_stats.py), [개입 검산](test_overlap_native.py) |
 
-표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. R48V도 이때 정한 새로운 명사·후보·중복 어휘 검증이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
+표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. R48V도 이때 정한 새로운 명사·후보·중복 어휘 검증이다. 겹치는 두 헤드 집합의 분리는 J96에서 대상 목록을 확인한 뒤 V96의 두 값 개입 결과를 보기 전에 정했다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 
 ## 모델 실행 없이 한 결과 재현
 

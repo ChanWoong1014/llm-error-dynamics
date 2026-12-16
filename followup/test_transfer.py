@@ -114,7 +114,7 @@ class Checks(unittest.TestCase):
             self.assertTrue(set(j["files"]).isdisjoint(files))
             files.update(j["files"])
             seen.add(j["id"])
-        self.assertEqual(len(seen),32)
+        self.assertEqual(len(seen),34)
 
 
 if __name__=="__main__":

@@ -13,6 +13,7 @@ import swap_data as sw
 import bridge_data as b
 import three_data as t
 import transfer_catalog as m
+import overlap_data as o
 import repeat_data as r
 
 
@@ -41,9 +42,9 @@ def build():
     assert len(set(words))==len(words)==198
     assert list(s.HIST)==list(c.mp.HIST)==list(b.HIST)
     assert len(u.HIST)==48 and set(b.HIST)<=set(u.HIST)
-    assert s.JOBS==f.JOBS
+    assert o.HIST==u.HIST and s.JOBS==f.JOBS
     specs=dict(mapprobe=c.mp.JOBS,signal=s.JOBS,fact_screen=f.JOBS,cross=c.JOBS,
-        fact=list(product(range(96),c.bd.DOMAINS,range(2))),cue=u.JOBS,swap=sw.JOBS,bridge=b.JOBS,three=t.JOBS,repeat=r.JOBS)
+        fact=list(product(range(96),c.bd.DOMAINS,range(2))),cue=u.JOBS,swap=sw.JOBS,bridge=b.JOBS,three=t.JOBS,repeat=r.JOBS,overlap=o.JOBS)
     use={}
     for k,(group,size,_,_) in m.STUDIES.items():
         bank=banks[group]
@@ -56,8 +57,8 @@ def build():
                  job_digest=p.fingerprint(jobs) if jobs else None,
                  checkpoints_per_model=size,models=list(m.TAGS),plan="followup/"+m.PROTOCOL[k]+"_plan.md")
     extended={j["id"]:j["cohort"] for j in m.jobs() if j["raw"]}
-    assert len(extended)==20 and extended.keys().isdisjoint(legacy["panel_to_group"])
-    assert len(m.jobs())==32
+    assert len(extended)==22 and extended.keys().isdisjoint(legacy["panel_to_group"])
+    assert len(m.jobs())==34
     return dict(base_mapping="results/followup/cohorts.json",base_sha256=p.filehash(original),
           prior_synthetic_histories=528,additional_synthetic_histories=192,
           planned_total_synthetic_histories=720,planned_total_unique_object_nouns=198,
