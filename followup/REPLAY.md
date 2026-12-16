@@ -43,7 +43,7 @@ python -B -S -X utf8 followup/transfer_short_audit.py
 | 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py), [역할별 손익과 조합 범위](transfer_composed.py) |
 | 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py), [정답과 경쟁 후보의 거리](transfer_cue_gap.py), [과제 표현 분해](transfer_wording.py) |
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
-| 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
+| 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) · [표현 변경의 사후 분해](latin_role_plan.md) |
 | 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |
 | 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |

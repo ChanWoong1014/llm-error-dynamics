@@ -37,7 +37,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **응답 동사와 관사** · [검산 결과](followup/CUE.md). V96의 48이력에서 원형 동사 일치 기준은 Granite 색만 충족했다. 정답인 물건만 남기고 응답 시작을 `Answer:`로 바꾸면 Granite 장소에서 한 번 읽는 정답이 1,252→1,447개이고 X는 1,536개를 유지한다. Qwen 장소에서는 871→889개지만 X가 1,530→1,098개다. 사후 점검에서 오답 438개 전부 물건의 두 값 밖에 있었다.
 - [x] **두 집합에서 겹치는 헤드** · [검산 결과](followup/OVERLAP.md). 두 모델의 색과 장소에서 공통 집합의 균등화가 제안 선호와 규칙 반응을 함께 낮췄다. 공통 집합을 피하는 단일 입력 교정은 네 조건 모두 기준에 미달했다. 전체 차감으로 두 답을 모두 맞힌 비율의 개선 폭은 장소가 색보다 Qwen에서 27.86%p 작았고, Granite에서는 0.52%p 더 컸으나 구간에 0이 포함됐다.
 - [x] **과제 표현 사후 분해** · [입력 길이와 관사를 맞춘 검사](followup/WORDING.md). 정답인 물건의 장소 문구를 공통화하자 Granite의 두 답은 209→363/384단위가 됐다. Qwen의 X는 반대로 1,530→1,382/1,536답이 됐다.
-- [ ] **세 값과 두 대각선** · [별도 48이력의 세 값 대조](followup/three_plan.md), [역할 평균](followup/latin_plan.md), [세 후보 배정](followup/allocation_plan.md)을 검산한다. 이진 대조가 자동으로 부호를 뒤집는 문제를 다룬다.
+- [ ] **세 값과 두 대각선** · [별도 48이력의 세 값 대조](followup/three_plan.md), [역할 평균](followup/latin_plan.md), [세 후보 배정](followup/allocation_plan.md)을 검산한다. 이진 대조가 자동으로 부호를 뒤집는 문제를 다룬다. [표현 변경의 점수 분해](followup/latin_role_plan.md)는 Qwen의 집계를 본 뒤 더한 오류 분석이다.
 - [ ] **읽기 위치의 모델 내부 역할** · [선택과 실제 기여](followup/bridge_plan.md)는 V96 중 24이력에서 같은 위치의 가중치를 직접 바꾼다.
 - [ ] **과제 사이 비율 교환** · [주의 비율 교환](followup/swap_plan.md)은 문구 대조와 같은 48이력에서 두 값의 비율을 바꾼다.
 - [ ] **중복 단어와 새 어휘** · [한 단어 공유](followup/repeat_plan.md)는 새 48이력 R48V에서 바꾼 후보와 중복된 값을 각각 시험한다.
