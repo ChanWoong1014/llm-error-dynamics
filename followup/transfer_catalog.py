@@ -21,11 +21,12 @@ STUDIES={
     "three":("V3-48",1152,"three_stats three_recount",
              "summary histories selection predictions intervals decisions"),
     "latin":("V3-48",0,"latin","summary histories energy diagnostic intervals"),
+    "swap":("V96",96,"swap_stats","summary histories effects intervals decisions"),
     "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
        "limits":["cross"],"fact":["fact_screen","cross"],"cue":["fact"],"three":["mapprobe"],
-       "bridge":["cross"],"latin":["three"]}
+       "bridge":["cross"],"latin":["three"],"swap":["cue"]}
 PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
            "editable":"output/transfer-study-source.zip"}

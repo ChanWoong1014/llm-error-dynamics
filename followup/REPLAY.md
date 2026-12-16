@@ -14,7 +14,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 ```
 
 - [전체 파일 명세](transfer_catalog.py)의 study별 ID와 모델로 자료를 찾는다. 예를 들어 `cross_q15`는 결과 폴더의 `cross_q15.json`과 이름 앞부분이 같은 CSV·감사 파일이다. `fact_screen_q15`의 산출물만 원자료와 접두사가 달라 `fact_q15_spec.json`, `fact_q15_grid.csv`도 확인한다. `--brief`의 exports와 cpu_comparisons는 전체 합계이며 transfer_study는 이 확장분만 가리킨다.
-- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96과 V3-48은 다른 명사를 쓴 96개와 48개다. 추가 실험이 모두 끝나면 전체는 51회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 25개이며 서로 다른 합성 이력은 672개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
+- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96과 V3-48은 다른 명사를 쓴 96개와 48개다. 추가 실험이 모두 끝나면 전체는 53회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 25개이며 서로 다른 합성 이력은 672개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
 - [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
 
 ## 계획과 측정 순서
@@ -34,8 +34,9 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
 | 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |
+| 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | 두 값 개입과 문구 대조의 고정 목록 사용 | 8과 같은 입력인지 재확인 |
 
-표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계 및 행 선택과 실제 기여 비교는 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
+표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 
 ## 모델 실행 없이 한 결과 재현
 

@@ -16,7 +16,7 @@ from transfer_catalog import jobs
 LOCK={"shift":"26c5681","mapprobe":"26c5681","signal":"436005f",
       "cross":"4dcf32b","fact_screen":"88e5cf3","fact":"88e5cf3",
       "cue":"4666796","three":"199a7c4","bridge":"41791ae","center":"c33c806",
-      "limits":"41791ae","latin":"c9c578f"}
+      "limits":"41791ae","latin":"c9c578f","swap":"46f3408"}
 
 
 @lru_cache(maxsize=None)
@@ -63,7 +63,7 @@ def check(complete=False,fetched=False):
                 raise ValueError("Plan not intact before data "+name)
             if seen[main]!=tree(first)[main]:
                 raise ValueError("Primary tracked evidence changed "+name)
-            if study in ("fact","cue"):
+            if study in ("fact","cue","swap"):
                 spec=f"results/followup/fact_{tag}_spec.json"
                 onset=added[spec]
                 if not precedes(onset,first) or not tree(onset)[spec]==tree(first)[spec]==seen[spec]:
@@ -100,5 +100,5 @@ if __name__=="__main__":
     else:
         for j in out["entries"]:
             print(j["id"],j["cohort"],j["lock"][:9],(j["first"] or "pending")[:9])
-        print("Tracked transfer plans",out["inference"],"/ 16 model exports,",out["comparisons"],"/ 8 CPU comparisons")
+        print("Tracked transfer plans",out["inference"],"/ 18 model exports,",out["comparisons"],"/ 8 CPU comparisons")
         print("Git order only. No assertion about untracked runs or external registration.")

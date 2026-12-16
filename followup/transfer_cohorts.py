@@ -9,6 +9,7 @@ import cross_data as c
 import signal_data as s
 import fact_data as f
 import cue_data as u
+import swap_data as sw
 import bridge_data as b
 import three_data as t
 import transfer_catalog as m
@@ -41,7 +42,7 @@ def build():
     assert len(u.HIST)==48 and set(b.HIST)<=set(u.HIST)
     assert s.JOBS==f.JOBS
     specs=dict(mapprobe=c.mp.JOBS,signal=s.JOBS,fact_screen=f.JOBS,cross=c.JOBS,
-        fact=list(product(range(96),c.bd.DOMAINS,range(2))),cue=u.JOBS,bridge=b.JOBS,three=t.JOBS)
+        fact=list(product(range(96),c.bd.DOMAINS,range(2))),cue=u.JOBS,swap=sw.JOBS,bridge=b.JOBS,three=t.JOBS)
     use={}
     for k,(group,size,_,_) in m.STUDIES.items():
         bank=banks[group]
@@ -54,8 +55,8 @@ def build():
                  job_digest=p.fingerprint(jobs) if jobs else None,
                  checkpoints_per_model=size,models=list(m.TAGS),plan="followup/"+m.PROTOCOL[k]+"_plan.md")
     extended={j["id"]:j["cohort"] for j in m.jobs() if j["raw"]}
-    assert len(extended)==16 and extended.keys().isdisjoint(legacy["panel_to_group"])
-    assert len(m.jobs())==24
+    assert len(extended)==18 and extended.keys().isdisjoint(legacy["panel_to_group"])
+    assert len(m.jobs())==26
     return dict(base_mapping="results/followup/cohorts.json",base_sha256=p.filehash(original),
           prior_synthetic_histories=528,additional_synthetic_histories=144,
           planned_total_synthetic_histories=672,planned_total_unique_object_nouns=174,
