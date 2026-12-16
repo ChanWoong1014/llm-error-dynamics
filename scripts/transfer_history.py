@@ -17,6 +17,7 @@ import framing_catalog as frame
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+RESPONSE='96c1a9a0d978ce88240d2b8e039f313934579739'
 ROLE_CHECK='cc902e6cf08d363d0e8f93a69c75462aff8cdf6c'
 FRAMING='025f2cf6d8134f45ee39abd3c71b219c72f5c776'
 MATCHED='3564c218b28b96923c8294c4bf2eb16fc484fb1e'
@@ -118,6 +119,10 @@ def check(complete=False,fetched=False):
     note="followup/latin_role_plan.md"
     if (diagnostic!=head and not precedes(diagnostic,head)) or tree(diagnostic)[note]!=seen[note]:
         raise ValueError("Missing or changed role wording diagnostic")
+    response=rev(RESPONSE)
+    post="followup/bridge_response_plan.md"
+    if (response!=head and not precedes(response,head)) or tree(response)[post]!=seen[post]:
+        raise ValueError("Missing or changed response range diagnostic")
     assert extra.TAGS==frame.TAGS
     for tag in extra.TAGS:
         for suffix in ("mix","mix_intervals","mix_histories","roles"):
@@ -126,6 +131,13 @@ def check(complete=False,fetched=False):
             if checked and (not precedes(diagnostic,checked) or tree(checked)[note]!=seen[note]
                             or tree(checked)[path]!=seen[path]):
                 raise ValueError("Unstable post-hoc role table "+path)
+        # The aggregate Qwen results were examined before this secondary analysis.
+        for suffix in ("response","response_histories"):
+            path=f"results/followup/bridge_{tag}_{suffix}.csv"
+            checked=added.get(path)
+            if checked and (not precedes(response,checked) or tree(checked)[post]!=seen[post]
+                            or tree(checked)[path]!=seen[path]):
+                raise ValueError("Unstable post-hoc response table "+path)
         prior=added["results/followup/cross_"+tag+".json"]
         if not precedes(prior,matched):
             raise ValueError("V96 comparison should be labeled post hoc")
