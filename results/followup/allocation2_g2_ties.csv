@@ -1,0 +1,9 @@
+domain,code,rule,row_tie,ind_tie,perm_tie,states
+color,ab,1,0,0,0,3072
+color,ab,0,0,0,0,3072
+color,ar,1,0,0,0,3072
+color,ar,0,0,0,0,3072
+location,ab,1,0,0,0,3072
+location,ab,0,0,0,0,3072
+location,ar,1,0,0,0,3072
+location,ar,0,0,0,0,3072

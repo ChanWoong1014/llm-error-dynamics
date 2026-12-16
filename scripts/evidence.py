@@ -243,7 +243,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("shift","signal","gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
+HIGHLIGHTS=("cross","limits","shift","signal","gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
 
 
 def highlights():
@@ -280,6 +280,20 @@ def highlights():
             r=[get("signal_q15_donor",domain="location",edit=k) for k in ("donor","roll")]
             value=(f"개발용 Qwen 장소에서 25블록 뒤 다른 물건 방향을 뺐을 때 그 물건의 반대 후보가 X에서 "
                    f"{r[0]['cross_donor_other']}/{r[0]['n']}번 이김. 크기를 맞춘 좌표 이동은 {r[1]['cross_donor_other']}번.")
+        elif topic=="cross":
+            parts=[]
+            for t,name in (("g2","Granite"),("q15","Qwen")):
+                for dom,task in (("color","색"),("location","장소")):
+                    e=series("cross_"+t+"_summary","B J N_X","edits",domain=dom)
+                    parts.append(name+" "+task+" "+e)
+            value="A 원래. 원문 B → 기존 J → 새 N_X의 변경 성공(각 6,144쌍). "+" / ".join(parts)+"."
+        elif topic=="limits":
+            parts=[]
+            for t,name in (("g2","Granite"),("q15","Qwen")):
+                for dom,task in (("color","색"),("location","장소")):
+                    v=get("limits_"+t+"_boundary",domain=dom)
+                    parts.append(f"{name} {task} {v['strict']} → {v['X_strict']}")
+            value="올바른 물건에서 표지 양쪽 정답(각 768단위). 축약 U → 대조 X. "+" / ".join(parts)+"."
         elif topic=="models":
             value="accepted/rejected에서 조건부 G가 고친 오답 수 "+", ".join(
                 name+" "+get("gate_"+t+"_ar_benefit")["fixed"] for t,name in

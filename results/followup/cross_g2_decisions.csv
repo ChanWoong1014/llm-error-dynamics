@@ -1,0 +1,9 @@
+domain,code,rule,primary,against_B_J,damage_switch,meets,cycle,factor_edits,matched_edits,matched_both,adequate_subsets
+color,ab,1,1,1,1,1,1,1,0,0,1
+color,ab,0,0,1,1,1,1,1,0,0,1
+color,ar,1,0,1,1,1,1,1,0,0,1
+color,ar,0,0,1,1,1,1,1,0,0,1
+location,ab,1,1,1,1,1,1,1,0,0,1
+location,ab,0,0,1,1,1,1,1,0,0,1
+location,ar,1,0,1,1,1,1,1,0,0,1
+location,ar,0,0,1,1,1,1,1,0,0,1

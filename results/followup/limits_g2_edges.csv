@@ -1,0 +1,9 @@
+domain,code,rule,n,frozen,route_changed,fixed_wrong_edited,U_switch,X_switch,X_route,X_edited
+color,ab,1,18432,18416,0,16,16,16,0,16
+color,ab,0,18432,18416,0,16,8,16,0,16
+color,ar,1,18432,18416,0,16,8,16,0,16
+color,ar,0,18432,18416,0,16,16,16,0,16
+location,ab,1,18432,18416,0,16,8,16,0,16
+location,ab,0,18432,18416,0,16,0,16,0,16
+location,ar,1,18432,18416,0,16,8,16,0,16
+location,ar,0,18432,18416,0,16,16,16,0,16

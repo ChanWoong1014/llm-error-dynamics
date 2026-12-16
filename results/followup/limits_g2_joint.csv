@@ -1,0 +1,5 @@
+code,rule,n,only_color,only_location,both,none,color,color_boundary,location,location_boundary,color_m_room_g,color_m_room_g_boundary,room_m_color_g,room_m_color_g_boundary
+ab,1,768,289,61,361,57,650,0,422,0,646,0,472,0
+ab,0,768,154,85,475,54,629,0,560,0,669,0,551,0
+ar,1,768,355,0,191,222,547,0,191,0,291,0,425,0
+ar,0,768,31,88,634,15,665,0,722,0,713,0,665,0

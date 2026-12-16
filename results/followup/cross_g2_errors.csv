@@ -1,0 +1,9 @@
+domain,code,rule,n,row_error,total_lost,right_row_lost,wrong_row_lost,off_pair,ordering,masked_fixed,masked_lost,original_correct,raw_rescued,raw_damaged
+color,ab,1,12288,32,32,0,32,0,0,0,0,8631,944,0
+color,ab,0,12288,32,32,0,32,0,0,0,0,7905,1112,0
+color,ar,1,12288,32,32,0,32,0,0,0,0,6147,1776,0
+color,ar,0,12288,32,32,0,32,0,0,0,0,10079,824,0
+location,ab,1,12288,32,32,0,32,0,0,0,0,8754,2768,0
+location,ab,0,12288,32,32,0,32,0,0,0,0,8165,1664,0
+location,ar,1,12288,32,40,8,32,8,0,8,0,5203,5856,8
+location,ar,0,12288,32,40,8,32,8,0,8,0,8784,368,8

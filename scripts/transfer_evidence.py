@@ -39,3 +39,53 @@ def extend(add,rows):
              variant="was_is was_is_turn is_was is_was_turn is_is was_was swap answer neutral"),
         *block("signal","mask","answers raw raw_out raw_mask cross cross_out cross_mask",
                domain=QUESTIONS,variant="answer neutral was_is"))
+    outcomes="edges edits questions correct lost fixed unrelated switch own_both full short tokens"
+    add("cross","V96","새 물건에서도 행 선택과 점수 대조를 함께 바꾸면 효과가 있는가","주 판정",
+        "A가 원래 값인 조건이다. 6,144쌍에서 여덟 답을 모두 맞혀야 한다. meets, factor_edits와 matched_edits는 서로 다른 기준이다.",
+        MAIN_DOC,*block("cross","summary",outcomes,**MAIN,method="B F J R_U R_X N_U N_X"),
+        *block("cross","decisions","against_B_J damage_switch meets cycle factor_edits matched_edits "
+               "matched_both adequate_subsets",**MAIN),
+        *block("cross","intervals","histories denominator pp low high cycle_low cycle_high bank0 bank1",**MAIN,
+               contrast="N_X-B N_X-J N_X-R_X N_X-N_U interaction",metric="edits correct"))
+    add("rows","V96","어떤 행을 남기고, 틀린 물건을 따라간 오답은 얼마나 되는가","선택기 고정과 사후 경로 분해",
+        "wrong_R_loss는 F 정답이 J에서 사라진 수 중 R이 오선택한 경우다. N_rescue는 F를 바꾸지 않는다.",
+        MAIN_DOC,*block("cross","selection","n hits same first ties",**MAIN,
+                  reader="R_last_label R_noun_label R_last_colon R_noun_colon L_last_label L_last_colon "
+                         "L_noun_label L_noun_colon N_noun_colon N_last_label N_noun_label N_last_colon W P"),
+        *block("limits","loss","n F J J_gain J_loss wrong_R_gain wrong_R_loss wrong_R_own "
+               "wrong_R_N_rescue wrong_R_W_rescue N_J N_J_loss N_J_gain",**MAIN))
+    add("limits","V96","올바른 물건의 규칙 반응이 선호를 이겼는가","경계에 대한 사후 분석",
+        "정확한 물건의 768단위다. abs_mid와 gain은 평균이다. 둘 다 맞힌 수는 strict다. X_pair_out은 다른 여섯 후보 때문에 잃은 단위 수다.",
+        MAIN_DOC,*block("limits","boundary","n abs_mid gain nonpositive positive_new same_new both strict "
+                "X_gain X_both X_strict X_pair_out",**MAIN),
+        *block("limits","joint","n only_color only_location both none color location color_m_room_g room_m_color_g",code="ab",rule="1"),
+        *block("limits","edges","n frozen route_changed fixed_wrong_edited U_switch X_switch",**MAIN))
+    add("cost","V96","한 축의 차이, 같은 계산 비용, 문자열 대응으로도 충분한가","동일 입력 수와 추가 정보 비교",
+        "단건에서 full과 short는 원문과 축약문 수다. 두 후보 제한과 문자열 W는 구조를 이용한다. 여러 질문을 공유하면 비용이 달라진다.",
+        MAIN_DOC,*block("cross","summary",outcomes,**MAIN,method="N_flip N_rule N_double N_flip_both "
+               "N_rule_both N_double_both N_X W_X P_X N_mask_U N_mask_X N_full N_keep"),
+        *block("cross","intervals","pp low high cycle_low cycle_high",**MAIN,
+               contrast="N_X-N_flip_both N_X-N_rule_both N_X-N_double_both",metric="edits correct"))
+    add("calibration","V96","개발 단어와 역할의 평균을 빼면 네 입력을 줄일 수 있는가","사후 비용 비교",
+        "batch_word는 평가 입력 전체를 공유한다. dev_role과 dev_main은 두 사실의 역할을 추가로 읽는다. prob_X는 여덟 후보 내 확률이다.",
+        MAIN_DOC,*block("center","summary",outcomes,**MAIN,
+                         method="U dev_word batch_word dev_role dev_main mask_role mask_main local_mean prob_X X"),
+        *block("center","intervals","pp low high cycle_low cycle_high",**MAIN,
+               method="X",against="dev_word dev_role dev_main local_mean prob_X",metric="edits correct"))
+    add("directions","V96","영어 표지와 반대 대응으로 바꿔도 결과가 유지되는가","주 조건과 보조 규칙",
+        "ab와 ar는 A/B와 accepted/rejected다. rule=1은 앞 표지가 원래 값을 고르는 방향이다. 같은 이력을 여러 번 세지 않는다.",
+        MAIN_DOC,*block("cross","summary",outcomes,domain=QUESTIONS,code="ab ar",rule="1 0",
+                      method="B J N_U N_flip N_flip_both N_X N_mask_X"),
+        *block("cross","errors","n row_error total_lost right_row_lost wrong_row_lost off_pair ordering "
+               "masked_fixed masked_lost raw_rescued raw_damaged",domain=QUESTIONS,code="ab ar",rule="1 0"))
+    supports=outcomes+" row_hit exact_set contains recovered damaged miss_removed miss_other miss_order"
+    add("allocation","V96","방해 단어를 배제하는 배정과 규칙 대조를 나누면 어떻게 되는가","Qwen 검증을 본 후의 배정 비교",
+        "명사 네 개와 판정 네 개를 일대일로 맞추고 후보도 두 개씩 배정한다. recovered, damaged는 N_X 기준이고 lost는 B 기준이다.",
+        "ALLOCATION.md",*block("allocation2","summary",supports,**MAIN,method="ind_open_X perm_open_X ind_top_X "
+            "ind_join_X perm_join_U perm_join_X perm_mask_X literal_mask_X"),
+        *block("allocation2","intervals","histories denominator delta change low high cycle_low cycle_high bank0 bank1",
+                   **MAIN,measure="edits correct"))
+    add("assignment_words","V96","후보를 전부 맞히고도 역할 순위가 뒤집히는가","표지와 설명 순서 비교",
+        "miss_order는 허용 집합에 정답이 들어 있는데도 다른 역할이 이긴 수다. 표지마다 두 규칙의 결과가 독립적이지 않다.",
+        "ORDER.md",*block("allocation2","summary",supports,domain=QUESTIONS,code="ab ar",rule="1 0",method="perm_join_X"),
+        *block("cross","errors","n right_row_lost wrong_row_lost off_pair ordering masked_fixed masked_lost",**MAIN))
