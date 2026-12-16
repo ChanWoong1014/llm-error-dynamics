@@ -241,7 +241,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","scope")
+HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
 
 
 def highlights():
@@ -324,6 +324,33 @@ def highlights():
             v=series("orbit_g2_summary","B F T","edits",group="all",code="ab",rule="1")
             value=("Granite A/B 역규칙, 기본·첫 일치·세 문장 교정 순 여덟 답 성공 "+v+" / "+h["edges"]+
                    ". 다른 표지 및 모델은 별도 확인.")
+        elif topic=="transfer_h":
+            kw=dict(group="all",code="ab",rule="1")
+            name="orbit_q15_summary"
+            value=("Qwen A 원래 규칙. F → T의 무관 전환 "+series(name,"F T","switch",**kw)+
+                   "쌍, 변경 성공 "+series(name,"F T","edits",**kw)+"건. 전환과 성공이 함께 감소.")
+        elif topic=="later_terms":
+            parts=[]
+            for tag,label in (("g2","Granite"),("q15","Qwen")):
+                pair="later_"+tag+"_paired"
+                a=get(pair,contrast="MD-M",metric="first_switch")
+                b=get(pair,contrast="MD-M",metric="edits")
+                parts.append(f"{label} 첫 행 전환 {int(float(a['delta'])):+d}쌍, 변경 성공 {int(float(b['delta'])):+d}건")
+            value="첫 값 평균 후 뒤 세 판정의 기여 차이까지 제거. "+" / ".join(parts)+". 전수표를 쓴 진단."
+        elif topic=="blend":
+            kw=dict(domain="color",code="ab",rule="1",group="all")
+            name="blend_g2_summary"
+            r=get("blend_g2_paired",domain="color",code="ab",rule="1",contrast="J-Unit",metric="edits")
+            value=("Granite 색 A 원래. F 원문 강조 → Unit 축약 → J 결합. 성공 "+
+                   series(name,"F Unit J","edits",**kw)+"건, 기본 정답 손상 "+series(name,"F Unit J","lost",**kw)+
+                   "개, 전환 "+series(name,"F Unit J","switch",**kw)+
+                   f"쌍. J−Unit 성공 {float(r['pp']):+.2f} [{float(r['low']):.2f}, {float(r['high']):.2f}]%p.")
+        elif topic=="blend_transfer":
+            def task(tag,domain):
+                return series("blend_"+tag+"_summary","F Unit J","edits",domain=domain,group="all",code="ab",rule="1")
+            value=("A 원래 규칙에서만 F → Unit → J의 변경 성공 수. Granite 장소 "+task("g2","location")+
+                   ", Qwen 색 "+task("q15","color")+", Qwen 장소 "+task("q15","location")+
+                   ". 같은 이력을 두 과제와 두 모델에 사용.")
         elif topic=="center":
             v=[get("balance_g2_paired",code="ab",order="both",contrast=k,metric="first_switch")
                for k in ("M-B","Z1-B","Z1-K")]
