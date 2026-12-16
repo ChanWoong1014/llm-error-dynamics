@@ -14,7 +14,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 ```
 
 - [전체 파일 명세](transfer_catalog.py)의 study별 ID와 모델로 자료를 찾는다. 예를 들어 `cross_q15`는 결과 폴더의 `cross_q15.json`과 이름 앞부분이 같은 CSV·감사 파일이다. `fact_screen_q15`의 산출물만 원자료와 접두사가 달라 `fact_q15_spec.json`, `fact_q15_grid.csv`도 확인한다. `--brief`의 exports와 cpu_comparisons는 전체 합계이며 transfer_study는 이 확장분만 가리킨다.
-- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96과 V3-48은 다른 명사를 쓴 96개와 48개다. 추가 실험이 모두 끝나면 전체는 53회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 672개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
+- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 추가 실험이 모두 끝나면 전체는 55회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
 - [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
 
 ## 계획과 측정 순서
@@ -37,8 +37,9 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
 | 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
+| 15 | [한 단어를 공유하는 R48V](repeat_plan.md) | [repeat_run](repeat_run.py) | [repeat_stats](repeat_stats.py), [repeat_recount](repeat_recount.py) |
 
-표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. 어느 보조 분석도 주 평가를 교체하지 않는다.
+표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. R48V도 이때 정한 새로운 명사·후보·중복 어휘 검증이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 
 ## 모델 실행 없이 한 결과 재현
 
@@ -79,6 +80,6 @@ $env:MKL_NUM_THREADS='1'
 
 - 예시 실행의 `runs/cross/STOP`은 현재 묶음을 마친 뒤 중단할 때 사용하는 빈 파일이다. 다시 실행할 때는 의도한 실행의 STOP만 해제하고 같은 명령을 쓴다. 다른 실험은 각 실행기에 정의된 `CACHE` 위치를 사용한다. 대상 선정과 본 개입은 같은 `runs/fact` 안에서 서로 다른 해시를 사용한다. `--limit`은 새로 처리할 개수가 아니라 처음부터 세는 상한이다.
 - V96의 1,536묶음은 96이력 × 과제 2 × 표지 체계 2 × 규칙 방향 2 × 설명 순서 2다. 한 묶음에 원문 64개와 한 물건 입력 32개가 있다. 같은 점수를 여러 대조에서 공유한다. 실시간 질문 한 건을 처리할 때의 계산 비용은 방법별로 따로 센다.
-- 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`를 인자 없이 실행한다. 주의 비율 교환은 문구 검증과 응답별 토큰 해시, 로짓, 공통 헤드의 점수 차이를 대조한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
+- 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`, `repeat_tokens.py`를 인자 없이 실행한다. 주의 비율 교환은 문구 검증과 응답별 토큰 해시, 로짓, 공통 헤드의 점수 차이를 대조한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
 - Qwen의 V96 원자료에서 압축 문자열 내부 한 곳이 토큰 패턴과 우연히 일치했다. 저장된 0기준 1,102번 묶음의 B 행렬이고 원본 체크포인트와 같은 64 × 8개의 유한한 FP32 값이다. [동기화 검사](../scripts/check_sync.py)는 확인한 전체 파일과 압축 해제한 행렬의 SHA-256, 무손실 재압축 결과, 검사 위치를 대조하고 나머지 파일 내용과 해제한 숫자도 재검사한다. 다른 파일이나 한 바이트라도 바뀐 사본에 대한 동일 검출은 계속 실패한다. `python -B -S -X utf8 scripts/check_sync.py --self-test`로 확인한다.
 - 배치 체크포인트, 모델, 토크나이저, 원문 대화와 실행 로그는 커밋하지 않는다. 검증한 합성 점수·집계·재현 코드와 익명 원고만 기존 비공개 연구 저장소에 동기화한다.

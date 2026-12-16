@@ -104,7 +104,7 @@ def run():
     assert status.brief(sample)["exports"].endswith("/35")
     recent=status.extension.inventory()
     both=status.brief(dict(sample,transfer_study=recent))
-    assert both["exports"].endswith("/53") and both["cpu_comparisons"].endswith("/29")
+    assert both["exports"].endswith("/55") and both["cpu_comparisons"].endswith("/29")
     assert both["transfer_study"]["pending"]==[j["id"] for j in recent["jobs"] if not j["ready"]]
     assert both["missing_materials"]==progress["materials"]["missing"]+recent["missing_materials"]
     missing=dict(recent,missing_materials=["output/transfer-cases.html"])
