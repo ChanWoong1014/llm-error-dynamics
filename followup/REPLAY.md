@@ -38,7 +38,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
 | 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
 | 15 | [한 단어를 공유하는 R48V](repeat_plan.md) | [repeat_run](repeat_run.py) | [repeat_stats](repeat_stats.py), [repeat_recount](repeat_recount.py) |
-| 16 | [V96 중 48이력의 공통 헤드 분리](overlap_plan.md) | [overlap_run](overlap_run.py) | [overlap_stats](overlap_stats.py), [개입 검산](test_overlap_native.py) |
+| 16 | [V96 중 48이력의 공통 헤드 분리](overlap_plan.md) | [overlap_run](overlap_run.py) | [overlap_stats](overlap_stats.py), [과제 차이 사후 분해](transfer_overlap_pair.py), [개입 검산](test_overlap_native.py) |
 
 표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 배정 분석은 Qwen V96 결과 전체를 확인하고 Granite V96과 세 값 시험의 결과를 보기 전에 정했다. R48V도 이때 정한 새로운 명사·후보·중복 어휘 검증이다. 겹치는 두 헤드 집합의 분리는 J96에서 대상 목록을 확인한 뒤 V96의 두 값 개입 결과를 보기 전에 정했다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 

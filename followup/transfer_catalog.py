@@ -29,7 +29,7 @@ STUDIES={
     "allocation3":("V3-48",0,"allocation3 check_allocation3","summary histories predictions ties intervals"),
     "repeat":("R48V",768,"repeat_stats repeat_recount repeat_calibration",
               "summary order support histories predictions intervals decisions calibrated calibration_histories calibration_intervals"),
-    "overlap":("V96",192,"overlap_stats","summary histories contributions intervals decisions")
+    "overlap":("V96",192,"overlap_stats transfer_overlap_pair","summary histories contributions intervals decisions paired motion")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
        "limits":["cross"],"fact":["fact_screen","cross","limits","center"],"cue":["fact"],"three":["mapprobe"],

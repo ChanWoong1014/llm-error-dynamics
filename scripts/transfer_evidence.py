@@ -161,3 +161,24 @@ def extend(add,rows):
               word="office hall library studio gym warehouse store gallery"),
         *block("cue","gap_intervals","histories change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
               variant="native.was_is.answer colon.none.answer",metric="h R gap both hits"))
+    add("overlap","V96","겹치는 헤드 집합이 평균 선호와 규칙 결합에 함께 기여하는가","고정한 세 집합의 여섯 순서",
+        "양수이면 조작 후 감소다. net은 대조를 뺀 값이다. 집합 구성원 각각의 효과는 식별하지 않는다.",
+        "OVERLAP.md",*block("overlap","contributions","unit first last change low high cycle_low cycle_high bank0 bank1",
+              domain=QUESTIONS,op="flat minus",group="shared average_only rule_only",source="selected control net",measure="a d"),
+        *block("overlap","decisions","comparisons positive meets cycle banks",domain=QUESTIONS,check="shared"))
+    add("overlap_answer","V96","공통 집합을 제외하고 평균을 빼면 원래 답이 보존되는가","단독 입력의 제한적 개입",
+        "minus_selected_2가 후보, plus는 역방향이다. fixed와 lost는 U가 기준이다. 네 대조 두 지표의 모든 하한이 양수여야 한다.",
+        "OVERLAP.md",*block("overlap","summary","units a d raw raw_pair fixed lost cross",domain=QUESTIONS,
+             method="base minus_selected_2 minus_selected_7 minus_control_2 plus"),
+        *block("overlap","intervals","unit change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
+             method="minus_selected_2",against="base minus_selected_7 minus_control_2 plus",measure="raw raw_pair"),
+        *block("overlap","decisions","comparisons positive meets cycle banks",domain=QUESTIONS,check="correction"))
+    add("overlap_tasks","V96","같은 물건의 색과 장소에서 선호와 두 정답의 격차가 어디에서 커졌나","Qwen 표를 본 뒤 과제별로 짝지은 비교",
+        "앞의 감소표와 달리 장소에서 색을 뺀 뒤 개입 후에서 전을 뺀다. 세 집합은 서로 다른 수의 헤드를 포함한다.",
+        "OVERLAP.md",*block("overlap","paired","unit histories change low high cycle_low cycle_high bank0 bank1",
+              op="minus",source="selected net",measure="a d raw_pair raw fixed lost",term="before after delta shared average_only rule_only"))
+    add("overlap_motion","V96","평균 선호 기준에서만 뽑은 헤드가 실제로 얼마만큼 비중을 옮겼나","과제 간 사후 측정",
+        "moved는 헤드 평균, sum_moved는 합이다. local은 출력 투영 전 좌표별 절댓값 변화다. drop은 전에서 후를 뺀다.",
+        "OVERLAP.md",*block("overlap","motion","color_heads location_heads histories change low high cycle_low cycle_high bank0 bank1",
+             domain="color location location_minus_color",method="minus_selected_2 minus_control_2 plus flat_selected_2",
+             measure="mass moved local sum_mass sum_moved sum_local drop_a drop_d"))
