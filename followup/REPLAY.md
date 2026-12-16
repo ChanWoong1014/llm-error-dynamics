@@ -17,6 +17,17 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 - [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 추가 실험이 모두 끝나면 전체는 57회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
 - [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
 
+## 세 쪽 Word 원고
+
+[언어 모델의 상태 추적 교정에서 개체 선택과 규칙 반응의 분리](../output/transfer-short.docx)는 V96을 중심으로 쓴 익명 축약본이다. [원고 본문](transfer_short_text.py)과 [수치 산출](transfer_values.py)을 바꾸면 다음 두 검사로 본문·표 5개·출처 및 내부 형식, 방법당 후보 답 49,152건과 올바른 물건에서의 비교 3,072단위를 대조한다. 표는 Word에서 직접 편집할 수 있다. 편집본은 다른 이름으로 보존한다.
+
+```powershell
+python -B -S -X utf8 followup/transfer_short.py
+python -B -S -X utf8 followup/transfer_short_audit.py
+```
+
+처음 두 검사는 표준 라이브러리만 쓴다. 재조판은 `python-docx`와 `lxml`이 설치된 환경에서 `python -B -X utf8 followup/transfer_short.py --preview`로 실행한다. [예전 원고](../output/ASK-short.docx)는 익명 처리한 서식의 기준이며 변하지 않는다. `runs/ask/transfer-short.docx`를 Word 인쇄 화면에서 확인한 뒤 `--write`로 새 결과 파일을 만들 수 있다. 내용이 다른 기존 원고가 있으면 중단한다. `--rebuild`는 다시 만든 압축 내부의 모든 항목을 배포본과 대조한다. 보관한 원본 서식이 로컬에 있을 때만 그 원본과의 대조도 실행한다. 제출 전에는 [회차별 요건과 저자 확인](submission.md)이 남아 있다.
+
 ## 계획과 측정 순서
 
 아래는 연구 설계와 의존 관계다. 새 실행 시에는 [상태 조회](../scripts/project_status.py)로 이미 완료된 단계를 확인한다. 표 안의 프로그램은 모두 이 폴더에 있다. 매 단계마다 `q15`와 `g2`를 각각 한 번씩 사용한다. 두 모델은 Qwen2.5 1.5B Instruct와 Granite 3.3 2B Instruct의 이번 로컬 체크포인트를 뜻한다.

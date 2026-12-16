@@ -38,7 +38,7 @@ NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
 PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",
              "allocation2":"allocation","allocation3":"allocation"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
-           "editable":"output/transfer-study-source.zip"}
+           "editable":"output/transfer-study-source.zip", "short_word":"output/transfer-short.docx"}
 BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap","test_allocation","test_repeat","test_overlap","test_budget")
 
 

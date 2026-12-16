@@ -325,6 +325,7 @@ def brief(output):
         "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "odds_swap":"followup/SWAP.md", "replicate_transfer":"followup/REPLAY.md",
         "framing_plan":"followup/framing_plan.md", "wording_transfer":"followup/FRAMING.md",
         "supplement_plan":"followup/interaction_plan.md", "combined_measurements":"followup/INTERACTION.md",
+        "short_word":"output/transfer-short.docx",
         "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
         "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",

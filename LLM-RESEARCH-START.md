@@ -2,7 +2,7 @@
 
 이 문서가 있는 `llm-error-dynamics` 폴더가 실험 저장소의 루트다. **진행 상태와 다음 작업은 [HANDOFF.md](HANDOFF.md)에서 확인한다.** 이 문서와 코드, 검산용 결과는 비공개 GitHub와 동기화한다.
 
-[최신 검토 원고](output/pdf/correction-study.pdf) · [XeLaTeX 편집본](output/correction-study-source.zip) · [본문과 부록의 근거](followup/correction/README.md)
+[세 쪽 Word 검토본](output/transfer-short.docx) · [원고를 검산하는 법](followup/REPLAY.md#세-쪽-word-원고) · [투고 전 확인](followup/submission.md) · [J96까지의 이전 검토본](output/pdf/correction-study.pdf)
 
 ## 무엇이 실패했고 어떻게 고쳤나
 

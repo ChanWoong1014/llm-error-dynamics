@@ -14,7 +14,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 펜 색 변경은 승인됐다. 그런데 **북의 변경을 거절하자 펜까지 옛 색으로 돌아간다.** 어떤 내부 계산이 이런 간섭을 일으키고, 이미 맞힌 답을 덜 망가뜨리면서 얼마나 고칠 수 있을까. 텍스트 LLM에서 독립적인 네 물건의 갱신을 다룬다. 로봇 행동은 [후속 아이디어](literature/transfer.md)다.
 
-1. [한 편의 익명 검토본](output/pdf/correction-study.pdf) · [편집용 ZIP](output/correction-study-source.zip) · [본문과 부록 재현](followup/correction/README.md)을 먼저 읽는다. 1–3쪽은 본문, 4–11쪽은 검증 부록이다. [이전 3쪽](output/pdf/selective-transfer.pdf)과 [이전 5쪽](output/pdf/selective-evidence.pdf)은 [초기 결과](followup/RESULTS.md)를 다룬다. `ASK-short`는 두 물건 연구다.
+1. [현재 3쪽 Word 검토본](output/transfer-short.docx)은 [V96](followup/CROSS.md)에서 기존 교정의 실패와 새 대조 방법을 다룬다. [표·문장 검산](followup/REPLAY.md#세-쪽-word-원고) · [투고 전 확인](followup/submission.md). [이전 본문과 부록](output/pdf/correction-study.pdf)과 [그 편집본](output/correction-study-source.zip)은 J96까지의 결과다. `ASK-short`는 두 물건을 사용한 더 이른 원고다. 모두 같은 연구의 버전이다.
 2. [교정 사례](output/decision-gate.html#g2-ar/G/95/47/9/2)를 로컬에서 열거나 `python -S -X utf8 followup/case.py g2-ar/G/95/47/9/2 --json`을 실행한다. [선행연구와 차이](followup/positioning.md)도 함께 읽는다.
 3. [표본 목록](results/followup/cohorts.json)에서 묶음이 같은 결과를 찾는다. 기존 25조건에 쓰인 합성 이력은 G96·C48·R48·O48의 240개다. 별도 P48을 합치면 26조건에 288이력이다. [N48](followup/BALANCE.md)까지 27조건에 336이력이다. [H96의 2모델](followup/TRIPLES.md)까지 포함한 설계는 29조건에 432이력이다. [실행 방식 검산 2개](followup/ONLINE.md)를 포함한 31개 실행과 [추가 기전 대조 2개](followup/LATER.md)로 33개를 세며 이력은 여전히 432개다. [J96의 색과 장소](followup/BLEND.md)는 새 96이력을 두 모델에서 반복한다. 합계는 35개 실행과 합성 이력 528개다. D237은 대화 237개, D546은 대화 546개를 묶은 273쌍이다. 같은 자료에서 모델·판정어·방법만 바꾼 결과는 독립 표본으로 더하지 않는다.
 
