@@ -187,3 +187,9 @@ def extend(add,rows):
         "MATCHED_COST.md",*block("cross","budget","histories den X Z XV R changed fixed lost both_wrong gained_edits lost_edits "
             "delta change low high cycle_low cycle_high bank0 bank1",domain="color location color_minus_location",vocab="old",
             mode="single",metric="edits correct switch",term="total order rule"))
+    add("wording","V96","장소의 값 목록과 관사, 과제 표현 중 어느 변화에서 차이가 커졌나","문구 실험의 사후 분해와 정답 전환",
+        "native는 원형 장소에서 색을 뺀 값이다. wording은 색 과제의 공통화 이득에서 장소 과제의 이득을 뺀 값이다. 단일 단어 하나의 기여가 아니다.",
+        "WORDING.md",*block("cue","path","units histories change low high cycle_low cycle_high bank0 bank1",
+             scenario="was_is.is",metric="a d raw raw_pair cross",term="native wording values article code_gap value_plain value_article interaction"),
+        *block("cue","rewrite","n base code fixed lost change low high cycle_low cycle_high bank0 bank1",
+             domain=QUESTIONS,scenario="was_is.is",metric="raw raw_pair raw_both cross original proposed"))

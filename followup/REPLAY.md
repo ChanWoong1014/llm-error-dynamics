@@ -30,7 +30,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py), [비용 대조](transfer_budget.py) |
 | 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py), [상한 보조 분석](transfer_exhaust.py) |
 | 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py), [역할별 손익과 조합 범위](transfer_composed.py) |
-| 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py), [정답과 경쟁 후보의 거리](transfer_cue_gap.py) |
+| 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py), [정답과 경쟁 후보의 거리](transfer_cue_gap.py), [과제 표현 분해](transfer_wording.py) |
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
 | 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |

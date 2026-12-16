@@ -19,7 +19,7 @@ STUDIES={
     "limits":("V96",0,"limits transfer_exhaust","boundary joint loss edges units ceiling context ceiling_intervals"),
     "fact":("V96",384,"fact_stats transfer_composed transfer_offset_limit transfer_offset_check transfer_calibration",
             "summary histories intervals decisions composition ranges roles role_intervals offset calibrated calibration_histories calibration_intervals"),
-    "cue":("V96",192,"cue_stats transfer_cue_gap","summary histories intervals decisions gap rivals gap_intervals"),
+    "cue":("V96",192,"cue_stats transfer_cue_gap transfer_wording","summary histories intervals decisions gap rivals gap_intervals path rewrite"),
     "three":("V3-48",1152,"three_stats three_recount",
              "summary histories selection predictions intervals decisions"),
     "latin":("V3-48",0,"latin","summary histories energy diagnostic intervals"),
