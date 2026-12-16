@@ -1,0 +1,1 @@
+{"decisions":{"F_all_controls":false,"F_prefix_reduction":false,"T_all_controls":false,"T_prefix_reduction":false,"after_M":true,"larger_decrease":"P"},"draws":20000,"matched":["B","C","F","M","T","TC"],"maximum":{"post":0.0003199648344889283,"pre":1.7069889679532935e-07,"relative":0.0004490561841521412,"residual":5.960464477539063e-08},"seed":901223,"source":"H96 ab/1"}
