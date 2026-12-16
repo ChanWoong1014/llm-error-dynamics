@@ -50,6 +50,42 @@ function offline(){
         rows++;
       }
     }
+    if(!preview){
+      const stats=fs.readFileSync(path.join(root,'results','followup','fact_'+model+'_offset.csv'),'utf8').trim().split(/\r?\n/);
+      const header=stats.shift().split(',');
+      for(const domain of meta.tasks){
+        const row=stats.map(x=>Object.fromEntries(header.map((k,j)=>[k,x.split(',')[j]]))).find(v=>v.operator==='base'&&v.domain===domain);
+        const result={units:0,main_8_zero:0,main_8_unit:0,reverse_8_unit:0,both_8_zero:0,both_8_unit:0,separate_8:0,cross:0};
+        for(let i=0;i<96;i++)for(let q=0;q<4;q++)for(const order of [0,1]){
+          const s={model,domain,i,q,order,x:0};
+          const v=trace.calibrate(s);
+          const cases=[v.main,v.reverse,v.four];
+          assert.deepEqual(trace.calibrate({...s,x:15}),v);
+          result.units++;
+          result.main_8_zero+=Number(v.main.works);
+          result.main_8_unit+=Number(v.main.possible);
+          result.reverse_8_unit+=Number(v.reverse.possible);
+          result.both_8_zero+=Number(v.four.works);
+          result.both_8_unit+=Number(v.four.possible);
+          result.separate_8+=Number(v.main.possible&&v.reverse.possible);
+          result.cross+=Number(v.items.every(z=>z.truth===z.contrast));
+          assert.equal(v.items[1].contrast,trace.trace(s).answers.W_X);
+          assert.equal(v.items[0].contrast,trace.trace({...s,x:15}).answers.W_X);
+          for(const [j,kind] of ['main','reverse','four'].entries()){
+            const q0=cases[j];
+            for(const t of [q0.lo,q0.hi,q0.lo-.001,q0.hi+.001,q0.midpoint,0]){
+              if(t===null)continue;
+              const actual=trace.calibrate(s,t)[kind].works;
+              const inside=(q0.lo<t||q0.lo===t&&q0.left)&&(t<q0.hi||t===q0.hi&&q0.right);
+              assert.equal(inside,actual);
+              if(t===q0.midpoint)assert.ok(actual);
+            }
+          }
+        }
+        for(const k of Object.keys(result))assert.equal(result[k],Number(row[k]),k);
+        console.log(model,domain,'literal W: verified 768 quartets, all ends;',result.both_8_unit,'possible with one shift');
+      }
+    }
     const summary=fs.readFileSync(path.join(root,'results','followup','cross_'+model+'_summary.csv'),'utf8').trim().split(/\r?\n/);
     const labels=summary.shift().split(',');
     const cards=summary.map(t=>Object.fromEntries(labels.map((k,i)=>[k,t.split(',')[i]])));
@@ -99,6 +135,27 @@ async function check(){
     await shot('desktop');
     const before=state(), changed=(before.q+1)%4;
     assert.equal(trace.key(before),'q15/color/0/0/ABBB');
+    await page.locator('#calibration summary').click();
+    assert.equal(await page.locator('#shift-rows tr').count(),4);
+    assert.match(await page.locator('#shift-limit').textContent(),/기본 규칙에서 A와 B를 동시에/);
+    assert.ok(await page.locator('#shift-main').isDisabled());
+    assert.ok(await page.locator('#shift-all').isDisabled());
+    const shotShift=async name=>page.locator('#calibration').screenshot({path:path.join(out,'viewer-shift-'+name+'.png')});
+    await shotShift('q15');
+    const slider=page.locator('#role-shift');
+    await slider.press('End');
+    assert.equal(await page.locator('#shift-count').textContent(),'2 / 4 정답');
+    await page.locator('#shift-zero').click();
+    assert.equal(await slider.inputValue(),'0');
+    if(meta.models.includes('g2')){
+      await page.selectOption('#model','g2');
+      await page.locator('#shift-all').click();
+      assert.equal(await page.locator('#shift-count').textContent(),'4 / 4 정답');
+      assert.equal(await page.locator('#shift-rows .pass').count(),8);
+      await shotShift('g2');
+      await page.selectOption('#model','q15');
+      assert.equal(await slider.inputValue(),'0');
+    }
     await page.locator('#outside').click();
     const competing=state();
     const bad=trace.trace(competing);
@@ -112,6 +169,7 @@ async function check(){
     await page.locator('#competition summary').click();
     assert.equal(await page.locator('#gap-rows tr').count(),2);
     assert.match(await page.locator('#gap-rows').textContent(),/성공.*실패/);
+    await page.locator('#calibration summary').click();
     await page.locator('#fusing summary').click();
     await page.locator('#counts summary').click();
     await page.locator('#group-totals tr').first().waitFor();
@@ -147,6 +205,7 @@ async function check(){
     for(const width of [1040,821,705,671,590,395,320]){
       await page.setViewportSize({width,height:840});
       await shot(width,true);
+      if(width===320)await shotShift('mobile');
     }
     for(const k of ['need','recover','miss','outside','again']){
       const start=state();

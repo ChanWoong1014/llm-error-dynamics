@@ -94,6 +94,18 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);padding:15px 23px;list-s
 footer{padding-top:12px;padding-bottom:23px;font-size:12px;color:var(--sub)}
 footer p{margin:6px 0}
 #ref{font-family:Consolas,monospace;overflow-wrap:anywhere}
+.shift-field{background:var(--wash);border-radius:9px;margin:13px 0 11px;padding:12px 15px}
+#role-shift{width:100%;height:38px;accent-color:var(--new);margin:2px 0;display:block}
+#shift-count{color:var(--new)}
+@media(max-width:500px){
+ #calibration td,#calibration th{font-size:12px;padding:8px 3px}
+ #calibration table{table-layout:fixed}
+ #calibration tr>:first-child{width:19%}
+ #calibration tr>:nth-child(3){width:22%}
+ #calibration tr>:nth-child(2){width:17%}
+ .shift-field{padding:10px}
+ .shift-field button{min-height:44px}
+}
 @media(max-width:820px){
   main,footer,.inner{padding-left:17px;padding-right:17px}
   .fact{grid-template-columns:1fr 1.3fr .85fr 1fr 1fr;gap:6px;padding:8px}
@@ -229,6 +241,30 @@ footer p{margin:6px 0}
   <p class="guide" id="pair-explain"></p>
   <p class="guide">‘이름으로 찾기’는 질문과 판정문의 물건 이름을 직접 맞춰 축약문을 만듭니다. 이 경우 물건을 잘못 고를 가능성을 없애고 설명 순서의 효과를 볼 수 있습니다.</p>
  </section>
+ <details id="calibration">
+  <summary>같은 점수 보정으로 네 답을 다 맞힐 수 있을까</summary>
+  <div class="content">
+   <p id="shift-note"></p>
+   <p class="guide">제안 값의 점수에서 보정량의 절반을 빼고 원래 값에는 그만큼 더합니다. 다른 여섯 단어의 점수는 그대로입니다. 이 표에서는 위에서 고른 물건 하나만 남기고 A와 B를 모두 시험합니다.</p>
+   <div class="shift-field">
+    <div class="entry"><label for="role-shift"><strong>보정량 t</strong>　<output id="shift-amount" for="role-shift"></output></label>
+     <strong id="shift-count" aria-live="polite"></strong></div>
+    <input type="range" id="role-shift" min="-1" max="1" step="any" value="0">
+    <div class="inline">
+     <button type="button" id="shift-zero">보정 전</button>
+     <button type="button" id="shift-main">기본 규칙에 맞추기</button>
+     <button type="button" id="shift-all">두 규칙에 맞추기</button>
+    </div>
+   </div>
+   <table aria-label="판정과 규칙을 바꾼 네 질문에서 점수 이동과 네 입력 대조의 답">
+    <thead><tr><th>규칙 · 표지</th><th>정답</th><th>점수 차</th><th>보정 후</th><th>네 입력 대조</th></tr></thead>
+    <tbody id="shift-rows"></tbody>
+   </table>
+   <p class="guide">점수 차는 제안에서 원래 값을 뺀 보정 전 수치입니다. 이 값이 보정량보다 크면 제안이 원래 값보다 앞섭니다. 표의 두 방법은 모두 여덟 후보에서 답을 고릅니다.</p>
+   <p class="summary" id="shift-limit"></p>
+   <p class="guide">‘맞추기’는 정답을 알고 가능한 구간의 중점을 택하는 사후 검사입니다. 원래 모델과 새 교정에는 적용되지 않습니다. 구간은 반올림해 표시하며 동점에서는 후보 순서가 앞선 단어가 이깁니다.</p>
+  </div>
+ </details>
  <details id="competition">
   <summary>두 사실을 구별해도 다른 단어가 이기는 이유</summary>
   <div class="content">
@@ -385,6 +421,38 @@ function createTrace(dataset, array) {
     const both=top(x)===proposed&&top(x.map(v=>-v))===original;
     return {original,proposed,h,midpoint,rival,radius,both};
   }
+  // Fix the literal noun. Order by A,B in the main rule and A,B in its reverse.
+  // For each input intersect all seven comparisons with the same real t.
+  function calibrate(s,t=0){
+    if(!Number.isFinite(t))throw TypeError('Expected a finite shift');
+    const literal=trace(s).literal;
+    const [old,proposal]=[...stories[s.i].colors.slice(2*s.q,2*s.q+2)].map(Number);
+    const slope=k=>Number(k===old)-Number(k===proposal);
+    const items=[old,proposal,proposal,old].map((truth,j)=>{
+      const v=literal.values[j^(1-literal.b)];
+      const gap=v[proposal]-v[old];
+      const scores=v.map((r,k)=>r+slope(k)*t/2);
+      const cross=v.map((r,k)=>(r-literal.values[(j^1)^(1-literal.b)][k]
+         -literal.values[(j^2)^(1-literal.b)][k]+literal.values[(j^3)^(1-literal.b)][k])/4);
+      const winner=top(scores);
+      const boundary=v.map((r,k)=>k===truth?null:{
+        point:2*(r-v[truth])/(slope(truth)-slope(k)),includes:truth<k
+      }).filter(Boolean);
+      return {truth,gap,winner,hit:winner===truth,raw:top(v),contrast:top(cross),boundary};
+    });
+    function interval(test){
+      const at=truth=>test.filter(j=>items[j].truth===truth).flatMap(j=>items[j].boundary);
+      const lower=at(old),upper=at(proposal);
+      const lo=Math.max(...lower.map(z=>z.point)),hi=Math.min(...upper.map(z=>z.point));
+      const left=lower.every(z=>z.point<lo||z.includes);
+      const right=upper.every(z=>z.point>hi||z.includes);
+      const possible=lo<hi||(lo===hi&&left&&right);
+      const works=test.every(j=>items[j].hit);
+      return {lo,hi,left,right,possible,works,midpoint:possible?lo+(hi-lo)/2:null};
+    }
+    return {old,proposal,items,main:interval([0,1]),reverse:interval([2,3]),
+            four:interval([0,1,2,3])};
+  }
   function edge(s,changed) {
     const other=s.x^(8>>changed);
     const before=[],after=[];
@@ -450,7 +518,7 @@ function createTrace(dataset, array) {
     groupCache.set(cacheKey,totals);
     return totals;
   }
-  return {flag,labels,key,parse,english,trace,edge,seek,top,overview,margins};
+  return {flag,labels,key,parse,english,trace,edge,seek,top,overview,margins,calibrate};
 }
 if(typeof module!=='undefined') module.exports={createTrace};
 
@@ -514,7 +582,50 @@ function renderTotals(){
  get('group-changes').innerHTML=groups.map(k=>'<tr><th>'+names[k]+'</th>'+['harm','repair','switches'].map(f=>'<td>'+numeral(metric(k,f))+'</td>').join('')+'</tr>').join('');
  get('unit-note').textContent='두 순서를 합친 질문은 '+numeral(n*128)+'개, 무관 전환을 확인한 답변 쌍은 '+numeral(n*192)+'개입니다. 선택한 물건과 판정 조합은 이 합계에 영향을 주지 않습니다.';
 }
+let focusShift='';
+function renderShift(){
+ const el=get('role-shift');
+ const {model,domain,i,q,order}=state;
+ const id=[model,domain,i,q,order].join('/');
+ if(focusShift!==id){
+   focusShift=id;
+   const points=calc.calibrate(state).items.map(r=>r.gap);
+   el.min=Math.floor(Math.min(0,...points))-1;
+   el.max=Math.ceil(Math.max(0,...points))+1;
+   el.value='0';
+ }
+ const t=el.valueAsNumber;
+ const {old,proposal,items,main,reverse,four}=calc.calibrate(state,t);
+ const words=dataset.words[domain];
+ const label=(r,v)=>'<span class="'+(r.truth===v?'pass':'fail')+'">'+words[v]+(r.truth===v?' ✓':' ×')+'</span>';
+ const show=v=>fmt(v,4);
+ get('shift-note').textContent=objects(i)[q]+'의 원래 값은 '+words[old]+', 제안 값은 '+words[proposal]+'입니다. 기본 규칙은 A가 원래 값을, 반대 규칙은 B가 원래 값을 가리킵니다.';
+ get('shift-amount').textContent=show(t);
+ el.setAttribute('aria-valuetext',show(t)+' 로짓');
+ get('shift-count').textContent=items.filter(z=>z.hit).length+' / 4 정답';
+ get('shift-main').disabled=!main.possible;
+ get('shift-all').disabled=!four.possible;
+ get('shift-rows').innerHTML=items.map((r,j)=>'<tr><th>'+(j<2?'기본':'반대')+' · '+(j%2?'B':'A')+'</th><td>'+words[r.truth]+'</td><td>'+fmt(r.gap,3)+'</td><td>'+label(r,r.winner)+'</td><td>'+label(r,r.contrast)+'</td></tr>').join('');
+ const range=r=>{
+   if(!r.possible)return '가능한 값 없음';
+   const precision=r.hi>r.lo&&r.hi-r.lo<.002?7:3;
+   return fmt(r.lo,precision)+(r.left?' ≤ ':' < ')+'t'+(r.right?' ≤ ':' < ')+fmt(r.hi,precision);
+ };
+ const explanation=!main.possible?'기본 규칙에서 A와 B를 동시에 맞힐 수 없습니다.':!reverse.possible?
+   '반대 규칙에서는 A와 B를 함께 맞히지 못합니다.':!four.possible?'각 규칙은 따로 맞힐 수 있지만 두 구간이 겹치지 않습니다.':
+   four.works?'지금 보정량은 두 규칙에서 모두 맞습니다.':'두 규칙의 구간이 겹쳐서 같은 보정량으로 네 답을 맞힐 수 있습니다.';
+ get('shift-limit').textContent=explanation+' 기본 규칙 '+range(main)+' · 반대 규칙 '+range(reverse);
+}
+get('role-shift').oninput=renderShift;
+for(const k of ['zero','main','all']){
+ get('shift-'+k).onclick=()=>{
+   const el=get('role-shift'), g=calc.calibrate(state);
+   const t=k==='zero'?0:(k==='main'?g.main:g.four).midpoint;
+   if(t!==null){el.value=String(t);renderShift();}
+ };
+}
 function render(){
+ renderShift();
  const {model,domain:d,i,q,x}=state;
  const z=calc.trace(state);
  const h=dataset.stories[i];
@@ -626,7 +737,7 @@ for(const kind of ['need','recover','miss','outside']){
    render();
  };
 }
-get('again').onclick=()=>{get('toggle-scores').value='next';select(first,true);};
+get('again').onclick=()=>{focusShift="";get('toggle-scores').value='next';select(first,true);};
 window.addEventListener('hashchange',()=>{const next=calc.parse(location.hash);if(next)select(next,true);});
 render();
 </script>

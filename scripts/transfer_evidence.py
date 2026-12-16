@@ -140,3 +140,24 @@ def extend(add,rows):
         *[q for size in ("two","four") for q in block("fact","calibration_intervals",
             "units delta change low high cycle_low cycle_high bank0 bank1 passes",domain=QUESTIONS,vocab="V96",mode="single",
             left="X_"+size,right=" ".join(m+"_"+size for m in ("max","role","main")))])
+    add("cue","V96","답의 첫 구절과 동사가 같은 사실을 따라가는가","같은 48이력의 문구 비교",
+        "was/is와 is/was에서 응답 동사 효과가 반대 방향이어야 한다. 교차 차이와 해당 방향을 함께 본다.",
+        "CUE.md",*block("cue","decisions","crossed match_interval meets cycle",domain=QUESTIONS,style="native plain article"),
+        *block("cue","intervals","unit histories change low high cycle_low cycle_high bank0 bank1",
+             domain=QUESTIONS,test="native_was_is native_is_was native_match same_verbs plain_match article_match "
+             "article_minus_plain answer_minus_native colon_minus_native",measure="a d"))
+    add("cue_answers","V96","응답 구절을 바꾸면 맞힌 답도 늘어나는가","문구별 선호와 정답",
+        "a와 d는 units로 나눈다. raw는 1,536답, raw_pair는 384단위다. cross_mask는 두 단어만 허용한다.",
+        "CUE.md",*block("cue","summary","units a d raw raw_pair raw_mask cross cross_mask",domain=QUESTIONS,
+               variant="native.was_is.is native.was_is.answer colon.none.answer plain.was_is.is article.was_is.is"),
+        *block("cue","intervals","unit change low high",domain=QUESTIONS,test="answer_minus_native colon_minus_native",
+               measure="raw cross cross_mask"))
+    add("cue_rivals","V96","응답을 Answer로 시작하면 어떤 다른 후보가 두 값을 앞서는가","후보 여덟 개와 두 개의 차이",
+        "문구를 바꾸기 전후 로짓을 비교한 사후 진단이다. A와 B는 각각 먼저 설명하는 표지이며 old와 new는 요구한 역할이다.",
+        "CUE.md",*block("cue","gap","units both A B positive tie correct masked opposite outside fixed lost gain loss h R gap "
+              "loss_h_only loss_R_only loss_either loss_both loss_mixed_tie loss_endpoint_tie",domain=QUESTIONS,
+              variant="native.was_is.is native.was_is.answer colon.none.answer"),
+        *block("cue","rivals","opportunities old new A B total",domain="location",variant="native.was_is.answer",
+              word="office hall library studio gym warehouse store gallery"),
+        *block("cue","gap_intervals","histories change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
+              variant="native.was_is.answer colon.none.answer",metric="h R gap both hits"))

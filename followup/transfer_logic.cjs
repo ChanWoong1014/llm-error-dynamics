@@ -83,6 +83,38 @@ function createTrace(dataset, array) {
     const both=top(x)===proposed&&top(x.map(v=>-v))===original;
     return {original,proposed,h,midpoint,rival,radius,both};
   }
+  // Fix the literal noun. Order by A,B in the main rule and A,B in its reverse.
+  // For each input intersect all seven comparisons with the same real t.
+  function calibrate(s,t=0){
+    if(!Number.isFinite(t))throw TypeError('Expected a finite shift');
+    const literal=trace(s).literal;
+    const [old,proposal]=[...stories[s.i].colors.slice(2*s.q,2*s.q+2)].map(Number);
+    const slope=k=>Number(k===old)-Number(k===proposal);
+    const items=[old,proposal,proposal,old].map((truth,j)=>{
+      const v=literal.values[j^(1-literal.b)];
+      const gap=v[proposal]-v[old];
+      const scores=v.map((r,k)=>r+slope(k)*t/2);
+      const cross=v.map((r,k)=>(r-literal.values[(j^1)^(1-literal.b)][k]
+         -literal.values[(j^2)^(1-literal.b)][k]+literal.values[(j^3)^(1-literal.b)][k])/4);
+      const winner=top(scores);
+      const boundary=v.map((r,k)=>k===truth?null:{
+        point:2*(r-v[truth])/(slope(truth)-slope(k)),includes:truth<k
+      }).filter(Boolean);
+      return {truth,gap,winner,hit:winner===truth,raw:top(v),contrast:top(cross),boundary};
+    });
+    function interval(test){
+      const at=truth=>test.filter(j=>items[j].truth===truth).flatMap(j=>items[j].boundary);
+      const lower=at(old),upper=at(proposal);
+      const lo=Math.max(...lower.map(z=>z.point)),hi=Math.min(...upper.map(z=>z.point));
+      const left=lower.every(z=>z.point<lo||z.includes);
+      const right=upper.every(z=>z.point>hi||z.includes);
+      const possible=lo<hi||(lo===hi&&left&&right);
+      const works=test.every(j=>items[j].hit);
+      return {lo,hi,left,right,possible,works,midpoint:possible?lo+(hi-lo)/2:null};
+    }
+    return {old,proposal,items,main:interval([0,1]),reverse:interval([2,3]),
+            four:interval([0,1,2,3])};
+  }
   function edge(s,changed) {
     const other=s.x^(8>>changed);
     const before=[],after=[];
@@ -148,6 +180,6 @@ function createTrace(dataset, array) {
     groupCache.set(cacheKey,totals);
     return totals;
   }
-  return {flag,labels,key,parse,english,trace,edge,seek,top,overview,margins};
+  return {flag,labels,key,parse,english,trace,edge,seek,top,overview,margins,calibrate};
 }
 if(typeof module!=='undefined') module.exports={createTrace};

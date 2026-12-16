@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-17 · 45/57개 실행, 25/29개 CPU 비교 검산 · 두 값의 비중 개입 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-17 · 47/57개 실행, 25/29개 CPU 비교 검산 · 응답 동사와 관사 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -20,7 +20,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 45개 실행과 25개 CPU 비교, 75개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 47개 실행과 25개 CPU 비교, 78개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
 
 - [x] **V96 Qwen 검산** · [주 조건과 실패 사례](followup/CROSS.md). A가 원래 값인 조건에서 변경 성공이 원문 색 47·장소 64건에서 N_X 5,585·5,956건으로 늘었다. 분모는 각각 6,144쌍이다. 같은 계산량의 규칙 차이와 두 설명 순서는 색에서 5,921건으로 더 높았다. [한 질문 확인](followup/transfer_case.py)은 `python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB`로 실행한다. 같은 입력을 모델에 다시 넣는 [단건 코드](followup/transfer_predict.py)는 모델 실행이 없는 상태에서만 사용한다.
 - [x] **Qwen의 남은 두 오류** · [행·단어 배정 결과](followup/ALLOCATION.md). 위 A/B 조건에서 지문별 물건 네 개와 후보 여덟 개를 중복 없이 배정하고 X를 쓰면 색·장소 모두 6,144쌍 전부 성공했다. 배정한 뒤 U만 쓰면 색 23쌍, 장소 20쌍이다. 사후 비교이며 단건 비용은 N_X의 네 배다. 영어 판정에는 오답이 남았다. [오프라인 사례](followup/allocation_predict.py)를 본다.
@@ -32,7 +32,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **검증 이력에서 남은 손실** · [단일 물건의 두 후보](followup/limits_plan.md), [공통 성분](followup/READERS.md), [개발 평균](followup/center_plan.md)과 [행·후보 배정](followup/ALLOCATION.md). Granite에서는 기존 읽기 위치에서 질의만 이름으로 옮기면 두 과제의 행 적중이 모두 낮아졌다. 네 질문의 행만 배정해도 N_X의 오선택이 모두 사라졌다. 두 모델 모두 주 조건에서 두 배정과 X로 전부 맞힌 결과는 Qwen을 본 뒤의 비교다. 중복 없는 구조와 단건 비용을 명시한다.
 - [x] **원인을 찾은 순서** · [개발 계획](followup/shift_plan.md), [은닉 상태 대조](followup/SIGNAL.md), [J96 재분석](followup/SHIFT.md), [선택기 탐색](followup/MAPPROBE.md), [검증 설계](followup/cross_plan.md). V96은 두 묶음 96이력이다. 여기에서 아래 여러 실험을 반복하므로 이력 수를 중복해서 더하지 않는다.
 - [x] **두 값의 비중 개입** · [검산 결과](followup/FACT.md). 한 물건을 남기고 두 값 점수의 개발 평균을 빼면 두 판정의 동시 성공이 768단위 중 Granite 색 650→682, 장소 422→464, Qwen 색 14→287, 장소 20→63이다. 개별 정답 손실은 Granite에서 0, Qwen 색·장소에서 264·29개다. [출력 점수만 옮기는 상한](followup/OFFSET_LIMIT.md)은 Qwen 장소에서 두 답 714단위, 네 답 377단위다. 두 값 집합의 교집합과 설명 구절을 따로 검증한다.
-- [ ] **응답 동사와 관사** · [시제·관사 대조](followup/cue_plan.md)는 V96 중 48이력에서 확인한다.
+- [x] **응답 동사와 관사** · [검산 결과](followup/CUE.md). V96의 48이력에서 원형 동사 일치 기준은 Granite 색만 충족했다. 정답인 물건만 남기고 응답 시작을 `Answer:`로 바꾸면 Granite 장소에서 한 번 읽는 정답이 1,252→1,447개이고 X는 1,536개를 유지한다. Qwen 장소에서는 871→889개지만 X가 1,530→1,098개다. 사후 점검에서 오답 438개 전부 물건의 두 값 밖에 있었다.
 - [ ] **두 집합에서 겹치는 헤드** · [기여 분해](followup/overlap_plan.md)는 개발 집합이 2~3개씩 겹치는 것을 본 뒤 두 값 개입 결과를 읽기 전에 추가했다.
 - [ ] **세 값과 두 대각선** · [별도 48이력의 세 값 대조](followup/three_plan.md), [역할 평균](followup/latin_plan.md), [세 후보 배정](followup/allocation_plan.md)을 검산한다. 이진 대조가 자동으로 부호를 뒤집는 문제를 다룬다.
 - [ ] **읽기 위치의 모델 내부 역할** · [선택과 실제 기여](followup/bridge_plan.md)는 V96 중 24이력에서 같은 위치의 가중치를 직접 바꾼다.
@@ -74,6 +74,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 | 확인할 내용 | 조회할 ID |
 |---|---|
+| 사실과 응답의 동사, 관사와 경쟁 후보 | `cue` · `cue_answers` · `cue_rivals` |
 | 제안과 원래 점수의 공통 차감으로 풀 수 있는 범위와 개발 계수의 성적 | `offset_limit` · `offset_role` |
 | 두 값 비중의 균등화, 단일 입력 손익과 개입 조합의 범위 | `fact` · `fact_mean` · `fact_roles` · `compose` |
 | 축약문만 볼 때의 변경 상한과 위치 선택 효과 | `ceiling` · `ceiling_sites` |

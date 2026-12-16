@@ -1,0 +1,7 @@
+domain,style,crossed,match_interval,meets,cycle
+color,native,0,1,0,0
+color,plain,1,1,1,1
+color,article,0,1,0,0
+location,native,0,1,0,0
+location,plain,1,1,1,1
+location,article,1,1,1,1
