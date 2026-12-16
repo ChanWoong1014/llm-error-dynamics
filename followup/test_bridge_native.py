@@ -3,6 +3,10 @@ import torch
 
 import bridge_data as d
 import bridge_apply as a
+import bridge_read as br
+import bridge_stats as bs
+import cross_read as cr
+import cross_text as ct
 import native as n
 import test_native as tiny
 
@@ -46,6 +50,26 @@ def verify(tag):
         assert blob["signature"]==hist["inputs"]
         for name in ("B","F"):
             assert d.c.unpack(blob["logits"][name],8,64)==d.c.unpack(hist["matrices"][name],8,64)
+        obs=br.unpack(blob)
+        report=dict(peak=0.,answers=0,edits=0,cross_delta=0.,weight_delta=0.,target_delta=0.,
+                    same_F=0,same_NC=0)
+        ref=cr.expand(hist)
+        center=br.validate(h,ref,obs,report)
+        second=d.c.prompts(h,dom,"ab",0,0)
+        extra=a.ca.block(m,second,([[0,0],[0,2],[0,3]],[1,1]),dict(R=[0,0],N=[0,1],L=[0,3]))
+        tables={(1,0):ref,(0,0):cr.expand(extra)}
+        scores=bs.augmentation(h,obs,tables)
+        pred,counts=bs.score(h,scores)
+        reads,changes=bs.reader_counts(h,obs,center)
+        assert len(counts)==len(pred)==26 and len(reads)==7 and len(changes)==18
+        for idx in range(64):
+            for kind in ("F","NF"):
+                scores0=scores[kind][idx]
+                pick=ct.best(obs[2]["R"][idx][:4])
+                q,x=divmod(idx,16)
+                label=int(d.c.d.flags(h,x)[pick])
+                short=ref["U"][(q*4+pick)*2+label]
+                assert scores[kind+"_R"][idx]==tuple((s+b)*.5 for s,b in zip(scores0,short,strict=True))
         fields={key:torch.tensor(d.c.unpack(z,10,64)).reshape(4,16,10) for key,z in blob["features"].items()}
         direction={key:torch.tensor(d.c.unpack(z,4,64)).reshape(4,16,4) for key,z in blob["directions"].items()}
         for q,records in enumerate(full):
