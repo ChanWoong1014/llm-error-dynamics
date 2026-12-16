@@ -17,7 +17,8 @@ STUDIES={
     "center":("V96",0,"center","summary parameters histories intervals"),
     # The ceilings are post hoc diagnostics. See ceiling_plan.md for timing.
     "limits":("V96",0,"limits transfer_exhaust","boundary joint loss edges units ceiling context ceiling_intervals"),
-    "fact":("V96",384,"fact_stats","summary histories intervals decisions"),
+    "fact":("V96",384,"fact_stats transfer_composed",
+            "summary histories intervals decisions composition ranges roles role_intervals"),
     "cue":("V96",192,"cue_stats","summary histories intervals decisions"),
     "three":("V3-48",1152,"three_stats three_recount",
              "summary histories selection predictions intervals decisions"),
@@ -30,7 +31,7 @@ STUDIES={
     "overlap":("V96",192,"overlap_stats","summary histories contributions intervals decisions")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
-       "limits":["cross"],"fact":["fact_screen","cross"],"cue":["fact"],"three":["mapprobe"],
+       "limits":["cross"],"fact":["fact_screen","cross","limits"],"cue":["fact"],"three":["mapprobe"],
        "bridge":["cross"],"latin":["three"],"swap":["cue"],
        "allocation2":["cross"],"allocation3":["latin"],"repeat":["mapprobe"],"overlap":["fact"]}
 PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",

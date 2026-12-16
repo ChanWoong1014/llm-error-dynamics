@@ -12,6 +12,9 @@ from protocol_history import ROOT,git,precedes,rev
 
 sys.path.insert(0,str(ROOT/"followup"))
 from transfer_catalog import jobs
+import interaction_catalog as extra
+
+SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
 LOCK={"shift":"26c5681","mapprobe":"26c5681","signal":"436005f",
       "cross":"4dcf32b","fact_screen":"88e5cf3","fact":"88e5cf3",
@@ -84,9 +87,37 @@ def check(complete=False,fetched=False):
             raise ValueError("Missing derived files "+name)
         entries.append(dict(id=name,cohort=j["cohort"],plan=plan,lock=locked,export=main,
                             first=first,mode="inference" if j["raw"] else "CPU"))
+    other=0
+    plan=extra.PLAN
+    freeze=rev(SUPPLEMENT)
+    spec=tree(freeze)[plan]
+    if seen[plan]!=spec or (freeze!=head and not precedes(freeze,head)):
+        raise ValueError("Missing or changed supplementary plan")
+    for tag in extra.TAGS:
+        forward=["results/followup/"+name for name in extra.expected(tag)]
+        first=added.get(forward[0])
+        if first:
+            if not precedes(freeze,first) or tree(first)[plan]!=spec:
+                raise ValueError("Supplemental plan missing before measurements")
+            if tree(first)[forward[0]]!=seen[forward[0]] or not all(k in seen for k in forward):
+                raise ValueError("Changed or incomplete supplementary export "+tag)
+            for base in (f"repeat_{tag}.json",f"cross_{tag}.json",f"fact_{tag}.json",
+                         f"fact_{tag}_spec.json",f"mapprobe_{tag}_screen.csv"):
+                path="results/followup/"+base
+                if not precedes(added[path],first) or tree(first)[path]!=seen[path]:
+                    raise ValueError("Unstable supplementary input "+base)
+            other+=1
+        elif complete or any(k in seen for k in forward):
+            raise ValueError("Missing supplementary export "+tag)
+        # The plan for the new-word test must also precede the original R48V export.
+        main=added.get(f"results/followup/repeat_{tag}.json")
+        if main and not precedes(freeze,main):
+            raise ValueError("New-word outcomes already tracked at supplemental plan")
+        entries.append(dict(id="interaction_"+tag,cohort="V96+R48V",plan=plan,lock=freeze,
+                     export=forward[0],first=first,mode="supplement"))
     if head!=git("rev-parse","HEAD").decode().strip():
         raise ValueError("Checkout changed")
-    return dict(head=head,inference=progress,comparisons=cpu,entries=entries)
+    return dict(head=head,inference=progress,comparisons=cpu,supplement=other,entries=entries)
 
 
 if __name__=="__main__":
@@ -102,4 +133,5 @@ if __name__=="__main__":
         for j in out["entries"]:
             print(j["id"],j["cohort"],j["lock"][:9],(j["first"] or "pending")[:9])
         print("Tracked transfer plans",out["inference"],"/ 22 model exports,",out["comparisons"],"/ 12 CPU comparisons")
+        print("Supplement",out["supplement"],"/ 2 additional exports on existing cohorts")
         print("Git order only. No assertion about untracked runs or external registration.")

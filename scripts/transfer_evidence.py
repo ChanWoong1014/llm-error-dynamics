@@ -101,3 +101,30 @@ def extend(add,rows):
                          domain=QUESTIONS,reader="R R_name N_end N"),
         *block("limits","ceiling_intervals","change low high cycle_low cycle_high bank0 bank1",
                domain=QUESTIONS,contrast="R_name-R N_end-R N-N_end N-R_name",measure="edits correct"))
+    add("fact","V96","두 값의 비중을 같게 하면 선호와 결합이 줄어드는가","참 물건에서의 두 위치 개입",
+        "a와 d는 각각 units로 나누어 읽는다. 균등화의 변화는 선정에서 같은 층의 대조를 빼며 음수이면 감소다. 두 집합은 겹친다.",
+        "FACT.md",*block("fact","summary","groups units a d raw raw_pair cross mass moved",domain=QUESTIONS,
+                       method="base A A_control D D_control"),
+        *[q for arm in ("A","D") for q in block("fact","intervals","unit n change low high cycle_low cycle_high bank0 bank1",
+                  domain=QUESTIONS,left=arm,right=arm+"_control",measure="a d raw raw_pair")],
+        *block("fact","decisions","A_lower D_lower A_interval D_interval",domain=QUESTIONS))
+    add("fact_mean","V96","정답을 보지 않고 개발 평균을 빼는 방법이 작동하는가","단일 입력과 네 입력 구분",
+        "개별은 3,072답, 두 표지를 모두 맞힌 raw_pair는 768단위다. center와 joint는 어텐션 조절에 네 입력이 필요하다.",
+        "FACT.md",*block("fact","summary","units a d raw raw_pair raw_reverse raw_both proposed off_pair cross",
+                         domain=QUESTIONS,method="base subtract control add center joint"),
+        *block("fact","intervals","unit n change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
+                        left="subtract",right="base control add",measure="raw raw_pair"),
+        *block("fact","decisions","joint_success joint_interval joint_cycle both_banks",domain=QUESTIONS))
+    add("fact_roles","V96","내부 평균 차감이 원래 값을 복구할 때 잃은 제안 값은 얼마나 되는가","역할별 보조 분석",
+        "각 역할 1,536답, 개별 로짓 계수는 768단위의 평균이다. proposed_to_both는 두 표지에서 제안을 고집하다가 둘 다 맞힌 경우다.",
+        "FACT.md",*block("fact","roles","units old new old_fixed old_lost new_fixed new_lost old_margin new_margin a d "
+                    "pair reverse complete proposed_to_both proposed_to_original proposed_to_proposed",
+                     domain=QUESTIONS,method="base subtract control add"),
+        *block("fact","role_intervals","unit change low high cycle_low cycle_high bank0 bank1",domain="color location location-color",
+                     left="subtract",right="base",metric="old new pair complete old_margin new_margin"))
+    add("compose","V96","한 물건의 비중 개입으로 여덟 답 성공이 얼마나 달라질 수 있는가","입력 일치 조건에서의 사후 범위",
+        "W의 문장이 같을 때만 직접 조합한다. N에서 오선택한 문장의 개입 점수는 없으므로 lo와 hi는 가능한 양 끝이지 관측값이 아니다.",
+        "FACT.md",*block("fact","composition","W_edits lo_edits hi_edits W_correct lo_correct hi_correct observed",
+                domain=QUESTIONS,operator="base subtract center joint",mode="U X"),
+        *block("fact","ranges","delta n change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
+                operator="subtract center joint",mode="U X",metric="edits correct",side="lo hi W"))

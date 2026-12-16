@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 import transfer_catalog as m
+import interaction_catalog as extra
 
 
 def execute(name,*args):
@@ -48,9 +49,20 @@ def main():
         if j["study"] in ("limits","fact"):
             execute("transfer_gap",j["tag"],"cross" if j["study"]=="limits" else "fact")
         if j["study"]=="fact":
-            execute("transfer_fact_roles",j["tag"])
+            execute("transfer_rescue",j["tag"])
         if j["study"]=="cross":
             execute("transfer_heads",j["tag"])
+    execute("test_interaction")
+    supplement=extra.inventory()
+    for job in supplement["jobs"]:
+        if job["partial"] or (not job["ready"] and (a.results or a.complete)):
+            raise ValueError("Missing supplemental results "+job["id"]+" "+str(job["missing"]))
+        if job["ready"]:
+            if set(job["requires"]).intersection(missing):
+                raise ValueError("Missing reference data for "+job["id"])
+            for program in extra.PROGRAMS:
+                execute(program,job["tag"])
+    print("Supplements verified",supplement["ready"],"/ 2")
     execute("transfer_fact_roles","--test")
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")

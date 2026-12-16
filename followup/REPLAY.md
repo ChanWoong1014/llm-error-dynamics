@@ -29,7 +29,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 4 | 같은 24 [비중 개입 대상 선정](fact_plan.md) | [fact_screen](fact_screen.py) | [fact_select](fact_select.py) |
 | 5 | V96 [두 단계 교정 주 평가](cross_plan.md) | [cross_run](cross_run.py) | [cross_stats](cross_stats.py), [cross_ci](cross_ci.py), [cross_recount](cross_recount.py) |
 | 6 | V96 [간단한 대안](center_plan.md)과 [실패 조건](limits_plan.md) | 5의 점수 | [center](center.py), [limits](limits.py), [상한 보조 분석](transfer_exhaust.py) |
-| 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py) |
+| 7 | V96 [두 값의 주의 비중](fact_plan.md) | [fact_run](fact_run.py) | [fact_stats](fact_stats.py), [역할별 손익과 조합 범위](transfer_composed.py) |
 | 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py) |
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
@@ -64,6 +64,8 @@ python -B -S -X utf8 followup/transfer_case.py q15/color/4/3/BBBB/BA
 
 [기존 교정의 손익 차이](COMPARE.md)는 `python -B -S -X utf8 followup/transfer_compare.py --json`으로 두 모델을 동시에 대조한다. [한 물건의 원래 값과 제안 값](FACT_ROLES.md)은 `python -B -S -X utf8 followup/transfer_fact_roles.py q15 --json`과 `g2`에서 각각 읽는다. 두 값 실험의 주 판정은 원래의 `fact_stats.py`로 재계산한다. 내부 개입 뒤 외부의 네 점수 대조까지 적용한 결과는 `python -B -S -X utf8 followup/transfer_gap.py q15 fact --json`과 `g2`에서 확인한다.
 
+[두 값 개입의 실제 손익과 조합 범위](FACT.md)는 `python -B -S -X utf8 followup/transfer_composed.py q15` 또는 `g2`로 확인한다. 주 집계와 별도로 `roles`, `role_intervals`, `composition`, `ranges` 네 보조 표를 만든다. 올바른 행을 골랐을 때의 같은 문장끼리 점수를 연결하기 때문에 N이 틀린 문장은 비어 있다. 이 표에서 관측하지 않은 답은 하한과 상한 사이의 단일 값으로 채우지 않는다. 이 보조 계산을 위해 `limits` 표도 완성되어 있어야 한다.
+
 ## 원문 하나를 모델에 직접 넣기
 
 [단일 질문 실행기](transfer_predict.py)는 답이나 기존 추론 점수를 입력으로 받지 않는다. 주 실험과 같은 15줄 영어 서식과 후보 목록을 사용한다. 표지 두 개, 한 토큰 이름의 물건 네 개와 값 여덟 개, 이름당 한 판정이 필요하다. 다른 이름을 쓸 때 각 토크나이저에서 단일 토큰인지 검사한다. 첫 명령은 예시 파일을 기존의 로컬 작업 폴더에 만든다. 두 번째는 형식만 확인하고, 마지막은 현재 PC에서 다른 GPU 실행이 없을 때 한 모델의 개별 입력을 계산하는 선택 사항이다. 주 실험의 배치 크기 16과 달라 마지막 자리나 동점 부근의 결과가 달라질 수 있다.
@@ -77,6 +79,15 @@ python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.
 [배정 비교](ALLOCATION.md)에서는 입력을 검증한 다음 `python -B -S -X utf8 followup/allocation_predict.py --replay q15/color/4/3/BBBB --order 1`로 실제 한 사례를 점검한다. 추론을 원하면 위와 같은 별도 입력에 `allocation_predict.py --input runs/transfer-example.txt --model q15`를 적용한다. 물건 이름을 사실의 최초 등장 순서로 놓고 4개 질문을 만든다. 원문 4개와 축약문 16개에서 답을 얻으며 원본 점수 파일이나 정답을 읽지 않는다. 두 실행기 모두 작은 임의 가중치 CPU 모델의 [테스트](test_transfer_predict.py)에서 입력 및 계산을 점검한다.
 
 [설명 순서의 영향](ORDER.md)을 점검하려면 `transfer_order.py q15 cross`와 `transfer_gap.py q15 cross`를 같은 방식으로 실행한다. 단일 입력을 처리할 때에는 선택 사항인 `--a-first`로 A가 원래 값을 지시하는 규칙 두 문장을 A 먼저로 정렬한다. `--r48v`는 R48V의 새 값 목록과 두 물건의 값 하나가 같은 지문을 허용한다. [배정 실행기](allocation_predict.py)에서 이 옵션을 쓰면 추가로 `--method perm_open_X`, `--method perm_center_X`, `--method perm_low_X` 또는 `--method perm_join_X`를 명시한다. 마지막 방법만 후보에 중복 금지를 강제한다. 결과 최상단의 method와 answer는 선택한 방법에 해당한다. details의 answer는 일대일 제약을 적용한 대조다. 배정과 단일 입력의 작은 모형 비교는 [R48V 검산기](test_repeat_native.py)를 사용한다.
+
+## 내부 개입과 최종 대조를 함께 쓴 보충 검증
+
+[보충 계획](interaction_plan.md)은 Qwen에서 참 물건의 비중을 바꾼 결과를 읽고 R48V의 모델 출력을 보기 전에 정했다. 기존 57개 실행, 29개 CPU 비교와 별도로 두 번 실행한다. V96의 오선택 문장과 R48V에서 바꾼 어휘만 사용하며 새로운 이력은 없다. 이력 수와 묶음을 고정한 주 설계표는 그대로 둔다. [보충 실행표](interaction_catalog.py)는 상태 조회의 `supplement` 항목으로 확인한다. 프로그램의 `--results` 또는 `--complete`에서는 두 모델의 보충 결과까지 확인한다.
+
+- 원자료에서의 집계는 `python -B -S -X utf8 followup/interaction_stats.py q15`, 별도 검산은 `python -B -S -X utf8 followup/interaction_recount.py q15`로 한다. 두 번째는 각 후보의 점수와 표지 문장을 읽어 답을 다시 구하고, 16개 상태의 정답 여부를 비트로 묶어 변경 성공·손상을 센다. 272개 비교의 차이·구간은 이력별 정수로 다시 계산한다. `g2`도 같다. [토큰 확인](interaction_tokens.py)에는 각 모델의 로컬 토크나이저가 필요하다.
+- [실행기](interaction_run.py)는 기존 V96과 R48V, J96의 선택표를 읽는다. 독립 실행을 요청한 경우에만 위 연구 순서의 맨 마지막에 모델별로 한 번 실행한다. 정답 파일은 입력하지 않는다. 설명 순서와 물건마다 같은 문장이 한 번만 필요하다. 선택기가 한 물건에 대해 여러 행을 고른 경우는 가능한 각 문장을 모두 계산하므로 체크포인트 수는 고정되지 않는다. `runs/interaction/STOP`을 사용한다.
+- 단일 질문 실행은 위 예시에서 `transfer_predict.py` 대신 [interaction_predict.py](interaction_predict.py)를 사용한다. A/B 표지만 받는다. 같은 판정 이름의 입력 네 개를 한꺼번에 내부 개입하고 마지막 로짓에서도 두 번의 차이를 구한다. 단일 질문으로 평가하려고 같은 표본을 복제하여 검산용 배치 16개를 채운다. 서로 다른 물건을 묶어서 답을 결정하지 않는다. 네 개의 논리적 입력과 실제 계산량을 구분한다.
+- 동점과 입력 정렬을 점검하는 [표준 검사](test_interaction.py)는 표준 라이브러리만 필요하다. [작은 모델 검사](test_interaction_native.py)는 두 모델의 토크나이저와 임의 가중치를 사용해 전체 어텐션을 직접 다시 계산한다. 검산용 점수는 결과로 저장하지 않는다.
 
 ## 로컬 체크포인트를 이어야 할 때
 

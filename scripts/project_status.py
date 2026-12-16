@@ -24,6 +24,7 @@ try:
     from export_manifest import checks,comparisons,materials
     import evidence as ev
     import transfer_catalog as extension
+    import interaction_catalog as additional
 finally:
     sys.dont_write_bytecode=_previous
     sys.path.pop(0)
@@ -321,6 +322,7 @@ def brief(output):
         "why":"followup/SHIFT.md", "query":"followup/MAPPROBE.md", "signal":"followup/SIGNAL.md",
         "heldout_transfer":"followup/CROSS.md", "wording":"followup/CUE.md", "three_roles":"followup/THREE.md",
         "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "odds_swap":"followup/SWAP.md", "replicate_transfer":"followup/REPLAY.md",
+        "supplement_plan":"followup/interaction_plan.md", "combined_measurements":"followup/INTERACTION.md",
         "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
         "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",
@@ -347,7 +349,8 @@ def brief(output):
                  missing_materials=[],status="Earlier study only"))
     now=extension.brief(recent)
     replay="python -S -X utf8 followup/verify_transfer.py"
-    if recent["total"] and not now["pending"] and not now["missing_materials"]:
+    supplement=output.get("supplement",additional.inventory())
+    if recent["total"] and supplement["ready"]==2 and not now["pending"] and not now["missing_materials"]:
         replay+=" --complete"
     total=progress["total"]+recent["total"]
     done=progress["ready"]+recent["ready"]
@@ -364,7 +367,7 @@ def brief(output):
         ok=output["ok"], errors=output["errors"], git=output["git"],
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         key_results=output.get("key_results",{}), paths=refs,
-        exports=f"{done}/{total}", missing=absent, transfer_study=now,
+        exports=f"{done}/{total}", missing=absent, transfer_study=now, supplement=additional.brief(supplement),
         missing_files=missing_files, cpu_comparisons=f"{cpu}/{cpu_total}",
         pending_comparisons=pending, missing_materials=reading["missing"]+recent["missing_materials"],
         partial_analysis={j["id"]:j["analysis"] for study in ("gate","dialogue","confirm","rule","offset","prefix","scope","carrier","pathway","balance","orbit","online","later","blend")
@@ -405,7 +408,7 @@ def main():
             errors.append("Transfer cohort map does not match expected panels")
     except (OSError,KeyError,ValueError,TypeError):
         errors.append("Missing or invalid results/followup/transfer_cohorts.json")
-    output = dict(gate=gate, **more, progress=overview, transfer_study=recent, ok=not errors, errors=errors, offline=True,
+    output = dict(gate=gate, **more, progress=overview, transfer_study=recent, supplement=additional.inventory(local=True), ok=not errors, errors=errors, offline=True,
                   key_results=facts,git=state,local=local,
                   queue=tasks, baseline_26761d6=values, checked_links=links)
     if args.json or args.brief:
@@ -421,6 +424,7 @@ def main():
         print("Follow-up panel files",overview["ready"],"/",overview["total"],
               "| CPU comparisons",sum(t["ready"] for t in overview["comparisons"]),"/",len(overview["comparisons"]),
               "| check counts and hashes with followup/verify.py")
+        print("Supplement files",output["supplement"]["ready"],"/ 2 | no new histories")
         print("Transfer panel files",recent["ready"],"/",recent["total"],
               "| CPU comparisons",recent["cpu_ready"],"/",recent["cpu_total"],
               "| verify with followup/verify_transfer.py")
