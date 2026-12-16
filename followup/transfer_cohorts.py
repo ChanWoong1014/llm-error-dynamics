@@ -56,7 +56,7 @@ def build():
                  checkpoints_per_model=size,models=list(m.TAGS),plan="followup/"+m.PROTOCOL[k]+"_plan.md")
     extended={j["id"]:j["cohort"] for j in m.jobs() if j["raw"]}
     assert len(extended)==18 and extended.keys().isdisjoint(legacy["panel_to_group"])
-    assert len(m.jobs())==26
+    assert len(m.jobs())==30
     return dict(base_mapping="results/followup/cohorts.json",base_sha256=p.filehash(original),
           prior_synthetic_histories=528,additional_synthetic_histories=144,
           planned_total_synthetic_histories=672,planned_total_unique_object_nouns=174,

@@ -22,15 +22,19 @@ STUDIES={
              "summary histories selection predictions intervals decisions"),
     "latin":("V3-48",0,"latin","summary histories energy diagnostic intervals"),
     "swap":("V96",96,"swap_stats","summary histories effects intervals decisions"),
-    "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals")
+    "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals"),
+    "allocation2":("V96",0,"allocation2","summary histories predictions ties intervals"),
+    "allocation3":("V3-48",0,"allocation3","summary histories predictions ties intervals")
 }
 NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
        "limits":["cross"],"fact":["fact_screen","cross"],"cue":["fact"],"three":["mapprobe"],
-       "bridge":["cross"],"latin":["three"],"swap":["cue"]}
-PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact"}.get(k,k) for k in STUDIES}
+       "bridge":["cross"],"latin":["three"],"swap":["cue"],
+       "allocation2":["cross"],"allocation3":["latin"]}
+PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",
+             "allocation2":"allocation","allocation3":"allocation"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
            "editable":"output/transfer-study-source.zip"}
-BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap")
+BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap","test_allocation")
 
 
 def expected(study,tag):

@@ -16,7 +16,8 @@ from transfer_catalog import jobs
 LOCK={"shift":"26c5681","mapprobe":"26c5681","signal":"436005f",
       "cross":"4dcf32b","fact_screen":"88e5cf3","fact":"88e5cf3",
       "cue":"4666796","three":"199a7c4","bridge":"41791ae","center":"c33c806",
-      "limits":"41791ae","latin":"c9c578f","swap":"46f3408"}
+      "limits":"41791ae","latin":"c9c578f","swap":"46f3408",
+      "allocation2":"da98873","allocation3":"da98873"}
 
 
 @lru_cache(maxsize=None)
@@ -100,5 +101,5 @@ if __name__=="__main__":
     else:
         for j in out["entries"]:
             print(j["id"],j["cohort"],j["lock"][:9],(j["first"] or "pending")[:9])
-        print("Tracked transfer plans",out["inference"],"/ 18 model exports,",out["comparisons"],"/ 8 CPU comparisons")
+        print("Tracked transfer plans",out["inference"],"/ 18 model exports,",out["comparisons"],"/ 12 CPU comparisons")
         print("Git order only. No assertion about untracked runs or external registration.")
