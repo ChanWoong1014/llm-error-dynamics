@@ -1,0 +1,5 @@
+domain,form,n,wrong_row,P_wins,I_wins,same,I_tie,P_tie,Q_tie,P_off,P_recovered,mask_hurt,Q_literal_correct
+color,same,23328,0,369,18,22941,0,0,0,54,54,0,6822
+color,alias,23328,0,1791,441,20826,0,0,0,1134,1026,0,6120
+location,same,23328,0,720,36,22491,0,0,0,162,135,0,6687
+location,alias,23328,0,2511,837,18729,0,0,0,2943,1647,0,6030

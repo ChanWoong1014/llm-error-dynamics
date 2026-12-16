@@ -1,0 +1,7 @@
+domain,role,n,before,after,fixed,lost,old_original,new_original,new_proposed,old_proposed,old_temporary,new_temporary,old_other,new_other
+color,original,864,831,796,11,46,831,796,29,7,20,30,6,9
+color,temporary,864,852,676,3,179,0,50,22,4,852,676,8,116
+color,proposed,864,864,796,0,68,0,0,796,864,0,2,0,66
+location,original,864,850,815,5,40,850,815,24,5,8,18,1,7
+location,temporary,864,781,365,1,417,22,106,92,21,781,365,40,301
+location,proposed,864,861,722,0,139,0,0,722,861,1,88,2,54

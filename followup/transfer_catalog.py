@@ -22,7 +22,8 @@ STUDIES={
     "cue":("V96",192,"cue_stats transfer_cue_gap transfer_wording","summary histories intervals decisions gap rivals gap_intervals path rewrite"),
     "three":("V3-48",1152,"three_stats three_recount",
              "summary histories selection predictions intervals decisions"),
-    "latin":("V3-48",0,"latin","summary histories energy diagnostic intervals"),
+    "latin":("V3-48",0,"latin latin_roles check_latin_roles",
+             "summary histories energy diagnostic intervals mix roles mix_intervals mix_histories"),
     "swap":("V96",96,"swap_stats","summary histories effects intervals decisions"),
     "bridge":("V96",48,"bridge_stats","summary histories readers movement intervals"),
     "allocation2":("V96",0,"allocation2 check_allocation2","summary histories predictions ties intervals"),
@@ -39,7 +40,7 @@ PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact",
              "allocation2":"allocation","allocation3":"allocation"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
            "editable":"output/transfer-study-source.zip", "short_word":"output/transfer-short.docx"}
-BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap","test_allocation","test_repeat","test_overlap","test_budget")
+BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_latin_roles","test_transfer","test_swap","test_allocation","test_repeat","test_overlap","test_budget")
 
 
 def expected(study,tag):

@@ -17,6 +17,7 @@ import framing_catalog as frame
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+ROLE_CHECK='cc902e6cf08d363d0e8f93a69c75462aff8cdf6c'
 FRAMING='025f2cf6d8134f45ee39abd3c71b219c72f5c776'
 MATCHED='3564c218b28b96923c8294c4bf2eb16fc484fb1e'
 CALIBRATION='3febf75b485ccae0c818fa69613568c39af1b6a5'
@@ -111,8 +112,20 @@ def check(complete=False,fetched=False):
     words=tree(wording)[frame.PLAN]
     if (wording!=head and not precedes(wording,head)) or words!=seen[frame.PLAN]:
         raise ValueError("Missing or changed task wording plan")
+    # This is a post-hoc decomposition. The order check applies only to
+    # these derived tables, not to the prior execution of the V3-48 jobs.
+    diagnostic=rev(ROLE_CHECK)
+    note="followup/latin_role_plan.md"
+    if (diagnostic!=head and not precedes(diagnostic,head)) or tree(diagnostic)[note]!=seen[note]:
+        raise ValueError("Missing or changed role wording diagnostic")
     assert extra.TAGS==frame.TAGS
     for tag in extra.TAGS:
+        for suffix in ("mix","mix_intervals","mix_histories","roles"):
+            path=f"results/followup/latin_{tag}_{suffix}.csv"
+            checked=added.get(path)
+            if checked and (not precedes(diagnostic,checked) or tree(checked)[note]!=seen[note]
+                            or tree(checked)[path]!=seen[path]):
+                raise ValueError("Unstable post-hoc role table "+path)
         prior=added["results/followup/cross_"+tag+".json"]
         if not precedes(prior,matched):
             raise ValueError("V96 comparison should be labeled post hoc")
