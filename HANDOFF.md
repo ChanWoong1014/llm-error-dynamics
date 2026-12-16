@@ -38,6 +38,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [ ] **읽기 위치의 모델 내부 역할** · [선택과 실제 기여](followup/bridge_plan.md)는 V96 중 24이력에서 같은 위치의 가중치를 직접 바꾼다.
 - [ ] **과제 사이 비율 교환** · [주의 비율 교환](followup/swap_plan.md)은 문구 대조와 같은 48이력에서 두 값의 비율을 바꾼다.
 - [ ] **중복 단어와 새 어휘** · [한 단어 공유](followup/repeat_plan.md)는 새 48이력 R48V에서 바꾼 후보와 중복된 값을 각각 시험한다.
+- [ ] **내부와 출력의 결합 대조** · [제한된 보충 실행](followup/interaction_plan.md)은 V96에서 관측하지 못한 오선택 문장을 채우고 R48V 새 어휘에서 같은 층 대조와 비교한다. 주 설계의 57개 실행에 더해 모델별로 한 번씩 별도로 센다. 같은 이력을 재사용한다.
 - [ ] **검토본과 독립 재현** · 모델별 표와 부록을 한 편으로 정리하고, 같은 원자료에서 재계산한 표와 익명 PDF, 편집용 원본 및 본문만의 재빌드를 확인한다.
 
 - [x] **P48 실패 분석** · [전환과 정답 손익](followup/CANCELLATION.md). A/B에서 새 전환 135쌍, 없앤 전환 68쌍이었다. 이 중 새 전환 117쌍은 두 끝의 출력 점수를 평균해도 생겼다. [개발 계획](followup/cancellation_plan.md)과 교정 후보는 사후 분석이다.
