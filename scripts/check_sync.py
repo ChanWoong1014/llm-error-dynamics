@@ -28,6 +28,47 @@ PATTERNS = {
 MATCHERS = {k:re.compile(v) for k,v in PATTERNS.items()}
 
 
+# Exact, individually inspected collision in a numeric zlib stream.
+# The Git blob, entry, field, float count and uncompressed bytes must all agree.
+# Any change, different path, nested copy, or other match still stops the check.
+INSPECTED_MATRIX={
+    ("results/followup/cross_q15.json",
+     "cfa67a243fd3bd4bd788f9759a6b1c4edb233026bfe78cdb9e013e8d743f0031"):
+     (1102,"B",512,"784e5897f3354f1033e7f095edd1900ef1ad27183db7acfd62eca82c017b40c8")
+}
+
+
+def numeric_collision(name,data):
+    """Verify a false positive without exempting a path, prefix or file type."""
+    from base64 import b64decode,b64encode
+    from hashlib import sha256
+    from math import isfinite
+    from struct import unpack
+    import zlib
+
+    review=INSPECTED_MATRIX.get((name,sha256(data).hexdigest()))
+    if review is None:
+        return False
+    index,field,n,digest=review
+    encoded=json.loads(data)["entries"][index]["result"]["matrices"][field].encode("ascii")
+    if data.count(encoded)!=1:
+        return False
+    stream=zlib.decompressobj()
+    binary=stream.decompress(b64decode(encoded,validate=True),n*4+1)
+    if (len(binary)!=n*4 or not stream.eof or stream.unused_data or stream.unconsumed_tail
+            or sha256(binary).hexdigest()!=digest or b64encode(zlib.compress(binary,6))!=encoded):
+        return False
+    if not all(isfinite(x) for x in unpack(f"<{n}f",binary)):
+        return False
+    hits=list(MATCHERS["token"].finditer(data))
+    start=data.index(encoded)
+    if len(hits)!=1 or not start<hits[0].start()<hits[0].end()<start+len(encoded):
+        return False
+    # Also scan the decoded bytes, and the rest of the JSON independently.
+    outside=data[:start]+data[start+len(encoded):]
+    return not any(rule.search(x) for rule in MATCHERS.values() for x in (outside,binary))
+
+
 def check_path(name):
     path = PurePosixPath(name.lower().replace("\\","/"))
     if (not path.parts or path.is_absolute() or ".." in path.parts or ":" in str(path)
@@ -47,6 +88,8 @@ def check_data(name, data, depth=0):
     check_path(name)
     for key, rule in MATCHERS.items():
         if rule.search(data):
+            if key=="token" and depth==0 and numeric_collision(name,data):
+                continue
             raise ValueError("possible "+key)
     base = PurePosixPath(name).name.lower()
     if base.endswith(".csv") and (base.startswith("dialogue_") or (base.startswith("scope_") and "results/followup/" in name)):
@@ -138,6 +181,21 @@ def test():
            ("fake.md",b"Bearer "+b"x"*30),("text.md",b"ghp_"+b"7"*45),
            ("dialogue_g2.csv",b"index,transcript\n1,example sentence"),
            ("dialogue_g2.json",b"{}"),("metadata.txt",b'{"' + b'utterance' + b'":"abc"}')]
+    inspected=ROOT/"results"/"followup"/"cross_q15.json"
+    if inspected.is_file():
+        filename=inspected.relative_to(ROOT).as_posix()
+        sample=inspected.read_bytes()
+        if not numeric_collision(filename,sample):
+            raise AssertionError("Numerical review no longer matches")
+        check_data(filename,sample)
+        cases.extend(((filename,sample+b" "),(filename,sample+b"ghp_"+b"8"*42),
+                      ("other.json",sample)))
+        try:
+            check_data(filename,sample,1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Nested copy passed")
     for name,data in cases:
         try:
             check_data(name,data)
