@@ -2,6 +2,19 @@
 
 Windows의 저장소 루트에서 PowerShell을 사용한다. 모델 추론에는 이 PC의 NVIDIA RTX 5060 8GB 한 장만 썼다. 실험용 Python은 3.14.2, torch는 2.14.1+cu130, transformers는 4.57.6이다. 필요한 패키지와 버전은 [requirements.txt](requirements.txt)에 기록했다. 주 실험은 FP16이고, GPU가 없는 환경에서 같은 수치나 속도를 보장하지 않는다. 모델별 리비전과 파일 SHA-256은 `results/*_model.json`에 있다. 소스 내려받기와 실험 실행은 분리했다.
 
+## 현재 원고와 후속 실험부터 확인하기
+
+[본문 3쪽과 검증 부록 8쪽](output/pdf/correction-study.pdf) · [편집본](output/correction-study-source.zip) · [표와 재조판](followup/correction/README.md) · [후속 실험 35개와 CPU 비교 17개](followup/README.md). 아래는 두 물건과 네 물건 기준판에서 시작한 실행 기록이다. 현재 원고의 수치만 확인하려면 모델 로딩은 필요 없다.
+
+```powershell
+python -S -X utf8 scripts/project_status.py --brief
+python -S -X utf8 scripts/evidence.py blend --json
+python -S -X utf8 followup/verify.py --complete --baseline
+python -X utf8 followup/check_correction.py
+```
+
+네 번째 명령만 pypdf가 필요하다. [P48](followup/CANCELLATION.md)과 [N48](followup/BALANCE.md)에서 첫 값 개입을 분리했고, [H96](followup/TRIPLES.md)은 세 입력 교정 검증과 다음 결합법의 개발에 썼다. [J96](followup/BLEND.md)의 색·장소는 같은 96개 이력이다. 모델과 규칙에 걸쳐 합산하지 않는다.
+
 ## 먼저 볼 수 있는 예제
 
 아래 프로그램은 저장된 모델을 읽기만 한다. 맨 처음 한 건은 탐색 화면과 같은 펜과 북의 이력이다. 질문한 물건과 두 판정 위치를 텍스트에서 찾는다. 기본 계산 후 별도로 개입한 계산을 한 번 더 보여 준다. 개입 자체에는 반대 입력, 원래 색·제안 색 목록, 정답, 판정 결과의 의미가 전달되지 않는다. 기록 형식과 물건 사전은 알고 있어야 한다.

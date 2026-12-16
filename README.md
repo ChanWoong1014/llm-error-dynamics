@@ -1,4 +1,4 @@
-# 독립 갱신에서 언어 모델의 판정 간섭과 질문 대조
+# 언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용
 
 DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 
@@ -6,9 +6,17 @@ DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
 >
 > **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [후속 실험 재현](followup/README.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [후속 실험 결과](followup/RESULTS.md)와 원래 기준판을 구분해 두었다.
 
-**검토본 이후에 확인한 결과**  [P48 분석](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [첫 입력쌍](output/pathway.html#ab/0/0/0/0/PSAX). 새 명사를 쓴 48개 이력에서 A/B 첫 판정의 값만 바꿨을 때와 문장 전체를 바꿨을 때 상대 색 점수가 반대로 움직였다. 첫 값을 평균했더니 무관한 판정에 따라 1위가 바뀐 쌍이 646개에서 713개로 늘었다. 아래 두 PDF와 구분해 읽는다.
+**현재 원고 한 편**  [익명 검토본 PDF](output/pdf/correction-study.pdf) · [XeLaTeX 원본](output/correction-study-source.zip) · [부록 A–H 및 검산](followup/correction/README.md) · [실제 답을 비교하는 화면](output/correction-review.html#g2/split/0/M)
 
-**최신 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
+선반의 판정만 바뀌었는데 퍼즐의 답이 왜 바뀔까. 한 어텐션 헤드에서 선반의 값을 같게 만들자 원래 둘 다 맞던 답 중 하나가 틀렸다. 이 연구는 **무관한 정보에 덜 반응하는지, 바꿔야 할 답을 맞히는지, 전에 맞힌 답을 지키는지** 따로 검사한다. 본문은 3쪽이고 검증 부록은 8쪽이다.
+
+- [처음 발견한 실패](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [첫 입력쌍](output/pathway.html#ab/0/0/0/0/PSAX). 첫 값을 평균한 뒤 무관한 전환이 P48에서 646→713쌍으로 늘었다. [N48](followup/BALANCE.md)의 세 검정으로는 첫 값의 차이 제거 자체가 원인이라는 주장을 확인하지 못했다.
+- [뒤 계산의 역할](followup/LATER.md). Granite의 H96 색 조건에서 새로 갈린 274쌍 중 후속 어텐션과 MLP의 출력을 원래대로 고정해도 갈린 쌍은 하나였다. 뒤 세 판정의 기여 차이까지 없애자 전환은 줄었으나 여덟 답을 모두 맞힌 변경은 694→696건에 그쳤다.
+- [원문과 축약문 결합](followup/BLEND.md). H96에서 방법을 골라 다른 명사의 J96에서 평가했다. 주 조건에서 여덟 답 성공은 축약문 3,838건에서 결합 4,263건으로 늘었다. 분모는 변경 6,144건이다. 기본 정답은 397개 덜 잃었고 무관 전환은 251쌍 늘었다. 여섯 기준을 함께 통과한 조건은 Granite 색 2/4, 장소 0/4, Qwen 0/8이다.
+
+## 이전 연구 단계
+
+**이전 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
 
 Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답 손상이 50건에서 8건으로 줄었다. 기본 표현과 고정 구절에서 얻은 결과다. 다른 세 모델의 같은 조건에서는 정답을 복구하지 못했고 Granite도 자유 생성에서는 항상 교정할 때보다 137개 변경을 덜 맞혔다.
 
@@ -20,7 +28,9 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
-| 최신 후속 연구 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
+| 최신 원고와 편집 | [본문과 부록](output/pdf/correction-study.pdf) · [원본](output/correction-study-source.zip) | 한 위치의 값을 평균했을 때 생기는 실패, 뒤쪽 판정과 추가 계산의 효과, 새로운 물건과 과제에서의 한계 |
+| 두 모델의 같은 질문 | [오프라인 비교](output/correction-review.html#g2/split/0/M) · [후속 검증](followup/ONLINE.md) | H96에서 첫 행이 무관한 4,608쌍씩, 교정이 고친 답과 망가뜨린 답 |
+| 이전 선택적 교정 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
 | 첫 행에서 읽은 값 | [실제 개입 사례](output/value-exchange.html#ar/0/0/0/3/4) · [실험과 반례](followup/MECHANISM.md) · [부록 사용법](followup/appendix/README.md) | 첫 행의 값을 맞바꿀 때 정답까지 바뀌는 경우와, 문장을 바꾼 효과가 내부 값 효과와 반대인 경우 |
 | 교정에 사용할 위치 | [위치 보정과 보조 입력](followup/TRANSFER.md) · [같은 단어의 두 행](followup/row_role.md) | 위치 적중과 변경 정답을 구분하고, 보조 문장 두 개를 추가했을 때 줄어든 전환과 늘어난 손상 확인 |
 | 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
@@ -36,9 +46,9 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 알려진 아이디어와 이 연구의 검증 범위, DAMI Lab 공개 연구와의 관계 |
 | 재실행 | [재현 순서](RUN_STAGE2.md) · [실험 결과](results/stage2) | 입력, 모델 리비전, 로컬 추론, 집계와 단일 질문 예제 |
 
-각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `ASK-short`만 2026년 ASK 양식을 참고했다. 후속 원고 `selective-transfer`는 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
+각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `ASK-short`만 2026년 ASK 양식을 참고했다. 현재 원고 `correction-study`와 이전의 `selective-transfer`는 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
 
-## 네 물건 연구에서 한 주장을 따라가기
+## 네 물건 기준판에서 한 주장을 따라가기
 
 [네 쪽 원고](output/pdf/verdict-interference.pdf)에서 가장 좁은 주장을 먼저 본다. [집중 원고](output/pdf/decision-routing.pdf)는 교정 실험과 내부 경로 분석을 함께 다룬다. 세 쪽짜리 초기 원고, 네 물건 기준판, 후속 검토본은 질문과 실험 범위가 다르다. 국내 학회의 다음 회차 양식을 확정하거나 논문을 접수한 상태가 아니다.
 

@@ -1,0 +1,44 @@
+\begingroup\renewcommand{\tabstretch}{0.94}\setlength{\parskip}{2pt}
+\renewcommand{\supportTitle}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{teal}\fontsize{11}{13}\selectfont #1\par}}
+\topic{apppaths}{부록 C\quad 첫 판정에서 생긴 차이는 어디서 커지는가}{H96의 같은 질문에서 마지막 토큰의 계산을 조작했다. 네 표의 A는 모두 원래 색을 뜻한다.}
+\supportTitle{C.1\quad 두 문장의 답이 새로 갈리는 경우}
+\begin{tab}{lrrrrrrrrrr}
+모델 & B & M & 발생 & 소멸 & 정답쌍 분리 & 고정 때도 전환 & 복구 & 손상 & 자체 색 & 첫 색\\
+\midrule
+\HTrace
+\end{tab}
+\capline{첫 판정이 무관한 4,608쌍과 양쪽의 9,216답. 새 전환 중 후속 계산을 고정해도 전환인 수를 함께 셌다.}
+\hint{자체 색은 손상된 답이 질문한 물건의 나머지 색으로 간 경우다. 첫 색은 첫 물건의 두 색 중 하나를 고른 경우다.}
+
+Granite의 새 전환 \HAdded{}쌍 중 Z와 K를 따로 적용해 보면 Z에서만 갈린 경우는 \OnlyDelta{}쌍, K에서만 갈린 경우는 \OnlyShared{}쌍, 각각 적용해도 갈린 경우는 \ByBoth{}쌍이었다. 두 조작을 합쳐야 갈린 \NeedBoth{}쌍도 있었다.
+
+\supportTitle{C.2\quad 후속 층의 계산을 하나씩 허용하기}
+\begin{tab}{llrrrrrr}
+모델 & 지표 & 둘 다 고정 & 주의만 변화 & MLP만 변화 & 모두 변화 & 상호작용(\pp) & 95\% 구간\\
+\midrule
+\HPath
+\end{tab}
+\capline{M 전환은 첫 행에 관한 4,608쌍, F와 T의 성공은 전체 6,144건이다. 상호작용은 비율 척도다.}
+\hint{상호작용은 ‘모두 변화’에서 두 단독 변화 결과를 빼고 ‘둘 다 고정’을 더한 값이다. 고정 기준은 각 문장의 개입 전 출력이다.}
+
+\supportTitle{C.3\quad 뒤 세 판정의 값과 비중을 나누기}
+\begin{tab}{llrrrrrr}
+모델 & 조작 & 전환 & 변경 성공 & 정답 & 정답쌍 회복 & M 손상 복구 & 추가 손상\\
+\midrule
+\LaterRows
+\end{tab}
+\capline{첫 값 평균을 유지하면서 뒤 세 판정에서 값 차이(MP), 비중 차이(MW), 둘 모두(MD)를 제거했다.}
+\hint{회복은 M으로 갈린 원래 정답쌍, 복구는 M으로 잃은 답, 추가 손상은 B와 M이 공통으로 맞혔던 답에서 센다.}
+Granite에서 제거 순서 평균은 값 \ValuePart\pp, 비중 \WeightPart\pp, MP와 MW의 차이는 \ByValue\pp{} \ByValueInterval{}이다. 두 조작의 벡터 크기는 다르다.
+
+\supportTitle{C.4\quad 같은 기호가 여러 곳에 등장할 때}
+\begin{tab}{llrrrrrrrr}
+모델 & 방식 & 첫 일치 & 끝 일치 & 균등 & 맨 앞 & 첫 평균 & 끝 평균 & 격차 감소(\pp) & 95\% 구간\\
+\midrule
+\RouteRows
+\end{tab}
+\capline{변경 성공 수. F는 원문, T는 세 변형이다. 같은 기호의 첫 행과 끝 행, 같은 기호에 균등, 무조건 맨 앞을 비교했다.}
+\hint{첫 평균과 끝 평균은 같은 위치·표지에서 앞 판정들의 모든 조합에 걸쳐 값을 평균한 경우다. 첫 행의 우위가 얼마나 줄었는지 표시했다.}
+
+Granite 원문에서 평균 전 \StartGap\pp{} 차이가 평균 후 \EndGap\pp{} 남았다. 세 문장의 첫 일치와 균등 전달 차이는 \SameMargin\pp{}로 우열이 뚜렷하지 않았다.
+\endgroup

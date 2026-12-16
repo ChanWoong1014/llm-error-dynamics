@@ -1,8 +1,10 @@
-# 기준판 후속 실험 재개
+# 네 물건의 독립 갱신과 교정 실험 재현
+
+[현재 익명 원고](../output/pdf/correction-study.pdf) · [편집 ZIP](../output/correction-study-source.zip) · [표와 부록별 원자료](correction/README.md). 본문과 부록은 같은 논문이다. 아래의 이전 짧은 원고는 해당 실험 시점의 검토본이다.
 
 [H96 사례를 직접 비교](../output/correction-review.html#g2/split/0/M). A가 원래 색을 뜻하는 조건이다. 두 모델의 첫 행 무관 4,608쌍씩을 모두 보존했다. 방법을 고르면 전체 표와 선택한 변경의 여덟 응답을 함께 본다. 사례 선택은 전체 표에 영향을 주지 않는다. [생성기](correction_view.py)는 원시 점수에서 다시 고른 후보로 방법당 6개 지표를 검사한다. GPU 없이 `python -S -X utf8 followup/correction_view.py`로 확인하고 최초 생성 때만 `--write`를 붙인다. 로컬 Chromium과 Playwright가 있는 환경에서는 `node followup/check_correction_view.cjs`로 브라우저 검산을 한다. `QA_CHROMIUM`은 로컬 실행 파일 위치를 지정한다.
 
-[인수인계와 다음 질문](../HANDOFF.md) · [전체 실험 설명](../RUN_STAGE2.md) · [비공개 연구 규칙](../AGENTS.md) · [다섯 쪽 검증 부록의 편집과 검산](appendix/README.md)
+[인수인계와 다음 질문](../HANDOFF.md) · [전체 실험 설명](../RUN_STAGE2.md) · [비공개 연구 규칙](../AGENTS.md) · [이전 다섯 쪽 부록의 검산](appendix/README.md)
 
 ## 먼저 확인할 표본 범위
 
@@ -16,7 +18,8 @@
 | O48 | 합성 이력 48개 | [선택 위치를 하나씩 강제](offset_plan.md) 4모델 | 네 강제 응답을 네 독립 질문으로 세지 않음 |
 | P48 | 합성 이력 48개 | [반대 규칙의 첫 행과 전체 문장](PATHWAY.md) | R48에서 찾은 A/B 반례를 새 명사로 재확인 |
 | N48 | 합성 이력 48개 | [공통 이동과 차이 제거](BALANCE.md) | [P48 사후 분석](CANCELLATION.md)에서 찾은 현상을 구분 |
-| H96 | 합성 이력 96개 | [세 문장과 후속 층](TRIPLES.md) 2모델 | [P48·N48에서 개발](ORBIT.md)한 방법의 비교 |
+| H96 | 합성 이력 96개 | [세 문장과 후속 층](TRIPLES.md), [직접 실행](ONLINE.md), [뒤 판정 대조](LATER.md) 각 2모델 | [P48·N48에서 고른 방법](ORBIT.md)의 검증, [원문과 축약문](combine_dev.md)의 개발 |
+| J96 | 합성 이력 96개 | [두 입력의 결합](BLEND.md) 2모델 | H96과 다른 명사로 결합 방법을 확인한다. 색·장소·표지·규칙이 바뀌어도 같은 96개다. |
 | D237 | SGD 대화 237개 | [정정 및 동의](dialogue_plan.md) 4모델 | 편집한 S와 T는 새 대화에 포함하지 않음 |
 | D546 | SGD 대화 546개, 273쌍 | [변경 수를 바꾼 추가 검증](scope_plan.md) 4모델 | D237 및 이전 96개와 ID가 겹치지 않음 |
 
@@ -26,7 +29,7 @@
 
 전체 Git 이력을 받았다면 `python -S -X utf8 scripts/protocol_history.py --json`으로 최초 계획, 원시 결과를 처음 넣은 커밋과 파일명을 확인한다. `--fetched`는 이미 받아 둔 origin/main과의 일치도 요구하며, `--complete`는 35개 모두에 결과가 있어야 통과한다. [검사 코드](../scripts/protocol_history.py)는 작업 폴더의 미커밋 기록을 읽지 않는다. Git에서 계획보다 결과가 먼저 기록됐는지는 확인할 수 있지만, 실제 실행 시점은 증명하지 못한다.
 
-| 자료 | 계획을 처음 기록한 커밋 | 사후 분석 또는 해석 제한 |
+| 자료 | 처음 기록한 계획과 관련 커밋 | 사후 분석 또는 해석 제한 |
 |---|---|---|
 | G96 | [승인 교정 0133c7b](https://github.com/ChanWoong1014/llm-error-dynamics/commit/0133c7b) | B도 기준을 충족하는지, 선택 조건에 의한 전환, 표현 간 성분 분리는 결과를 보고 보강했다. |
 | C48 | [직접 실행 60aab88](https://github.com/ChanWoong1014/llm-error-dynamics/commit/60aab88) · [첫 토큰 c01f43e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/c01f43e) | G96을 본 뒤 만든 별도 검증이다. [기증 문장 b30d2bf](https://github.com/ChanWoong1014/llm-error-dynamics/commit/b30d2bf)는 실행 중 추가한 탐색이며 물리적 행별 추가 대조와 [첫 단어 대조](prefix_words.py)는 결과를 본 뒤 추가했다. |
@@ -42,6 +45,13 @@
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
 
+두 모델 검증의 계획과 결과를 별도로 연결했다. 커밋은 비공개 저장소에서만 볼 수 있다.
+
+| 검증 | 개발 또는 계획과 두 모델 결과 | 범위 |
+|---|---|---|
+| H96에서 세 문장 검증 | [내부 계획 9f55555](https://github.com/ChanWoong1014/llm-error-dynamics/commit/9f55555) · [Granite ea558ac](https://github.com/ChanWoong1014/llm-error-dynamics/commit/ea558ac) · [Qwen 3823ed1](https://github.com/ChanWoong1014/llm-error-dynamics/commit/3823ed1) | 56개 선택을 모두 비교했다. [직접 실행](online_plan.md)과 [뒤 판정 대조](later_plan.md)는 같은 H96이다. |
+| J96 검증 | [개발과 내부 계획 5789fca](https://github.com/ChanWoong1014/llm-error-dynamics/commit/5789fca) · [Granite ef21325](https://github.com/ChanWoong1014/llm-error-dynamics/commit/ef21325) · [Qwen 28de42e](https://github.com/ChanWoong1014/llm-error-dynamics/commit/28de42e) | 두 계산의 결합 J, 보조 대조와 적용 범위를 [결과 확인 전 계획](blend_plan.md)에 따라 나눈다. |
+
 ## 새로 받은 파일의 검산 범위
 
 [결과 목록](export_manifest.py)을 상태 조회와 수치 검산에 같이 쓴다. `scripts/project_status.py --brief`의 `exports`는 35개 실행 중 원점수·메타데이터·통계표가 모두 있는 수다. `cpu_comparisons`는 원래 8가지 분석, P48의 실패 재집계, P48과 N48의 교정 개발 각 두 가지, H96 두 모델의 [같은 오답 회복](ONLINE.md)과 [입력 결합 개발](combine_dev.md)을 합친 17묶음이다. 이 수를 독립 실험 횟수로 해석하지 않는다.
@@ -49,7 +59,21 @@
 - `missing`은 필요한 파일이 하나 이상 없는 실행이다. `missing_files`는 일부 파일이 보이는 실행에서 빠진 파일명만 적는다. 경로 기준은 `results/followup/`이다. `pending_comparisons`는 입력 표가 갖춰졌는데 출력 표가 덜 갖춰진 CPU 분석이다. 전체 의존 관계와 명령은 `--json`의 `progress.comparisons`와 각 실행의 `analysis`, `requires`에 있다.
 - 먼저 같은 커밋의 Git 파일과 비교한다. 실수로 지운 추적 파일을 다시 받는 일과 새로운 결과를 만드는 일을 구분한다. 수치 검산 명령에는 쓰기 옵션이 없다. 저장된 원점수가 온전하면 누락된 집계 때문에 GPU를 다시 돌릴 필요가 없다. 요약 상태는 내용과 해시가 옳다는 뜻이 아니다.
 
-`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48·N48 각 1조건, H96 2조건, 직접 검산 2개, [뒤 판정 기전 대조](LATER.md) 2개, [색과 장소의 새 검증](BLEND.md) 2개를 합한 35개 실행, CPU 17묶음, 세 탐색기, P48 그림과 두 PDF·편집 ZIP을 요구한다. 두 PDF와 ZIP을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
+`python -S -X utf8 followup/verify.py`는 가중치나 원문 없이 동작한다. 실험 중인 조건은 완성된 내보내기 파일이 생길 때까지 건너뛴다. `--complete`는 보정 실험까지 19조건, 별도 대화 검증 4조건, 첫 토큰 대조 1조건, R48 값 교체 1조건, P48·N48 각 1조건, H96 2조건, 직접 검산 2개, [뒤 판정 기전 대조](LATER.md) 2개, [색과 장소의 새 검증](BLEND.md) 2개를 합한 35개 실행, CPU 17묶음, 네 탐색기, P48 그림과 PDF·편집 ZIP 세 쌍을 요구한다. 원고와 편집본을 재조판 없이 검사하려면 pypdf가 있는 환경에서 `python -X utf8 scripts/audit_checkout.py --fetched --complete --papers`를 실행한다. 기준판의 원래 네 모델 목록과 SGD 출처 목록은 추론 PC에서 CRLF였고 Git에는 LF로 기록돼 있다. [다섯 목록의 검증기](records.py)는 Git의 LF 바이트에 대한 SHA-256을 따로 고정하고, 같은 목록의 일관된 LF와 CRLF 두 해시만 인정한다. 공백 한 글자, 혼합 줄바꿈, 해시 변경을 거부하는 검사도 포함한다. 원시 점수, 가중치, 실행 소스, 실행 설정과 재개 파일은 계속 정확한 바이트 해시로 확인한다. 다른 환경에서 다시 추론하면 원래 값과 해시가 다를 수 있어 별도로 결과를 보존한다.
+
+## J96의 주 결과와 전이 검산
+
+원문에서 대상 행을 찾아 같은 표지의 첫 판정을 강조한 F, 대상 물건만 남긴 Unit, 두 점수를 반씩 합친 J를 비교한다. 같은 앞 헤드가 짚은 행이 잘못돼도 그대로 평가한다. 색의 주 조건에서 A는 원래 색, B는 제안 색을 뜻한다. 방법 B는 개입을 하지 않은 결과다. [두 모델 결과](BLEND.md)와 [재집계 코드](blend_recount.py)를 참고한다.
+
+```powershell
+python -S -X utf8 followup/blend_stats.py --tag g2
+python -S -X utf8 followup/blend_recount.py g2
+python -S -X utf8 followup/blend_stats.py --tag q15
+python -S -X utf8 followup/blend_recount.py q15
+python -S -X utf8 followup/correction_paper.py
+```
+
+재집계는 모델별 원문 98,304개에서 표지와 규칙으로 정답을 재구성한다. 질문 추출과 쌍 연결은 별도 구현이고, 원시 점수와 문장 생성기는 공유한다. 저장된 결과를 검산할 때 모델 가중치나 네트워크는 필요 없다. 실행 설정과 입력은 [계획](blend_plan.md), [모델 실행](blend_run.py), [이력 생성](blend_data.py), [토큰 검사](blend_tokens.py)에 남겼다.
 
 ## 보수적인 승인 교정
 
@@ -260,7 +284,7 @@ python -S -X utf8 followup/offset_stats.py --tag k21
 
 [판정어가 같은 두 행의 사후 대조](row_role.md)는 `python -S -X utf8 followup/row_role.py --tag k21`로 재계산한다. roles의 left와 right는 각각 질문 대상이 앞·뒤일 때 자기 행을 강제로 읽은 이득이다. owner와 earlier는 두 질문을 교차한 뒤 질문한 행과 앞쪽 행을 기준으로 두고 계산한 별도의 차이다. targets의 OF와 OL은 실제로 정답에 필요한 표지를 알고 있는 조건이다. 자기 행 O와 비교한다.
 
-## 결과 탐색기와 짧은 원고 확인하기
+## 이전 검토본에 해당하는 결과 탐색기와 짧은 원고
 
 [저장된 탐색기](../output/decision-gate.html#g2-ar/G/95/47/9/2)에는 여섯 조건의 질문 36,864개가 들어 있다. 깃허브에서는 HTML을 내려받아 열면 된다. 사례 코드 `g2-ar/G/95/47/9/2`에서 벤치의 판정만 바꾸면 블록의 정답은 빨강으로 그대로인데 G의 답은 파랑에서 빨강으로 돌아온다. `python -S -X utf8 followup/explore.py`로 생성 결과와 파일의 바이트를 대조한다. `node followup/check_explore.cjs`는 배포 파일의 화면과 결과 계산, 사례 링크를 검사한다.
 

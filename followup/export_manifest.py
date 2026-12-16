@@ -103,6 +103,8 @@ def comparisons():
 
 # Reading copies derive from the checked tables and never require new inference.
 MATERIALS = {
+    "correction_paper": "output/pdf/correction-study.pdf",
+    "correction_source": "output/correction-study-source.zip",
     "correction_cases": "output/correction-review.html",
     "example": "output/decision-gate.html",
     "value_cases": "output/value-exchange.html",

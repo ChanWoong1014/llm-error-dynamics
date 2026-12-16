@@ -1,0 +1,49 @@
+\section{결과}
+\lead{어디에서 전환이 늘었나}
+H96의 Granite 주 조건에서 첫 행만 다른 4,608쌍 중 답이 갈린 수가 B \HBasic{}쌍에서 M \HAfter{}쌍으로 늘었다(\HDelta\pp{} \HRange). N48과 달리 Z의 전환율이 B와 K보다 높았다. M으로 정답을 잃은 \HLost{}개 중 \HOwn{}개는 질문한 물건의 다른 색으로 바뀌었다.
+
+M으로 새로 갈린 \HAdded{}쌍 중 \HClean{}쌍은 원래 양쪽이 정답이었다. 후속 어텐션과 다층 퍼셉트론(MLP)의 출력을 원래대로 고정하자 이 중 여전히 갈린 경우는 \HClamped{}쌍이었다. 두 출력을 함께 바꿀 때의 상호작용은 \HInt\pp{}였다.
+
+\lead{뒤 세 판정에 남은 차이}
+M을 유지하며 뒤 세 판정의 기여 차이까지 없애면 전환은 \LaterAfter{}쌍으로 줄었다(\Combined\pp{} \CombinedInterval). 여덟 답 성공은 \MidWin{}건에서 \LaterWin{}건으로 차이 구간이 \WinInterval\pp{}였다. 값 차이를 없앤 경우와 비중 차이를 없앤 경우의 전환율 차이는 \ByValue\pp{} \ByValueInterval{}였다. 전환 감소가 변경 성공 증가로 이어졌다는 근거는 약하다.
+
+\begin{tab}{lrrrr}
+H96 & 변경 성공 & 정답 & 전환 & 손상\\
+\midrule
+\HTop
+\end{tab}
+\capline{Granite의 색 과제. 한 조건에 변경 6,144건, 개별 답 12,288개, 무관 18,432쌍이다. 손상은 B가 맞힌 답 중 교정 후 틀린 수다.}
+
+원래 모델의 개별 정답률은 \OrigRate\pct{}였지만 여덟 답을 모두 맞힌 경우는 10\pct{}에 못 미쳤다. T는 F보다 변경 성공률이 \GainT\pp{} \GainRange{} 높고 세 기준을 통과했다. 그러나 세 배열 선택 56개 중 40위였다. 표지 수의 균형 자체가 유리하다는 근거는 약하다. Qwen에서 T는 F보다 전환이 줄었으나 성공도 57건에서 13건으로 줄었다.
+
+\begin{tab}{lrrrr}
+J96 & 변경 성공 & 정답 & 전환 & 손상\\
+\midrule
+\JTop
+\end{tab}
+\capline{물건을 바꾼 별도 96개 시나리오. 표지와 규칙, 각 지표의 분모는 앞 표와 같다. BU와 CU는 U에 각각 B와 C를 결합했다.}
+
+\newpage
+\lead{원문과 축약문의 결합}
+J96의 Granite 주 조건에서 J는 여섯 기준을 모두 통과했다. U보다 \JBenefit{}건 더 성공했다(\OverShort\pp{} \ShortRange). BU와 CU에 비해 각각 \OverBasic\pp, \OverPoint\pp{} 더 성공해 원문 안에서 어느 위치를 강조했는지도 중요했다. 반면 U보다 전환은 \JSwitchCost{}쌍, F보다 손상은 \JCost{}개 많았다.
+
+\lead{장소로 바꾸면}
+A가 원래 장소를 뜻할 때 질문한 물건을 제대로 짚은 경우 J는 F보다 \RoomRight{}개, 잘못 짚은 경우 \RoomWrong{}개 차이가 났다. 전체 정답 수 차이는 \RoomNet{}개로 \RoomRate\pp{} \RoomCI{} 차이였다. 색과 장소는 문장 표현과 후보 어휘가 함께 달랐다.
+
+\lead{Qwen에서의 손상}
+J96의 같은 색 조건에서 질문한 물건의 행을 맞힌 경우는 \QRight{}개였다. J는 F보다 여기서 \QHitNet{}개 더 맞혔지만, 잘못 짚은 \QWrong{}개에서 \QFall{}개를 덜 맞혔다. 변경 성공은 \QBefore{}건에서 \QSuccess{}건으로 줄었다.
+
+\section{결론과 한계}
+한 위치의 값을 맞춰도 뒤 판정의 계산에 차이가 남는다. 모델이 그대로 두어야 할 답을 지키는지와 바꿔야 할 답을 맞히는지 함께 확인해야 한다. 결합은 Granite의 색 조건 일부에서 유효했다. 짧은 문장에 필요한 정보가 빠지면 원문이 맞혔던 답도 잃었다.
+
+사실과 판정의 형식이 정해져 있어 정확한 규칙 해석으로 완전히 풀 수 있다. 실험은 한 토큰 후보 중의 선택에 한정된다. 자유 생성, 실제 대화와 물리적 행동까지 같은 효과가 있다고 추론할 수 없다.
+
+\hint{\textbf{생성형 AI 활용}\quad 실험 설계, 구현, 검산과 초안 작성에 AI 도구를 활용했다. 연구자 검토 전 비공개 초안이다.}
+
+\begingroup\fontsize{8.5}{9.7}\selectfont
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1.5pt}\setlength{\parsep}{0pt}
+\input{sources}
+\end{thebibliography}
+\endgroup

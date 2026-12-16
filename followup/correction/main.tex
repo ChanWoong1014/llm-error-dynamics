@@ -1,0 +1,29 @@
+% !TeX program = xelatex
+\input{layout}
+\input{tables}
+\newif\ifnotes
+\notestrue % Use \notesfalse for the three-page main text alone.
+\begin{document}
+\color{ink}
+\twocolumn[{
+\begin{center}
+{\sffamily\fontsize{16}{21}\selectfont\bfseries\color{deep}언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용\par}
+\vspace{3pt}
+{\sffamily\fontsize{10.7}{13}\selectfont\color{deep}Decision Interference and the Cost of Correction in Language Model State Tracking\par}
+\vspace{2pt}{\sffamily\color{graytext}익명 검토본\quad Anonymous manuscript}
+\end{center}
+\boxnote{\Key{요약}\quad\input{abstract}}
+\noindent{\small\color{graytext}\textbf{주제어}\quad 개체 상태 추적, 판정 간섭, 어텐션, 인과 개입, 언어 모델 평가}\par\vspace{7pt}
+}]
+\input{opening}
+\clearpage
+\input{experiment}
+\clearpage
+\input{outcome}
+\ifnotes
+\clearpage
+\onecolumn
+\renewcommand{\RunningHead}{검증 부록}
+\input{appendix}
+\fi
+\end{document}

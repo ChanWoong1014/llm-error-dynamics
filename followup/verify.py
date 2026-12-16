@@ -1,7 +1,8 @@
 """Offline audit of the available follow-up exports. Uses the standard library.
 
 Default mode can be used on a mid-run checkpoint. --complete requires all 35
-panels, the four case viewers, P48 figure, both papers and their editable source archives.
+panels, four case viewers, the P48 figure, the current manuscript, earlier review
+copies and all three editable source archives.
 --baseline additionally replays five original aggregate checks.
 """
 import argparse
@@ -114,6 +115,9 @@ def main():
         if not all(present):
             raise ValueError(f"{name} missing "+", ".join(f for f,ok in zip(files,present) if not ok))
         execute(*cmd)
+    if not {"blend_g2","blend_q15"}.intersection(todo):
+        execute("followup/blend_case.py")
+        execute("followup/blend_case.py","1/ab/1/0/1/14")
     for origin in ("pathway_g2","balance_g2","orbit_g2","orbit_q15"):
         if origin not in todo:
             execute("followup/recount_correction.py",origin)
@@ -125,6 +129,8 @@ def main():
         execute("followup/short_paper.py")
     if args.complete or (p.ROOT/"output"/"selective-evidence-source.zip").is_file():
         execute("followup/supplement.py")
+    if args.complete or (p.ROOT/"output"/"correction-study-source.zip").is_file():
+        execute("followup/correction_paper.py")
     print("Follow-up panels verified",complete,"/",complete+len(todo),"| missing",todo)
     if args.complete and todo:
         raise SystemExit(1)

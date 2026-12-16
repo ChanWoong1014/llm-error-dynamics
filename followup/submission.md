@@ -1,24 +1,27 @@
 # ASK와 KCC에 내기 전 확인할 것
 
-2026-12-15 확인분. 작성과 검산을 위한 내부 문서다. 투고·저자 등록·외부 공유는 하지 않았다.
+회차별 정보는 2026-12-15에 확인했고 검토 원고는 12월 16일 갱신했다. 투고·저자 등록·외부 공유는 하지 않았다.
 
 ## 회차별 확인 상황
 
 | 후보 | 이번에 확인된 근거 | 현재 적용할 범위 |
 |---|---|---|
-| 한국정보처리학회 ASK | [ASK 2026 공지](https://ask.kips.or.kr/notice)에는 학부생 2~3쪽, 대학원생 이상 2~4쪽으로 안내돼 있다. [서식 안내](https://ask.kips.or.kr/notice/article/1294)와 [프로그램](https://ask.kips.or.kr/programBook)도 있다. | 2026년 학부생 분량을 참고해 짧은 검토본을 별도로 준비한다. 다음 회차의 분량·참고문헌 포함 여부·양식·자격·접수일은 새 공고에서 확정한다. |
-| 한국정보과학회 KCC | [2026년 과총 안내](https://www.kofst.or.kr/portal/bbs/B0000042/view.do?menuSn=59&pageIndex=1&pstSn=5574)와 [당시 학회 사이트](https://kcc2026.kiise.or.kr/)가 있다. | 다음 회차 접수 공고와 트랙별 분량·자격을 확인하지 못했다. 네 쪽 검토본이 다음 KCC의 허용 분량이나 형식을 충족한다고 가정하지 않는다. |
+| 한국정보처리학회 ASK | [ASK 2026 공지](https://ask.kips.or.kr/notice)에는 학부생 2~3쪽, 대학원생 이상 2~4쪽으로 안내돼 있다. [서식 안내](https://ask.kips.or.kr/notice/article/1294)와 [프로그램](https://ask.kips.or.kr/programBook)도 있다. | 2026년 학부생 분량을 참고해 본문을 3쪽으로 조판했다. 다음 회차의 분량·참고문헌 포함 여부·양식·자격·접수일은 새 공고에서 확정한다. |
+| 한국정보과학회 KCC | [2026년 과총 안내](https://www.kofst.or.kr/portal/bbs/B0000042/view.do?menuSn=59&pageIndex=1&pstSn=5574)와 [당시 학회 사이트](https://kcc2026.kiise.or.kr/)가 있다. | 다음 회차 접수 공고와 트랙별 분량·자격을 확인하지 못했다. 현재 3쪽 본문과 부록이 다음 KCC의 허용 분량이나 형식을 충족한다고 가정하지 않는다. |
 
 2027년의 공고가 이미 나왔는지 단정하지 않는다. 새로운 회차의 공식 모집문에서 확인하지 못한 요건은 미확정이다. 날짜·페이지 수·특정 학회의 AI 고지 규정을 과거 일정에서 추정하지 않는다.
 
-## 어느 원고를 넘길 것인가
+## 투고를 검토할 원고 한 편
 
-- **현재 검토 대상**은 [네 물건의 선택적 위치 전달 3쪽](../output/pdf/selective-transfer.pdf)과 [동일한 XeLaTeX 원본](../output/selective-transfer-source.zip)이다. G96에서 정답 손상과 복구를 비교하고 C48에서 [실제 실행과 자유 생성](CONFIRMATION.md)을 구분한다. 다음 회차 공식 서식은 적용하지 않았다. 세 쪽 전체에 참고문헌과 AI 사용 기록을 포함했다.
+- **현재 검토 대상**은 [언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용](../output/pdf/correction-study.pdf)과 [XeLaTeX 원본](../output/correction-study-source.zip)이다. 본문 3쪽에 참고문헌과 생성형 AI 사용 기록이 들어 있다. 검증 부록 8쪽을 포함해 한 편으로 읽는다. [조판 방법](correction/README.md)에 따라 부록을 제외할 수도 있다. 부록 허용과 익명화 규정은 해당 회차 공지에서 확인한다.
+- 원고는 첫 값 평균의 실패, 후속 계산의 기여, 원문과 축약문 결합의 이득과 손상에 집중한다. [N48의 미확인 결과](BALANCE.md)와 [J96의 Qwen·장소 결과](BLEND.md)를 함께 검토한다. 고정된 응답 시작 문구와 후보 여덟 개에서 얻은 결과다. 다른 조건으로 확장할 때는 [기존 자유 생성 비교](CONFIRMATION.md)를 확인한다.
 
-- [다섯 쪽 검증 부록](../output/pdf/selective-evidence.pdf)과 [편집본](../output/selective-evidence-source.zip)은 내부 검토 자료다. 규칙·위치·생성·대화의 실패 조건과 재현 결과를 담았다. 다음 회차의 부록 허용 여부와 익명 규정을 확인하기 전에 원고에 합치지 않는다. [근거와 재조판 방법](appendix/README.md)을 참고한다.
-- 2026-12-16에 [P48 검산과 그림](PATHWAY.md)을 별도로 마쳤다. 기존 본문과 부록에는 해당 실험을 넣지 않았다. 후속 결과를 원고에 통합한다면 A/B와 영어의 차이, 교정 실패, 원래 이력과 새 이력의 구분을 함께 명시한다.
+### 같은 연구의 이전 검토 자료
+
+- [이전 본문 3쪽](../output/pdf/selective-transfer.pdf)과 [검증 부록 5쪽](../output/pdf/selective-evidence.pdf)은 선택적 위치 전달과 실패 조건을 기록한 검토 자료다. [편집·검산 방법](appendix/README.md)도 보존했다.
+- [P48 검산과 그림](PATHWAY.md)은 이전 단계의 PDF들에 없던 비교다. 현재 검토본 1~2쪽과 부록 A–B에서 개발 사례와 새 N48을 분리했다.
 - [네 쪽](../output/pdf/verdict-interference.pdf)은 네 물건의 판정 간섭 실험을 다룬다. [열여섯 쪽](../output/pdf/decision-routing.pdf)은 내부 분석을 보강한 읽기 자료다. [기존 세 쪽 Word](../output/ASK-short.docx)는 두 물건 중심의 예전 원고다. 같은 연구 주제에서 출발했지만 연구 범위와 숫자가 다르다.
-- 짧은 논문은 선택적 교정으로 무엇을 얻고 잃는지에 집중했다. 보조 비교·전체 표·코드 위치는 [후속 결과](RESULTS.md)에 남겼다. 검토자는 [선행연구 대조](positioning.md)와 [계획 및 검산](README.md)을 확인한다.
+- 이전 검토본과 현재 원고를 별개 투고 건으로 취급하지 않는다. [세부 결과](RESULTS.md), [선행연구 대조](positioning.md)와 [계획 및 검산](README.md)에서 이력과 근거를 확인한다.
 - Overleaf용 압축본은 로컬 편집 원본이다. 동기화된 GitHub와 Overleaf는 독립적이다. 계정 접근을 확인하지 않고 프로젝트 공유 상태나 사용자 권한을 바꾸지 않는다.
 
 ## 제출 직전 점검표

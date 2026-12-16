@@ -1,0 +1,31 @@
+\begingroup\renewcommand{\tabstretch}{0.94}
+\topic{apptriple}{부록 D\quad 같은 세 문장과 다른 세 문장}{H96에서 원문 하나의 전달 효과와 여러 문장을 평균하는 효과를 분리한다.}
+\supportTitle{D.1\quad 세 문장을 어떻게 골랐는가}
+고정한 행 외에 같은 표지를 둘 자리를 정하면 여덟 배열 중 세 개를 고르는 $\binom{8}{3}=56$가지 조합이 있다. T는 같은 표지가 한 자리 더 있는 세 배열, Two는 두 자리 더 있는 세 배열, Full은 여덟 배열 전부를 쓴다. TB와 TC는 T의 세 배열에 B와 C를 각각 적용한다.
+
+\begin{tab}{lrrrrrrrr}
+방법 & 변경 성공 & 정답 & 무관 전환 & B 복구 & B 손상 & F 복구 & F 손상 & 입력 수\\
+\midrule
+\HMethods
+\end{tab}
+\capline{Granite, A가 원래 색인 조건. 복구와 손상은 해당 기준이 틀리거나 맞힌 개별 답이 바뀐 수다.}
+\hint{입력 수는 질문별 서로 다른 문장 수의 평균이다. 원문이 세 문장 중 하나일 수 있다. One은 추정한 판정 하나와 네 물건의 사실, U는 그 물건의 두 사실만 남긴다. 참 행을 준 대조는 원문에서 위치를 추정할 필요가 없다.}
+
+\supportTitle{D.2\quad 효과의 크기와 두 묶음에서의 일관성}
+\begin{tab}{lrrrrrr}
+앞 방법에서 뒤 방법을 뺌 & 차이 & 95\% 구간 & 명사 1 & 명사 2 & 순서 1 & 순서 2\\
+\midrule
+\HCompare
+\end{tab}
+\capline{Granite 주 조건의 \pp{} 차이. 정답과 전환을 명시한 두 행을 제외하고 모두 변경 성공률이다.}
+\hint{명사 1과 2는 별도 시드의 두 집합이다. 순서는 표지 대응을 설명하는 순서다. 첫 세 행이 T의 주 기준이다.}
+
+\supportTitle{D.3\quad 표지, 규칙, 모델의 변화}
+\begin{tab}{llrrrrrrrrr}
+모델 & 규칙 & F 성공 & T 성공 & U 성공 & F 정답 & T 정답 & F 전환 & T 전환 & 순위 & 세 기준\\
+\midrule
+\HTasks
+\end{tab}
+\capline{T의 F 대비 세 기준과 56개 조합 중 변경 성공 순위. 동률은 범위로 썼다.}
+\hint{A와 \textit{accepted}의 뜻을 표기했다. 각 행은 변경 6,144건, 답 12,288개, 무관 18,432쌍이다.}
+\endgroup

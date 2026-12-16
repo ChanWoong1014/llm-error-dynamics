@@ -1,0 +1,40 @@
+\topic{appdesign}{부록 A\quad 실제 문장과 내부 값 평균}{한 판정만 바꾼 두 문장에서 어떤 계산을 고정했는지 확인한다.}
+\supportTitle{A.1\quad 선반과 퍼즐이 있는 개발 시나리오}
+아래 네 물건은 같은 시나리오에서 등장한다. 모형에는 여덟 사실을 모두 영어로 보여준 뒤 선반, 퍼즐, 노, 상자 순으로 판정문을 제시했다. 퍼즐을 물을 때 정답은 두 문장 모두 파랑이다. 첫 값을 바꾼 효과와 전체 효과의 방향이 반대이고 내부 평균으로 두 정답 중 하나를 잃은 첫 사례다.
+
+\begin{tab}{llrrrr}
+판정 순서 & 물건 & 원래 색 & 제안 색 & 입력 0 & 입력 1 \\
+\midrule
+1 & 선반 (rack) & 노랑 & 회색 & \Key{B} & \Key{A} \\
+2 & 퍼즐 (puzzle) & 파랑 & 갈색 & A & A \\
+3 & 노 (paddle) & 검정 & 흰색 & B & B \\
+4 & 상자 (crate) & 초록 & 빨강 & B & B \\
+\end{tab}
+\capline{입력 쌍의 네 물건과 판정. 사실을 소개한 순서와 판정 순서가 다르다.}
+\boxnote{\textit{The label B selects the proposed color. The label A selects the original color.}\\
+\texttt{Change for the rack: B.}\quad $\longrightarrow$\quad \texttt{Change for the rack: A.}\\
+\texttt{Change for the puzzle: A.}\\
+\textit{What is the final color of the puzzle? Give only the color.}}
+\hint{영문 입력 중 규칙, 바뀐 줄, 질문과 그 대상의 판정만 발췌했다. 실제로 바뀐 토큰은 첫 행의 판정 하나다.}
+
+\supportTitle{A.2\quad 같은 행의 값을 평균하면 가중합은 어떻게 달라지는가}
+첫 판정이 질문과 다른 물건인 쌍을 고정한다. 마지막 위치에서 한 헤드의 출력 투영 전 벡터를 $z_i$라 한다. 첫 판정에서 읽는 값 $v_i$와 그곳에 둔 주의 비중 $a_i$의 곱은 $z_i$ 중 일부다. $\Delta$는 입력 1에서 입력 0을 뺀 차이, 막대는 둘의 평균이다.
+\[
+ a_1v_1-a_0v_0=\underbrace{\bar a\,\Delta v}_{V}+\underbrace{\Delta a\,\bar v}_{W},\qquad
+ K=-\tfrac14\,\Delta a\,\Delta v,\qquad
+ (z'_0,z'_1)=(z_0+V/2+K,\ z_1-V/2+K).
+\]
+즉 $a_i$를 그대로 둔 채 $v_i$만 평균으로 바꾸면, $V$가 만들던 차이를 없애면서 두 입력에 공통인 $K$도 더한다. $W$는 남는다. 두 문장의 같은 위치에 같은 값을 넣는 것만으로는 그 위치의 기여가 같아지지 않는다.
+
+\begin{tab}{lrrrr}
+한 차원의 예 & 입력 0의 기여 & 입력 1의 기여 & 차이 & 평균\\
+\midrule
+기본 $a_iv_i$ & 0.2 & 1.8 & 1.6 & 1.0\\
+$V$ 차이만 제거 & 0.6 & 1.4 & 0.8 & 1.0\\
+공통 이동 $K$만 적용 & 0.0 & 1.6 & 1.6 & 0.8\\
+두 조작 결합 $a_i\bar v$ & 0.4 & 1.2 & 0.8 & 0.8\\
+\end{tab}
+\capline{산술 설명용 가상 수치. $a_0=0.1$, $a_1=0.3$, $v_0=2$, $v_1=6$이다. 모형 실측값이 아니다.}
+
+\supportTitle{A.3\quad 주의 비중을 옮기는 대조}
+네 판정 위치의 집합을 $I$, 그 위치에 둔 비중의 합을 $m=\sum_{i\in I}a_i$라 하자. 한 행 $j$에 네 판정 비중을 모으면 $z'=z+m v_j-\sum_{i\in I}a_i v_i$다. 나머지 위치와 다른 헤드는 유지한다. 위치 전달은 앞 헤드가 고른 행을, 첫 일치 전달은 그 행과 같은 표지가 처음 나온 판정 행을 사용한다. 지문 속 규칙이나 설명에 먼저 등장한 표지는 후보 위치에 넣지 않는다.

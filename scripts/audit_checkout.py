@@ -89,6 +89,8 @@ def main():
                 tasks.append(["followup/check_short.py"])
             if args.complete or (base/"output/pdf/selective-evidence.pdf").is_file():
                 tasks.append(["followup/check_supplement.py"])
+            if args.complete or (base/"output/pdf/correction-study.pdf").is_file():
+                tasks.append(["followup/check_correction.py"])
         for cmd in tasks:
             print("Checking",*cmd,flush=True)
             r=subprocess.run([sys.executable,"-B","-X","utf8",*cmd],cwd=base,

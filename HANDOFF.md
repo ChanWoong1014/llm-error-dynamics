@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-16 · 35/35 실행 완료 · 두 모델 J96 검산 완료 · 원고 검토 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 35/35 실행 완료 · 두 모델 J96 검산 완료 · 본문·부록 조판 및 검산 완료 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -12,15 +12,15 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 펜 색 변경은 승인됐다. 그런데 **북의 변경을 거절하자 펜까지 옛 색으로 돌아간다.** 어떤 내부 계산이 이런 간섭을 일으키고, 이미 맞힌 답을 덜 망가뜨리면서 얼마나 고칠 수 있을까. 텍스트 LLM에서 독립적인 네 물건의 갱신을 다룬다. 로봇 행동은 [후속 아이디어](literature/transfer.md)다.
 
-1. [세 쪽 익명 검토본](output/pdf/selective-transfer.pdf) · [편집 ZIP](output/selective-transfer-source.zip) · [다섯 쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 ZIP과 재현](followup/appendix/README.md) · [결과표와 한계](followup/RESULTS.md)에서 주 비교를 본다. 이전 `ASK-short`는 두 물건 연구다.
+1. [한 편의 익명 검토본](output/pdf/correction-study.pdf) · [편집용 ZIP](output/correction-study-source.zip) · [본문과 부록 재현](followup/correction/README.md)을 먼저 읽는다. 1–3쪽은 본문, 4–11쪽은 검증 부록이다. [이전 3쪽](output/pdf/selective-transfer.pdf)과 [이전 5쪽](output/pdf/selective-evidence.pdf)은 [초기 결과](followup/RESULTS.md)를 다룬다. `ASK-short`는 두 물건 연구다.
 2. [교정 사례](output/decision-gate.html#g2-ar/G/95/47/9/2)를 로컬에서 열거나 `python -S -X utf8 followup/case.py g2-ar/G/95/47/9/2 --json`을 실행한다. [선행연구와 차이](followup/positioning.md)도 함께 읽는다.
 3. [표본 목록](results/followup/cohorts.json)에서 묶음이 같은 결과를 찾는다. 기존 25조건에 쓰인 합성 이력은 G96·C48·R48·O48의 240개다. 별도 P48을 합치면 26조건에 288이력이다. [N48](followup/BALANCE.md)까지 27조건에 336이력이다. [H96의 2모델](followup/TRIPLES.md)까지 포함한 설계는 29조건에 432이력이다. [실행 방식 검산 2개](followup/ONLINE.md)를 포함한 31개 실행과 [추가 기전 대조 2개](followup/LATER.md)로 33개를 세며 이력은 여전히 432개다. [J96의 색과 장소](followup/BLEND.md)는 새 96이력을 두 모델에서 반복한다. 합계는 35개 실행과 합성 이력 528개다. D237은 대화 237개, D546은 대화 546개를 묶은 273쌍이다. 같은 자료에서 모델·판정어·방법만 바꾼 결과는 독립 표본으로 더하지 않는다.
 
-**채점과 개입**  판정 한 곳을 바꾸기 전후에 네 질문씩 여덟 답이 모두 맞아야 변경 한 건이 성공한다. B는 원래 계산이다. C는 앞 헤드가 가장 강하게 본 행에 뒤 헤드의 네 판정 몫을 모은다. G는 그 행이 승인이고 네 행 안에서 비중이 0.95를 넘을 때만 C를 쓴다. GF는 G와 같은 질문에서 그 단어가 처음 나온 판정 행으로 보낸다. 행과 판정어를 정확히 찾을 수 있다고 가정한다.
+**채점과 개입**  판정 하나를 바꾸기 전후에 네 질문씩 여덟 답이 모두 맞아야 변경 한 건이 성공한다. B는 원문에 개입하지 않은 기본 모델이다. M은 질문에 무관한 첫 판정에서 읽어 온 값을 두 입력의 평균으로 바꾸는 진단이다. 앞 헤드가 고른 판정 행을 j라 하자. C는 j, F는 j와 같은 표지가 처음 나온 판정 행에 뒤 헤드의 네 판정 비중 합을 모은다. U(Unit)는 j와 그 물건의 두 사실, 안내·규칙·질문을 남긴다. J는 F와 U의 후보별 로짓을 평균한다. 이전 G는 첫 헤드가 고른 행이 승인이고 비중이 0.95를 넘을 때만 C를 쓴다. GF는 같은 질문에서 F를 쓴다.
 
 ## 현재 할 일
 
-사용자가 12월 16일 재개를 요청했다. **목표는 논문 한 편**이다. P48에서 무관한 첫 값을 평균하자 오히려 답이 흔들린 이유를 규명하고, 같은 원인에 맞춘 교정이 더 나은지 비교한다. [시작 문서](LLM-RESEARCH-START.md)와 아래 P48 결과를 먼저 읽는다. 기존 결과는 GPU 없이 확인할 수 있다.
+**한 편의 논문을 위한 계산과 원고 작업을 마쳤다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 35개 실행과 17개 CPU 비교, 54개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 다음 결정은 연구자 검토와 투고 여부다.
 
 - [x] **P48 실패 분석** · [전환과 정답 손익](followup/CANCELLATION.md). A/B에서 새 전환 135쌍, 없앤 전환 68쌍이었다. 이 중 새 전환 117쌍은 두 끝의 출력 점수를 평균해도 생겼다. [개발 계획](followup/cancellation_plan.md)과 교정 후보는 사후 분석이다.
 - [x] **N48 원인 검증** · [수치와 해석](followup/BALANCE.md). A/B 무관 전환은 기본 605쌍, 첫 값 평균 618쌍, 차이 제거 601쌍, 공통 이동 600쌍이다. 세 주 비교 구간이 모두 0을 포함해 첫 값 차이 제거가 전환을 늘린다는 주장을 확인하지 못했다. [추가 개발 대조](followup/ORBIT.md)에서는 T의 변경 성공이 F에 비해 A/B 1,428→1,804건, 영어 45→28건이다. H96과 별도 개발 비교다.
@@ -31,10 +31,10 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **짧은 입력과 원문의 결합** · [개발 H96](followup/combine_dev.md), [새 J96 계획](followup/blend_plan.md), [결과](followup/BLEND.md). 색 A 원래 규칙에서 Granite는 F 2,498건, Unit 3,838건, J 4,263건이다. 여섯 기준과 BU·CU 대조를 통과했다. F 대비 손상 110개, Unit 대비 전환 251쌍이 늘었다. 여섯 기준을 통과한 조건은 Granite 색 2/4, 장소 0/4, Qwen 0/8이다. 장소 A 원래에서 Granite가 위치를 맞혔을 때와 틀렸을 때 J−F의 정답 차이는 +296개와 −623개였다.
 
 - [x] **실패한 문장의 회복과 구현 검산** · [미리 정한 대조](followup/online_plan.md)와 [검산 결과](followup/ONLINE.md). 16문장 배치에서 두 모델 각각 12,288개 원문과 세 변형의 로짓이 전부 일치했다. 지정한 단건 48개에서 Granite는 T의 답 1개, Qwen은 추정한 행 1개가 달라졌다. Granite에서 M 때문에 잃은 203답을 F·T·S가 각각 194·192·196개 복구했다. 같은 문장을 다시 계산한 결과다.
-- [ ] **재개 후 원고 검토** · 한 논문에서 P48의 실패 사례, N48의 원인 분리와 미확인 결과, H96의 교정·경계 조건을 연결한다. 기존 3쪽과 5쪽은 이전 시점의 검토본이다. `runs/corr-preview/`는 이 PC의 조판 초안이며 완성 원고가 아니다. H96과 직접 구현을 검산한 뒤 본문과 부록, 수치 생성 코드를 함께 정리한다.
+- [x] **원고 통합과 검산** · [본문 3쪽과 부록 8쪽](output/pdf/correction-study.pdf)에 P48의 사례, N48의 미확인 결과, H96의 경로·복구, J96의 결합 검증을 함께 넣었다. [XeLaTeX 원본](output/correction-study-source.zip)에서 두 분량을 각각 조판해 본문 내용과 링크가 같은지 확인했다. [수치와 근거 위치](followup/correction/README.md)를 참고한다.
 - [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
-**검토 순서**  `python -S -X utf8 scripts/evidence.py pathway --json`으로 두 방향과 구간을 읽는다. `pair_signs`로 같은 쌍과 이력에서 나타난 수를, `midpoint`로 전환과 실제 정답의 손익을 확인한다. 이력 48개를 입력 12,288개로 부풀려 해석하지 않는다.
+**검토 순서**  `python -S -X utf8 scripts/evidence.py blend --json`으로 J96의 주 비교를, `blend_errors`로 행 추정의 실패를 읽는다. `later_terms`와 `matched_damage`로 전환을 줄이면서도 새로 잃는 답을 본다. P48은 `pathway`, `pair_signs`, `midpoint`로 조회한다. 같은 이력에서 나온 수많은 입력을 독립 표본으로 세지 않는다.
 
 ### 끝낸 비교와 실패한 조건
 
@@ -76,8 +76,8 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 ```powershell
 git status --short --branch
 python -S -X utf8 scripts/project_status.py --brief
-python -S -X utf8 scripts/evidence.py --check
-python -S -X utf8 followup/verify.py --baseline
+python -S -X utf8 scripts/evidence.py --check --complete
+python -S -X utf8 followup/verify.py --baseline --complete
 ```
 
 | [상태 명령](scripts/project_status.py)의 항목 | 다음 작업 |
@@ -85,7 +85,7 @@ python -S -X utf8 followup/verify.py --baseline
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
 | `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 35개 실행, 별도 집계 17묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
-| `missing_materials` | PDF·편집 ZIP 두 쌍, 오프라인 사례 화면 네 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
+| `missing_materials` | 현재와 이전의 PDF·편집 ZIP 세 쌍, 오프라인 사례 화면 네 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
 | `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
 
 **동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.
