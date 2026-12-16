@@ -51,6 +51,16 @@ python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB --change 0
 
 사례 키는 모델/과제/이력/질문/표지다. 물건 순서는 사실에서 처음 등장한 순서이며 이력·질문·변경할 물건은 0부터 센다. 표지 문자열은 판정문 순서로 재정렬하지 않는다. A가 원래 값이고 A를 먼저 설명한 조건이다. `--json`으로 원문, 응답 시작, 네 축약문과 후보별 원시 로짓, 42가지 답, 변경한 물건과 전후 여덟 답을 읽는다. [사례 모음 생성기](transfer_cases.py)는 두 모델이 모두 갖춰지면 원자료에서 새로 만든 파일과 보관본을 비교한다. `node followup/check_transfer_cases.cjs`는 같은 결과를 자바스크립트로 다시 채점한다. 선택 사항인 `--browser`는 로컬 Playwright와 Chromium 경로 `QA_CHROMIUM`을 사용한다.
 
+## 원문 하나를 모델에 직접 넣기
+
+[단일 질문 실행기](transfer_predict.py)는 답이나 기존 추론 점수를 입력으로 받지 않는다. 주 실험과 같은 15줄 영어 서식과 후보 목록을 사용한다. 표지 두 개, 한 토큰 이름의 물건 네 개와 값 여덟 개, 이름당 한 판정이 필요하다. 다른 이름을 쓸 때 각 토크나이저에서 단일 토큰인지 검사한다. 첫 명령은 예시 파일을 기존의 로컬 작업 폴더에 만든다. 두 번째는 형식만 확인하고, 마지막은 현재 PC에서 다른 GPU 실행이 없을 때 한 모델의 개별 입력을 계산하는 선택 사항이다. 주 실험의 배치 크기 16과 달라 마지막 자리나 동점 부근의 결과가 달라질 수 있다.
+
+```powershell
+python -B -S -X utf8 followup/transfer_predict.py --example color | Set-Content -Encoding utf8 -LiteralPath runs/transfer-example.txt
+python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.txt
+.\.venv\Scripts\python.exe -B -X utf8 followup/transfer_predict.py --input runs/transfer-example.txt --model q15
+```
+
 ## 로컬 체크포인트를 이어야 할 때
 
 현재 소유자의 PC와 로컬 모델을 전제로 한다. 원본 모델과 토크나이저의 파일 해시는 실행기에 포함된 검사를 거친다. 아래 예시는 이미 모두 내보낸 단계에서 실행할 필요가 없다. 활성 추론이 없고 해당 실행이 중단된 상태에서 **한 모델씩** 실행한다.
