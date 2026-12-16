@@ -74,6 +74,8 @@ def main():
     if not {"cross_q15","cross_g2"}.intersection(missing):
         execute("transfer_compare")
         execute("transfer_stability")
+    if not {"three_q15","three_g2"}.intersection(missing):
+        execute("three_case","--verify")
     if a.complete or (m.ROOT/m.MATERIALS["viewer"]).is_file():
         execute("transfer_cases")
         execute("transfer_case","q15/color/0/0/ABBB")
