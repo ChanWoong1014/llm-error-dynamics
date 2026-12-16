@@ -30,7 +30,7 @@ NEEDS={"fact_screen":["signal"],"cross":["shift","mapprobe"],"center":["cross"],
 PROTOCOL={k:{"mapprobe":"shift","fact_screen":"fact"}.get(k,k) for k in STUDIES}
 MATERIALS={"viewer":"output/transfer-cases.html","working_paper":"output/pdf/transfer-study.pdf",
            "editable":"output/transfer-study-source.zip"}
-BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer")
+BASICS=("test_shift","test_cross","test_cross_audit","test_cue","test_three","test_transfer","test_swap")
 
 
 def expected(study,tag):

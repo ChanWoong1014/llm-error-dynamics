@@ -320,7 +320,7 @@ def brief(output):
         "transfer_cohorts":"results/followup/transfer_cohorts.json", "prior_art":"followup/transfer_related.md",
         "why":"followup/SHIFT.md", "query":"followup/MAPPROBE.md", "signal":"followup/SIGNAL.md",
         "heldout_transfer":"followup/CROSS.md", "wording":"followup/CUE.md", "three_roles":"followup/THREE.md",
-        "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "replicate_transfer":"followup/REPLAY.md",
+        "routing":"followup/BRIDGE.md", "attention":"followup/FACT.md", "odds_swap":"followup/SWAP.md", "replicate_transfer":"followup/REPLAY.md",
         "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
         "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",

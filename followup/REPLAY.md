@@ -34,7 +34,7 @@ python -B -S -X utf8 followup/verify.py --complete --baseline
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) |
 | 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) |
-| 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | 두 값 개입과 문구 대조의 고정 목록 사용 | 8과 같은 입력인지 재확인 |
+| 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
 
 표는 실행 가능한 재현 순서다. 실험을 해석할 때는 날짜가 있는 개별 계획을 우선한다. V96의 주 판정, 주의 비중 대조와 세 값 시험 계획은 V96 모델 실행 전에 정했다. 문구 대조는 V96 실행 도중 추가했다. 비용 비교, 실패 경계, 행 선택과 실제 기여 비교, 문구 간 주의 비율 교환은 V96의 Qwen 일부를 사례로 검산한 뒤 추가했다. 세 값의 대각선 분해는 해당 실험을 시작하기 전의 보조 분석이다. 어느 보조 분석도 주 평가를 교체하지 않는다.
 
@@ -65,5 +65,5 @@ $env:MKL_NUM_THREADS='1'
 
 - 예시 실행의 `runs/cross/STOP`은 현재 묶음을 마친 뒤 중단할 때 사용하는 빈 파일이다. 다시 실행할 때는 의도한 실행의 STOP만 해제하고 같은 명령을 쓴다. 다른 실험은 각 실행기에 정의된 `CACHE` 위치를 사용한다. 대상 선정과 본 개입은 같은 `runs/fact` 안에서 서로 다른 해시를 사용한다. `--limit`은 새로 처리할 개수가 아니라 처음부터 세는 상한이다.
 - V96의 1,536묶음은 96이력 × 과제 2 × 표지 체계 2 × 규칙 방향 2 × 설명 순서 2다. 한 묶음에 원문 64개와 한 물건 입력 32개가 있다. 같은 점수를 여러 대조에서 공유한다. 실시간 질문 한 건을 처리할 때의 계산 비용은 방법별로 따로 센다.
-- 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`를 인자 없이 실행한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
+- 사용자의 모델을 다시 불러오지 않고 토크나이저만 검산할 때는 가상 환경의 파이썬에 `-S`를 빼고 `mapprobe_tokens.py`, `signal_tokens.py`, `cross_tokens.py`, `cue_tokens.py`, `three_tokens.py`를 인자 없이 실행한다. 주의 비율 교환은 문구 검증과 응답별 토큰 해시, 로짓, 공통 헤드의 점수 차이를 대조한다. 실제 검산 사례는 `cross_direct_tokens.py q15`, `fact_tokens.py q15`, `three_direct_tokens.py q15`와 `g2`로 각각 확인한다. 추가적인 CPU 신경망 검사는 `test_*_native.py`의 작은 무작위 가중치로 수행한다. 이 결과는 연구 성능에 포함하지 않는다.
 - 배치 체크포인트, 모델, 토크나이저, 원문 대화와 실행 로그는 커밋하지 않는다. 검증한 합성 점수·집계·재현 코드와 익명 원고만 기존 비공개 연구 저장소에 동기화한다.
