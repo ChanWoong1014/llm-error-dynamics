@@ -197,6 +197,8 @@ def catalog():
             code="ab ar",site="peer self",kind="all neg_pos pos_neg positive negative zero"))
     from correction_evidence import extend
     extend(add,rows)
+    from transfer_evidence import extend as transfer
+    transfer(add,rows)
     return cards
 
 
@@ -241,7 +243,7 @@ def evidence(item):
     return dict(**meta,ready=not missing,sources=records,missing=sorted(set(missing)))
 
 
-HIGHLIGHTS=("gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
+HIGHLIGHTS=("shift","signal","gate","models","first","free","value","repeat","order","carrier","exchange","patterns","pathway","midpoint","mid_failure","center","triple","transfer_h","later_terms","blend","blend_transfer","scope")
 
 
 def highlights():
@@ -267,6 +269,17 @@ def highlights():
             value=(f"Granite accepted/rejected, 고정 구절. 항상 교정 C와 조건부 G의 거절 손상 {c['loss0']} → {g['loss0']}건. "
                    f"여덟 답 성공 {c['edits']} → {g['edits']} / {c['edges']}. "
                    f"G−C의 95% 구간 [{float(diff['low']):.2f}, {float(diff['high']):.2f}]%p. 허용 손실은 3%p.")
+        elif topic=="shift":
+            parts=[]
+            for t,name in (("g2","Granite"),("q15","Qwen")):
+                for dom,task in (("color","색"),("location","장소")):
+                    r=get("shift_"+t+"_damage",domain=dom)
+                    parts.append(f"{name} {task} 행 적중 {r['hit_n']}, 오선택 후 손실 {r['miss_F_lost']}")
+            value="A 원래. F를 기준으로 한 12,288답. "+" / ".join(parts)+"."
+        elif topic=="signal":
+            r=[get("signal_q15_donor",domain="location",edit=k) for k in ("donor","roll")]
+            value=(f"개발용 Qwen 장소에서 25블록 뒤 다른 물건 방향을 뺐을 때 그 물건의 반대 후보가 X에서 "
+                   f"{r[0]['cross_donor_other']}/{r[0]['n']}번 이김. 크기를 맞춘 좌표 이동은 {r[1]['cross_donor_other']}번.")
         elif topic=="models":
             value="accepted/rejected에서 조건부 G가 고친 오답 수 "+", ".join(
                 name+" "+get("gate_"+t+"_ar_benefit")["fixed"] for t,name in
