@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-17 · 49/57개 실행, 25/29개 CPU 비교 검산 · 두 집합에서 겹치는 헤드 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-17 · 51/57개 실행, 29/29개 CPU 비교 검산 · 세 값과 두 대각선 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -22,7 +22,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 49개 실행과 25개 CPU 비교, 84개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 51개 실행과 29개 CPU 비교, 88개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
 
 - [x] **V96 Qwen 검산** · [주 조건과 실패 사례](followup/CROSS.md). A가 원래 값인 조건에서 변경 성공이 원문 색 47·장소 64건에서 N_X 5,585·5,956건으로 늘었다. 분모는 각각 6,144쌍이다. 같은 계산량의 규칙 차이와 두 설명 순서는 색에서 5,921건으로 더 높았다. [한 질문 확인](followup/transfer_case.py)은 `python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB`로 실행한다. 같은 입력을 모델에 다시 넣는 [단건 코드](followup/transfer_predict.py)는 모델 실행이 없는 상태에서만 사용한다.
 - [x] **Qwen의 남은 두 오류** · [행·단어 배정 결과](followup/ALLOCATION.md). 위 A/B 조건에서 지문별 물건 네 개와 후보 여덟 개를 중복 없이 배정하고 X를 쓰면 색·장소 모두 6,144쌍 전부 성공했다. 배정한 뒤 U만 쓰면 색 23쌍, 장소 20쌍이다. 사후 비교이며 단건 비용은 N_X의 네 배다. 영어 판정에는 오답이 남았다. [오프라인 사례](followup/allocation_predict.py)를 본다.
@@ -37,7 +37,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **응답 동사와 관사** · [검산 결과](followup/CUE.md). V96의 48이력에서 원형 동사 일치 기준은 Granite 색만 충족했다. 정답인 물건만 남기고 응답 시작을 `Answer:`로 바꾸면 Granite 장소에서 한 번 읽는 정답이 1,252→1,447개이고 X는 1,536개를 유지한다. Qwen 장소에서는 871→889개지만 X가 1,530→1,098개다. 사후 점검에서 오답 438개 전부 물건의 두 값 밖에 있었다.
 - [x] **두 집합에서 겹치는 헤드** · [검산 결과](followup/OVERLAP.md). 두 모델의 색과 장소에서 공통 집합의 균등화가 제안 선호와 규칙 반응을 함께 낮췄다. 공통 집합을 피하는 단일 입력 교정은 네 조건 모두 기준에 미달했다. 전체 차감으로 두 답을 모두 맞힌 비율의 개선 폭은 장소가 색보다 Qwen에서 27.86%p 작았고, Granite에서는 0.52%p 더 컸으나 구간에 0이 포함됐다.
 - [x] **과제 표현 사후 분해** · [입력 길이와 관사를 맞춘 검사](followup/WORDING.md). 정답인 물건의 장소 문구를 공통화하자 Granite의 두 답은 209→363/384단위가 됐다. Qwen의 X는 반대로 1,530→1,382/1,536답이 됐다.
-- [ ] **세 값과 두 대각선** · [별도 48이력의 세 값 대조](followup/three_plan.md), [역할 평균](followup/latin_plan.md), [세 후보 배정](followup/allocation_plan.md)을 검산한다. 이진 대조가 자동으로 부호를 뒤집는 문제를 다룬다. [표현 변경의 점수 분해](followup/latin_role_plan.md)는 Qwen의 집계를 본 뒤 더한 오류 분석이다.
+- [x] **세 값과 두 대각선** · [검산 결과](followup/THREE.md). 세 값의 원형에서 두 모델 모두 두 축 대조가 원문과 축약문 한 번을 앞섰다. 표현을 바꿔도 모든 물건을 맞게 찾았으나 Qwen 장소의 변경 성공은 20,374→7,567쌍으로 줄었다. [역할에 따른 사후 분해](followup/latin_role_plan.md)에서 임시 장소 오답이 집중됐다.
 - [ ] **읽기 위치의 모델 내부 역할** · [선택과 실제 기여](followup/bridge_plan.md)는 V96 중 24이력에서 같은 위치의 가중치를 직접 바꾼다.
 - [ ] **과제 사이 비율 교환** · [주의 비율 교환](followup/swap_plan.md)은 문구 대조와 같은 48이력에서 두 값의 비율을 바꾼다.
 - [ ] **중복 단어와 새 어휘** · [한 단어 공유](followup/repeat_plan.md)는 새 48이력 R48V에서 바꾼 후보와 중복된 값을 각각 시험한다.
@@ -79,6 +79,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 | 확인할 내용 | 조회할 ID |
 |---|---|
+| 세 가지 값과 역할 표현, 두 대각선과 후보 배정 | `three` · `diagonal` · `three_roles` · `three_assign` |
 | 과제 표현과 장소 단어를 나눈 비교 | `wording` |
 | 설명 순서와 표지에 무관한 성분의 영향 | `matched` |
 | 겹치는 헤드의 기여와 교정, 장소와 색에서 남은 차이 | `overlap` · `overlap_answer` · `overlap_tasks` · `overlap_motion` |

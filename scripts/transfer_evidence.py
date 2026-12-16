@@ -193,3 +193,34 @@ def extend(add,rows):
              scenario="was_is.is",metric="a d raw raw_pair cross",term="native wording values article code_gap value_plain value_article interaction"),
         *block("cue","rewrite","n base code fixed lost change low high cycle_low cycle_high bank0 bank1",
              domain=QUESTIONS,scenario="was_is.is",metric="raw raw_pair raw_both cross original proposed"))
+    scope3=dict(domain=QUESTIONS,form="same alias")
+    add("three","V3-48","표지 셋에서 두 축을 중심화하면 동시 정답이 늘어나는가","새 물건과 세 역할을 사용한 시험",
+        "주 표현은 same이다. 23,328쌍에서 여섯 답을 모두 맞혀야 한다. own_all은 한 물건의 세 표지를 모두 맞힌 수다.",
+        "THREE.md",*block("three","summary","questions edges triples unrelated correct edits own_all lost fixed switch tokens",
+            **scope3,method="B U I label rule same same_center W_I mask_I next_I"),
+        *block("three","decisions","primary positive meets cycle banks",**scope3),
+        *block("three","selection","questions row_hit ties outside rescued hurt",**scope3),
+        *block("three","intervals","change low high cycle_low cycle_high bank0 bank1",**scope3,
+            contrast="I-B I-U I-label I-rule I-same_center",measure="edits correct"))
+    add("diagonal","V3-48","같은 역할끼리 모은 성분과 반대 성분의 차이는 무엇인가","보조 대각선 분해",
+        "후보별 I=P+Q이다. P18은 여섯 규칙을 모두 읽는다. Q의 정답률 상한 1/3은 정확한 행을 고정한 조건에만 적용한다.",
+        "THREE.md",*block("latin","summary","correct edits own_all lost fixed switch",**scope3,method="I P Q P18 mask_P literal_Q"),
+        *block("latin","energy","questions P_fraction I_sq P_sq Q_sq dot",**scope3),
+        *block("latin","diagnostic","n wrong_row P_wins I_wins P_off P_recovered mask_hurt Q_literal_correct",**scope3),
+        *block("latin","intervals","change low high cycle_low cycle_high",**scope3,
+             contrast="I-P P-Q P18-P",metric="correct edits"))
+    add("three_roles","V3-48","같은 물건에서 역할 단어를 바꾸면 어느 성분에서 답을 잃는가","사후 점수 분해",
+        "참 물건에서 중복을 줄인 2,592개 축약문이다. F01·F10은 두 문구 점수의 혼합이다. 모델 내부의 인과 기여율이 아니다.",
+        "THREE.md",*block("latin","mix","n f00 f01 f10 f11 zero f00_ties f01_ties f10_ties f11_ties meets",
+              domain=QUESTIONS,scale="raw unit"),
+        *block("latin","mix_intervals","change low high cycle_low cycle_high bank0 bank1",
+              domain=QUESTIONS,scale="raw unit",metric="drop p q p_minus_q"),
+        *block("latin","roles","n before after fixed lost old_original old_temporary old_proposed old_other "
+               "new_original new_temporary new_proposed new_other",domain=QUESTIONS,role="original temporary proposed"))
+    add("three_assign","V3-48","세 후보씩 중복 없이 배정하면 어떤 효과가 있는가","세 역할의 배정 대조",
+        "배정은 정답 역할과 별개다. recovered와 damaged는 I 대비이며 lost는 B 대비다.",
+        "THREE.md",*block("allocation3","summary","edges edits questions correct lost fixed switch row_hit exact_set contains "
+             "recovered damaged miss_removed miss_other miss_order full short tokens",
+             **scope3,method="ind_open_I perm_open_I ind_top_I perm_join_U perm_join_I perm_join_P perm_mask_I"),
+        *block("allocation3","intervals","histories delta change low high cycle_low cycle_high bank0 bank1",
+             **scope3,measure="edits correct"))
