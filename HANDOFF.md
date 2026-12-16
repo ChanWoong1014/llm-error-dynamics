@@ -54,7 +54,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 - [x] **실패한 문장의 회복과 구현 검산** · [미리 정한 대조](followup/online_plan.md)와 [검산 결과](followup/ONLINE.md). 16문장 배치에서 두 모델 각각 12,288개 원문과 세 변형의 로짓이 전부 일치했다. 지정한 단건 48개에서 Granite는 T의 답 1개, Qwen은 추정한 행 1개가 달라졌다. Granite에서 M 때문에 잃은 203답을 F·T·S가 각각 194·192·196개 복구했다. 같은 문장을 다시 계산한 결과다.
 - [x] **원고 통합과 검산** · [본문 3쪽과 부록 8쪽](output/pdf/correction-study.pdf)에 P48의 사례, N48의 미확인 결과, H96의 경로·복구, J96의 결합 검증을 함께 넣었다. [XeLaTeX 원본](output/correction-study-source.zip)에서 두 분량을 각각 조판해 본문 내용과 링크가 같은지 확인했다. [수치와 근거 위치](followup/correction/README.md)를 참고한다.
-- [ ] **외부 제출 전** · 연구자와 지도교수가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
+- [ ] **외부 제출 전** · 단독 저자가 [제출 준비표](followup/submission.md)에 따라 주장 범위, 저자·소속·사사, 해당 회차 공식 공지와 양식, 투고 여부를 결정한다. 이 작업에서 GitHub 외부로 원고를 보내거나 Overleaf에 올리지 않는다.
 
 **검토 순서**  `python -S -X utf8 scripts/evidence.py blend --json`으로 J96의 주 비교를, `blend_errors`로 행 추정의 실패를 읽는다. `later_terms`와 `matched_damage`로 전환을 줄이면서도 새로 잃는 답을 본다. P48은 `pathway`, `pair_signs`, `midpoint`로 조회한다. 같은 이력에서 나온 수많은 입력을 독립 표본으로 세지 않는다.
 

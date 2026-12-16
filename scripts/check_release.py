@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output'
 PAPER=ROOT/'paper'
 RUN=ROOT/'runs'
-SAFE=re.compile(r'(?i)(?:jcw02|[/\\]users[/\\]|[a-z]:\\(?:dami-lab|windows)|(?:hf_|ghp_)[a-z0-9]{14,}|\.venv(?:[/\\]|$))')
+SAFE=re.compile(r'(?i)(?:jcw02|[/\\]users[/\\]|[a-z]:\\[a-z0-9_.-]+|(?:hf_|ghp_)[a-z0-9]{14,}|\.venv(?:[/\\]|$))')
 
 def compressed(s):return re.sub(r'\s+','',s)
 def sha(blob):return hashlib.sha256(blob).hexdigest()

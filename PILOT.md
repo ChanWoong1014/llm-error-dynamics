@@ -20,7 +20,7 @@ Qwen 1.5B는 상대쪽 색으로 답한 경우가 0개였다. 그럼에도 두 �
 
 ## 자료를 읽는 순서
 
-1. [연구실과 선행연구 대조](notes/decision.md), [독창성을 약화하는 반례와 수식](literature/challenge.md), [표현과 배치에 관한 대조](literature/layout.md)
+1. [주제 선정과 선행연구 대조](notes/decision.md), [독창성을 약화하는 반례와 수식](literature/challenge.md), [표현과 배치에 관한 대조](literature/layout.md)
 2. [내부 표현과 답안 선택](literature/mechanism.md), [조언과 지식 충돌](literature/context.md), [ARC-Easy 실제 조언 실험](notes/advice.md)
 3. [VLA 논문 대조](literature/vla.md), [시뮬레이션 설계와 중단 기준](literature/transfer.md). VLA 정책이나 로봇은 실행하지 않았다.
 4. 문헌 카드 91편은 본문 관련 절 확인 54편, 초록 선별 37편이다. [상태](literature/state.csv) 25편, [표현](literature/mechanism.csv) 23편, [맥락](literature/context.csv) 23편, [VLA](literature/vla.csv) 20편이다. 개별 메모에서 더 검토한 자료까지 중복 합산하지 않았다. 전체 검색의 완전성이나 최초성을 보장하지 않는다. HTML은 저장 후 로컬 브라우저에서 열면 검색과 비교를 이용할 수 있다.

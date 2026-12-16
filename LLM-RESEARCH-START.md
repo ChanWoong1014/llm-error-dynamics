@@ -1,4 +1,4 @@
-# DAMI Lab 개인 LLM 연구 시작점
+# 개인 LLM 연구 시작점
 
 이 문서가 있는 `llm-error-dynamics` 폴더가 실험 저장소의 루트다. **진행 상태와 다음 작업은 [HANDOFF.md](HANDOFF.md)에서 확인한다.** 이 문서와 코드, 검산용 결과는 비공개 GitHub와 동기화한다.
 

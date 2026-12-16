@@ -1,6 +1,6 @@
 # 언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용
 
-DAMI Lab 개인 연구 · 2026년 12월 · 비공개 연구 초안
+개인 단독 연구 · 2026년 12월 · 비공개 연구 초안
 
 > [다른 LLM에 넘길 짧은 요청과 실행 명령](LLM-RESEARCH-START.md)
 >
@@ -43,7 +43,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 | 문제와 원인 이해 | [그림으로 읽는 해설](output/pdf/interference-guide.pdf) | 펜과 북의 예, 질의·키·값, 직접 교정할 수 있는 오답, 지표의 한계 |
 | 두 물건을 다룬 초기 원고 | [3쪽 PDF](output/pdf/ASK-short.pdf) · [편집용 Word](output/ASK-short.docx) | 질문과 판정 대상의 교차, 한 질문으로 보정하는 방법, 모델 간 차이 |
 | 세부 증거 확인 | [장문 PDF](output/pdf/main.pdf) · [XeLaTeX 주 파일](paper/main.tex) | 실험 설계, 경로 교체, 기준 방법, 조건별 실패, 통계와 문헌 |
-| 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 알려진 아이디어와 이 연구의 검증 범위, DAMI Lab 공개 연구와의 관계 |
+| 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 밝혀진 사실, 검증한 차이와 한계 |
 | 재실행 | [재현 순서](RUN_STAGE2.md) · [실험 결과](results/stage2) | 입력, 모델 리비전, 로컬 추론, 집계와 단일 질문 예제 |
 
 각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `ASK-short`만 2026년 ASK 양식을 참고했다. 현재 원고 `correction-study`와 이전의 `selective-transfer`는 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.

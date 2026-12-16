@@ -10,18 +10,6 @@
 
 [보고서 3쪽](../output/pdf/research-selection.pdf)에 후보 여덟 개와 선정 기준을 정리했다. 기존 정답표 감사는 독립된 연구로 두었다. 새로운 주제에서는 오류가 입력에서 유발되는 조건과 중간 계산을 연결할 수 있고, 변경 대상만 바꾸는 지시의 논리 구조가 로봇에도 그대로 남는다.
 
-## DAMI Lab과의 관계
-
-[공개 연구 방향](https://damilab.github.io/)에서 Trustworthy AI와 Physical AI의 접점에 놓인다. 공개된 내용만 근거로 삼았다.
-
-| 공개 연구 | 이어받을 점 | 이번에 분리해서 다루는 대상 |
-|---|---|---|
-| [SafeBranch](https://damilab.github.io/news/57/) | 동일 상태의 대안 행동을 짝지어 안전 판단이 갈리는 순간을 다룬다. | 변경한 물건의 판정 한 단어와 마지막 질문을 조작한다. 두 실행 사이에서 갱신과 보존이 함께 가능한지 본다. |
-| [HiP-LR](https://damilab.github.io/news/58/) | 일부의 실패가 독립된 다른 작업으로 번지지 않도록 국소 복구를 조직한다. | 외부 계획기가 분리해 주기 전에 LLM이 독립적인 변경안을 자체적으로 구분하는지 묻는다. 대상별 분리는 강한 비교군이다. |
-| [CONFS](https://damilab.github.io/publication/) | 실제로 가진 능력과 개입 대상의 일치 여부를 중요하게 다룬다. | 현재 문맥에서 판정을 구분하는지 검증한다. 모델 지식 삭제나 가중치 편집 효과는 평가하지 않았다. |
-| [FaVOR](https://damilab.github.io/news/56/) | 최종 점수와 그 점수를 정당화하는 가설을 별도 확인한다. | 무관한 답의 변화가 줄어도 필요한 변경을 못 하게 됐을 수 있다. 두 결과를 동시에 확인한다. |
-| [ReAim, Keep Safe and Carry On](https://damilab.github.io/publication/preprint/) | VLA 내부 표현과 선택적인 개입이라는 이웃 주제를 확인했다. | 공개 제목·표시만으로 연구실 내부의 세부 기여와 중복 여부를 판정할 수 없다. |
-
 ## 선행연구가 이미 설명하는 부분
 
 [Park 외](https://arxiv.org/pdf/2611.37980#page=14)는 무관한 근거의 철회 뒤 결론을 유지하는 능력을 평가한다. [Guo 외](https://arxiv.org/pdf/2609.38866#page=26)는 값이 전혀 겹치지 않는 변수에서 낡은 자기 값과 다른 변수의 복사를 구분한다. [Shu](https://arxiv.org/pdf/2611.01809#page=2)는 두 역할과 두 이진 조작의 대비 및 표현 복원까지 보였다. 이 프로젝트에서 쓰는 평균 대비도 그 분석으로 쓸 수 있다. [Huang 외](https://arxiv.org/html/2612.01038v1)는 사실을 공유하는 두 사람 사이의 전이를 내부 개입으로 보여줬다. [Tang 외](https://proceedings.mlr.press/v306/tang26ah.html)는 상자 간 상태 변화의 간섭을 분석했다.

@@ -76,7 +76,7 @@ def top(part,title,lead):
     c.addOutlineEntry(title,str(n),0,False)
     rect(X,29,U,2.1,navy)
     txt(X,52,'언어 모델의 판정 간섭     /     '+part,9,'B',teal)
-    txt(R,52,'DAMI LAB    /    개인 연구 노트',8.5,'B',slate,'right')
+    txt(R,52,'개인 연구 노트',8.5,'B',slate,'right')
     txt(X,95,title,21.5,'B',navy,limit=U)
     y=body(X,122,lead,z=10.8,dy=17.6,col=slate)
     assert y<165,(n,y)

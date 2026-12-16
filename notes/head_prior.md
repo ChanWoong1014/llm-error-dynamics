@@ -17,10 +17,6 @@
 | [Aligning Language Models Towards Counterfactual Invariance](https://arxiv.org/abs/2610.22942) | 짝을 이룬 반사실적 입력의 불변성과 관련 정보 활용을 함께 고려한다. | 인구 속성 대신 같은 상태에서 작업에 따라 필요성이 뒤바뀌는 판정으로 평가한다. |
 | [Zhang과 Nanda, Towards Best Practices of Activation Patching](https://arxiv.org/abs/2309.16042) | 개입 효과는 지표와 입력 손상 방식에 민감하다. | 양방향 최소쌍, 같은 층 대조, 다른 개입 방향, 원래 모델의 전체 순전파 검증을 함께 둔다. |
 
-## DAMI Lab과의 경계
-
-[연구실 공개 목록](https://damilab.github.io/publication/preprint/)의 ReAim은 VLA의 공간 일반화와 내부 표현을 다룬다. [SafeBranch 소개](https://damilab.github.io/news/57/)는 같은 상태에서 갈라지는 대안적인 행동을 이용한다. 이번 실험은 문맥에서 한 개체의 판정을 바꾸고 어떤 대상에 대해 묻는지를 바꾼 뒤, 모델 내부 경로의 효과를 검증한다. 주제가 맞닿는다는 사실은 연구실의 미공개 작업과의 차별성을 입증하지 않는다. 로봇에서의 동작 개선으로 해석할 근거도 없다.
-
 ## 논문이 주장할 수 있는 범위
 
 - 가장 방어하기 어려운 주장은 새로운 간섭 현상의 최초 발견, 새로운 헤드 조절 원리, 모든 언어와 모델에 공통인 회로, 실제 서비스에서의 개선이다.

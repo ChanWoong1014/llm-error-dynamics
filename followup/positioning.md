@@ -70,10 +70,6 @@ D237을 본 뒤 D546의 질문과 기준을 정했다. 두 집합의 대화 ID�
 
 개발에서 세 이진 판정을 네 조합으로 평균한 비교도 [이진 요인 설계](https://www.itl.nist.gov/div898/handbook/pri/section3/pri3342.htm)와 [불 함수의 직교 전개](https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf#page=22)에 기댄다. 세 변수에서 네 경우를 고른 평균이 일정 차수의 항을 제거하는 성질과, 세 문장을 고르는 주 교정 T가 좋은 답을 내는지는 서로 다른 질문이다. T는 세 문장마다 표지 수를 맞춘다. 1·2차 효과를 모두 지우는 네 입력 규칙이 아니다.
 
-### DAMI Lab 공개 작업과의 위치
-
-[연구실 논문](https://damilab.github.io/publication/)과 [프리프린트](https://damilab.github.io/publication/preprint/)에는 VLA의 내부 표현을 읽는 ReAim, 안전 개입의 적용 시점을 묻는 연구도 있다. [SafeBranch](https://damilab.github.io/news/57/)는 에이전트가 같은 상태에서 선택할 수 있는 대안 행동의 쌍을 학습에 활용한다. [HiP-LR](https://damilab.github.io/news/58/)은 장기 다중 로봇 계획의 실패를 관련 하위 작업에 한정해 처리한다. 여기서는 **독립적인 판정 사이의 간섭을 없애려다 맞힌 답을 잃는 과정**과, 동일 변경 전후에 유지할 답과 바꿀 답을 모두 맞혔는지를 언어 모델 안에서 검증한다. 공개 자료로 연구실 내부의 미공개 기획과 중복 여부를 확정할 수 없다. 로봇 환경, 행동 예측이나 안전성에 대한 실증 결과는 없다.
-
 ## 입력을 합치는 방법과의 비교
 
 [Guo 등의 M-Ped](https://aclanthology.org/2025.findings-emnlp.906/)는 여러 표현의 프롬프트에서 예측 확률을 평균한다. [Shi 등의 REPLUG](https://aclanthology.org/2024.naacl-long.463/)는 검색한 문서를 입력별로 제시하고 그 결과를 결합한다. [Giannetti 등](https://aclanthology.org/2026.findings-acl.583/)은 여러 문서가 있는 검색 증강 과제에서 방해 정보의 영향을 내부 개입으로 줄인다. 단순한 두 답 결합이나 개입 일반을 새 방법이라고 부르지 않는다.
