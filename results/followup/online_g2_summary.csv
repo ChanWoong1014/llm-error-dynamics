@@ -1,0 +1,3 @@
+batch,n,sha,position,first,set_exact,f,t,s,consensus,f_correct,t_correct,s_correct,ref_f_correct,ref_t_correct,ref_s_correct,views,same_anchor,same_first,same_logits,original_logits,pooled_logits,max_f,max_t,max_view
+16,12288,12288,12288,12288,12288,12288,12288,12288,12288,10745,10981,10902,10745,10981,10902,36864,36864,36864,36864,12288,12288,0,0,0
+1,48,48,48,48,48,48,47,48,48,43,42,44,43,43,44,144,144,144,0,0,0,0.06407928466796875,0.04930877685546875,0.10603141784667969
