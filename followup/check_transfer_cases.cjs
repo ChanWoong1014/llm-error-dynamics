@@ -1,0 +1,114 @@
+// Offline local QA of the V96 companion. No user data or websites.
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const {pathToFileURL}=require('node:url');
+const assert=require('node:assert/strict');
+const {createTrace}=require('./transfer_logic.cjs');
+const root=path.resolve(__dirname,'..');
+const out=path.join(root,'runs','transfer-qa');
+const preview=process.argv.includes('--preview');
+const filename=preview?path.join(out,'preview.html'):path.join(root,'output','transfer-cases.html');
+const html=fs.readFileSync(filename,'utf8');
+const read=id=>html.split('id="'+id+'">')[1].split('</script>')[0];
+const meta=JSON.parse(read('meta'));
+const buffer=Buffer.from(read('data'),'base64');
+assert.equal(crypto.createHash('sha256').update(buffer).digest('hex'),meta.digest);
+const trace=createTrace(meta,new Float32Array(buffer.buffer,buffer.byteOffset,buffer.length/4));
+assert.ok(html.replaceAll('\r','').includes(fs.readFileSync(path.join(__dirname,'transfer_logic.cjs'),'utf8').replaceAll('\r','')));
+const prompts=crypto.createHash('sha256');
+for(const h of meta.stories)for(const d of meta.tasks){
+  for(let q=0;q<4;q++)for(let x=0;x<16;x++) prompts.update(trace.english(h,d,q,x)+'\n','utf8');
+}
+assert.equal(prompts.digest('hex'),meta.prompts);
+function offline(){
+  let rows=0;
+  for(const model of meta.models){
+    const all=fs.readFileSync(path.join(root,'results','followup','cross_'+model+'_predictions.csv'),'utf8').trim().split(/\r?\n/);
+    const keys=all.shift().split(',');
+    for(const row of all){
+      const cells=row.split(',');
+      const fields=Object.fromEntries(keys.map((k,j)=>[k,cells[j]]));
+      if(fields.rule!=='1'||fields.code!=='ab'||fields.order!=='0')continue;
+      const domain=fields.domain,i=Number(fields.index);
+      for(let q=0;q<4;q++)for(let x=0;x<16;x++){
+        const s={model,domain,i,q,x};
+        assert.deepEqual(trace.parse(trace.key(s)),s);
+        const z=trace.trace(s);
+        assert.equal(z.gold,Number(fields.gold[16*q+x]));
+        for(const [method,ans] of Object.entries(z.answers)){
+          assert.equal(ans,Number(fields[method][16*q+x]));
+        }
+        rows++;
+      }
+    }
+  }
+  assert.equal(rows,24576);
+  console.log('Independent JS replay',rows,'questions, 196608 answers');
+}
+async function check(){
+  const {chromium}=require('playwright');
+  fs.mkdirSync(out,{recursive:true});
+  const browser=await chromium.launch({headless:true,executablePath:process.env.QA_CHROMIUM||undefined,
+                args:['--disable-gpu','--disable-background-networking','--disable-default-apps']});
+  const errors=[];
+  const file=pathToFileURL(filename).href;
+  try {
+    const page=await browser.newPage({offline:true,viewport:{width:1200,height:900},deviceScaleFactor:1});
+    page.setDefaultTimeout(5000);
+    page.on('pageerror',e=>errors.push(String(e)));
+    page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text());});
+    page.on('request',r=>{if(r.url().split('#')[0]!==file) errors.push('unexpected request');});
+    await page.goto(file);
+    const shot=async(name,fullPage=false)=>{
+      const clip=await page.evaluate(()=>[...document.querySelectorAll('main,body,header,footer,button,label,h1,h2,h3,.fact,.entry,.score,td,th,table,pre,.outcomes,.guide,.summary')]
+        .filter(x=>x.offsetWidth&&x.scrollWidth>x.clientWidth+2)
+        .map(x=>[x.tagName,x.className,x.textContent.slice(0,17),x.clientWidth,x.scrollWidth]));
+      assert.deepEqual(clip,[]);
+      await page.screenshot({path:path.join(out,'viewer-'+name+'.png'),fullPage});
+    };
+    const state=()=>trace.parse(new URL(page.url()).hash);
+    assert.ok(state());
+    const start=trace.trace(state());
+    assert.ok(start.answers.J!==start.gold && start.answers.N_X===start.gold &&
+              start.answers.N_U!==start.gold && start.answers.R_X!==start.gold);
+    assert.equal(await page.locator('#items .fact').count(),4);
+    await shot('desktop');
+    const before=state(), changed=(before.q+1)%4;
+    await page.locator('#q'+changed).check();
+    assert.equal(state().q,changed);
+    const other=trace.flag(before.x,changed)?'B':'A';
+    await page.locator('#pick'+changed+other).click();
+    assert.equal(state().x,before.x^(8>>changed));
+    if(meta.models.length>1)await page.selectOption('#model','g2');
+    await page.selectOption('#domain','location');
+    await page.selectOption('#story',String(meta.stories.length-1));
+    await page.selectOption('#edge-select',String((changed+2)%4));
+    const selected=state();
+    const obs=trace.trace(selected);
+    assert.ok((await page.locator('#answer').textContent()).includes(meta.words.location[obs.gold]));
+    assert.ok((await page.locator('#finding').textContent()).length>10);
+    await page.locator('#points summary').click();
+    await page.selectOption('#toggle-scores','old');
+    assert.equal(await page.locator('#contrasts tr').count(),8);
+    await page.locator('details').last().locator('summary').click();
+    assert.ok((await page.locator('#source').textContent()).includes('location of the '+meta.stories[selected.i].names[changed]+'?'));
+    for(const width of [1040,821,705,671,590,395,320]){
+      await page.setViewportSize({width,height:840});
+      await shot(width,true);
+    }
+    for(const k of ['need','recover','miss','again']){
+      const start=state();
+      const next=k==='again'?before:(trace.seek(start,k)||start);
+      await page.locator('#'+k).click();
+      assert.deepEqual(state(),next);
+    }
+    const key=trace.key(state());
+    await page.reload();
+    assert.equal(trace.key(state()),key);
+    assert.deepEqual(errors,[]);
+    console.log('Browser QA: fixed and changed states, both tasks, scores, edge comparison, 320 through 1200 px');
+  }finally{await browser.close();}
+}
+if(!preview)offline();
+if(process.argv.includes('--browser'))check().catch(e=>{console.error(e);process.exitCode=1;});
