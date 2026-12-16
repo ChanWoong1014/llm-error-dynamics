@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-16 · 35/35 실행 완료 · 두 모델 J96 검산 완료 · 본문·부록 조판 및 검산 완료 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-16 · 기존 35개 실행 및 조판 완료 · 모델·과제별 실패 분석 중 · 비공개·미제출**  |  [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -20,7 +20,9 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 논문을 위한 계산과 원고 작업을 마쳤다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 35개 실행과 17개 CPU 비교, 54개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 다음 결정은 연구자 검토와 투고 여부다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 35개 실행과 17개 CPU 비교, 54개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다.
+
+- [ ] **모델과 과제에 따른 실패 원인과 교정** · [추가 계획](followup/shift_plan.md). J96에서 원인을 개발 분석한 뒤, 원문과 축약문에서 읽을 정보를 분리하고 새 명사에서 다시 검증한다.
 
 - [x] **P48 실패 분석** · [전환과 정답 손익](followup/CANCELLATION.md). A/B에서 새 전환 135쌍, 없앤 전환 68쌍이었다. 이 중 새 전환 117쌍은 두 끝의 출력 점수를 평균해도 생겼다. [개발 계획](followup/cancellation_plan.md)과 교정 후보는 사후 분석이다.
 - [x] **N48 원인 검증** · [수치와 해석](followup/BALANCE.md). A/B 무관 전환은 기본 605쌍, 첫 값 평균 618쌍, 차이 제거 601쌍, 공통 이동 600쌍이다. 세 주 비교 구간이 모두 0을 포함해 첫 값 차이 제거가 전환을 늘린다는 주장을 확인하지 못했다. [추가 개발 대조](followup/ORBIT.md)에서는 T의 변경 성공이 F에 비해 A/B 1,428→1,804건, 영어 45→28건이다. H96과 별도 개발 비교다.
