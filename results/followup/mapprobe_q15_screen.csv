@@ -1,0 +1,10 @@
+kind,query,key,layer,head,form,total,color,location
+old,last,label,14,6,native,1536,425,670
+old,last,label,14,6,answer,1536,407,418
+old,last,label,14,6,neutral,1536,408,415
+last_label,last,label,20,11,native,1536,1354,1382
+last_label,last,label,20,11,answer,1536,1386,1317
+last_label,last,label,20,11,neutral,1536,1382,1360
+all,noun,colon,2,3,native,1536,1536,1536
+all,noun,colon,2,3,answer,1536,1536,1536
+all,noun,colon,2,3,neutral,1536,1536,1536
