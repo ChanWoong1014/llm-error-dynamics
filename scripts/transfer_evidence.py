@@ -253,3 +253,19 @@ def extend(add,rows):
         "BRIDGE.md",rows("bridge_matched","count total change low high cycle_low cycle_high bank0 bank1 positive negative",
             operation="B-R_flat R_flat_control R_own-R_next R_destination_control B-N_flat N_flat_control N_own-N_next N_destination_control",
             metric="correct edits",contrast="color location g2 q15 interaction"))
+    add("swap","V96","색과 장소의 주의 비율을 옮기면 평균 선호 차이가 따라가는가","원형과 문구 대조",
+        "같은 모델 안의 교환이다. M은 (원래 차이−교환 후 차이)/2이며 기여율이 아니다. 원형 native가 주 비교다.",
+        "SWAP.md",*block("swap","effects","unit delta H_forward H_reverse H_swapped H_moved H_residual control_moved versus_control",
+             pair="native answer plain article match_color match_location",metric="a d raw raw_pair"),
+        *block("swap","decisions","primary direction_allowed gap_positive H_positive above_control meets cycle both_banks",
+             pair="native answer plain article match_color match_location"),
+        *block("swap","intervals","change low high cycle_low cycle_high bank0 bank1",
+             pair="native answer plain article match_color match_location",metric="a",measure="delta H_moved versus_control"))
+    add("swap_answers","V96","비율의 교환으로 정답을 얻거나 잃는가","한쪽씩 본 원형의 교환",
+        "T가 받는 쪽일 때 장소, S일 때 색이다. 개별은 각 1,536답, A 원래에서 두 답을 같이 맞힌 수는 384단위 중 센다.",
+        "SWAP.md",*block("swap","summary","units a d raw raw_pair cross fixed lost changed mass moved displacement",
+             pair="native",side="T S",arm="base H control"))
+    add("swap_boundary","V96","선호가 옮겨졌는데도 두 표지를 맞히지 못한 이유는 무엇인가","원형 48이력, 모델별 384단위의 사후 분해",
+        "rule 1은 A가 원래 값인 조건이다. u_up은 작은 쪽 정답 여유가 커진 수, short는 그중 두 후보도 구분하지 못한 수다.",
+        "SWAP.md",*block("swap","boundary","n m g abs_m u v old new both two_new pair blocked fixed lost u_up short other enough "
+            "u_down worse_was_ok worse_lost pair_tie outer_tie",domain=QUESTIONS,rule="1 0",arm="base H control"))

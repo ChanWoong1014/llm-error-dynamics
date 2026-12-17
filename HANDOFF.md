@@ -1,6 +1,6 @@
 # 지금 이어서 할 연구
 
-**2026-12-17 · 53/57개 실행, 29/29개 CPU 비교 검산 · 읽기 위치의 모델 내부 역할 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-17 · 55/57개 실행, 29/29개 CPU 비교 검산 · 과제 사이 비율 교환 완료 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
 
 **처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
 
@@ -22,7 +22,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 현재 할 일
 
-**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 53개 실행과 29개 CPU 비교, 93개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
+**한 편의 원고를 보강하기 위해 모델·과제에 따른 실패를 다시 조사하고 있다.** 새로 학습한 모델은 없다. [시작 문서](LLM-RESEARCH-START.md)와 [주 조건 및 실패 조건](followup/BLEND.md)을 읽는다. 55개 실행과 29개 CPU 비교, 96개 근거 항목을 저장해 두었다. 문서나 수치 검토에는 GPU가 필요 없다. 기존 원고는 보존한다. 추가 단계는 [이력과 실행표](results/followup/transfer_cohorts.json), [선행연구 비교](followup/transfer_related.md), [검산 순서](followup/REPLAY.md)에서 확인한다. `python -B -S -X utf8 followup/verify_transfer.py`로 끝난 추가 조건을 원자료에서 재계산할 수 있다. 파일 준비 상태와 로컬 체크포인트 수는 `scripts/project_status.py --brief`의 전이 실험 항목에서 확인한다.
 
 - [x] **V96 Qwen 검산** · [주 조건과 실패 사례](followup/CROSS.md). A가 원래 값인 조건에서 변경 성공이 원문 색 47·장소 64건에서 N_X 5,585·5,956건으로 늘었다. 분모는 각각 6,144쌍이다. 같은 계산량의 규칙 차이와 두 설명 순서는 색에서 5,921건으로 더 높았다. [한 질문 확인](followup/transfer_case.py)은 `python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB`로 실행한다. 같은 입력을 모델에 다시 넣는 [단건 코드](followup/transfer_predict.py)는 모델 실행이 없는 상태에서만 사용한다.
 - [x] **Qwen의 남은 두 오류** · [행·단어 배정 결과](followup/ALLOCATION.md). 위 A/B 조건에서 지문별 물건 네 개와 후보 여덟 개를 중복 없이 배정하고 X를 쓰면 색·장소 모두 6,144쌍 전부 성공했다. 배정한 뒤 U만 쓰면 색 23쌍, 장소 20쌍이다. 사후 비교이며 단건 비용은 N_X의 네 배다. 영어 판정에는 오답이 남았다. [오프라인 사례](followup/allocation_predict.py)를 본다.
@@ -40,7 +40,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 - [x] **과제 표현 사후 분해** · [입력 길이와 관사를 맞춘 검사](followup/WORDING.md). 정답인 물건의 장소 문구를 공통화하자 Granite의 두 답은 209→363/384단위가 됐다. Qwen의 X는 반대로 1,530→1,382/1,536답이 됐다.
 - [x] **세 값과 두 대각선** · [검산 결과](followup/THREE.md). 세 값의 원형에서 두 모델 모두 두 축 대조가 원문과 축약문 한 번을 앞섰다. 표현을 바꿔도 모든 물건을 맞게 찾았으나 Qwen 장소의 변경 성공은 20,374→7,567쌍으로 줄었다. [역할에 따른 사후 분해](followup/latin_role_plan.md)에서 임시 장소 오답이 집중됐다.
 - [x] **읽기 위치의 모델 내부 역할** · [검산 결과](followup/BRIDGE.md). V96 중 24이력이다. Qwen에서 새 선택기 N은 두 과제 모두 1,536답의 행을 전부 맞혔으나 네 위치를 균등화해도 1위가 바뀐 수는 색 1, 장소 4개였다. 기존 R의 균등화로 Granite 정답은 각각 36개, 11개 줄었다. 같은 층 대조를 뺀 정답률 감소의 모델 차이는 색 2.21%p, 장소 0.78%p였다. 같은 이력에서 낸 사후 차이이며 헤드 출력의 변화량은 다르다.
-- [ ] **과제 사이 비율 교환** · [주의 비율 교환](followup/swap_plan.md)은 문구 대조와 같은 48이력에서 두 값의 비율을 바꾼다. Qwen의 [원형 집계](results/followup/swap_q15_summary.csv)와 [경계 분해](results/followup/swap_q15_boundary.csv)까지 검산했다. 장소의 두 후보 여유가 개선된 246단위 중 240단위는 아직 두 답을 모두 맞히지 못했다. [보조 분석 계획](followup/swap_boundary_plan.md)은 이 모델의 집계 후에 썼다. Granite도 확인한 뒤 비교한다.
+- [x] **과제 사이 비율 교환** · [검산 결과](followup/SWAP.md). V96 48이력, 정확한 물건의 축약문에서 두 값에 주는 비율만 교환했다. 원형의 장소·색 제안 선호 차이는 두 모델 모두 양방향으로 줄었다. 같은 층 대조를 뺀 평균 이동은 Granite 0.712, Qwen 0.658로 양수였다. 색의 비율을 받은 장소에서 주 규칙의 두 표지를 모두 맞힌 수는 Granite 209→222, Qwen 14→10이다. Qwen에서 작은 쪽 정답 여유가 커진 246단위 중 240단위는 여전히 0에 못 미쳤다. 다른 문장을 요구하는 진단이다.
 - [ ] **중복 단어와 새 어휘** · [한 단어 공유](followup/repeat_plan.md)는 새 48이력 R48V에서 바꾼 후보와 중복된 값을 각각 시험한다.
 - [ ] **같은 비용에서 방법의 우열이 달라지는 이유** · [입력 네 번의 규칙 대조](followup/matched_cost_plan.md)는 V96에서 본 차이를 분해하고 R48V에서 새 값 단어로 방향을 재확인한다. 두 실험 내 저장 점수만 쓴다.
 - [ ] **내부와 출력의 결합 대조** · [제한된 보충 실행](followup/interaction_plan.md)은 V96에서 관측하지 못한 오선택 문장을 채우고 R48V 새 어휘에서 같은 층 대조와 비교한다. 주 설계의 57개 실행에 더해 모델별로 한 번씩 별도로 센다. 같은 이력을 재사용한다.
@@ -80,6 +80,7 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 | 확인할 내용 | 조회할 ID |
 |---|---|
+| 두 값의 어텐션 비율만 교환한 효과와 손익 | `swap` · `swap_answers` · `swap_boundary` |
 | 판정 위치를 읽는 것과 원문에 인과적으로 작용하는 것 | `bridge` · `response` · `fusion` · `bridge_pairs` |
 | 물건을 바꿔야 하는 경우와 표지만 바꾸면 되는 경우 | `factor` |
 | 세 가지 값과 역할 표현, 두 대각선과 후보 배정 | `three` · `diagonal` · `three_roles` · `three_assign` |

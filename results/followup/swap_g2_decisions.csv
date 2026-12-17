@@ -1,0 +1,15 @@
+pair,primary,direction_allowed,gap_positive,H_positive,above_control,meets,cycle,both_banks
+native,1,1,1,1,1,1,1,1
+answer,0,1,1,0,0,0,0,0
+plain,0,1,0,0,0,0,0,0
+article,0,1,1,0,0,0,0,0
+the_color,0,1,0,0,0,0,0,0
+prefix_color,0,1,1,0,0,0,0,0
+was_is_color,0,1,1,0,0,0,0,0
+is_was_color,0,1,0,0,0,0,0,0
+the_location,0,1,0,0,0,0,0,0
+prefix_location,0,1,1,1,1,1,1,1
+was_is_location,0,1,1,1,1,1,1,1
+is_was_location,0,1,1,0,0,0,0,0
+match_color,0,1,1,1,1,1,1,1
+match_location,0,0,1,1,1,0,0,0
