@@ -114,26 +114,28 @@ For another LLM: read this queue and AGENTS.md, then check the offline status. V
 
 ## 상태 확인, 검산과 동기화
 
-저장소 루트 기준, Python 3.10 이상이다. 이 PC에서 시스템 Python이 없으면 `python` 대신 `.\.venv\Scripts\python.exe`를 쓴다. 처음 네 줄은 가중치·네트워크 없이 실행한다.
+저장소 루트 기준, Python 3.10 이상이다. 이 PC에서 시스템 Python이 없으면 `python` 대신 `.\.venv\Scripts\python.exe`를 쓴다. 아래 명령은 가중치·네트워크 없이 실행한다. 마지막 두 명령은 전체 결과를 다시 읽으므로 오래 걸린다.
 
 ```powershell
 git status --short --branch
 python -S -X utf8 scripts/project_status.py --brief
 python -S -X utf8 scripts/evidence.py --check --complete
 python -S -X utf8 followup/verify.py --baseline --complete
+python -S -X utf8 followup/verify_transfer.py
 ```
 
 | [상태 명령](scripts/project_status.py)의 항목 | 다음 작업 |
 |---|---|
 | `pending`, `key_results` | 이 문서에서 미완료 표시한 결정과 현재 표에서 읽은 숫자다. 각 결과 키를 위의 조회 ID로 쓴다. |
-| `exports`, `cpu_comparisons` | [파일 목록](followup/export_manifest.py) 기준 35개 실행, 별도 집계 17묶음의 존재를 센다. 실제 숫자는 `verify.py`로 검산한다. 모든 패널과 원고가 있으면 `--complete`도 쓴다. |
+| `exports`, `cpu_comparisons` | [기존 35개 실행·17개 비교](followup/export_manifest.py)에 [22개 실행·12개 비교](followup/transfer_catalog.py)를 더한 57개와 29개의 파일 준비 상태다. 기존 자료는 `verify.py`, 이후 결과는 `verify_transfer.py`로 재계산한다. |
+| `transfer_study`, `supplement`, `framing` | 첫 항목은 위 합계에 이미 들어간 22개 실행과 12개 비교다. 뒤 두 항목은 같은 원자료를 활용하는 [내부 결합](followup/interaction_plan.md)과 [과제 명칭 교체](followup/framing_plan.md)의 별도 실행으로 각각 2개씩이다. 두 보충 분석에서 추가된 독립 이력은 없다. |
 | `missing_files`, `exported_without_summary`, `partial_analysis`, `pending_comparisons` | 원점수가 있으면 집계부터 확인한다. `--json`에 표본, 계획, 입력 의존성, 명령이 있다. 다시 만들기 전에 [검산·생성 구분](followup/README.md)을 읽는다. |
-| `missing_materials` | 현재와 이전의 PDF·편집 ZIP 세 쌍, 오프라인 사례 화면 네 개, P48 요약 그림 중 빠졌거나 비어 있는 파일이다. 기록된 표에서 다시 만든다. |
-| `local_checkpoints`, `stop_markers` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
+| `missing_materials` | 현재 원고의 PDF·편집 ZIP·Word와 사례 탐색기, 이전 검토 자료 중 빠졌거나 비어 있는 파일이다. [재현 안내](followup/REPLAY.md)에서 필요한 절차를 확인한다. |
+| `local_checkpoints`, `stop_markers`, 각 추가 단계의 `local`, `stop` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
 
 **동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.
 
-**새 클론에서 재현**  전체 Git 이력이 있는 저장소에서 [계획과 결과 순서](scripts/protocol_history.py) `python -S -X utf8 scripts/protocol_history.py --fetched`와 [격리 검산](scripts/audit_checkout.py) `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 쓴다. 누락 조건이 없을 때 두 명령에 `--complete`를 붙인다. 둘 다 마지막으로 받아 둔 원격 기록을 사용한다. Git 커밋 순서로 로컬 실행 시점이나 외부 사전등록을 입증할 수 없다. 두 번째 명령은 커밋된 파일만 임시 폴더에 꺼내 검산한다. 원고 검사에는 pypdf가 필요하다.
+**새 클론에서 재현**  전체 Git 이력이 있는 저장소에서 [기존 계획과 결과](scripts/protocol_history.py) `python -S -X utf8 scripts/protocol_history.py --fetched`, [추가 계획과 결과](scripts/transfer_history.py) `python -S -X utf8 scripts/transfer_history.py --fetched`, [격리 검산](scripts/audit_checkout.py) `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 쓴다. 누락 조건이 없을 때 세 명령에 `--complete`를 붙인다. 모두 마지막으로 받아 둔 원격 기록을 사용한다. Git 커밋 순서로 로컬 실행 시점이나 외부 사전등록을 입증할 수 없다. 마지막 명령은 커밋된 파일만 임시 폴더에 꺼내 검산한다. 원고 검사에는 pypdf가 필요하다.
 
 **자료 경계**  Git에는 계획·코드·리비전·합성 사례·검산 자료·원고를 둔다. 모델 출처는 `results/*_model.json`에서 확인한다. `.venv/`, `models/`, 대화 원문이 담긴 `cache/`, 재개 파일·조판 로그가 있는 `runs/`는 이 PC에만 있다. 기준판의 재조판·검사 명령과 관련 주의점은 [재현 매뉴얼](RUN_STAGE2.md)에 있다.
 

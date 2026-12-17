@@ -101,6 +101,8 @@ python -B -S -X utf8 followup/transfer_predict.py --input runs/transfer-example.
 
 [네 축약문의 대조](MATCHED_COST.md)는 V96에서 `python -B -S -X utf8 followup/transfer_budget.py q15`, R48V에서는 `repeat_budget.py q15`로 검산한다. 두 모델에서 각각 실행한다. `test_budget.py`는 계수가 알려진 자료, 읽을 행이 설명 순서에 따라 달라지는 경우, 동점과 판정 경계에서 코드를 점검한다.
 
+[설명 순서와 경쟁 후보의 사후 진단](SCHEDULE.md)은 Qwen R48V 집계를 확인한 뒤 추가했다. 전체 입력 여덟 개에서 네 개만 쓰는 순서를 J96으로 고른다. `python -B -S -X utf8 followup/test_contrast_order.py`, `python -B -S -X utf8 followup/contrast_replay.py q15`, `python -B -S -X utf8 followup/contrast_recount.py q15 --examples`를 차례로 실행한다. Granite는 마지막 두 명령에서 `q15`를 `g2`로 바꾸고 `--examples`를 생략한다. 점수와 손익, 중복을 뺀 사례의 경계를 다시 계산한다. 실험 횟수나 독립 표본 수에 더하지 않는다.
+
 [설명 순서의 영향](ORDER.md)을 점검하려면 `transfer_order.py q15 cross`와 `transfer_gap.py q15 cross`를 같은 방식으로 실행한다. 단일 입력을 처리할 때에는 선택 사항인 `--a-first`로 A가 원래 값을 지시하는 규칙 두 문장을 A 먼저로 정렬한다. `--r48v`는 R48V의 새 값 목록과 두 물건의 값 하나가 같은 지문을 허용한다. [배정 실행기](allocation_predict.py)에서 이 옵션을 쓰면 추가로 `--method perm_open_X`, `--method perm_center_X`, `--method perm_low_X` 또는 `--method perm_join_X`를 명시한다. 마지막 방법만 후보에 중복 금지를 강제한다. 결과 최상단의 method와 answer는 선택한 방법에 해당한다. details의 answer는 일대일 제약을 적용한 대조다. 배정과 단일 입력의 작은 모형 비교는 [R48V 검산기](test_repeat_native.py)를 사용한다.
 
 ## 내부 개입과 최종 대조를 함께 쓴 보충 검증
