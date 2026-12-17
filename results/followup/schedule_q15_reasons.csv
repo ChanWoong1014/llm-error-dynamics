@@ -1,0 +1,13 @@
+scope,domain,event,edits,questions,other_row,old_opposite,old_outside,new_opposite,new_outside,other_error,ties_Z,ties_R
+V96,color,gain,0,0,0,0,0,0,0,0,0,0
+V96,color,loss,120,48,0,0,48,0,0,0,0,0
+V96,location,gain,0,0,0,0,0,0,0,0,0,0
+V96,location,loss,400,160,0,0,160,0,0,0,0,0
+single,color,gain,120,48,0,0,0,0,48,0,0,0
+single,color,loss,40,16,0,16,0,0,0,0,0,0
+single,location,gain,0,0,0,0,0,0,0,16,0,0
+single,location,loss,960,544,0,96,448,0,0,16,0,0
+shared,color,gain,120,48,0,0,0,0,48,0,0,0
+shared,color,loss,80,32,0,32,0,0,0,0,0,0
+shared,location,gain,0,0,0,0,0,0,0,16,0,0
+shared,location,loss,958,558,0,64,494,0,0,16,0,0

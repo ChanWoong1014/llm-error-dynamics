@@ -1,0 +1,13 @@
+scope,domain,event,questions,groups,histories,other_row,old_outside,old_opposite,new_outside,new_opposite,repeats,rivals
+V96,color,gain,0,0,0,0,0,0,0,0,,
+V96,color,loss,48,3,3,0,3,0,0,0,16x3,brown=3
+V96,location,gain,0,0,0,0,0,0,0,0,,
+V96,location,loss,160,10,10,0,10,0,0,0,16x10,gym=8 hall=2
+single,color,gain,48,3,3,0,0,0,3,0,16x3,tan=3
+single,color,loss,16,1,1,0,0,1,0,0,16x1,lime=1
+single,location,gain,0,0,0,0,0,0,0,0,,
+single,location,loss,544,34,21,0,28,6,0,0,16x34,factory=1 hospital=17 hotel=3 market=1 school=11 station=1
+shared,color,gain,48,3,3,0,0,0,3,0,16x3,tan=3
+shared,color,loss,32,2,2,0,0,2,0,0,16x2,lime=2
+shared,location,gain,0,0,0,0,0,0,0,0,,
+shared,location,loss,558,35,21,0,31,4,0,0,14x1 16x34,factory=1 hospital=17 hotel=3 school=13 station=1

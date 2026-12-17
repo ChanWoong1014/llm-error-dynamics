@@ -68,6 +68,15 @@ def main():
                 for program in catalog.PROGRAMS:
                     execute(program,job["tag"])
         print(catalog.PLAN,"verified",supplement["ready"],"/",supplement["total"])
+    execute("test_contrast_order")
+    for tag in m.TAGS:
+        if not {"cross_"+tag,"repeat_"+tag}.intersection(missing):
+            # Extra post-hoc diagnostics of the existing cost comparison.
+            # Same saved inputs and histories, no new model execution.
+            ready=(m.ROOT/"results"/"followup"/f"schedule_{tag}_summary.csv").is_file()
+            if ready or a.results or a.complete:
+                execute("contrast_replay",tag)
+                execute("contrast_recount",tag)
     execute("transfer_fact_roles","--test")
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")
