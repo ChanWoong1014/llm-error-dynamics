@@ -2,7 +2,7 @@
 
 같은 연구의 [모델·과제별 실패와 후속 재현](REPLAY.md), [문헌과 구별할 점](transfer_related.md), [기존 교정이 실패하는 두 조건](SHIFT.md)도 함께 읽는다.
 
-[세 쪽 Word 원고](../output/transfer-short.docx) · [V96 주 결과](CROSS.md) · [계산기 사례](../output/transfer-cases.html#q15/color/0/0/ABBB) · [전이 실험 재현](REPLAY.md)
+[본문 5쪽과 검증 부록 20쪽](../output/pdf/transfer-study.pdf) · [편집 원본](../output/transfer-study-source.zip) · [쪽별 근거](transfer_paper/README.md) · [세 쪽 Word 원고](../output/transfer-short.docx) · [V96 주 결과](CROSS.md) · [계산기 사례](../output/transfer-cases.html#q15/color/0/0/ABBB) · [전이 실험 재현](REPLAY.md)
 
 아래는 J96까지의 실험 재현 설명이다. J96은 기존 교정의 평가에 쓰였고 이후 새 방법의 개발에 활용됐다. 새 방법의 주 검증은 V96이다.
 
@@ -60,7 +60,7 @@
 
 ## 새로 받은 파일의 검산 범위
 
-[결과 목록](export_manifest.py)을 상태 조회와 수치 검산에 같이 쓴다. `scripts/project_status.py --brief`의 `exports`는 35개 실행 중 원점수·메타데이터·통계표가 모두 있는 수다. `cpu_comparisons`는 원래 8가지 분석, P48의 실패 재집계, P48과 N48의 교정 개발 각 두 가지, H96 두 모델의 [같은 오답 회복](ONLINE.md)과 [입력 결합 개발](combine_dev.md)을 합친 17묶음이다. 이 수를 독립 실험 횟수로 해석하지 않는다.
+[이전 단계의 결과 목록](export_manifest.py)은 J96까지의 35개 실행과 CPU 비교 17묶음이다. [추가 검증](REPLAY.md) 22개 실행과 12개 비교를 포함한 `scripts/project_status.py --brief`의 `exports`는 총 57개, `cpu_comparisons`는 총 29개다. 같은 자료를 쓴 보충 실행은 `supplement`와 `framing`에서 각각 2개를 따로 센다. 같은 이력에서 여러 번 실행한 결과를 독립 표본으로 더하지 않는다.
 
 - `missing`은 필요한 파일이 하나 이상 없는 실행이다. `missing_files`는 일부 파일이 보이는 실행에서 빠진 파일명만 적는다. 경로 기준은 `results/followup/`이다. `pending_comparisons`는 입력 표가 갖춰졌는데 출력 표가 덜 갖춰진 CPU 분석이다. 전체 의존 관계와 명령은 `--json`의 `progress.comparisons`와 각 실행의 `analysis`, `requires`에 있다.
 - 먼저 같은 커밋의 Git 파일과 비교한다. 실수로 지운 추적 파일을 다시 받는 일과 새로운 결과를 만드는 일을 구분한다. 수치 검산 명령에는 쓰기 옵션이 없다. 저장된 원점수가 온전하면 누락된 집계 때문에 GPU를 다시 돌릴 필요가 없다. 요약 상태는 내용과 해시가 옳다는 뜻이 아니다.

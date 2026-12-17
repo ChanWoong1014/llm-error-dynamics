@@ -1,0 +1,33 @@
+% !TeX program = xelatex
+\input{layout}
+\input{tables}
+\newif\ifnotes
+\notestrue % Set this to false for the main text alone.
+\begin{document}
+\color{ink}
+\twocolumn[{
+\begin{center}
+{\sffamily\fontsize{15.8}{20.5}\selectfont\bfseries\color{deep}언어 모델의 상태 추적 교정에서 개체 선택과 규칙 반응의 분리\par}
+\vspace{3pt}
+{\sffamily\fontsize{10.8}{13}\selectfont\color{deep}Separating Entity Selection and Rule Use in Language Model State Tracking\par}
+\vspace{3pt}{\sffamily\color{graytext}익명 검토본\quad Anonymous manuscript}
+\end{center}
+\boxnote{\Key{요약}\quad\input{abstract}}
+\noindent{\small\color{graytext}\textbf{주제어}\quad 개체 상태 추적, 판정 간섭, 표지 편향, 어텐션, 언어 모델 평가}\par\vspace{7pt}
+}]
+\input{intro}
+\clearpage
+\input{method}
+\clearpage
+\input{outcome}
+\clearpage
+\input{mechanism}
+\clearpage
+\input{discussion}
+\ifnotes
+\clearpage
+\onecolumn
+\renewcommand{\RunningHead}{검증 부록}
+\input{appendix}
+\fi
+\end{document}

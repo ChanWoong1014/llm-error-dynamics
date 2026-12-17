@@ -4,15 +4,17 @@
 
 > [다른 LLM에 넘길 짧은 요청과 실행 명령](LLM-RESEARCH-START.md)
 >
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [주 결과 재현](followup/REPLAY.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [이전 단계](followup/RESULTS.md)는 개발 과정을 확인할 때 읽는다.
+> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [주 결과 재현](followup/REPLAY.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [실험 결과](followup/RESULTS.md)에서 주 결과와 이전 개발 단계를 구분한다.
 
-**현재 원고 한 편**  [세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
+**현재 원고 한 편**  [본문 5쪽과 검증 부록 20쪽](output/pdf/transfer-study.pdf) · [편집 원본](output/transfer-study-source.zip) · [쪽별 근거](followup/transfer_paper/README.md) · [세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
 
 여권과 침대에 같은 판정이 적혔다. 여권을 어디로 옮길지 묻자 원래는 도서관을 고르던 Qwen이 교정 후 창고를 골랐다. 창고는 침대의 원래 위치였다. [이 사례](output/transfer-cases.html#q15/location/0/1/BBBB)와 [표지가 일치한 오선택 전부](followup/COMPARE.md#판정이-같아도-물건이-다르면-틀리는가)를 대조한다. 다른 물건을 남기면 질문의 단서가 사라질 수 있다. 물건을 정확히 남겨도 판정이 요구한 값보다 제안된 값을 더 선호할 수 있다.
 
 1. **두 오류를 구분한다.** 같은 축약문에 다른 답이 필요하면 한 번에 맞힐 수 있는 변경 수에 [상한](followup/CEILING.md)이 생긴다. 정확한 물건만 남긴 뒤에는 [두 후보의 점수](followup/CROSS.md)를 확인한다.
 2. **질문과 판정문 사이 점수로 물건을 고른다.** [선택 위치](followup/READERS.md)를 옮기고 판정 표지와 규칙을 각각 바꾼 네 축약문을 대조한다. [V96](followup/CROSS.md)의 A/B 주 조건에서 판정 변경 전후 여덟 답이 모두 맞은 경우가 6,144쌍 중 모델·과제별 5,585~6,080쌍이었다.
 3. **이득의 범위를 확인한다.** [같은 입력 수의 다른 방법](followup/MATCHED_COST.md)이 앞선 경우도 있다. [두 값의 어텐션](followup/FACT.md)과 [세 값에서 역할 표현을 바꾼 결과](followup/THREE.md)에서 한계를 확인한다. 영문 합성 지문과 다음 한 토큰 후보를 쓴 결과다. 이 비교로 다른 모델이나 실제 행동까지 판단할 수 없다.
+
+**원고의 범위**  PDF와 Word는 같은 연구의 검토본과 축약본이다. [타이머 사례](output/timer-case.html)에서 표현만 바꿔 후보 순위가 달라진 경우를 비교할 수 있다. Word는 V96의 주 질문을 중심으로 썼다. PDF 본문 4~5쪽과 부록 N·Q·R·S에는 [후보 공유](followup/REPEAT.md), [내부와 출력의 대조](followup/INTERACTION.md), [장소 표현과 선호 변화](followup/FRAMING.md)까지 포함했다. 실험은 주 설계 57회와 같은 이력의 보충 4회, CPU 비교 29개다. 별개의 합성 이력은 기존 연구 단계까지 모두 720개다. 한 토큰 후보의 점수와 자유 생성을 구분한다.
 
 [선행연구와 구분할 점](followup/transfer_related.md) · [저자가 확인할 질문](LLM-RESEARCH-START.md#저자가-혼자-확인해-볼-여섯-가지)
 
@@ -40,7 +42,7 @@ Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답
 
 | 목적 | 파일 | 볼 내용 |
 |---|---|---|
-| 현재 원고와 근거 | [Word](output/transfer-short.docx) · [전이 실험 재현](followup/REPLAY.md) | V96에서 모델과 과제를 나눠 해석하는 방법 |
+| 현재 원고와 근거 | [PDF](output/pdf/transfer-study.pdf) · [쪽별 근거](followup/transfer_paper/README.md) · [Word](output/transfer-short.docx) · [전이 실험 재현](followup/REPLAY.md) | V96에서 모델과 과제를 나눠 해석하는 방법 |
 | J96까지의 검토본 | [본문과 부록](output/pdf/correction-study.pdf) · [원본](output/correction-study-source.zip) | 한 위치의 값을 평균했을 때 생기는 실패, 뒤쪽 판정과 추가 계산의 효과, 새로운 물건과 과제에서의 한계 |
 | 두 모델의 같은 질문 | [오프라인 비교](output/correction-review.html#g2/split/0/M) · [후속 검증](followup/ONLINE.md) | H96에서 첫 행이 무관한 4,608쌍씩, 교정이 고친 답과 망가뜨린 답 |
 | 이전 선택적 교정 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |

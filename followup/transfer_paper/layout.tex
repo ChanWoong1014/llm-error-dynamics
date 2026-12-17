@@ -1,0 +1,119 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec,xeCJK,booktabs,amsmath,graphicx,xcolor,hyperref}
+\DeclareMathSizes{8.5}{9}{7}{5}
+\DeclareMathSizes{9}{9}{7}{5}
+\DeclareMathSizes{9.15}{9}{7}{5}
+\xeCJKsetup{CJKspace=true}
+\usepackage[left=19mm,right=19mm,top=22mm,bottom=21mm,headheight=14pt,headsep=5mm,footskip=10mm]{geometry}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{}
+\IfFontExistsTF{Malgun Gothic}{
+  \setCJKmainfont{Malgun Gothic}
+  \setCJKsansfont{Malgun Gothic}
+  \setCJKmonofont{Malgun Gothic}
+}{
+  \IfFontExistsTF{Noto Serif CJK KR}{
+    \setCJKmainfont{Noto Serif CJK KR}
+    \setCJKsansfont{Noto Sans CJK KR}
+    \setCJKmonofont{Noto Sans CJK KR}
+  }{
+    \setCJKmainfont{UnBatang}[AutoFakeBold=1.8]
+    \setCJKsansfont{UnDotum}[AutoFakeBold=1.8]
+    \setCJKmonofont{UnDotum}
+  }
+}
+\definecolor{ink}{HTML}{132A3D}
+\definecolor{deep}{HTML}{173C5D}
+\definecolor{teal}{HTML}{00695F}
+\definecolor{graytext}{HTML}{43596D}
+\definecolor{pale}{HTML}{EEF5F6}
+\definecolor{rust}{HTML}{9D3C20}
+\hypersetup{pdftitle={언어 모델의 상태 추적 교정에서 개체 선택과 규칙 반응의 분리},
+ pdfauthor={Anonymous},colorlinks=true,citecolor=teal,linkcolor=teal,urlcolor=teal,bookmarksopen=true}
+\renewcommand{\figurename}{그림}
+\renewcommand{\tablename}{표}
+\renewcommand{\refname}{참고문헌}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\renewcommand{\baselinestretch}{1.22}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{4pt}
+\setlength{\aboverulesep}{3pt}
+\setlength{\belowrulesep}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\makeatletter
+\def\ps@study{%
+\def\@oddhead{\hbox to\textwidth{\color{graytext}\sffamily\fontsize{8.2}{9}\selectfont
+\textbf{개체 상태 추적과 교정}\hfill \RunningHead\enspace /\enspace 익명 검토본}}%
+\def\@oddfoot{\hbox to\textwidth{\color{graytext}\sffamily\fontsize{8.2}{9}\selectfont
+비공개 연구 초안\enspace\textperiodcentered\enspace 2026년 12월\hfill\textbf{\thepage}}}%
+\let\@evenhead\@oddhead \let\@evenfoot\@oddfoot}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-7pt}{6pt}{\sffamily\large\bfseries\color{deep}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-7pt}{4pt}{\sffamily\normalsize\bfseries\color{teal}}}
+\makeatother
+\newcommand{\RunningHead}{개체 선택과 규칙 반응}
+\pagestyle{study}
+\newcommand{\Key}[1]{\textbf{\color{deep}#1}}
+\newcommand{\good}[1]{\textbf{\color{teal}#1}}
+\newcommand{\bad}[1]{\textbf{\color{rust}#1}}
+\newcommand{\lead}[1]{\par\noindent\Key{#1}\enspace}
+\newcommand{\hint}[1]{\par\noindent{\color{graytext}\fontsize{8.5}{10.5}\selectfont #1\par}}
+\newcommand{\capline}[1]{\refstepcounter{table}\par\noindent{\fontsize{9}{11}\selectfont\Key{표 \thetable.\enspace #1}\par}}
+\newcommand{\figline}[1]{\refstepcounter{figure}\par\noindent{\fontsize{9}{11}\selectfont\Key{그림 \thefigure.\enspace #1}\par}}
+\newcommand{\tabstretch}{1.04}
+\newenvironment{tab}[1]{\par\smallskip\noindent\begin{minipage}{\linewidth}\fontsize{9}{10.5}\selectfont\renewcommand{\arraystretch}{\tabstretch}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\end{minipage}\par}
+\newcommand{\boxnote}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{7pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-14pt\relax}\small #1\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\paperlink}[2]{\href{#1}{#2}}
+\newcommand{\pct}{\%}
+\newcommand{\pp}{\%p}
+\newcommand{\uhead}[1]{\textsf{#1}}
+\newcommand{\mtitle}[1]{\par\noindent{\sffamily\bfseries\color{deep}\fontsize{15}{18}\selectfont #1\par}\smallskip}
+
+\setlength{\columnsep}{8mm}
+\setlength{\parskip}{2.8pt}
+\setlength{\tabcolsep}{2pt}
+
+\definecolor{soft}{HTML}{EEF1F6}
+\definecolor{rulegray}{HTML}{C5D4DB}
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.6}{10}\selectfont\color{teal}#1}}
+\newcommand{\studyunit}[2]{\par\noindent\caps{#1}\enspace\Key{#2}\par}
+\newcommand{\topic}[3]{\phantomsection\pdfbookmark[1]{#2}{#1}\noindent
+{\sffamily\bfseries\color{deep}\fontsize{16}{21}\selectfont #2\par}
+\vspace{1pt}\noindent{\small\color{graytext}#3\par}\smallskip}
+\newcommand{\supportTitle}[1]{\par\medskip\noindent{\sffamily\bfseries\color{teal}\fontsize{11}{13}\selectfont #1\par}\smallskip}
+\newcommand{\abar}[2]{\rlap{\color{soft}\rule{24mm}{6pt}}\makebox[24mm][l]{\color{#1}\rule{#2mm}{6pt}}}
+\newcommand{\sepbar}{\par\noindent{\color{rulegray}\rule{\linewidth}{.45pt}}\par}
+\newcommand{\numneg}[1]{{\color{rust}$#1$}}
+\newcommand{\numpos}[1]{{\color{teal}$#1$}}
+\newcommand{\noun}[1]{\textsf{#1}}
+\newcommand{\diagramtag}[1]{\begingroup\setlength{\fboxsep}{2.6pt}\colorbox{teal}{\sffamily\bfseries\color{white}#1}\endgroup}
+\newcommand{\smallbody}{\fontsize{9.6}{12.5}\selectfont}
+\newcommand{\regime}[1]{\noindent{\sffamily\bfseries\color{deep}#1}\par}
+\newcommand{\KWord}[1]{\texttt{#1}}
+\newcommand{\sn}[1]{{\fontsize{8.4}{10.5}\selectfont #1}}
+\newcommand{\blocktitle}[1]{{\textsf{\textbf{\color{deep}#1}}}}
+\newcommand{\halfpair}[2]{\par\smallskip\noindent\begin{minipage}[t]{.484\linewidth}#1\end{minipage}\hfill\begin{minipage}[t]{.484\linewidth}#2\end{minipage}\par}
+\newcommand{\dual}[2]{\par\smallskip\noindent\begin{minipage}[t]{.468\linewidth}#1\end{minipage}\hfill\begin{minipage}[t]{.506\linewidth}#2\end{minipage}\par}
+\newcommand{\headruleline}{\vspace{1pt}\sepbar\vspace{1pt}}
+\newcommand{\maindata}{\renewcommand{\arraystretch}{1.11}\fontsize{9}{10.8}\selectfont}
+\newcommand{\mkey}[1]{\textsf{\bfseries #1}}
+\newcommand{\rnum}[1]{\textsf{\color{teal}\bfseries #1}}
+\newcommand{\mflow}[2]{\par\noindent\diagramtag{#1}\hspace{5pt}\Key{#2}\par}
+\newcommand{\metric}[1]{\textsf{\bfseries\color{deep}#1}}
+\newcommand{\barmark}[3]{\leavevmode\makebox[#1mm][l]{\rlap{\color{soft}\rule{#1mm}{5pt}}\color{#3}\rule{#2mm}{5pt}}}
+\newcommand{\signedbar}[2]{\leavevmode\hbox to 37mm{%
+  \rlap{\color{soft}\rule[1pt]{37mm}{5pt}}%
+  \rlap{\hspace*{#1mm}\color{teal}\rule[1pt]{#2mm}{5pt}}%
+  \rlap{\hspace*{12mm}\color{graytext}\rule[-.5pt]{.45pt}{8pt}}\hfil}}
+
+\definecolor{sand}{HTML}{DAAD64}
+\newcommand{\splitbar}[3]{\leavevmode\hbox{\color{rust}\rule{#1mm}{6.5pt}\color{sand}\rule{#2mm}{6.5pt}\color{teal}\rule{#3mm}{6.5pt}}}
+
+\newcommand{\metricpage}{%
+  \renewcommand{\baselinestretch}{1.08}\renewcommand{\tabstretch}{1.01}%
+  \setlength{\parskip}{2.1pt}\setlength{\aboverulesep}{2.4pt}\setlength{\belowrulesep}{2.4pt}%
+  \fontsize{9.6}{12.4}\selectfont}

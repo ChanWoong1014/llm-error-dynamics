@@ -4,18 +4,43 @@
 
 ## 먼저 확인할 것
 
-저장소 루트에서 Python 3.10 이상으로 실행한다. 첫 네 명령은 표준 라이브러리만 쓰며 모델을 실행하지 않는다. 전이 실험 원자료가 모두 갖춰지면 두 번째에 `--results`, 사례와 원고까지 갖추면 `--complete`를 추가할 수 있다. 첫 명령의 파일 수는 실행 중인 프로세스나 검산 성공을 뜻하지 않는다.
+저장소 루트에서 Python 3.10 이상으로 실행한다. 첫 네 명령은 표준 라이브러리만 쓰며 모델을 실행하지 않는다. 저장된 점수, 분석표, 사례와 원고 원본을 확인한다. 조판된 PDF의 표와 인용 검사는 아래에 별도로 적었다. Git 이력 검사는 전체 이력을 가진 복제본에서 실행한다. 일부만 보관한 경우 두 번째 명령에서 `--complete`를 빼면 있는 결과를 확인한다. 첫 명령의 파일 수는 실행 중인 프로세스나 검산 성공을 뜻하지 않는다.
 
 ```powershell
 python -B -S -X utf8 scripts/project_status.py --brief
-python -B -S -X utf8 followup/verify_transfer.py
-python -B -S -X utf8 scripts/transfer_history.py
+python -B -S -X utf8 followup/verify_transfer.py --complete
+python -B -S -X utf8 scripts/transfer_history.py --complete
 python -B -S -X utf8 followup/verify.py --complete --baseline
 ```
 
 - [전체 파일 명세](transfer_catalog.py)의 study별 ID와 모델로 자료를 찾는다. 예를 들어 `cross_q15`는 결과 폴더의 `cross_q15.json`과 이름 앞부분이 같은 CSV·감사 파일이다. `fact_screen_q15`의 산출물만 원자료와 접두사가 달라 `fact_q15_spec.json`, `fact_q15_grid.csv`도 확인한다. `--brief`의 exports와 cpu_comparisons는 전체 합계이며 transfer_study는 이 확장분만 가리킨다.
-- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 추가 실험이 모두 끝나면 전체는 57회 모델 실행과 모델 점수를 다시 읽는 CPU 비교 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
+- [이력 생성기](transfer_cohorts.py)는 기존 35회 실행 528이력 자료의 [설계표](../results/followup/cohorts.json)를 보존한다. J96은 기존 96이력이다. V96·V3-48·R48V는 다른 명사를 쓴 96개·48개·48개다. 주 설계 57회와 별도로 같은 자료를 쓰는 보충 실행이 4회 있다. 모델 점수를 다시 읽는 CPU 비교는 29개이며 서로 다른 합성 이력은 720개다. 모델·과제·실행 횟수를 표본 수에 곱하지 않는다. 실제 대화 D237과 D546은 별도다.
 - [계획 이력](../scripts/transfer_history.py)은 Git에서 계획과 원자료가 처음 저장된 순서를 확인한다. 새 평가에 쓰는 행 선택기와 두 값 주의 헤드 목록은 개발 표에서 먼저 저장했는지 대조한다. 실제 로컬 실행 시작 시각이나 외부 사전등록을 확인해 주지는 않는다. [계획과 측정 순서](#계획과-측정-순서)를 함께 읽는다.
+
+## 본문과 검증 부록
+
+[본문 5쪽과 검증 부록 20쪽](../output/pdf/transfer-study.pdf) · [편집 원본](../output/transfer-study-source.zip) · [쪽별 근거](transfer_paper/README.md)
+
+익명 검토본 한 편이다. 표 명령의 원자료, 사례 선택, 표와 본문을 대조하는 코드는 [생성기](transfer_paper.py), [수치 대조](transfer_claims.py), [PDF 검사](check_transfer_paper.py)에 있다. 자동으로 생성한 표 412행과 본문·부록 문장 45곳의 수치 226개를 원자료와 대조했다. 25쪽 전체와 5쪽 본문만 있는 조판을 편집 원본에서 재생성하여 각 쪽의 본문·인용·링크를 비교한다. 편집 환경에 따라 PDF 생성 시각과 글꼴은 달라질 수 있다.
+
+```powershell
+python -B -S -X utf8 followup/transfer_paper.py
+python -B -X utf8 followup/check_transfer_paper.py
+```
+
+첫 명령은 표준 라이브러리만 쓴다. 다음은 pypdf가 필요하다. 편집과 재조판은 위의 쪽별 근거에서 확인한다. 새 생성본을 점검하지 않은 채 기존 자료를 교체하지 않는다.
+
+## 타이머의 답이 바뀌는 경우
+
+[문구를 바꾸기 전후의 여덟 후보](../output/timer-case.html)는 같은 연구 부록 S의 사후 사례다. 이력 0의 질문은 타이머이며 나머지 세 물건의 판정은 B로 고정한다. 모델 두 개, 두 판정, 두 설명 순서, 한 번 읽기와 네 문장 대조, 세 가지 문구 교체를 볼 수 있다. 전체 집계는 새 단어·단독 조건의 각 3,072쌍이다. [사례 선택과 계산](FRAMING.md#타이머를-옮길-때), [만드는 코드](timer_case.py), [원자료 검산](framing_loss_recount.py)을 함께 둔다.
+
+```powershell
+python -B -S -X utf8 followup/timer_case.py
+python -B -S -X utf8 followup/framing_loss_recount.py q15
+python -B -S -X utf8 followup/framing_loss_recount.py g2
+```
+
+첫 명령은 모델 없이 점수·문장·순위를 복원한 뒤 보관한 화면과 바이트 단위로 비교한다. 새로 조판할 때는 `--preview`로 `runs/transfer-qa/timer-case.html`을 만들고 검사한 뒤 `--write`로 처음 저장한다. 다른 기존 파일은 덮어쓰지 않는다. Playwright와 Chromium을 갖춘 경우 `node followup/check_timer_case.cjs`로 화면에서도 48가지 선택과 후보 점수 768개를 다시 계산한다. 미리보기 검사에는 `--preview`를 붙인다. 필요하면 `QA_CHROMIUM`에 실행 파일 경로를 지정한다.
 
 ## 세 쪽 Word 원고
 

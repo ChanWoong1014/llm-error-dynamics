@@ -147,11 +147,13 @@ def run():
         reduced=status.brief(dict(whole,**{name:fake(module,False)}))
         assert "--complete" not in reduced["verification_transfer"]
         assert len(reduced[name]["pending"])==2
-    missing=dict(recent,missing_materials=["output/transfer-cases.html"])
-    unbuilt=status.brief(dict(sample,transfer_study=missing))
-    assert "--complete" not in unbuilt["verification_transfer"]
-    assert unbuilt["exports"]==both["exports"]
-    assert unbuilt["missing_materials"][-1]=="output/transfer-cases.html"
+    assert status.extension.MATERIALS["timer"]=="output/timer-case.html"
+    for name in status.extension.MATERIALS.values():
+        missing=dict(filled,missing_materials=[name])
+        unbuilt=status.brief(dict(whole,transfer_study=missing))
+        assert "--complete" not in unbuilt["verification_transfer"]
+        assert unbuilt["exports"]==both["exports"]
+        assert unbuilt["missing_materials"][-1]==name
     reports["rule"]["stop_file"]=True
     jobs["rule_g2"].update(exported=False,summary=False,local_cached_by_stamp={"one":4})
     jobs["confirm_fixed"]["summary"]=False

@@ -328,6 +328,7 @@ def brief(output):
         "short_word":"output/transfer-short.docx",
         "current_paper":"output/pdf/transfer-study.pdf", "current_source":"output/transfer-study-source.zip",
         "current_example":"output/transfer-cases.html#q15/color/0/0/ABBB",
+        "wording_example":extension.MATERIALS["timer"],"page_map":"followup/transfer_paper/README.md",
         "limitations":"followup/positioning.md", "submission":"followup/submission.md",
         "lookup":"scripts/evidence.py","new_histories":"followup/CONFIRMATION.md",
         "rule":"followup/MECHANISM.md","pathway":"followup/PATHWAY.md","transfer":"followup/TRANSFER.md",

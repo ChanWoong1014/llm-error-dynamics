@@ -4,15 +4,16 @@ Windows의 저장소 루트에서 PowerShell을 사용한다. 모델 추론에�
 
 ## 현재 연구의 검산
 
-[세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
+[본문 5쪽과 검증 부록 20쪽](output/pdf/transfer-study.pdf) · [편집 원본](output/transfer-study-source.zip) · [쪽별 근거](followup/transfer_paper/README.md) · [세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
 
-저장소 루트에서 아래 명령으로 현재 자료를 확인한다. 지금까지 보관한 모델별 점수를 다시 읽으며 GPU를 사용하지 않는다. [실행 범위와 파일별 검증](followup/REPLAY.md)에 자료가 모두 갖춰진 경우의 검사도 있다.
+저장소 루트에서 아래 명령으로 현재 자료를 확인한다. 지금까지 보관한 모델별 점수를 다시 읽으며 GPU를 사용하지 않는다. [실행 범위와 파일별 검증](followup/REPLAY.md)과 [조판 검산](followup/transfer_paper/README.md)도 확인한다. 마지막 명령만 pypdf가 필요하다.
 
 ```powershell
 python -B -S -X utf8 scripts/project_status.py --brief
 python -B -S -X utf8 scripts/evidence.py cross --json
 python -B -S -X utf8 followup/transfer_case.py q15/location/0/1/BBBB
-python -B -S -X utf8 followup/verify_transfer.py
+python -B -S -X utf8 followup/verify_transfer.py --complete
+python -B -X utf8 followup/check_transfer_paper.py
 ```
 
 ## J96까지의 이전 원고와 실험
