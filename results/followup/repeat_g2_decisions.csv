@@ -1,0 +1,7 @@
+domain,check,n,positive,passes,cycle,banks,any_more_harm
+color,new_words,2,1,0,0,0,0
+color,allow_repeats,4,0,0,0,0,1
+color,order,2,0,0,0,0,
+location,new_words,2,1,0,0,0,0
+location,allow_repeats,4,0,0,0,0,1
+location,order,2,0,0,0,0,

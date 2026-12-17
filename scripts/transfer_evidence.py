@@ -269,3 +269,50 @@ def extend(add,rows):
         "rule 1은 A가 원래 값인 조건이다. u_up은 작은 쪽 정답 여유가 커진 수, short는 그중 두 후보도 구분하지 못한 수다.",
         "SWAP.md",*block("swap","boundary","n m g abs_m u v old new both two_new pair blocked fixed lost u_up short other enough "
             "u_down worse_was_ok worse_lost pair_tie outer_tie",domain=QUESTIONS,rule="1 0",arm="base H control"))
+    sch=dict(scope="V96 single shared",domain=QUESTIONS)
+    add("order_choices","J96·V96·R48V","네 문장의 설명 순서를 J96에서 고르면 두 기존 방법보다 나은가","점수 집계 후 설계한 사후 비교",
+        "A/B는 축약문에서만 A 또는 B 먼저, whole_A는 원문부터 A 먼저다. R은 규칙 차이 4회로, 행 선택기와 구분한다.",
+        "SCHEDULE.md",*block("schedule","dev","color location color_correct location_correct worst both total_correct chosen",
+              schedule="A B M notM G notG MG notMG"),
+        *block("schedule","summary","chosen edges answers edits correct lost switch",**sch,
+              method="X Z R A B M notM G notG MG notMG whole_A"),
+        *block("schedule","intervals","method delta change low high cycle_low cycle_high bank0 bank1",
+              **sch,against="X R A whole_A",metric="edits correct lost switch"))
+    add("order_rivals","V96·R48V","규칙 차이를 남겼을 때 어떤 단어가 정답을 이겼나","같은 행에서 Z를 규칙 4회로 바꾼 사후 비교",
+        "Z는 여덟 축약문이 필요하다. questions는 바뀐 정답, groups는 같은 이력에서 같은 입력과 같은 정답을 합친 수다. 독립 표본이 아니다.",
+        "SCHEDULE.md",*block("schedule","reasons","edits questions other_row old_opposite old_outside new_opposite new_outside "
+              "other_error ties_Z ties_R",**sch,event="gain loss"),
+        *block("schedule","groups","questions groups histories other_row old_opposite old_outside new_opposite new_outside",
+              **sch,event="gain loss"))
+    scope4=dict(domain=QUESTIONS,vocab="old new",mode="single shared")
+    add("reuse","R48V","새 단어나 값 하나가 겹친 조건에서도 배정이 유리한가","어휘 교체와 한 단어의 중복",
+        "같은 명사·순서의 단독과 중복을 대응한다. 3,072쌍이 분모다. shared에서 중복 금지의 최대 성공 수는 1,920쌍이다.",
+        "REPEAT.md",*block("repeat","summary","edges edits questions correct lost fixed unrelated switch full short tokens",
+              **scope4,method="B N_U N_X W_X perm_open_X perm_join_X perm_center_X perm_low_X perm_mask_X W_mask_X"),
+        *block("repeat","support","questions ind_hit perm_hit exact_set contains outside units unchanged all_contain",
+              **scope4,kind="open join top center low"),
+        *block("repeat","decisions","n positive passes cycle banks any_more_harm",domain=QUESTIONS,check="new_words allow_repeats"))
+    add("reuse_cost","R48V","두 물건에 같은 후보를 허용하면 손익이 개선되는가","새 어휘와 중복 허용 방법을 고정한 대조",
+        "C는 지문 속 후보별 열 평균을 뺀다. 중복을 허용한다고 항상 두 단어를 모두 보존하지는 않는다. 손상과 전환도 본다.",
+        "REPEAT.md",*block("repeat","intervals","histories den change low high cycle_low cycle_high bank0 bank1",
+              domain=QUESTIONS,vocab="new",mode="single shared",contrast="perm_join_X-N_X perm_center_X-perm_join_X "
+              "perm_center_X-N_X perm_center_X-perm_open_X perm_low_X-perm_center_X",metric="correct edits lost switch"))
+    add("reuse_order","R48V","새로운 단어에서도 A를 먼저 설명하면 답을 더 맞히는가","Qwen V96에서 찾은 순서 차이 검증",
+        "A 먼저가 0이고 B 먼저가 1이다. 주 비교는 교체 어휘의 단독 W_X이다. N_X에서는 행 선택도 변할 수 있다.",
+        "REPEAT.md",*block("repeat","order","edges edits questions correct lost fixed unrelated switch",
+              **scope4,method="N_X W_X perm_open_X",order="0 1"),
+        *block("repeat","intervals","histories den change low high cycle_low cycle_high bank0 bank1",**scope4,
+              contrast="W_X_Afirst-Bfirst N_X_Afirst-Bfirst",metric="correct edits"),
+        *block("repeat","decisions","n positive passes cycle banks",domain=QUESTIONS,check="order"))
+    add("repeat_offset","R48V","개발 집합에서 정한 차감, 물건별 최적 차감, 네 점수 대조가 어떻게 다른가","R48V 새 단어에서의 공통 이동과 네 점수 대조",
+        "단일 보정인 role과 입력마다 달라지는 main을 구분한다. max는 정답을 보고 물건별로 유리한 이동을 택한 상한이다. four는 두 규칙 네 답이 모두 맞아야 한다.",
+        "REPEAT.md",*block("repeat","calibrated","units U_two U_four role_two role_four main_two main_four positive label_dominant "
+            "rule_dominant outside X_two X_four X_correct max_two max_four beyond missed",domain=QUESTIONS,vocab="new",mode="single shared"),
+        *[q for size in ("two","four") for q in block("repeat","calibration_intervals",
+            "units delta change low high cycle_low cycle_high bank0 bank1 passes",domain=QUESTIONS,vocab="new",mode="single shared",
+            left="X_"+size,right=" ".join(m+"_"+size for m in ("max","role","main")))])
+    add("matched_new","R48V","같은 비용에서 설명 순서와 표지 무관 성분의 효과가 새 값 단어에서도 엇갈리는가","새 단어의 단독 Qwen에서 세 구간을 함께 판정",
+        "색은 양수, 장소는 음수, 색에서 장소를 뺀 값은 양수여야 재확인이다. R은 규칙 4회를 뜻한다. Z와 XV는 여덟 입력의 대조다.",
+        "MATCHED_COST.md",*block("repeat","budget","histories den X Z XV R changed fixed lost both_wrong gained_edits lost_edits "
+            "delta change low high cycle_low cycle_high bank0 bank1",domain="color location color_minus_location",vocab="new",
+            mode="single shared",metric="edits",term="total order rule"))
