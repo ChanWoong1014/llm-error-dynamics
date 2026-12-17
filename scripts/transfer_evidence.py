@@ -338,3 +338,27 @@ def extend(add,rows):
         *block("interaction","intervals","histories den delta change low high",**ik,left="subtract_U",right="N_U control_U",
              metric="edits correct"),
         *block("interaction","intervals","histories den delta change low high",**ik,left="subtract_X",right="N_X",metric="edits correct"))
+    ff="histories den delta change low high cycle_low cycle_high bank0 bank1"
+    add("names_applied","R48V","표현 두 곳을 바꾸면 실제로 선택한 문장에서도 나아지는가","새 값·단독, N의 오선택 포함",
+        "주 비교는 Granite 장소에서 both_U와 base_U다. lost와 fixed는 원문 B 대비, gain과 loss는 같은 U 또는 X의 base 대비다.",
+        "FRAMING.md",*block("framing","summary","questions edges unrelated correct edits switch lost fixed "
+                "gain_edits loss_edits gain_answers loss_answers short",domain=QUESTIONS,
+                method="B base_U intro_U field_U both_U base_X intro_X field_X both_X"),
+        *block("framing","effects",ff,domain=QUESTIONS+" location_minus_color",channel="U X",metric="edits correct",
+                term="both_base intro field field_intro"),
+        *block("framing","effects",ff,domain=QUESTIONS,channel="U",metric="edits correct",term="both_vs_X"),
+        *block("framing","decisions","n positive meets cycle banks",domain=QUESTIONS,check="application"))
+    add("names_exact","R48V","정답 물건을 남기면 도입부와 속성 명칭 중 어느 쪽이 중요한가","새 값·단독, 올바른 행의 진단",
+        "a는 제안 후보 선호, d는 정답 규칙 반응이다. 원 단위는 로짓이다. raw_pair는 주 규칙 표지 둘 모두 정답인 수다.",
+        "FRAMING.md",*block("framing","diagnostic","units answers a d raw raw_pair raw_both cross original proposed "
+                "raw_pair_gain raw_pair_loss",domain=QUESTIONS,arm="base intro field both"),
+        *block("framing","effects",ff,domain=QUESTIONS,channel="exact",metric="a d raw_pair",
+                term="both_base intro field field_intro coupling"),
+        *block("framing","decisions","n positive meets cycle banks",domain=QUESTIONS,check="correct_row"))
+    add("names_transfer","R48V","두 단어의 상대 비중을 양방향으로 바꾸면 선호도 움직이는가","새 값·단독, 선정과 같은 층 대조",
+        "H_base는 base에서 both 비중을 받은 경우다. selective는 양방향 이동 평균의 집단 간 차이다. 헤드당 평균 이동 크기도 함께 본다.",
+        "FRAMING.md",*block("framing","diagnostic","units a d raw raw_pair cross raw_gain raw_loss raw_pair_gain raw_pair_loss "
+                "mass moved displacement odds_change",domain=QUESTIONS,arm="H_base H_both control_base control_both"),
+        *block("framing","effects",ff,domain=QUESTIONS,channel="exact",metric="a d raw_pair",
+                term="natural H_P H_Q H_M control_P control_Q control_M selective"),
+        *block("framing","decisions","n positive meets cycle banks",domain=QUESTIONS,check="transfer"))

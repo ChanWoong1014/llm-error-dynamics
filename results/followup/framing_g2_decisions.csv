@@ -1,0 +1,7 @@
+domain,check,n,positive,meets,cycle,banks
+color,application,2,0,0,0,0
+color,correct_row,2,0,0,0,0
+color,transfer,4,0,0,0,0
+location,application,2,1,1,1,1
+location,correct_row,2,1,1,1,1
+location,transfer,4,1,1,1,1

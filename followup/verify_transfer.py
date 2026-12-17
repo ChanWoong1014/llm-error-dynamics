@@ -100,6 +100,8 @@ def main():
         execute("transfer_short_audit")
     if a.complete or (m.ROOT/m.MATERIALS["editable"]).is_file():
         execute("transfer_paper")
+    if a.complete or (m.ROOT/"output"/"timer-case.html").is_file():
+        execute("timer_case")
     print("Transfer verified",meta["ready"],"/",meta["total"],"model exports,",
           meta["cpu_ready"],"/",meta["cpu_total"],"CPU comparisons")
     print("Pending:",", ".join(missing+meta["missing_materials"]) or "none")
