@@ -24,7 +24,7 @@ STUDIES={
              "summary histories selection predictions intervals decisions"),
     "latin":("V3-48",0,"latin latin_roles check_latin_roles",
              "summary histories energy diagnostic intervals mix roles mix_intervals mix_histories"),
-    "swap":("V96",96,"swap_stats","summary histories effects intervals decisions"),
+    "swap":("V96",96,"swap_stats swap_boundary","summary histories effects intervals decisions boundary"),
     "bridge":("V96",48,"bridge_stats bridge_response",
               "summary histories readers movement intervals response response_histories"),
     "allocation2":("V96",0,"allocation2 check_allocation2","summary histories predictions ties intervals"),

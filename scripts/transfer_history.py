@@ -17,6 +17,7 @@ import framing_catalog as frame
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+SWAP_BOUNDARY='27933b8f348d26598218883a437499b1a3268ede'
 BRIDGE_PAIR='4871b2d3763a933f858694df286294aa8f77c0d7'
 FACTOR='ad8310b1ddcd5327279d4517f6318feff54cfc1d'
 RESPONSE='96c1a9a0d978ce88240d2b8e039f313934579739'
@@ -130,6 +131,10 @@ def check(complete=False,fetched=False):
             raise ValueError("Missing or changed post hoc fusion audit "+path)
         if not tree(split)[proposal]==tree(start)[proposal]==seen[proposal]:
             raise ValueError("Fusion audit plan changed")
+    boundary=rev(SWAP_BOUNDARY)
+    matched_note="followup/swap_boundary_plan.md"
+    if tree(boundary)[matched_note]!=seen[matched_note] or not precedes(boundary,head):
+        raise ValueError("Missing or changed swap boundary analysis")
     paired_plan="followup/bridge_matched_plan.md"
     paired_table="results/followup/bridge_matched.csv"
     lock=rev(BRIDGE_PAIR)
@@ -157,6 +162,11 @@ def check(complete=False,fetched=False):
             if checked and (not precedes(response,checked) or tree(checked)[post]!=seen[post]
                             or tree(checked)[path]!=seen[path]):
                 raise ValueError("Unstable post-hoc response table "+path)
+        path=f"results/followup/swap_{tag}_boundary.csv"
+        checked=added.get(path)
+        if checked and (not precedes(boundary,checked) or tree(checked)[matched_note]!=seen[matched_note]
+                        or tree(checked)[path]!=seen[path]):
+            raise ValueError("Unstable swap boundary table "+path)
         prior=added["results/followup/cross_"+tag+".json"]
         if not precedes(prior,matched):
             raise ValueError("V96 comparison should be labeled post hoc")
