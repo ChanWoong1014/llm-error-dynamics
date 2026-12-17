@@ -1,0 +1,9 @@
+vocab,mode,domain,units,U_two,U_four,role_two,role_four,main_two,main_four,positive,label_dominant,rule_dominant,outside,X_two,X_four,X_correct,max_two,max_four,beyond,missed
+old,single,color,384,7,0,148,41,165,127,384,94,52,1,365,365,749,379,237,146,18
+old,shared,color,384,8,0,155,43,170,136,384,95,55,0,367,367,751,380,234,149,16
+new,single,color,384,5,0,135,14,157,84,384,114,65,0,367,367,751,371,205,162,0
+new,shared,color,384,5,0,132,15,161,86,384,116,69,0,370,370,754,370,199,171,0
+old,single,location,384,7,0,170,9,199,142,384,232,24,0,381,381,765,317,128,253,0
+old,shared,location,384,8,0,176,14,210,155,384,235,24,0,381,381,765,320,125,256,0
+new,single,location,384,17,1,195,19,202,140,384,212,37,0,375,375,759,334,135,245,5
+new,shared,location,384,15,2,180,14,180,121,384,213,38,0,373,373,757,335,133,244,4
