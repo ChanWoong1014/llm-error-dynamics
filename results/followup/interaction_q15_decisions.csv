@@ -1,0 +1,7 @@
+scope,domain,versus_X,versus_control,sites_supported,versus_center,versus_Afirst,extra_lost,extra_switch
+V96,color,1,,,0,0,-192,0
+V96,location,0,,,0,0,-23,0
+single,color,1,1,1,0,0,-89,0
+single,location,0,1,0,0,0,-16,0
+shared,color,1,1,1,0,0,-71,0
+shared,location,0,1,0,0,0,-40,0

@@ -316,3 +316,25 @@ def extend(add,rows):
         "MATCHED_COST.md",*block("repeat","budget","histories den X Z XV R changed fixed lost both_wrong gained_edits lost_edits "
             "delta change low high cycle_low cycle_high bank0 bank1",domain="color location color_minus_location",vocab="new",
             mode="single shared",metric="edits",term="total order rule"))
+    ik=dict(domain=QUESTIONS,scope="single shared")
+    add("coupled_original","V96","오선택한 문장을 직접 계산해도 내부 개입의 이득이 남는가","주 실험을 본 뒤 채운 결과",
+        "N에서 고른 행은 그대로다. 정답 손상 lost는 B 대비, gain과 loss는 N_X 대비다. 사후 범위와 일치하는지 검사한다.",
+        "INTERACTION.md",*block("interaction","summary","edges edits questions correct lost switch gain_edits loss_edits "
+             "gain_answers loss_answers wrong_on_row wrong_off_row",domain=QUESTIONS,scope="V96",
+             method="N_U N_X center_X joint_U joint_X subtract_U subtract_X"),
+        *block("interaction","intervals","histories den delta change low high cycle_low cycle_high bank0 bank1",scope="V96",
+             domain=QUESTIONS,left="joint_X",right="N_X center_X Afirst_X",metric="edits correct"))
+    add("coupled","R48V","새 단어에서 마지막 대조 외에 헤드 조절의 효과도 있는가","추가 계획의 교체 어휘 실험",
+        "주 비교는 Qwen 단독 joint_X와 N_X의 두 지표다. 같은 층의 sham_X도 이기는 경우에만 위치 선택에 대한 추가 근거다.",
+        "INTERACTION.md",*block("interaction","summary","edges edits questions correct lost unrelated switch gain_edits "
+              "loss_edits gain_answers loss_answers wrong_on_row wrong_off_row",**ik,method="N_X center_X joint_X sham_X"),
+        *block("interaction","decisions","versus_X versus_control sites_supported versus_center versus_Afirst extra_lost extra_switch",**ik),
+        *block("interaction","intervals","histories den delta change low high cycle_low cycle_high bank0 bank1",**ik,
+             left="joint_X",right="N_X sham_X center_X Afirst_X N_mask_X",metric="edits correct lost switch"))
+    add("coupled_cost","R48V","한 번의 비중 차감과 두 번의 대조는 어떻게 다른가","출력만 쓴 경우와 내부 및 후보를 함께 바꾼 비교",
+        "joint_U는 마지막 후보에서 U를 읽어도 내부 비율을 교정하려면 네 축약문이 필요하다. 한 질문의 논리적인 원문과 축약문 개수다.",
+        "INTERACTION.md",*block("interaction","summary","edits correct lost switch full short",**ik,
+             method="N_U subtract_U control_U joint_U subtract_X N_X joint_X Afirst_X N_mask_X perm_join_X perm_center_X"),
+        *block("interaction","intervals","histories den delta change low high",**ik,left="subtract_U",right="N_U control_U",
+             metric="edits correct"),
+        *block("interaction","intervals","histories den delta change low high",**ik,left="subtract_X",right="N_X",metric="edits correct"))
