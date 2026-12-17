@@ -229,3 +229,27 @@ def extend(add,rows):
         "COMPARE.md",rows("transfer_factor","n F J object_only label_only W_J object_effect label_effect joint net "
             "00_01_fixed 00_01_lost 00_01_wrong 10_11_fixed 10_11_lost 10_11_wrong 00_11_fixed 00_11_lost 00_11_wrong",
             tag="g2 q15",domain=QUESTIONS,group="all right same different"))
+    add("bridge","V96","행 적중과 실제 답을 만드는 계산은 어떻게 다른가","조건을 맞춘 24이력의 개입",
+        "selected는 1,536개 중 정확한 위치의 수다. mass는 선택한 네 위치의 평균 비중 합이다. 실제로 이동한 비중은 헤드마다 다르다.",
+        "BRIDGE.md",*block("bridge","readers","n selected ties mass",domain=QUESTIONS,site="R R_center N R0 N0"),
+        *block("bridge","summary","questions correct margin object_gap lost fixed",domain=QUESTIONS,
+              method="B R_center R_route N_flat N_own N_next R_flat R_own R_next"),
+        *block("bridge","intervals","change low high cycle_low cycle_high bank0 bank1",domain=QUESTIONS,
+              contrast="B-N_flat N_flat_control N_own-N_next N_destination_control B-R_flat R_flat_control R_own-R_next "
+                       "R_destination_control",metric="margin correct"))
+    add("response","V96","주의를 바꿔도 원래 1위가 바뀌지 않는 이유는 무엇인가","개입 후의 관측된 점수 변화에 대한 사후 점검",
+        "strict는 후보 간 최대 변화가 원래 1위 간격보다 작은 경우다. 바뀐 답은 복구, 손상, 오답 간 전환의 합이다.",
+        "BRIDGE.md",*block("bridge","response","questions gap span absolute signed median p95 zero ties strict equal larger "
+           "changed fixed lost wrong_switch",domain=QUESTIONS,baseline="B",
+           method="N_flat N0_flat N_own N_next R_flat R0_flat R_own R_next R_center R_route F NF NC"))
+    add("fusion","V96","기존 교정의 원문과 축약문 중 어느 쪽을 바꾸면 되는가","두 선택의 조합과 대조",
+        "F_R은 J다. NF는 N이 고른 표지의 첫 위치를 쓰고 NC는 선택 위치 자체를 쓴다. 768쌍에서 여덟 답을 본다.",
+        "BRIDGE.md",*block("bridge","summary","edges edits questions correct lost fixed unrelated switch",domain=QUESTIONS,
+             method="B F NF NC F_R F_N NF_R NF_N NC_N N_U N_X"),
+        *block("bridge","intervals","change low high",domain=QUESTIONS,contrast="NF_R-F_R F_N-F_R NF_N-F_R "
+              "N_X-NF_N N_X-N_U fusion_interaction",metric="edits correct"))
+    add("bridge_pairs","V96","같은 이력에서 판정 위치의 비중을 바꾼 효과가 모델별로 다른가","두 모델의 집계 후 같은 24이력을 짝지은 비교",
+        "모델 차이는 Granite−Qwen, 과제 차이는 색−장소다. interaction은 둘을 함께 뺀 값이다. 헤드 출력의 이동 크기는 다르다.",
+        "BRIDGE.md",rows("bridge_matched","count total change low high cycle_low cycle_high bank0 bank1 positive negative",
+            operation="B-R_flat R_flat_control R_own-R_next R_destination_control B-N_flat N_flat_control N_own-N_next N_destination_control",
+            metric="correct edits",contrast="color location g2 q15 interaction"))

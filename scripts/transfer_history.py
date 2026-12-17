@@ -17,6 +17,7 @@ import framing_catalog as frame
 
 SUPPLEMENT='d2478de989cf801144b1eb110d5e4e73a349fbdc'
 
+BRIDGE_PAIR='4871b2d3763a933f858694df286294aa8f77c0d7'
 FACTOR='ad8310b1ddcd5327279d4517f6318feff54cfc1d'
 RESPONSE='96c1a9a0d978ce88240d2b8e039f313934579739'
 ROLE_CHECK='cc902e6cf08d363d0e8f93a69c75462aff8cdf6c'
@@ -129,6 +130,14 @@ def check(complete=False,fetched=False):
             raise ValueError("Missing or changed post hoc fusion audit "+path)
         if not tree(split)[proposal]==tree(start)[proposal]==seen[proposal]:
             raise ValueError("Fusion audit plan changed")
+    paired_plan="followup/bridge_matched_plan.md"
+    paired_table="results/followup/bridge_matched.csv"
+    lock=rev(BRIDGE_PAIR)
+    first=added[paired_table]
+    if not precedes(lock,first) or tree(first)[paired_table]!=seen[paired_table]:
+        raise ValueError("Missing or changed paired sensitivity data")
+    if not tree(lock)[paired_plan]==tree(first)[paired_plan]==seen[paired_plan]:
+        raise ValueError("Paired sensitivity plan changed")
     response=rev(RESPONSE)
     post="followup/bridge_response_plan.md"
     if (response!=head and not precedes(response,head)) or tree(response)[post]!=seen[post]:

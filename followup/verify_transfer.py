@@ -72,6 +72,9 @@ def main():
     execute("transfer_heads","--test")
     execute("transfer_compare","--test")
     execute("transfer_factor","--test")
+    execute("bridge_matched","--test")
+    if not {"bridge_q15","bridge_g2"}.intersection(missing):
+        execute("bridge_matched")
     if not {"cross_q15","cross_g2"}.intersection(missing):
         execute("transfer_compare")
         execute("transfer_stability")

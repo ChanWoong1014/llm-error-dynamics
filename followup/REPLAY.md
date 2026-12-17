@@ -44,7 +44,7 @@ python -B -S -X utf8 followup/transfer_short_audit.py
 | 8 | 같은 자료 중 48 [시제·접두부](cue_plan.md) | [cue_run](cue_run.py) | [cue_stats](cue_stats.py), [정답과 경쟁 후보의 거리](transfer_cue_gap.py), [과제 표현 분해](transfer_wording.py) |
 | 9 | 별도 V3-48 [세 가지 값과 유의어](three_plan.md) | [three_run](three_run.py) | [three_stats](three_stats.py), [three_recount](three_recount.py) |
 | 10 | V3-48 [두 방향의 대각선](latin_plan.md) | 9의 점수 | [latin](latin.py) · [표현 변경의 사후 분해](latin_role_plan.md) · [점수 혼합](latin_roles.py) · [독립 계산](check_latin_roles.py) |
-| 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) · [후보 점수 차이](bridge_response_plan.md)와 [개별 검산](bridge_response.py) |
+| 11 | V96 중 24 [원래 신경망에서의 역할](bridge_plan.md) | [bridge_run](bridge_run.py) | [bridge_stats](bridge_stats.py) · [후보 점수 차이](bridge_response_plan.md)와 [개별 검산](bridge_response.py) · [같은 24이력의 모델 차이](bridge_matched_plan.md)와 [직접 검산](bridge_matched.py) |
 | 12 | V96 중 48 [두 후보 주의 비율 교환](swap_plan.md) | [swap_run](swap_run.py) | [swap_stats](swap_stats.py), [비율 교환 검산](test_swap_native.py) |
 | 13 | V96 [행과 후보 배정](allocation_plan.md) | 5의 점수 | [allocation2](allocation2.py), [독립 집계](check_allocation2.py) |
 | 14 | V3-48 [행과 후보 배정](allocation_plan.md) | 9·10의 점수 | [allocation3](allocation3.py), [독립 집계](check_allocation3.py) |
@@ -76,6 +76,8 @@ python -B -S -X utf8 followup/transfer_case.py q15/color/4/3/BBBB/BA
 [기존 교정의 손익 차이](COMPARE.md)는 `python -B -S -X utf8 followup/transfer_compare.py --json`으로 두 모델을 동시에 대조한다. [한 물건의 원래 값과 제안 값](FACT_ROLES.md)은 `python -B -S -X utf8 followup/transfer_fact_roles.py q15 --json`과 `g2`에서 각각 읽는다. 두 값 실험의 주 판정은 원래의 `fact_stats.py`로 재계산한다. 내부 개입 뒤 외부의 네 점수 대조까지 적용한 결과는 `python -B -S -X utf8 followup/transfer_gap.py q15 fact --json`과 `g2`에서 확인한다.
 
 [판정과 물건의 두 교체 순서](COMPARE.md#판정이-같아도-물건이-다르면-틀리는가)는 `python -B -S -X utf8 followup/transfer_factor.py`로 확인한다. V96의 같은 F를 유지한 사후 분석이다. 00은 J, 10은 물건 교체, 01은 표지 교체, 11은 W_J다. [그룹별 CSV](../results/followup/transfer_factor.csv)에서 `same`은 다른 물건과 표지 일치, `different`는 둘 다 불일치, `right`는 물건 일치다. `--json`이 두 묶음과 변경 성공, 이력 방향까지 출력한다.
+
+[판정 위치 개입](BRIDGE.md)은 각 모델에 대해 `python -B -S -X utf8 followup/bridge_stats.py g2`와 `python -B -S -X utf8 followup/bridge_response.py g2`로 확인한다. `q15`로 바꿔 한 번 더 검사한 뒤 `python -B -S -X utf8 followup/bridge_matched.py`를 실행한다. [같은 이력의 두 효과를 뺀 표](../results/followup/bridge_matched.csv)는 모델별 표를 본 뒤 추가했다. 네 칸의 독립 표본을 더하지 않는다.
 
 [두 값 개입의 실제 손익과 조합 범위](FACT.md)는 `python -B -S -X utf8 followup/transfer_composed.py q15` 또는 `g2`로 확인한다. 주 집계와 별도로 `roles`, `role_intervals`, `composition`, `ranges` 네 보조 표를 만든다. 올바른 행을 골랐을 때의 같은 문장끼리 점수를 연결하기 때문에 N이 틀린 문장은 비어 있다. 이 표에서 관측하지 않은 답은 하한과 상한 사이의 단일 값으로 채우지 않는다. 이 보조 계산을 위해 `limits` 표도 완성되어 있어야 한다.
 
