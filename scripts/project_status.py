@@ -369,7 +369,7 @@ def brief(output):
     return dict(
         question="Why does a selective correction fail across models and attributes, and when can separating row choice and rule use fix it?",
         scope="Text LLMs. No evidence about robot actions. Never pool repeated measurements as independent samples.",
-        access="Private, owner PC only. No original utterances, weights, secrets or logs in Git. No submission.",
+        access="Public research repository. No original dialogue utterances, model weights, secrets or local run logs in Git.",
         ok=output["ok"], errors=output["errors"], git=output["git"],
         pending=[t["text"] for t in output["queue"] if not t["done"]],
         key_results=output.get("key_results",{}), paths=refs,

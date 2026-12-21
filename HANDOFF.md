@@ -1,20 +1,14 @@
-# 지금 이어서 할 연구
+# 실험 진행 기록 및 근거 조회 색인
 
-**2026-12-17 · 57/57개 실행, 29/29개 CPU 비교, 4/4개 보충 실행 검산 · 본문과 부록 완성 · 비공개·미제출**  |  [전이 실험 재현](followup/REPLAY.md) · [전체 색인](README.md) · [작업 규칙](AGENTS.md) · [후속 재현](followup/README.md) · [비공개 원격](https://github.com/ChanWoong1014/llm-error-dynamics)
+**2026-12-21 · 57/57개 실행, 29/29개 CPU 비교, 4/4개 보충 실행 검산 완료**  |  [저장소 개요](README.md) · [학술 논문 본문](PAPER.md) · [영문 논문](portfolio/PAPER_EN.md) · [요약 논문 PDF](portfolio/PAPER_KO.pdf) · [상세 해설 노트](PROJECT_WALKTHROUGH_KR.html) · [인터랙티브 뷰어](index.html) · [기술 요약](portfolio/TECHNICAL_REPORT.md) · [설계 FAQ](portfolio/FAQ.md) · [전이 실험 재현](followup/REPLAY.md) · [전체 연대기 색인](EVIDENCE_INDEX.md) · [유지 규칙](AGENTS.md) · [초기 후속 재현](followup/README.md)
 
-**처음 열었다면** 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행한다. 완료 목록과 다음 결정은 이 문서에서만 관리한다. 과거 계획 속 ‘예정’과 ‘진행 중’은 작성 시점의 기록이다. 표·그림이 없다고 모델부터 다시 돌리지 않는다.
+저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`를 실행하면 전체 결과 파일과 검산 상태를 읽기 전용 JSON으로 확인할 수 있다. 과거 계획 문서(`*_plan.md`) 속 ‘예정’이나 ‘진행 중’ 표시는 실험 당시 시점의 기록이며, 모든 모델 추론과 집계는 완료된 상태다.
 
-For another LLM: read this queue and AGENTS.md, then check the offline status. Verify the evidence before editing. Keep all inference on the owner's PC and all project material private.
+직관적인 사례와 입문 설명은 [사례 중심 안내](LLM-RESEARCH-START.md)와 [재현 매뉴얼](followup/REPLAY.md)에 정리되어 있다. 실험 코드에서 `q15`는 `Qwen2.5-1.5B-Instruct`, `g2`는 `Granite-3.3-2B-Instruct`를 가리키며, 문구 치환에 따른 8후보 순위 역전은 [타이머 사례 비교기](output/timer-case.html)와 [문구 검산 절](followup/REPLAY.md#타이머의-답이-바뀌는-경우)에서 바로 확인할 수 있다.
 
-**다른 AI가 이 문서만 받았다면** 먼저 [쉬운 설명과 실제 사례](LLM-RESEARCH-START.md), [재현 순서](followup/REPLAY.md)를 연다. `python -B -S -X utf8 scripts/project_status.py --progress`는 결과 파일과 로컬 저장 시각을, `--brief`는 대기 항목과 누락 파일을 알려 준다. 추가 실험에서 q15는 Qwen, g2는 Granite를 뜻한다. 모든 추론을 마쳤다. 누락 파일이 있다면 먼저 저장소와 원자료를 확인한다. 이전 대화나 도구 세션의 메모리는 필요하지 않다.
+**주 연구 원고 묶음**  [본문 5쪽과 검증 부록 20쪽 PDF](output/pdf/transfer-study.pdf) · [XeLaTeX 편집 원본](output/transfer-study-source.zip) · [쪽별 원자료 매핑](followup/transfer_paper/README.md) · [3쪽 단문 Word](output/transfer-short.docx) · [추가 실험 요약](followup/RESULTS.md#새-검증-결과)
 
-[타이머의 장소를 묻는 표현을 바꾼 사례](output/timer-case.html)에서 후보 8개를 비교하고 [검산 방법](followup/REPLAY.md#타이머의-답이-바뀌는-경우)을 읽는다.
-
-**현재 검토본 한 편**  [본문 5쪽과 검증 부록 20쪽](output/pdf/transfer-study.pdf) · [편집 원본](output/transfer-study-source.zip) · [쪽별 근거](followup/transfer_paper/README.md) · [세 쪽 축약본](output/transfer-short.docx) · [추가 실험의 결론](followup/RESULTS.md#새-검증-결과)
-
-**결과를 한 문장으로 설명하면** 엉뚱한 물건을 남겨 정답의 단서를 잃는 경우와, 맞는 물건을 남겨도 판정을 따르지 못하는 경우를 나눠 각각의 교정 효과와 한계를 확인했다. [어디까지 선행연구와 다른가](followup/transfer_related.md)와 [더 단순한 방법이 앞선 조건](followup/MATCHED_COST.md)을 함께 읽는다.
-
-계획한 실험, 선행연구 비교, 저장된 점수의 독립 검산과 익명 원고 작성을 마쳤다. 다음으로 할 일은 저자가 [여섯 가지 질문](LLM-RESEARCH-START.md#저자가-혼자-확인해-볼-여섯-가지)을 점검하고 [제출 준비표](followup/submission.md)에 따라 투고 여부와 최종본을 정하는 것이다. 압축 파일을 학회에 보내거나 외부 편집 서비스에 올리지 않았다.
+핵심 결론을 요약하면, 프롬프트 축약 과정에서 다른 개체의 판정 행을 남겨 정답 단서 자체가 소실되는 오류와 올바른 개체를 남긴 뒤에도 제안값 편향 때문에 판정을 따르지 못하는 오류를 분리해 각각의 복구 효과와 한계를 정량화했다. [선행연구와의 차이](followup/transfer_related.md) 및 [동일 추론 비용 대조군이 앞선 조건](followup/MATCHED_COST.md)을 함께 참고한다. 모든 표와 본문 수치는 저장된 원자료 점수와 독립 검산을 마쳤으며, 독자 점검용 [핵심 검증 질문 여섯 가지](LLM-RESEARCH-START.md#핵심-검증-질문-여섯-가지)와 학회 투고 시 참고할 [제출 점검표](followup/submission.md)를 함께 두었다.
 
 ## 연구 질문과 읽을 순서
 
@@ -143,7 +137,7 @@ python -S -X utf8 followup/verify_transfer.py --complete
 | `missing_materials` | 현재 원고의 PDF·편집 ZIP·Word와 사례 탐색기 두 개, 이전 검토 자료 중 빠졌거나 비어 있는 파일이다. [재현 안내](followup/REPLAY.md)에서 필요한 절차를 확인한다. |
 | `local_checkpoints`, `stop_markers`, 각 추가 단계의 `local`, `stop` | 로컬에만 있는 재개 지점이다. 실행 중인 프로세스나 중지 요청을 직접 확인하고, 필요한 경우에만 소유자의 PC에서 한 번에 한 모델을 실행한다. |
 
-**동기화 순서**  [작업 규칙](AGENTS.md)에 따라 비공개 저장소와 변경 내용을 확인한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. 원격에만 있는 커밋은 우선 비교한다. [전송 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 지운 파일도 커밋별로 살펴보며 ZIP 내부도 확인한다. 수동 검토 후 일반 push와 재조회로 두 SHA가 같고 미커밋 변경이 없는지 확인한다.
+**동기화 순서**  [유지 규칙](AGENTS.md)에 따라 커밋 대상 파일과 변경 내역을 점검한다. `git fetch origin main` 후 `git rev-list --left-right --count HEAD...origin/main`의 왼쪽은 로컬 전용, 오른쪽은 원격 전용 커밋 수다. [동기화 검사](scripts/check_sync.py) `python -S -X utf8 scripts/check_sync.py`는 삭제된 경로와 ZIP 내부까지 커밋별로 검사해 가중치·로컬 경로·민감 정보 유입을 차단한다. 검토 후 push하고 로컬과 원격 SHA가 일치하는지 확인한다.
 
 **새 클론에서 재현**  전체 Git 이력이 있는 저장소에서 [기존 계획과 결과](scripts/protocol_history.py) `python -S -X utf8 scripts/protocol_history.py --fetched`, [추가 계획과 결과](scripts/transfer_history.py) `python -S -X utf8 scripts/transfer_history.py --fetched`, [격리 검산](scripts/audit_checkout.py) `python -X utf8 scripts/audit_checkout.py --fetched --papers`를 쓴다. 누락 조건이 없을 때 세 명령에 `--complete`를 붙인다. 현재 검토본은 전체 검사 대상이다. 모두 마지막으로 받아 둔 원격 기록을 사용한다. Git 커밋 순서로 로컬 실행 시점이나 외부 사전등록을 입증할 수 없다. 마지막 명령은 커밋된 파일만 임시 폴더에 꺼내 검산한다. 원고 검사에는 pypdf가 필요하다.
 

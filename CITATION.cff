@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you reference this diagnostic benchmark or mechanistic analysis, please cite this repository."
+title: "Separating Entity Selection and Rule Use in Language Model State-Tracking Corrections"
+abstract: "Mechanistic and diagnostic analysis decomposing why prompt-cropping and attention-routing interventions damage previously correct answers in multi-entity LLM state tracking into Stage-1 entity-row information loss (bounded via exact zero-error conflict graphs) and Stage-2 proposal-value bias, with zero-weight Python standard-library verification across 720 synthetic histories."
+authors:
+  - alias: "ChanWoong1014"
+repository-code: "https://github.com/ChanWoong1014/llm-error-dynamics"
+keywords:
+  - large-language-models
+  - mechanistic-interpretability
+  - explainable-ai
+  - state-tracking
+  - contrastive-decoding
+  - prompt-compression
+  - reproducible-research
+date-released: "2026-12-21"

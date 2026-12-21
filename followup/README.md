@@ -10,7 +10,7 @@
 
 [H96 사례를 직접 비교](../output/correction-review.html#g2/split/0/M). A가 원래 색을 뜻하는 조건이다. 두 모델의 첫 행 무관 4,608쌍씩을 모두 보존했다. 방법을 고르면 전체 표와 선택한 변경의 여덟 응답을 함께 본다. 사례 선택은 전체 표에 영향을 주지 않는다. [생성기](correction_view.py)는 원시 점수에서 다시 고른 후보로 방법당 6개 지표를 검사한다. GPU 없이 `python -S -X utf8 followup/correction_view.py`로 확인하고 최초 생성 때만 `--write`를 붙인다. 로컬 Chromium과 Playwright가 있는 환경에서는 `node followup/check_correction_view.cjs`로 브라우저 검산을 한다. `QA_CHROMIUM`은 로컬 실행 파일 위치를 지정한다.
 
-[인수인계와 다음 질문](../HANDOFF.md) · [전체 실험 설명](../RUN_STAGE2.md) · [비공개 연구 규칙](../AGENTS.md) · [이전 다섯 쪽 부록의 검산](appendix/README.md)
+[실험 진행 기록](../HANDOFF.md) · [전체 실험 설명](../RUN_STAGE2.md) · [저장소 유지 규칙](../AGENTS.md) · [이전 다섯 쪽 부록의 검산](appendix/README.md)
 
 ## 먼저 확인할 표본 범위
 
@@ -51,7 +51,7 @@
 | O48 | [점수 보정 dc50898](https://github.com/ChanWoong1014/llm-error-dynamics/commit/dc50898) | Kanana가 주 모델이며 G96에서 보정값을 정했다. |
 | C48과 O48 재사용 | [두 보조 문장 d45fb6c](https://github.com/ChanWoong1014/llm-error-dynamics/commit/d45fb6c) | G96에서 발견한 전환을 다시 묻는다. 보조 문장 계산 비용을 포함해야 한다. |
 
-두 모델 검증의 계획과 결과를 별도로 연결했다. 커밋은 비공개 저장소에서만 볼 수 있다.
+두 모델 검증의 계획과 결과를 커밋 순서에 따라 별도로 연결했다.
 
 | 검증 | 개발 또는 계획과 두 모델 결과 | 범위 |
 |---|---|---|

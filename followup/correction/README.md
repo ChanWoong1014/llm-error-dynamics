@@ -1,6 +1,6 @@
 # 언어 모델의 개체 상태 추적에서 판정 간섭과 교정의 부작용
 
-[비공개 익명 검토본](../../output/pdf/correction-study.pdf) · [편집용 XeLaTeX 원본](../../output/correction-study-source.zip) · [같은 질문에서 답이 바뀌는 과정](../../output/correction-review.html#g2/split/0/M) · [현재 작업과 결정](../../HANDOFF.md)
+[익명 검토본 PDF](../../output/pdf/correction-study.pdf) · [편집용 XeLaTeX 원본](../../output/correction-study-source.zip) · [같은 질문에서 답이 바뀌는 과정](../../output/correction-review.html#g2/split/0/M) · [실험 진행 기록](../../HANDOFF.md)
 
 2026-12-16. 본문 3쪽과 검증 부록 A–H가 **한 편의 논문**을 이룬다. 이 폴더의 [main.tex](main.tex)가 주 파일이다. 저자와 소속, 학회 양식, 접수 여부는 [제출 준비표](../submission.md)에 따라 연구자가 정한다. 이전 파일 `selective-transfer`와 `selective-evidence`는 연구 도중 작성했던 검토본이다.
 

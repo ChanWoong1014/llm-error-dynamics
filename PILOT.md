@@ -1,6 +1,6 @@
 # 한 물건의 변경 승인이 다른 물건의 답까지 바꿀 때
 
-2026년 12월 13일 · 연구 주제 선정과 예비 실험 · 비공개 작업본
+2026년 12월 13일 · 연구 주제 선정과 초기 예비 실험 기록
 
 [11쪽 보고서](output/pdf/research-selection.pdf) · [문헌 91편 검색](literature/index.html) · [핵심 실험 3,072행](results/q15_reversal.csv) · [독립 검산표](results/joint_audit.csv) · [본 실험 제안](notes/decision.md) · [VLA 전이 설계](literature/transfer.md)
 

@@ -1,7 +1,7 @@
-"""Read-only outgoing-history check for this private checkout.
+"""Read-only outgoing-history check before pushing commits to GitHub.
 
-Run after fetching and confirming the repository is private. This does not
-query visibility, inspect ignored files, or implement a general DLP service.
+Verifies that no model weights, raw external dialogue utterances, credentials,
+home-directory paths, or local run logs appear in outgoing commits or archives.
 """
 import argparse
 import io

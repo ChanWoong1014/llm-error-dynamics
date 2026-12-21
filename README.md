@@ -1,123 +1,165 @@
 # 언어 모델의 상태 추적 교정에서 개체 선택과 규칙 반응의 분리
+### Separating Entity Selection and Rule Use in Language Model State-Tracking Corrections
 
-개인 단독 연구 · 2026년 12월 · 비공개 연구 초안
+![Python 3.10+ Stdlib](https://img.shields.io/badge/Python-3.10%2B_Stdlib_Only-0f766e?style=flat-square)
+![Offline Reproducible](https://img.shields.io/badge/Offline_Audit-109%2F109_Topics_Verified-1e293b?style=flat-square)
+![Models](https://img.shields.io/badge/Models-Qwen2.5--1.5B_%7C_Granite--3.3--2B-0369a1?style=flat-square)
+![Scale](https://img.shields.io/badge/Scale-720_Histories_%7C_57%2B4_GPU_Runs-6d28d9?style=flat-square)
+![Paper](https://img.shields.io/badge/Manuscript-KO_%7C_EN_%7C_PDF_%7C_20_Appendices-be123c?style=flat-square)
 
-> [다른 LLM에 넘길 짧은 요청과 실행 명령](LLM-RESEARCH-START.md)
->
-> **이어받는 사람과 LLM**은 [현재 상태와 다음 작업](HANDOFF.md) → [작업 지침](AGENTS.md) → [주 결과 재현](followup/REPLAY.md) 순서로 읽는다. 저장소 루트에서 `python -S -X utf8 scripts/project_status.py --brief`로 현재 할 일을, `python -S -X utf8 scripts/evidence.py`로 질문별 근거를 찾는다. [실험 결과](followup/RESULTS.md)에서 주 결과와 이전 개발 단계를 구분한다.
+> 다중 개체의 상태 갱신(승인·거절) 문맥에서 프롬프트 축약이나 어텐션 개입이 왜 기본 모델이 원래 맞히던 정답까지 손상시키는지 추적하여, 실패 원인을 **(1) 개체 행 오선택에 따른 정보 소실**과 **(2) 정확한 개체를 남긴 뒤에도 지속되는 제안값 편향($|m| \ge g$)**의 두 단계로 분리해 분석한 재현 가능 연구 저장소이다.
 
-**현재 원고 한 편**  [본문 5쪽과 검증 부록 20쪽](output/pdf/transfer-study.pdf) · [편집 원본](output/transfer-study-source.zip) · [쪽별 근거](followup/transfer_paper/README.md) · [세 쪽 Word 원고](output/transfer-short.docx) · [V96 주 결과](followup/CROSS.md) · [계산기 사례](output/transfer-cases.html#q15/color/0/0/ABBB) · [검산과 재현](followup/REPLAY.md) · [제출 전 확인](followup/submission.md)
+---
 
-여권과 침대에 같은 판정이 적혔다. 여권을 어디로 옮길지 묻자 원래는 도서관을 고르던 Qwen이 교정 후 창고를 골랐다. 창고는 침대의 원래 위치였다. [이 사례](output/transfer-cases.html#q15/location/0/1/BBBB)와 [표지가 일치한 오선택 전부](followup/COMPARE.md#판정이-같아도-물건이-다르면-틀리는가)를 대조한다. 다른 물건을 남기면 질문의 단서가 사라질 수 있다. 물건을 정확히 남겨도 판정이 요구한 값보다 제안된 값을 더 선호할 수 있다.
+## 0. 문서 및 탐색 도구 안내 (Start Here)
 
-1. **두 오류를 구분한다.** 같은 축약문에 다른 답이 필요하면 한 번에 맞힐 수 있는 변경 수에 [상한](followup/CEILING.md)이 생긴다. 정확한 물건만 남긴 뒤에는 [두 후보의 점수](followup/CROSS.md)를 확인한다.
-2. **질문과 판정문 사이 점수로 물건을 고른다.** [선택 위치](followup/READERS.md)를 옮기고 판정 표지와 규칙을 각각 바꾼 네 축약문을 대조한다. [V96](followup/CROSS.md)의 A/B 주 조건에서 판정 변경 전후 여덟 답이 모두 맞은 경우가 6,144쌍 중 모델·과제별 5,585~6,080쌍이었다.
-3. **이득의 범위를 확인한다.** [같은 입력 수의 다른 방법](followup/MATCHED_COST.md)이 앞선 경우도 있다. [두 값의 어텐션](followup/FACT.md)과 [세 값에서 역할 표현을 바꾼 결과](followup/THREE.md)에서 한계를 확인한다. 영문 합성 지문과 다음 한 토큰 후보를 쓴 결과다. 이 비교로 다른 모델이나 실제 행동까지 판단할 수 없다.
-
-**원고의 범위**  PDF와 Word는 같은 연구의 검토본과 축약본이다. [타이머 사례](output/timer-case.html)에서 표현만 바꿔 후보 순위가 달라진 경우를 비교할 수 있다. Word는 V96의 주 질문을 중심으로 썼다. PDF 본문 4~5쪽과 부록 N·Q·R·S에는 [후보 공유](followup/REPEAT.md), [내부와 출력의 대조](followup/INTERACTION.md), [장소 표현과 선호 변화](followup/FRAMING.md)까지 포함했다. 실험은 주 설계 57회와 같은 이력의 보충 4회, CPU 비교 29개다. 별개의 합성 이력은 기존 연구 단계까지 모두 720개다. 한 토큰 후보의 점수와 자유 생성을 구분한다.
-
-[선행연구와 구분할 점](followup/transfer_related.md) · [저자가 확인할 질문](LLM-RESEARCH-START.md#저자가-혼자-확인해-볼-여섯-가지)
-
-## 기존 교정을 만들고 검증한 과정
-
-**J96까지의 이전 원고**  [익명 검토본 PDF](output/pdf/correction-study.pdf) · [XeLaTeX 원본](output/correction-study-source.zip) · [부록 A–H 및 검산](followup/correction/README.md) · [실제 답을 비교하는 화면](output/correction-review.html#g2/split/0/M)
-
-선반의 판정만 바뀌었는데 퍼즐의 답이 왜 바뀔까. 한 어텐션 헤드에서 선반의 값을 같게 만들자 원래 둘 다 맞던 답 중 하나가 틀렸다. 이 연구는 **무관한 정보에 덜 반응하는지, 바꿔야 할 답을 맞히는지, 전에 맞힌 답을 지키는지** 따로 검사한다. 이 시점의 본문은 3쪽이고 검증 부록은 8쪽이다.
-
-- [처음 발견한 실패](followup/PATHWAY.md) · [요약 그림](output/pathway-summary.svg) · [첫 입력쌍](output/pathway.html#ab/0/0/0/0/PSAX). 첫 값을 평균한 뒤 무관한 전환이 P48에서 646→713쌍으로 늘었다. [N48](followup/BALANCE.md)의 세 검정으로는 첫 값의 차이 제거 자체가 원인이라는 주장을 확인하지 못했다.
-- [뒤 계산의 역할](followup/LATER.md). Granite의 H96 색 조건에서 새로 갈린 274쌍 중 후속 어텐션과 MLP의 출력을 원래대로 고정해도 갈린 쌍은 하나였다. 뒤 세 판정의 기여 차이까지 없애자 전환은 줄었으나 여덟 답을 모두 맞힌 변경은 694→696건에 그쳤다.
-- [원문과 축약문 결합](followup/BLEND.md). H96에서 방법을 골라 다른 명사의 J96에서 평가했다. 주 조건에서 여덟 답 성공은 축약문 3,838건에서 결합 4,263건으로 늘었다. 분모는 변경 6,144건이다. 기본 정답은 397개 덜 잃었고 무관 전환은 251쌍 늘었다. 여섯 기준을 함께 통과한 조건은 Granite 색 2/4, 장소 0/4, Qwen 0/8이다.
-
-## 이전 연구 단계
-
-**이전 검토본**  [선택적 위치 전달 3쪽 PDF](output/pdf/selective-transfer.pdf) · [XeLaTeX 편집본](output/selective-transfer-source.zip) · [5쪽 검증 부록](output/pdf/selective-evidence.pdf) · [부록 편집본](output/selective-evidence-source.zip) · [새 이력과 자유 생성](followup/CONFIRMATION.md) · [제출 전 확인](followup/submission.md)
-
-Granite에서 고른 질문만 교정하자 승인되지 않은 변경의 정답 손상이 50건에서 8건으로 줄었다. 기본 표현과 고정 구절에서 얻은 결과다. 다른 세 모델의 같은 조건에서는 정답을 복구하지 못했고 Granite도 자유 생성에서는 항상 교정할 때보다 137개 변경을 덜 맞혔다.
-
-[오프라인 사례 탐색기](output/decision-gate.html#g2-ar/G/95/47/9/2)에서 네 모델과 여섯 조건을 비교할 수 있다. 깃허브에서는 HTML을 내려받아 열면 된다. 사례 코드 `g2-ar/G/95/47/9/2`에서 벤치의 판정만 바꾸면 블록의 정답은 빨강으로 그대로인데 G의 답은 파랑에서 빨강으로 돌아온다.
-
-펜 색을 파랑에서 회색으로 바꾸라는 요청을 승인했다. 북의 색 변경을 거절하자 모델은 펜이 여전히 파랑이라고 답했다. 북의 판정만 승인으로 바꾸자 펜에 다시 회색이라고 답했다. 북의 색은 두 경우 모두 맞혔다. 이 사례에서 섞인 것은 두 물건의 색일까, 어느 쪽 값을 써야 하는지를 정하는 판정일까?
-
-## 먼저 볼 자료
-
-| 목적 | 파일 | 볼 내용 |
+| 열람 목적 | 주요 파일 | 수록 내용 |
 |---|---|---|
-| 현재 원고와 근거 | [PDF](output/pdf/transfer-study.pdf) · [쪽별 근거](followup/transfer_paper/README.md) · [Word](output/transfer-short.docx) · [전이 실험 재현](followup/REPLAY.md) | V96에서 모델과 과제를 나눠 해석하는 방법 |
-| J96까지의 검토본 | [본문과 부록](output/pdf/correction-study.pdf) · [원본](output/correction-study-source.zip) | 한 위치의 값을 평균했을 때 생기는 실패, 뒤쪽 판정과 추가 계산의 효과, 새로운 물건과 과제에서의 한계 |
-| 두 모델의 같은 질문 | [오프라인 비교](output/correction-review.html#g2/split/0/M) · [후속 검증](followup/ONLINE.md) | H96에서 첫 행이 무관한 4,608쌍씩, 교정이 고친 답과 망가뜨린 답 |
-| 이전 선택적 교정 | [3쪽 PDF](output/pdf/selective-transfer.pdf) · [편집본](output/selective-transfer-source.zip) | 선택적 개입이 보호한 정답과 포기한 복구, 개입을 고르는 조건이 새로 일으킨 간섭 |
-| 첫 행에서 읽은 값 | [실제 개입 사례](output/value-exchange.html#ar/0/0/0/3/4) · [실험과 반례](followup/MECHANISM.md) · [부록 사용법](followup/appendix/README.md) | 첫 행의 값을 맞바꿀 때 정답까지 바뀌는 경우와, 문장을 바꾼 효과가 내부 값 효과와 반대인 경우 |
-| 교정에 사용할 위치 | [위치 보정과 보조 입력](followup/TRANSFER.md) · [같은 단어의 두 행](followup/row_role.md) | 위치 적중과 변경 정답을 구분하고, 보조 문장 두 개를 추가했을 때 줄어든 전환과 늘어난 손상 확인 |
-| 규칙 설명의 영향 | [두 모델의 규칙 대조](followup/MECHANISM.md) · [답 전환 계산](followup/propagation.py) | 한 물건부터 지시를 따르는지, 키 선호와 답이 일치하는지, 두 문장의 순서를 바꾸면 어떤지 확인 |
-| 실제 답변과 채점 | [고정 문구와 생성](followup/CONFIRMATION.md) · [채점 기준의 선행연구](followup/positioning.md) | 후보 점수·첫 토큰·첫 단어의 차이와 자유 생성에서 사라진 교정 이득 |
-| 대화 속 정정 | [정정 대화와 별도 273쌍](followup/DIALOGUE.md) | 덜 바꿔야 하는 항목을 구분한 점수와 실제로 선택한 항목, 새 자료에서 실패한 평균 기준 |
-| 네 물건 기준판 | [4쪽 PDF](output/pdf/verdict-interference.pdf) · [편집본](output/verdict-interference-source.zip) | 같은 문장 안에서 다른 물건의 키에 따라 값의 효과가 달라지는 조건과 교정의 손실 |
-| 원인과 교정을 함께 보기 | [16쪽 PDF](output/pdf/decision-routing.pdf) · [편집본](output/decision-routing-source.zip) | 다른 물건의 판정에 반응하는 조건, 역할, 한 비트와 실제 내부 경로 |
-| 한 사례를 직접 추적 | [오프라인 실험 탐색기](output/explorer.html) | ‘한 질문 보정’에서 ‘평균 보정 후 위치만 맞음’을 선택하면 대상 판정에 더 큰 몫을 주고도 틀린 질문이 나온다. |
-| 한 가지 실패를 끝까지 보기 | [바지와 지갑](output/explorer.html#purse) · [선정 방법](notes/format_agreement.md) | 지갑을 계속 승인하면서 바지만 거절했을 때 뒤 헤드와 모델의 답이 바뀐 사례 |
-| 문제와 원인 이해 | [그림으로 읽는 해설](output/pdf/interference-guide.pdf) | 펜과 북의 예, 질의·키·값, 직접 교정할 수 있는 오답, 지표의 한계 |
-| 두 물건을 다룬 초기 원고 | [3쪽 PDF](output/pdf/ASK-short.pdf) · [편집용 Word](output/ASK-short.docx) | 질문과 판정 대상의 교차, 한 질문으로 보정하는 방법, 모델 간 차이 |
-| 세부 증거 확인 | [장문 PDF](output/pdf/main.pdf) · [XeLaTeX 주 파일](paper/main.tex) | 실험 설계, 경로 교체, 기준 방법, 조건별 실패, 통계와 문헌 |
-| 가까운 선행연구 검토 | [154편 검색](literature/index.html) · [새로 검증한 점](notes/novelty_review.md) | 이미 밝혀진 사실, 검증한 차이와 한계 |
-| 재실행 | [재현 순서](RUN_STAGE2.md) · [실험 결과](results/stage2) | 입력, 모델 리비전, 로컬 추론, 집계와 단일 질문 예제 |
+| **학술 논문 본문** | [**`PAPER.md` (국문 논문 본문)**](PAPER.md)<br>[`portfolio/PAPER_EN.md` (영문 논문)](portfolio/PAPER_EN.md) · [`portfolio/PAPER_KO.pdf` (4쪽 요약 논문 PDF)](portfolio/PAPER_KO.pdf) | 초록, 서론~결론 10개 절, 정의·명제, 95% 클러스터 부트스트랩 신뢰구간 표 12개, 도식 4종, 참고문헌 24편 |
+| **전 과정 해설 및 설계 FAQ** | [**`PROJECT_WALKTHROUGH_KR.html` (연구 전 과정 상세 해설 노트)**](PROJECT_WALKTHROUGH_KR.html)<br>[`portfolio/FAQ.md` (실험 설계 및 타당성 FAQ)](portfolio/FAQ.md) · [`portfolio/TECHNICAL_REPORT.md` (5절 요약 보고서)](portfolio/TECHNICAL_REPORT.md) | 기초 개념 설명, Stage 1~5 연구 연대기, 수식 유도, 핵심 파이썬 코드 구조, 자가 점검 15문항 및 방법론 FAQ |
+| **인터랙티브 웹 시뮬레이터** | [**`index.html` (연구 요약 및 로짓 시뮬레이터)**](index.html)<br>[`output/transfer-cases.html` (V96 54만 답 탐색기)](output/transfer-cases.html#q15/color/0/0/ABBB) · [`output/timer-case.html`](output/timer-case.html) | 서버·GPU 없이 브라우저에서 동작하는 한/영 요약 페이지 및 계산기·여권·타이머 사례 로짓 비교기 |
+| **익명 검토본 & 20쪽 검증 부록** | [`output/pdf/transfer-study.pdf` (25쪽 Working Paper PDF)](output/pdf/transfer-study.pdf)<br>[`output/transfer-short.docx` (3쪽 단문 Word)](output/transfer-short.docx) · [`쪽별 원자료 매핑`](followup/transfer_paper/README.md) | 2단 조판 본문 5쪽 + 부록 A–T 20쪽(표 412행·본문 수치 226개 자동 검산) 및 3쪽 단문 원고 |
 
-각 HTML은 자체적으로 자료와 코드를 담는다. 파일을 로컬 브라우저로 열면 별도 서버 없이 동작한다. 문헌의 원문 링크는 인터넷이 필요하다. `transfer-short`와 더 이른 `ASK-short`는 서로 다른 시점의 Word 검토본이다. `correction-study`와 `selective-transfer`는 이전 단계의 자체 검토 형식이다. 저자·소속·사사와 대상 회차의 제출 규정은 확정하지 않았다. 연구 코드·분석·문서 작성에 생성형 AI를 활용했다.
+---
 
-## 네 물건 기준판에서 한 주장을 따라가기
+## 1. 연구 개요 (Executive Summary)
 
-[네 쪽 원고](output/pdf/verdict-interference.pdf)에서 가장 좁은 주장을 먼저 본다. [집중 원고](output/pdf/decision-routing.pdf)는 교정 실험과 내부 경로 분석을 함께 다룬다. 세 쪽짜리 초기 원고, 네 물건 기준판, 후속 검토본은 질문과 실험 범위가 다르다. 국내 학회의 다음 회차 양식을 확정하거나 논문을 접수한 상태가 아니다.
+- **한국어 요약**: 여러 개체의 상태 갱신(승인/거절)을 함께 다루는 문맥에서 방해 정보를 줄이려는 프롬프트 축약·어텐션 교정이 왜 다른 모델이나 속성 과제에서 **원래 맞히던 답까지 손상시키는지** 분석한다. 실패 경로를 **(1) 개체(행) 오선택으로 정답 결정 단서가 사라지는 비가역적 정보 소실**(동일 축약문 충돌 그래프 상한 계산)과 **(2) 올바른 개체를 남겨도 제안값 편향($|m| \ge g$)이 명시적 규칙 반응을 덮는 현상**으로 분리 진단하고, 질의 명사–콜론 선택기(`N`)와 `2×2` 요인 대조(`X`)를 결합한 **`N_X`** 및 단일 순전파 내부 어텐션 차감의 복구·손상 경계를 검증한다.
+- **English Summary**: A mechanistic and diagnostic study investigating why prompt-cropping and attention-routing interventions in multi-entity state tracking often **corrupt answers the base LLM originally got right**. Failures are decomposed into **(1) entity-row misselection that erases decision information** (bounded via exact conflict graphs over all $2^{16}=65,536$ state subsets) and **(2) proposal-value bias ($|m| \ge g$) that overrides rule sensitivity even on the exact entity**, evaluating a two-stage contrast (`N_X`) alongside internal QK-attention subtraction across disjoint held-out cohorts (`V96`, `V3-48`, `R48V`).
 
-1. **다른 물건의 변경 때문에 자기 답이 뒤집히는가.** [바지와 지갑](output/explorer.html#purse)에서 바지의 결정만 바꾼 두 문장을 비교한다. 원래 응답과 뒤 헤드의 배분을 직접 바꾼 응답을 나눈다. 질문한 물건은 그대로다.
-2. **그 단어의 키와 값으로 같은 오류를 만들 수 있는가.** [한 자리 교체](output/explorer.html#site)에서 거절 키로 고정한 경우와 승인 키로 고정한 경우를 한 수신 문장 안에서 비교한다. 같은 자리에서 답이 바뀌어도 그 자리가 유일한 원인이라고 말할 수 없다.
-3. **잘못된 답을 골라서 생긴 효과인가.** [판정 단어 교차](output/explorer.html#words)에서 정답으로 사례를 거르지 않고 12개 물건 이름과 네 단어 조합을 비교한다. Granite 신규 기본 표현에서 거절 키 694건, 승인 키 78건이었다. 자기 판정이 질문과 무관한 판정보다 나중에 나오는 경우도 2,304건 중 각각 510건, 53건이었다. Qwen에서는 전체 4,608건 중 66건과 39건이었고 점수 오차를 허용하면 차이에 0이 포함됐다.
-   - [같은 질문은 한 번만 셌을 때](results/stage2/word_cross_receivers.csv) 두 키에서 각각 432개와 74개의 질문에 전환이 있었다. Granite의 자기 승인 1,536질문에서 오답은 330개였다. 사후에 다른 물건 한 곳의 판정어를 바꿔도 그 자리의 값만 바꿔도 복구된 208개를 찾았다. 그 두 문장 모두에서 위치 전달은 204개, 균등은 163개를 맞혔다. 자기 거절 1,536질문에서는 위치 전달로 다섯 개를 고치고 16개를 잃었다.
-4. **이름과 판정의 주인을 구별하는가.** [표지만 바꾸기](output/explorer.html#roles)에서 두 줄에 모두 등장하는 물건을 묻는다. Granite는 1,536개 충돌쌍 중 균등 배분 311쌍, 위치 전달 353쌍, 대상 행을 직접 알려 주면 898쌍을 맞혔다. 전달과 균등의 차이는 이력 간 변동과 구별하기 어려웠다. [같은 결정으로 맞춘 대조](notes/matched_roles.md)에서는 두 짝 모두 판정이 갈리는 768쌍에서 주인을 알려 주면 458쌍, 다른 짝에서 같은 판정을 쓰면 496쌍을 맞혔다. 그중 420쌍은 두 방법에서 모두 맞았다.
-5. **위치가 모델 안에서 실제로 전달되는가.** [한 이름을 바꾸는 실험](notes/natural_path.md)에서 앞 헤드가 출력한 값과 사람이 가장 큰 비중의 위치를 읽어 전달하는 조작을 대조한다. Granite는 9,216방향 중 8,880번 맞는 판정의 위치를 찾았다. 그러나 질문을 바꿀 때 뒤 헤드가 두 판정에 준 점수 차의 변화에 대해 앞 헤드가 네 판정에서 읽은 부분은 48이력 모두에서 평균적으로 반대 방향으로 기여했다.
-6. **앞 헤드가 고른 행 번호를 꼭 그대로 보내야 하는가.** [한 비트로 읽기](output/explorer.html#bit)에서 첫 판정어와 같은지만 전달해 보고 네 질문에 같은 한 곳을 고르는 방식과 비교한다. Granite 기본 표현에서 한 비트로 1,290개, 질문 공통 한 곳의 정답 기반 상한으로 1,198개를 맞혔다. 균등과 기본까지 허용하면 상한은 1,263개다. 수치 오차를 두 배로 허용하면 1,290개와 1,198개의 차이에 0이 포함된다. Qwen에서는 한 비트로 136개, 질문 공통 상한으로 177개였다. 첫 단어와 같다는 신호가 3,072번 중 2,873번이었다. 비트 수는 두 헤드 사이에 추가한 선택에만 해당한다.
-7. **같은 헤드의 위치 선택과 판정 내용은 왜 다르게 작용하는가.** [앞 헤드가 판정에서 읽은 부분](notes/verdict_path.md)을 세 항으로 나누고, 별도로 잔차와 신경망 경로로 나누었다. Granite에서 새 명사 12개로 만든 48이력 모두에서 두 질문의 판정이 다르면 단어 사이 성분의 기여가 음수였다. 잔차의 음의 기여를 신경망이 일부 상쇄했다. 판정 사이의 배분 차이를 없애면 다음 헤드의 상대 점수 반응이 커졌지만 최종 답이 안정적으로 좋아지지는 않았다. 두 분해가 같은 기여 전체를 각각 설명하므로 다섯 수를 더하지 않는다.
+![Figure 1: 2단계 실패 분해 및 교차 대조 파이프라인](portfolio/assets/fig1-failure-decomposition.svg)
 
-한 이력에는 판정 조합 16개가 있고 조합마다 네 물건을 따로 묻는다. 문장 하나에서 바꿀 수 있는 다른 판정은 세 개다. 4,608건이나 1,536쌍은 독립적인 이력 수가 아니다. 역할 비교, 역할 점수 분리, 같은 판정의 다른 물건 대조와 한 이름 교체는 같은 이력 48개를 사용한다. 실제 사용자가 작성한 문장의 성공률은 검증하지 않았다.
+---
 
-### 보관한 원고와 검산 자료
+## 2. 주요 분석 결과 (Key Findings)
 
-- [집중 원고 편집본](output/decision-routing-source.zip)과 [기술 보고서 편집본](output/overleaf-source.zip)은 각각 독립된 XeLaTeX 편집본이다. 로컬과 이 저장소에서 보관한다. 이번 작업에서 Overleaf 계정으로 전송하지 않았다.
-- [위치 전달과 판정 교체](output/routing-evidence.zip) · [검산 순서](notes/routing_readme.md) · [판정어 교차](output/word-cross-evidence.zip) · [교차 검산 순서](notes/word_readme.md)에서 Python 표준 라이브러리만으로 저장한 출력에서 표를 재구성한다. 모델을 다시 실행하는 절차는 [RUN_STAGE2.md](RUN_STAGE2.md)에 있다.
-- [두 물건 원고용 검산 묶음](output/verification.zip)은 초기 세 쪽 원고의 네 표에 한정된다. 세 묶음은 각각 다른 폴더에 압축을 푼다. 보관 자료에는 모델 가중치가 포함되지 않는다.
+### 2.1 1단계 실패: 잘못된 개체 선택이 만드는 축약문 정보 상한 ([`PAPER.md` §4.2](PAPER.md) · [`CEILING.md`](followup/CEILING.md))
+계산기(`calculator`, 판정 `A` = 원래 색 **파랑**)의 최종 색을 물었는데 기존 어텐션 선택기(`R`)가 침대(`bed`, 제안 색 **갈색**)만 남기면, 계산기 판정을 `A ↔ B`로 뒤집어도 축약문은 글자 하나 바뀌지 않는다.  
+16개 판정 상태의 부분집합 65,536개를 전수 탐색해 무충돌 최대 변경 간선을 구한 결과, `Qwen2.5-1.5B` 색 과제에서 `R`이 남긴 축약문만으로는 **정답을 미리 아는 최적 응답표(Oracle)조차 `6,144`개 판정 변경쌍 중 최대 `399`쌍(6.5%, 전 이력 공통 응답표 강제 시 `392`쌍)**밖에 맞힐 수 없다. 반면 인과 마스크로 표지가 가려진 콜론(`:`)과 질문 속 명사의 RoPE 내적으로 행을 고르는 **`N`**은 행 적중률을 `27.6% (3,397건) → 99.6% (12,241/12,288건)`로 복원해 오라클 상한을 `6,082`쌍으로 높인다([`READERS.md`](followup/READERS.md)).
 
-## 두 물건 연구의 주장을 검산하는 순서
+### 2.2 2단계 실패: 올바른 개체를 남겨도 지속되는 제안값 편향과 `2×2` 대조 복원 ([`CROSS.md`](followup/CROSS.md))
+계산기 문장만 정확히 남겨도(`N_U`), `Qwen` 색에서는 `768`단위 중 `754`단위에서 판정 `A`와 `B` 모두 제안 색(**빨강**)만 반복해 변경 성공이 `23 / 6,144`쌍에 그친다. 판정 전환에 따른 반응 방향 자체는 양수($g > 0$, `750/768`단위)이지만 제안 쪽으로 치우친 중점 편향($|m|=6.58$)이 반응 폭($g=1.20$)보다 커서 분리 조건($g > |m|$)이 깨지기 때문이다.  
+표지 반전과 규칙 반전을 교차한 `2×2` 요인 상호작용 점수 $X = \frac{1}{4}(s_{00}-s_{10}-s_{01}+s_{11})$는 후보·표지·규칙 단독 주효과 편향을 대수적으로 상쇄하여, 신규 명사 평가 이력(`V96`) 네 조건 모두에서 변경 성공을 **`5,585~6,080 / 6,144`쌍(90.9%~99.0%)**으로 회복시킨다.
 
-1. **다른 물건의 값을 그대로 골랐나.** 영문 색상 96이력으로 다섯 모델에서 3,840개 답을 얻었다. 네 후보 비교에서 다른 물건의 색을 선택한 답은 없었다. 한 판정이 바뀌자 관계없는 물건의 원래 색과 제안 색 사이에서 선택이 바뀌는 경우는 모두에서 나왔다. 이 변화에는 틀리던 답을 고친 경우도 포함된다.
-2. **모델 안에 올바른 위치를 구별할 정보는 있나.** 다른 128이력에서 물건 이름과 질문을 교차했다. 두 판정의 순서와 단어가 같아도 질문 대상에 따라 선호가 달라졌다. 판정 단어에 대한 주의 가중치 로그 비율에서 두 질문의 공통 부분을 줄였을 때 Granite 2B는 512묶음 중 141개를 고치고 11개를 잃었다. 한 묶음은 바뀌는 물건과 고정한 물건에 대한 전후 네 답이다. [교차 계산](experiments/binding.py) · [차이와 구간](results/stage2/binding_tests.csv)
-3. **판정 신호는 어디서 읽을 위치에 개입하나.** 별도 160이력에서 첫째 판정을 거절에서 승인으로 바꾸자 Granite의 공통 로그 비율은 평균 −2.679 움직였다. 이 가운데 판정 쪽 키의 변화 항은 −2.788이었다. 이 항만 제거했을 때 질의의 변화 항만 제거한 경우보다 네 답 성공률이 19.38%p 높았다. 성분을 분리하는 데 여러 가상 입력이 필요하다. [점수 분해](experiments/preference.py) · [대응 비교](results/stage2/preference_tests.csv)
-4. **한 질문만 주어지면 어떻게 하나.** 128개 중 첫 24이력에서 평균 질의를 구하고 새 입력의 두 판정 키에 적용해 공통 선호를 추정했다. 위의 별도 160이력에서 Granite는 56.9%에서 81.9%가 됐다. 단순 균등 배분도 75.6%였다. 균등 대비 6.25%p 차이는 사후 비교다. 정답, 색 목록이나 판정이 어느 물건에 속하는지는 보정 함수에 주지 않았으나, 두 판정의 위치와 모델 내부의 계산에는 접근해야 한다. [조건별 점수](results/stage2/g2_preference_stats.csv) · [사후 분석](results/stage2/preference_extra.csv)
-5. **왜 모델마다 효과가 다른가.** Qwen 1.5B는 위치 적중률이 58.2%에서 92.4%로 높아졌지만 연속 비율 보정으로 네 답 성공률이 54.4%에서 52.7%로 낮아졌다. 정확한 판정에 두 몫을 모두 보내도 원래 오답 183개 중 20개만 고쳐졌다. Granite에서는 145개 중 110개였다. 위치와 배분 강도를 바꿔 실제로 고칠 수 있는 답을 따로 센 이유다. [개별 오답 분석](results/stage2/repair_preference_summary.csv)
+![Figure 2: V96 검증 결과 및 정보 소실 상한](portfolio/assets/fig2-v96-results.svg)
 
-위 수치는 정해진 영문 문장과 응답 시작 구절에서 다음 한 토큰의 네 후보 점수를 비교한 결과다. 각 행의 질문과 판정이 독립 표본은 아니다. 기본 통계 단위는 이력이며 128개와 160개에서 얻은 차이를 합치지 않는다. 후속 실험 중 일부는 앞선 결과를 보고 고안했다. 원고에서는 탐색과 새 자료에 대한 검증을 구별했다. 외부 사전등록은 하지 않았다.
+| 모델 · 속성 (`V96` 주 조건, `/6,144`쌍) | 원문 `B` | 초기 혼합 `J` | `R_X` (기존 행+대조) | `N_U` (새 행+1회) | **`N_X` (제안 2단계)** | `R` 동시 상한 (Oracle) | `J` 손상 → `N_X` 손상 (`/12,288`) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Granite 3.3 2B · 색** | 609 | 4,296 | 5,081 | 4,587 | **6,080** *(99.0%)* | 5,912 | 316 → **28** |
+| **Granite 3.3 2B · 장소** | 718 | 1,287 | 3,608 | 1,957 | **6,080** *(99.0%)* | 5,402 | 1,136 → **25** |
+| **Qwen2.5 1.5B · 색** | 47 | 0 | 0 | 23 | **5,585** *(90.9%)* | **399** | 3,664 → **215** |
+| **Qwen2.5 1.5B · 장소** | 64 | 1 | 20 | 19 | **5,956** *(96.9%)* | **1,175** | 3,664 → **54** |
 
-[수레와 상자의 두 질문](output/explorer.html#cart)에서는 반반 배분에 실패했지만 1 대 3으로 나누니 두 질문을 함께 맞혔다. 같은 10개 명령으로 [전체 질문을 재계산](notes/ratio_grid.md)하니 Granite가 고친 묶음 중 질문마다 서로 다른 명령이 꼭 필요한 묶음은 없었다. 다만 각 상태에서 가장 잘 맞는 명령을 고르는 데 정답을 이용했다. 판정 단어쌍만 보고 고르면 색 생성에서 512묶음 중 390개가 상한이고, 한 질문 보정은 421개였다.
+*채점 기준: 판정 1개를 바꾸기 전·후 4개 개체 질문 **총 8답이 모두 맞을 때만** 변경 성공 1건으로 인정한다(신규 명사 96이력 × 32변경쌍 × 2설명순서 = 조건당 `6,144`쌍, 20,000회 이력 클러스터 부트스트랩 검정).*
 
-### 두 물건에서 네 물건으로 넓힌 초기 실험
+### 2.3 단일 순전파 내부 어텐션 차감과 공통 헤드 중첩 한계 ([`FACT.md`](followup/FACT.md) · [`OVERLAP.md`](followup/OVERLAP.md))
+축약문을 4번 읽는 대신 단일 순전파 내부에서 두 사실 위치의 어텐션 QK 점수 차로부터 개발 평균 편향을 빼 보정하면, `Granite`에서는 기존 정답 손상(`0`건) 없이 `+55`답과 `+85`답을 복구한다. 그러나 `Qwen` 색에서는 원래 값 정답 `672`개를 고치는 동시에 제안 값 정답 `264`개를 새로 잃고, 장소에서는 잔여 편향(`4.24 > 1.53`)이 남아 `63 / 768`단위에 머문다. 제안 선호 상위 4개 헤드와 규칙 반응 상위 4개 헤드 중 **2~3개가 동일한 헤드**여서 편향 억제가 규칙 민감도까지 함께 약화시키기 때문이다.
 
-- **위치를 찾은 뒤 어디에 쓰는가.** 판정의 위치 네 개가 알려졌을 때 한 질문에서 앞 헤드가 고른 순번을 뒤에서 사용했다. 같은 이름과 고정 구절에서 Granite의 여덟 답 동시 성공은 1,536개 변경 중 745개에서 1,177개였다. 450개를 고치고 18개를 잃었다. 같은 조건에서 Qwen은 153개에서 155개였다. [설계](notes/carry_plan.md) · [검정](results/stage2/carry_tests.csv)
-- **오류가 재현되면 같은 자리에서 고쳐지나.** 별도의 두 물건 대조에서 앞층 신호를 섞자 Granite가 맞히던 네 답 묶음 38개를 잃었다. 이 중 키만 이식해 다시 실패한 18개와 키만 되돌려 복구한 두 개는 겹치지 않았다. [신호 이식](output/explorer.html#switch) · [사례 분석](notes/source_cases.md)
-- **시스템 문장도 같은가.** Granite의 기본 시스템 문구는 날짜를 자동으로 넣는다. 입력을 토큰 단위로 복원해 구절과 생성의 기록 날짜를 구별했다. [날짜가 다른 실행과 같은 날짜의 반복](notes/prefix_dates.md)을 함께 확인한다.
+![Figure 3: 제안 편향 대 규칙 반응 및 내부 어텐션 차감](portfolio/assets/fig3-mechanistic-diagnostics.svg)
 
-- **어떤 키에서 답이 바뀌는가.** [렌치와 면봉](output/explorer.html#site)은 같은 문장 속 면봉의 값만 바꿔서 승인된 렌치의 답을 바꾼 경우다. 새 이름 48이력의 동일 표기, 자기 승인에서 원래 정오와 무관하게 4,608건을 모두 포함했다. 상대의 거절 값에는 자기 옛 색, 승인 값에는 자기 새 색으로 따라간 경우는 Granite에서 거절 키 653건, 승인 키 94건이었다. 이 중 중복은 87건이었다. Qwen은 30건과 22건이었다. [검산표](results/stage2/site_margin_toggles.csv)
-- **할 수 있는 교체와 실제 교정이 겹치나.** 같은 Granite 자료에서 상대 판정을 따라간 304쌍을 골랐다. 상대 한 자리의 키·값을 맞던 쪽에서 틀리던 쪽으로 옮겨 정답을 회복하고, 반대로 옮겨 동일한 오답을 만든 것은 75쌍이다. 위치 전달은 75쌍 전부, 균등도 그중 63쌍을 고쳤다. 동시에 두 벡터를 교체해야만 오답을 만들 수 있던 68쌍도 정답 복구에는 값만으로 충분했다. 이미 답이 갈린 쌍을 고른 사후 분석이다. [복구와 재현](notes/linked_rescue.md) · [단독 교체와 수치 검증](notes/site_margin.md)
-- **나눌 몫도 충분한가.** Qwen 1.5B의 두 물건 128이력에서 원래 합을 똑같이 올렸다. 증가분을 기존 비율대로 분배할 때와 보정한 점수가 가장 높은 한 곳에 줄 때를 비교했다. 원문 구절에서 네 답 성공 수는 314→359, 원문 생성에서 287→322였다. 작업장 표현에서는 각각 251→248, 242→244였다. 네 경우 모두 분모는 512개다. 증가분만 보내는 방식이 합 전체를 보내는 방식보다 우수하다는 증거는 없다. [방법](notes/increment_plan.md) · [표](results/stage2/increment_scores.csv)
+### 2.4 음성 대조군, 인과 경로 분리 및 일반화 경계 ([`MATCHED_COST.md`](followup/MATCHED_COST.md) · [`BRIDGE.md`](followup/BRIDGE.md) · [`REPEAT.md`](followup/REPEAT.md))
+본 연구는 제안 기법이 불리해지는 반례와 경계 조건을 삭제하지 않고 정량 검증한다.
+- **동일 계산량 대조군 우열 역전**: 같은 추론 비용(원문 1회 + 축약문 4회)에서 두 설명 순서의 규칙 단독 반전 차이를 평균하면 `Qwen` 색에서는 **`5,921`쌍**으로 `N_X`(`5,585`쌍)보다 높고, 장소에서는 **`5,616`쌍**(신규 어휘 `R48V`에서는 `-27.99%p`)으로 낮다. 장소에서 규칙 단독 차감은 타 개체의 장소 단어를 1위로 끌어올리기 때문이다([`SCHEDULE.md`](followup/SCHEDULE.md)).
+- **외부 판독과 자연 인과 경로의 차이**: `Qwen`의 `N` 헤드(L2H3)는 외부에서 행을 `100%`(`1,536/1,536`) 읽지만, 원문 순전파 내부에서 해당 헤드의 4판정 비중을 균등화해도 1위 답은 색 `1`건, 장소 `4`건만 바뀐다([`BRIDGE.md`](followup/BRIDGE.md)). 외부 프로빙 적중을 자연적 인과 병목으로 과대해석하지 않는다.
+- **3역할 확장 및 후보 단어 공유 조건**: 3역할 과제(`V3-48`, `23,328`쌍)에서 `3×3` 중심화(`I`, `P`)는 네 조건 모두 `20,374~23,328`쌍으로 일반화되나 유의어 치환에 민감하다([`THREE.md`](followup/THREE.md)). 또한 두 개체가 후보 단어를 1개만 공유해도(`R48V`) 중복 금지 선형 배정은 `3,072 → 1,096`쌍으로 급감하는 반면, 무제약 `N_X`는 `2,788 → 2,742`쌍을 유지한다([`REPEAT.md`](followup/REPEAT.md)).
 
-### 두 물건 원고의 네 표를 모델 없이 다시 계산하기
+![Figure 4: 경계 조건 및 일반화 검증 4대 결과](portfolio/assets/fig4-boundary-and-generalization.svg)
 
-저장소 루트에서 Python 3.10 이상으로 아래 명령을 실행한다. 표준 라이브러리만 쓴다. 입력 파일은 수정하지 않는다.
+---
 
-```powershell
-python -X utf8 scripts/review_short.py
+## 3. 연구 단계별 구성 및 저장소 구조 (Evolution & Repository Layout)
+
+본 저장소는 재현성과 연구 무결성 원칙에 따라 초기 예비 탐색과 부정적 중간 가설(Stage 1~4)을 삭제하지 않고 원시 해시와 함께 보존하며, 본 논문 결과는 **Stage 5 (`V96 · V3-48 · R48V`)**에 정리되어 있다.
+
+![Figure 5: 전체 연구 5단계 연대기 로드맵](portfolio/assets/fig5-research-evolution-roadmap.svg)
+
+```text
+llm-error-dynamics/
+├── README.md                       # 연구 개요 및 빠른 탐색 안내 (현재 문서)
+├── PAPER.md                        # 국문 학술 논문 본문 (10개 절 · 수식 · 표 12개 · 도식 통합)
+├── index.html                      # 한/영 연구 요약 웹 페이지 & 계산기 사례 로짓 시뮬레이터
+├── PROJECT_WALKTHROUGH_KR.html     # 연구 전 과정 상세 해설 노트 (기초 개념·5단계 연대기·수식·코드·자가 점검)
+├── CITATION.cff                    # 서지 인용 메타데이터
+│
+├── portfolio/                      # 영문 논문·요약본·설계 FAQ 및 원자료 연동 SVG 도식
+│   ├── PAPER_EN.md                 # 영문 학술 논문 본문 (Full English Working Paper)
+│   ├── PAPER_KO.pdf                # 4쪽 A4 조판 요약 논문 PDF
+│   ├── TECHNICAL_REPORT.md         # 핵심 5절 요약 기술 보고서
+│   ├── FAQ.md                      # 실험 설계·통계 단위·인과 해석 경계 FAQ (12문항)
+│   └── assets/                     # 원자료 CSV에서 결정론적으로 생성된 SVG 도식 5종 (fig1 ~ fig5)
+│
+├── followup/                       # Stage 3~5 실험 실행기·사전 계획(*_plan.md)·통계 검산기·논문 소스
+│   ├── REPLAY.md                   # Stage 5 전이 실험(V96·V3-48·R48V) 단계별 재현 매뉴얼
+│   ├── CROSS.md / CEILING.md / ... # 토픽별 상세 정량 분석 보고서 (총 30여 종)
+│   └── transfer_paper/             # 25쪽 익명 Working Paper(본문 5쪽 + 부록 A–T 20쪽) XeLaTeX 원본
+│
+├── output/                         # 조판 완료 PDF/Word 원고, 편집 원본 ZIP, 오프라인 HTML 사례 뷰어
+│   ├── pdf/transfer-study.pdf      # 25쪽 익명 검토본 PDF (표 412행·수치 226개 원자료 대조 완료)
+│   ├── transfer-short.docx         # 3쪽 단문 Word 원고 (84개 항목 자동 검산)
+│   ├── transfer-cases.html         # V96 49,152문항 × 11방법(540,672답) 전수 탐색기
+│   └── timer-case.html             # 타이머 장소 문구 치환 및 비선택 후보 역전 비교기
+│
+├── results/                        # 모델 출력 로짓 CSV, 실행 감사 해시(JSON), 코호트 분리 명세표
+├── scripts/                        # 상태 조회(project_status.py), 근거 색인(evidence.py), 논문·도식 생성 및 감사
+├── HANDOFF.md                      # 전체 57+4회 실행·29개 CPU 비교 큐 및 109개 근거 조회 ID 로그
+├── EVIDENCE_INDEX.md               # Stage 1~5 전체 연구 연대기 및 세부 증거 색인
+├── LLM-RESEARCH-START.md           # 직관적 사례 중심 입문 노트 및 핵심 검증 질문 6가지
+└── [보존 아카이브]                  # PILOT.md, PLAN.md~STAGE2.md, RUN_STAGE2.md, paper/, article/, brief/,
+                                    # experiments/, notes/, literature/ (초기 2·4개체 기준판 26761d6 재현 보존)
 ```
 
-[짧은 원고 전용 검산기](scripts/review_short.py)는 Word 파일에서 네 표의 셀을 직접 읽는다. 별도의 집계표를 읽지 않고 저장된 네 후보의 로짓과 주의 가중치에서 정답, 일치 성분과 위치 적중률, 복구 및 손상을 계산한다. 원래 추론의 정확성, 통계 구간, 문헌은 이 절차의 검증 범위 밖이다. 구간과 검정은 [질문 교차](scripts/binding_stats.py), [성분 분해](scripts/preference_stats.py), [사후 비교](scripts/preference_extra.py) 코드를 사용한다.
+---
 
-## 실험의 범위
+## 4. 웹 탐색 도구 및 원고 목록 (Interactive Viewers & Manuscripts)
 
-- 실제 대화 기반 실험에는 공개 역할극 발췌와 인위적으로 편집한 기록이 모두 포함된다. 연구에서 만든 합성 조건은 해당 공개 자료의 공식 벤치마크 점수가 아니다. 모형과 대화의 원문은 저장소에 넣지 않는다.
-- 텍스트 실험에서 관찰한 판정 간섭이 로봇 행동으로 이어진다고 가정하지 않는다. [VLA 이행 설계](literature/transfer.md)에는 장면을 고정한 채 한 지시만 바꾸는 후속 검증을 정리했다. 실제 로봇이나 VLA 실험 결과는 없다.
-- 초기에 버린 설명과 예비 실험도 보존했다. [예비 연구 원문](PILOT.md), [주제 선정 보고서](output/pdf/research-selection.pdf), [본 실험 첫 계획](STAGE2.md)에서 확인할 수 있다.
+모든 HTML 도구는 외부 웹 서버, CDN, GPU 없이 로컬 브라우저(`file://`)와 GitHub Pages(`https://`) 양쪽에서 동작한다.
+
+| 구분 | 파일 링크 | 주요 내용 |
+|---|---|---|
+| **학술 논문 (국문 / 영문 / PDF)** | [`PAPER.md`](PAPER.md) · [`PAPER_EN.md`](portfolio/PAPER_EN.md) · [`PAPER_KO.pdf`](portfolio/PAPER_KO.pdf) | 정의·명제·95% 신뢰구간·기전 진단·경계 조건·참고문헌 24편 수록 논문 |
+| **연구 전 과정 상세 해설 노트** | [`PROJECT_WALKTHROUGH_KR.html`](PROJECT_WALKTHROUGH_KR.html) · [`FAQ.md`](portfolio/FAQ.md) | 기초 개념부터 Stage 1~5 연대기, 수식·코드 구조, 자가 점검 15문항 및 방법론 FAQ |
+| **연구 요약 및 로짓 시뮬레이터** | [`index.html`](index.html) | 한/영 전환, 계산기 `ABBB ↔ BBBB` 로짓 시뮬레이터, 도식·표 통합 뷰어 |
+| **25쪽 Working Paper & 3쪽 Word** | [`transfer-study.pdf`](output/pdf/transfer-study.pdf) · [`transfer-short.docx`](output/transfer-short.docx) | 본문 5쪽 + 검증 부록 A–T 20쪽 ([XeLaTeX 소스](output/transfer-study-source.zip)) 및 3쪽 요약본 |
+| **V96 전 사례 탐색기 (54만 답)** | [`output/transfer-cases.html`](output/transfer-cases.html#q15/color/0/0/ABBB) | 49,152문항 × 11방법 전수 비교 및 공통 스칼라 보정 허용 경계 확인 |
+| **타이머 문구 민감도 탐색기** | [`output/timer-case.html`](output/timer-case.html) | 동사·속성 명칭 치환 시 타 개체 장소 후보가 정답을 역전하는 과정([`FRAMING.md`](followup/FRAMING.md)) |
+| **이전 단계 기전 탐색기 & 문헌 검색** | [`pathway.html`](output/pathway.html#ab/0/0/0/0/PSAX) · [`correction-review.html`](output/correction-review.html#g2/split/0/M) · [`literature/index.html`](literature/index.html) | `P48` 부호 역전, `H96` 혼합 교정 비교, 관련 선행연구 154편 오프라인 검색기 |
+
+---
+
+## 5. 연구 범위와 해석상 유의점 (Scope & Validity Boundaries)
+
+1. **실용 파서 대체가 아닌 오류 역학 진단**: 정형 영어 문장은 문자열 직접 일치(`W_X`: `5,688~6,144`쌍)나 규칙 파서로 더 저렴하고 정확하게 처리할 수 있다. 본 과제는 변경 대상과 보존 대상을 정확히 통제하여 추론 개입의 부작용을 분리 측정하는 진단 실험이다.
+2. **표본 분리와 클러스터 통계 검정**: 방법 탐색에 사용한 개발 코호트(`H96`, `J96`)와 최종 평가 코호트(`V96`, `V3-48`, `R48V`)의 개체 명사를 완전히 분리했으며([`transfer_cohorts.json`](results/followup/transfer_cohorts.json)), 반복 문항을 독립 표본으로 취급하지 않고 이력 단위 20,000회 복원 추출로 검정했다.
+3. **모델 규모 및 생성 방식의 한계**: 모든 정량 결론은 소형 모델 2종(`1.5B`, `2B`)의 단일 토큰 후보 로짓 비교에 한정되며, 접두부 없는 자유 생성([`CONFIRMATION.md`](followup/CONFIRMATION.md)), 중대형 모델, 다중 턴 자연 대화([`DIALOGUE.md`](followup/DIALOGUE.md)), 물리적 로봇 행동([`literature/transfer.md`](literature/transfer.md))으로 직접 외삽하지 않는다.
+
+---
+
+## 6. 오프라인 수치 재검산 (Offline Verification)
+
+저장된 후보 로짓과 집계표만으로 **Python 3.10+ 표준 라이브러리** 환경(네트워크·모델 가중치 불필요)에서 모든 표와 본문 수치를 재검산한다.
+
+```powershell
+# 1. 저장소 전체 실험 완료 상태(57+4 실행, 29 CPU 비교) 및 핵심 지표 요약 (JSON)
+python -S -X utf8 scripts/project_status.py --brief
+
+# 2. 109개 연구 토픽별 원자료 CSV·SHA-256·행 번호 전수 대조 (6,329행)
+python -B -S -X utf8 scripts/evidence.py --check --complete
+
+# 3. 3쪽 단문 Word(84개 항목) 및 25쪽 Working Paper(412행·226개 수치) 대조
+python -B -S -X utf8 followup/transfer_short.py
+python -B -S -X utf8 followup/transfer_short_audit.py
+python -B -S -X utf8 followup/transfer_paper.py
+
+# 4. 단일 사례(계산기 판정 변경) 42개 방법 예측 및 전후 8답 직접 확인
+python -B -S -X utf8 followup/transfer_case.py q15/color/0/0/ABBB --change 0
+
+# 5. 논문·도식 5종·웹 뷰어·해설 노트 링크·문체·DLP 무결성 통합 검산
+python -B -S -X utf8 scripts/check_portfolio.py
+```
+
+*(조판된 PDF 텍스트 추출 대조인 `followup/check_transfer_paper.py`와 `scripts/build_academic_paper.py`만 `pypdf`/`reportlab`이 설치된 가상환경에서 실행하며, 전체 원자료 부트스트랩 재계산 절차는 [`followup/REPLAY.md`](followup/REPLAY.md) 및 [`RUN_STAGE2.md`](RUN_STAGE2.md)에 수록되어 있다.)*
+
+---
+
+## 고지 사항 (Disclosure)
+본 저장소는 단독 저자가 수행한 독립 연구 결과물이며, 문헌 탐색·실험 및 검산 코드 작성·문서 편집 과정에 생성형 AI를 활용했다. 모든 정량 수치는 저장된 실험 원자료 CSV로부터 결정론적 검증 스크립트를 통해 교차 확인되었다.
